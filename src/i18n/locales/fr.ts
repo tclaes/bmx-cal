@@ -303,6 +303,8 @@ export const fr: Translations = {
   notFound: {
     title: '404 - Page introuvable',
     description: 'La page que vous recherchez n\'existe pas.',
+    loadFailedTitle: 'Impossible de charger cette page',
+    loadFailedDescription: 'Vérifiez votre connexion et rechargez la page.',
   },
   guide: {
     docTitle: 'Guide BMX Racing - BMX Calendrier',

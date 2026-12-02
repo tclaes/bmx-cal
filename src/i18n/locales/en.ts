@@ -303,6 +303,8 @@ export const en: Translations = {
   notFound: {
     title: '404 - Page Not Found',
     description: 'The page you are looking for does not exist.',
+    loadFailedTitle: 'This page could not be loaded',
+    loadFailedDescription: 'Check your connection and reload the page.',
   },
   guide: {
     docTitle: 'BMX Racing Guide - BMX Calendar',

@@ -60,6 +60,8 @@
     "vitest": "^4.1.0"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@softarc/sheriff-core": "^0.19.6",
     "@supabase/supabase-js": "^2.99.1",
     "navaid": "^1.2.0",

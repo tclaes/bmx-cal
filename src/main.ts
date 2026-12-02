@@ -1,3 +1,10 @@
+// Self-hosted fonts (only the weights in use; font-display: swap). They replace the
+// render-blocking Google Fonts stylesheet; see docs/coding-styles.md.
+import '@fontsource/barlow/400.css'
+import '@fontsource/barlow/500.css'
+import '@fontsource/barlow/600.css'
+import '@fontsource/barlow-condensed/600.css'
+import '@fontsource/barlow-condensed/700.css'
 import './app.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
