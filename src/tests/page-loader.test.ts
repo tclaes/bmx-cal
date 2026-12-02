@@ -7,7 +7,20 @@ afterEach(() => vi.restoreAllMocks());
 describe('shouldReloadAfterChunkError', () => {
   it('allows one reload per path and records it', () => {
     expect(shouldReloadAfterChunkError('/faq')).toBe(true);
-    expect(sessionStorage.getItem('page-chunk-reload')).toBe('/faq');
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/faq']));
+    expect(shouldReloadAfterChunkError('/faq')).toBe(false);
+  });
+
+  it('keeps a separate record per path', () => {
+    expect(shouldReloadAfterChunkError('/faq')).toBe(true);
+    expect(shouldReloadAfterChunkError('/profile')).toBe(true);
+    expect(shouldReloadAfterChunkError('/faq')).toBe(false);
+    expect(shouldReloadAfterChunkError('/profile')).toBe(false);
+  });
+
+  it('reads the single-path marker an older build stored', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    sessionStorage.setItem('page-chunk-reload', '/faq');
     expect(shouldReloadAfterChunkError('/faq')).toBe(false);
   });
 
@@ -30,14 +43,20 @@ describe('shouldReloadAfterChunkError', () => {
 
 describe('clearChunkReload', () => {
   it('clears the marker for the page that loaded', () => {
-    sessionStorage.setItem('page-chunk-reload', '/faq');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     clearChunkReload('/faq');
     expect(sessionStorage.getItem('page-chunk-reload')).toBeNull();
   });
 
+  it('removes only the path that loaded', () => {
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq', '/profile']));
+    clearChunkReload('/faq');
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/profile']));
+  });
+
   it('keeps the marker of another page', () => {
-    sessionStorage.setItem('page-chunk-reload', '/faq');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     clearChunkReload('/');
-    expect(sessionStorage.getItem('page-chunk-reload')).toBe('/faq');
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/faq']));
   });
 });

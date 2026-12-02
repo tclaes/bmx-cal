@@ -120,7 +120,7 @@ describe('RouteOutlet', () => {
   it('shows a reload message when a page fails to load again after a reload', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, pathname: '/faq', reload });
-    sessionStorage.setItem('page-chunk-reload', '/faq');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     const broken = deferred(page('Broken'));
     state.routes = [{ path: '/faq', load: broken.load }];
     currentRoute.set('/faq');
@@ -152,16 +152,16 @@ describe('RouteOutlet', () => {
   });
 
   it('keeps the reload marker of a failing page when another page loads', async () => {
-    sessionStorage.setItem('page-chunk-reload', '/faq');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     vi.stubGlobal('location', { ...window.location, pathname: '/' });
     state.routes = [{ path: '/', load: () => Promise.resolve({ default: page('Home') as never }) }];
     render(RouteOutlet);
     expect(await screen.findByRole('heading', { name: 'Page Home' })).toBeInTheDocument();
-    expect(sessionStorage.getItem('page-chunk-reload')).toBe('/faq');
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/faq']));
   });
 
   it('keeps the reload marker when only the sign-in fallback has loaded', async () => {
-    sessionStorage.setItem('page-chunk-reload', '/profile');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/profile']));
     vi.stubGlobal('location', { ...window.location, pathname: '/profile', reload: vi.fn() });
     state.routes = [{
       path: '/profile',
@@ -172,11 +172,11 @@ describe('RouteOutlet', () => {
     currentRoute.set('/profile');
     render(RouteOutlet);
     expect(await screen.findByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
-    expect(sessionStorage.getItem('page-chunk-reload')).toBe('/profile');
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/profile']));
   });
 
   it('clears the reload marker once the route\'s own page loads', async () => {
-    sessionStorage.setItem('page-chunk-reload', '/faq');
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     vi.stubGlobal('location', { ...window.location, pathname: '/faq' });
     state.routes = [{ path: '/faq', load: () => Promise.resolve({ default: page('FAQ') as never }) }];
     currentRoute.set('/faq');
