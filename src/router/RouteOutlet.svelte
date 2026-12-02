@@ -38,7 +38,9 @@
       const { default: component } = await next();
       // A newer navigation started while this page was loading: keep that one.
       if (token !== latest) return;
-      clearChunkReload(location.pathname);
+      // Only the route's own page proves its chunk works. The sign-in fallback loads first after a
+      // reload (auth is not restored yet), so clearing on it would let a broken protected page loop.
+      if (next === matched?.load) clearChunkReload(location.pathname);
       shown = { route, component };
     } catch (error) {
       // Only the current navigation may reload or show an error; a stale failure is ignored.

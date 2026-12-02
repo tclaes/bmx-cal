@@ -10,6 +10,9 @@ vi.mock('../shared/parsers/excel-parser', () => {
   loaded.excel++;
   return { parseExcel: vi.fn(async () => [{ title: 'From Excel' }]) };
 });
+vi.mock('../shared/parsers/ical-parser', () => ({ parseICalendar: vi.fn(async () => [{ title: 'From iCal' }]) }));
+vi.mock('../shared/parsers/pdf-parser', () => ({ parsePDF: vi.fn(async () => [{ title: 'From PDF' }]) }));
+vi.mock('../shared/parsers/image-parser', () => ({ parseImage: vi.fn(async () => [{ title: 'From image' }]) }));
 
 import { parseFile } from '../shared/parsers/file-parser';
 import { getSupportedFileTypes } from '../shared/parsers/file-types';
@@ -43,11 +46,12 @@ describe('getSupportedFileTypes', () => {
 });
 
 describe('parser map', () => {
-  it('has a loader for every accepted extension', async () => {
+  const expected = { csv: 'From CSV', excel: 'From Excel', ical: 'From iCal', pdf: 'From PDF', image: 'From image' };
+
+  it('routes every accepted extension to its own parser', async () => {
     const { PARSER_BY_EXTENSION } = await import('../shared/parsers/file-types');
-    for (const extension of ['csv', 'xlsx', 'xls']) {
-      await expect(parseFile(file(`races.${extension}`))).resolves.toHaveLength(1);
+    for (const [extension, kind] of Object.entries(PARSER_BY_EXTENSION)) {
+      await expect(parseFile(file(`races.${extension}`)), extension).resolves.toEqual([{ title: expected[kind] }]);
     }
-    expect(Object.keys(PARSER_BY_EXTENSION)).toContain('webp');
   });
 });
