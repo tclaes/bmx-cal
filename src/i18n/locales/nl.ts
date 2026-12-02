@@ -303,6 +303,8 @@ export const nl: Translations = {
   notFound: {
     title: '404 - Pagina niet gevonden',
     description: 'De pagina die je zoekt bestaat niet.',
+    loadFailedTitle: 'Deze pagina kon niet geladen worden',
+    loadFailedDescription: 'Controleer je verbinding en herlaad de pagina.',
   },
   guide: {
     docTitle: 'BMX Wedstrijdgids - BMX Kalender',

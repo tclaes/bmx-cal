@@ -3,7 +3,7 @@
   import { toUserMessage } from '@shared/utils';
   import { importStore, authStore } from '@core/stores';
   import { ImportService, EventsService } from '@core/services';
-  import { parseFile, getSupportedFileTypes } from './parsers/file-parser';
+  import { getSupportedFileTypes } from './parsers/file-types';
   import type { ParsedEvent, Location, EventType, Team } from '@types';
 
   export let isAdmin = false;
@@ -72,6 +72,8 @@
     try {
       parsing = true;
       await loadEventTypes();
+      // Loaded on demand so pages without an import never download the parsers.
+      const { parseFile } = await import('./parsers/file-parser');
       parsedEvents = await parseFile(selectedFile);
       if (parsedEvents.length === 0) {
         error = 'No events found in the file.';

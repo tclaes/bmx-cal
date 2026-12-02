@@ -109,9 +109,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // papaparse and xlsx get no manual chunk: they load on demand with the file parsers.
         manualChunks: (id) => {
           if (id.includes('@supabase/supabase-js')) return 'vendor';
-          if (id.includes('papaparse') || id.includes('xlsx')) return 'utils';
           return undefined;
         }
       }

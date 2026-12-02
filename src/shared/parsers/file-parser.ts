@@ -1,34 +1,26 @@
 import type { ParsedEvent } from '@types';
-import { parseCSV } from './csv-parser';
-import { parseExcel } from './excel-parser';
-import { parseICalendar } from './ical-parser';
-import { parsePDF } from './pdf-parser';
-import { parseImage } from './image-parser';
 
+// Each parser is imported only for its own file type, so a CSV import never downloads xlsx (and vice versa).
 export async function parseFile(file: File): Promise<ParsedEvent[]> {
   const extension = file.name.split('.').pop()?.toLowerCase();
 
   switch (extension) {
     case 'csv':
-      return parseCSV(file);
+      return (await import('./csv-parser')).parseCSV(file);
     case 'xlsx':
     case 'xls':
-      return parseExcel(file);
+      return (await import('./excel-parser')).parseExcel(file);
     case 'ics':
     case 'ical':
-      return parseICalendar(file);
+      return (await import('./ical-parser')).parseICalendar(file);
     case 'pdf':
-      return parsePDF(file);
+      return (await import('./pdf-parser')).parsePDF(file);
     case 'jpg':
     case 'jpeg':
     case 'png':
     case 'webp':
-      return parseImage(file);
+      return (await import('./image-parser')).parseImage(file);
     default:
       throw new Error(`Unsupported file type: ${extension}`);
   }
-}
-
-export function getSupportedFileTypes(): string {
-  return '.csv,.xlsx,.xls,.ics,.ical,.pdf,.jpg,.jpeg,.png,.webp';
 }
