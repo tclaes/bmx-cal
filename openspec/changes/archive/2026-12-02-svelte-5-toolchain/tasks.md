@@ -30,7 +30,8 @@
 
 - [x] 5.1 Run `npm run test:e2e:mock` and verify all tests pass, recording any flaky failure and its rerun result here
   - 115 passed, 1 failed: `/get-in-touch has no axe violations` reported `color-contrast` on `.footer-link--version` once; it passed 3/3 on rerun (same intermittent axe kind as the known `/guide` flake).
-- [ ] 5.2 Open the PR against `development` and verify its CI checks pass (the `bmxkalender` Netlify site builds no pull requests, so the Netlify build is checked on the `development` deploy after merging; see Workflow follow-up)
+- [x] 5.2 Open the PR against `development` and verify its CI checks pass (the `bmxkalender` Netlify site builds no pull requests, so the Netlify build is checked on the `development` deploy after merging; see Workflow follow-up)
+  - PR #80: Test, E2E (mocked Supabase), Playwright against local Supabase, CodeQL and Analyze all passed on 91439b4; later commits change only these OpenSpec docs, and the merge waits for their re-run to pass.
 
 ## Workflow follow-up
 
