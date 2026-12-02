@@ -446,8 +446,7 @@
     margin: 0 0 var(--spacing-sm) 0;
   }
 
-  .notif-unsupported,
-  .notif-no-types {
+  .notif-unsupported {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     margin: 0;

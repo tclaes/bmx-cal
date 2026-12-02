@@ -15,19 +15,16 @@ describe('TypeChip', () => {
     expect(container.querySelector('.dot-unknown')).not.toBeNull();
   });
 
-  it('maps states to aria-pressed and shows the count', () => {
-    const { component } = render(TypeChip, { props: { type: 'Cycling Vlaanderen', count: 7, state: 'on' } });
+  it('maps states to aria-pressed and shows the count', async () => {
+    const { rerender } = render(TypeChip, { props: { type: 'Cycling Vlaanderen', count: 7, state: 'on' } });
     expect(screen.getByRole('button', { name: 'CV 7' })).toHaveAttribute('aria-pressed', 'true');
-    component.$set({ state: 'partial' });
-    return Promise.resolve().then(() => {
-      expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'mixed');
-    });
+    await rerender({ state: 'partial' });
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'mixed');
   });
 
   it('renders a plain label chip without a dot and forwards clicks', async () => {
-    const { container, component } = render(TypeChip, { props: { label: 'ALLE', state: 'on' } });
     let clicks = 0;
-    component.$on('click', () => clicks++);
+    const { container } = render(TypeChip, { props: { label: 'ALLE', state: 'on' }, events: { click: () => clicks++ } });
     expect(container.querySelector('.dot')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'ALLE' }));
     expect(clicks).toBe(1);

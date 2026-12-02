@@ -35,7 +35,7 @@
   </div>
   <span class="type"><TypeLabel type={event.event_type?.name} /></span>
 
-  <div class="rail" aria-hidden="true"><span class="dot" /></div>
+  <div class="rail" aria-hidden="true"><span class="dot"></span></div>
 
   <div class="content">
     <svelte:element this={`h${headingLevel}`} class="title"><a class="row-link" href={view.href} on:click>{event.title}</a></svelte:element>

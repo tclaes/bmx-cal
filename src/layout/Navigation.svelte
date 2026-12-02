@@ -41,10 +41,6 @@
     if (window.innerWidth >= 1024 && menuOpen) closeMenu();
   }
 
-  function handleOutsideClick(e: MouseEvent) {
-    if (menuOpen && navEl && !navEl.contains(e.target as Node)) closeMenu();
-  }
-
   function handleNav(e: MouseEvent, path: string) {
     e.preventDefault();
     menuOpen = false;
@@ -69,7 +65,7 @@
 
 <svelte:window on:keydown={handleKeydown} on:resize={handleResize} />
 
-<nav class="navigation" aria-label="Main navigation" bind:this={navEl} on:click={handleOutsideClick}>
+<nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
     <a class="nav-brand" href="/" on:click={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
       <Logo size={48} />

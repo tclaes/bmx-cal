@@ -1,10 +1,11 @@
 import './app.css'
+import { mount } from 'svelte'
 import App from './App.svelte'
 import { startUpdateChecks, featureFlagsStore } from '@core/stores';
 
 featureFlagsStore.load();
 
-const app = new App({
+const app = mount(App, {
   target: document.getElementById('app')!,
 })
 
