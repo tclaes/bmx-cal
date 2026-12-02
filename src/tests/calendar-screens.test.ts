@@ -50,9 +50,8 @@ describe('CalendarHero', () => {
   });
 
   it('toggles the save star', async () => {
-    const { component } = render(CalendarHero, { props: { event: base('1'), saved: false } });
     let n = 0;
-    component.$on('save', () => n++);
+    render(CalendarHero, { props: { event: base('1'), saved: false }, events: { save: () => n++ } });
     await fireEvent.click(screen.getByRole('button', { name: 'Wedstrijd bewaren' }));
     expect(n).toBe(1);
   });

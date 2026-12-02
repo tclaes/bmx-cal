@@ -2,7 +2,7 @@ schema: spec-driven
 
 context: |
   BMX Kalender (bmxkalender.be): a simple, fast app to look up when which BMX race is ridden.
-  Stack: Svelte 4, TypeScript, Vite, Supabase, PWA, i18n (nl/fr/en), vitest, sheriff, stylelint.
+  Stack: Svelte 5 (components still in Svelte 4 syntax, legacy mode), TypeScript, Vite, Supabase, PWA, i18n (nl/fr/en), vitest, sheriff, stylelint.
   Mobile is the priority; desktop is secondary. Touch targets are at least 44px.
   Design source of truth is "Proposal B - Startlicht" (dark, cyan + orange, start-light registration indicator);
   reference images live in each change's design/ folder.

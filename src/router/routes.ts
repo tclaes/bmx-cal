@@ -1,4 +1,4 @@
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 import CalendarView from '@features/calendar/CalendarView.svelte';
 import AdminDashboard from '@features/admin/AdminDashboard.svelte';
 import Login from '@features/admin/Login.svelte';
@@ -31,10 +31,10 @@ export interface RouteMeta {
 
 export interface RouteDefinition {
   path: string;
-  component: ComponentType;
+  component: Component<any>;
   access?: AccessRule;
   /** Component rendered when the access rule fails. */
-  fallback?: ComponentType;
+  fallback?: Component<any>;
   meta?: RouteMeta;
   /** Route is matched as a prefix (e.g. /news/:slug). */
   prefix?: boolean;
