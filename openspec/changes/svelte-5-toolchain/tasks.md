@@ -23,8 +23,8 @@
 ## 4. Docs and project context
 
 - [x] 4.1 Change the stack from Svelte 4 to Svelte 5 in `AGENTS.md` and in the `context` of `openspec/config.yaml`, noting that components still use Svelte 4 syntax in legacy mode; verify `openspec validate svelte-5-toolchain --strict` passes
-- [ ] 4.2 Open a GitHub issue for the runes migration (`$props`/`$state`/`$derived`, callback props instead of `createEventDispatcher`, snippets instead of slots, replacing the `events` test option); verify the issue exists and is linked from the PR
-  - Opened #79.
+- [x] 4.2 Open a GitHub issue for the runes migration (`$props`/`$state`/`$derived`, callback props instead of `createEventDispatcher`, snippets instead of slots, replacing the `events` test option); verify the issue exists and is linked from the PR
+  - Opened #79, linked from PR #80.
 
 ## 5. Integration
 
