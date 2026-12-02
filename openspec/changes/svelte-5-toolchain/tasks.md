@@ -8,7 +8,7 @@
 ## 2. App and build
 
 - [x] 2.1 Mount the app with `mount(App, { target })` from `svelte` in `src/main.ts`; verify `npm run build` succeeds and `npm run preview:build` serves the calendar without console errors
-  - Exception: locally `npm run preview:build` has no Supabase env, so it stops at the existing "Missing Supabase environment variables" check. Verified instead on the dev server with dummy env values (pages render, only the fake Supabase host fails to resolve) and by the mock E2E suite (5.1); the Netlify deploy preview (5.2) covers the real build.
+  - `npm run preview:build` itself stops at the existing "Missing Supabase environment variables" check, because there is no Supabase env locally. Ran the same build and `vite preview` with dummy `VITE_SUPABASE_*` values instead: the calendar page renders ("BMX Events Calendar", filters, navigation) and the only console errors are requests to the fake Supabase host plus a service-worker registration that the in-app test browser refuses (`sw.js` is served with 200 and unchanged here). The mock E2E suite (5.1) loads every page on the dev server.
 - [x] 2.2 Fix every Svelte 5 compiler error and warning in the components without changing their syntax style or look; verify `npm run build` prints no Svelte warnings and `npm run check` passes
   - Fixed: self-closing `<span>`/`<textarea>` in RaceRow, EventEditor and TeamManagerDashboard; unused `.notif-no-types` selector in MyEventsPage; removed the `<nav>` click handler in Navigation, which only closed the menu for clicks outside the nav and so could never fire (Escape and the menu button still close it); `ComponentType` → `Component` in `src/router/routes.ts`; `noEmit` and no project reference in `tsconfig.json`, since svelte-check 4 reports emit conflicts (`tsc -p tsconfig.node.json` still runs in `npm run check`).
 - [x] 2.3 Adjust `vite.config.ts` or `svelte.config.js` only if the new plugin requires it; verify `npm run sheriff` and `npm run stylelint` still pass
@@ -34,5 +34,5 @@
 
 ## Workflow follow-up
 
-- Archive the change in the same PR before merging (`/opsx:archive`).
+- Archive the change in the same PR before merging (`/opsx:archive`). The change sets `skip_specs: true`, so archiving only moves it to `openspec/changes/archive/`; there is no spec sync.
 - After merging, confirm the next `development` deploy on the `bmxkalender` Netlify site is `ready`.
