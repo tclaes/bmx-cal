@@ -27,7 +27,8 @@
 
 - [x] 4.1 Run `npm run check`, `npm run sheriff`, `npm run stylelint`, `npm test` and `npm run test:e2e:mock`; verify all pass, recording any flaky failure and its rerun here
   - check 0 errors/0 warnings, sheriff and eslint clean, stylelint clean, unit 650 passed / 5 skipped, mock E2E 116 passed; no flaky failures.
-- [ ] 4.2 Open the PR against `development` and verify CI passes
+- [x] 4.2 Open the PR against `development` and verify CI passes
+  - PR #82: Test, E2E (mocked Supabase), Playwright against local Supabase, CodeQL and Analyze passed on ded8276.
 
 ## Workflow follow-up
 
