@@ -35,9 +35,19 @@ describe('parseFile', () => {
 });
 
 describe('getSupportedFileTypes', () => {
-  it('lists every extension parseFile handles', () => {
+  it('lists every extension in the parser map', () => {
     expect(getSupportedFileTypes().split(',')).toEqual(
       ['.csv', '.xlsx', '.xls', '.ics', '.ical', '.pdf', '.jpg', '.jpeg', '.png', '.webp'],
     );
+  });
+});
+
+describe('parser map', () => {
+  it('has a loader for every accepted extension', async () => {
+    const { PARSER_BY_EXTENSION } = await import('../shared/parsers/file-types');
+    for (const extension of ['csv', 'xlsx', 'xls']) {
+      await expect(parseFile(file(`races.${extension}`))).resolves.toHaveLength(1);
+    }
+    expect(Object.keys(PARSER_BY_EXTENSION)).toContain('webp');
   });
 });

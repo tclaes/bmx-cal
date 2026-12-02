@@ -97,16 +97,69 @@ describe('RouteOutlet', () => {
     expect(await screen.findByRole('heading', { name: /404/ })).toBeInTheDocument();
   });
 
-  it('shows a reload message when a page fails to load again after a reload', async () => {
-    sessionStorage.setItem('page-chunk-reload', location.pathname);
+  it('reloads once when the current page fails to load', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, pathname: '/faq', reload });
     const broken = deferred(page('Broken'));
-    state.routes = [{ path: '/', load: broken.load }];
+    state.routes = [{ path: '/faq', load: broken.load }];
+    currentRoute.set('/faq');
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(RouteOutlet);
+    broken.reject(new TypeError('Failed to fetch dynamically imported module'));
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('alert')).toBeNull();
+    errors.mockRestore();
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it('shows a reload message when a page fails to load again after a reload', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, pathname: '/faq', reload });
+    sessionStorage.setItem('page-chunk-reload', '/faq');
+    const broken = deferred(page('Broken'));
+    state.routes = [{ path: '/faq', load: broken.load }];
+    currentRoute.set('/faq');
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(RouteOutlet);
     broken.reject(new TypeError('Failed to fetch dynamically imported module'));
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
     expect(screen.getByRole('button')).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
     errors.mockRestore();
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it('ignores a failure from a page the visitor already navigated away from', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, pathname: '/fast', reload });
+    const slow = deferred(page('Slow'));
+    const fast = deferred(page('Fast'));
+    state.routes = [{ path: '/slow', load: slow.load }, { path: '/fast', load: fast.load }];
+    currentRoute.set('/slow');
+    render(RouteOutlet);
+    currentRoute.set('/fast');
+    await tick();
+    fast.resolve();
+    expect(await screen.findByRole('heading', { name: 'Page Fast' })).toBeInTheDocument();
+    slow.reject(new TypeError('Failed to fetch dynamically imported module'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(reload).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Page Fast' })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it('keeps the reload marker of a failing page when another page loads', async () => {
+    sessionStorage.setItem('page-chunk-reload', '/faq');
+    vi.stubGlobal('location', { ...window.location, pathname: '/' });
+    state.routes = [{ path: '/', load: () => Promise.resolve({ default: page('Home') as never }) }];
+    render(RouteOutlet);
+    expect(await screen.findByRole('heading', { name: 'Page Home' })).toBeInTheDocument();
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe('/faq');
+    vi.unstubAllGlobals();
     sessionStorage.clear();
   });
 });
