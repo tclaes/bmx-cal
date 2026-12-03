@@ -3,7 +3,7 @@
   import { findRoute, isAccessGranted, shouldSuppressAds } from './routes';
   import type { Component } from 'svelte';
   import type { PageLoader, RouteDefinition } from './routes';
-  import { loadPageOnce } from './page-loader';
+  import { clearChunkReload, shouldReloadAfterChunkError } from './page-loader';
   import { authStore } from '@core/stores';
   import NotFoundPage from './NotFoundPage.svelte';
   import PageLoadError from './PageLoadError.svelte';
@@ -35,13 +35,21 @@
       return;
     }
     try {
-      const component = await loadPageOnce(next);
+      const { default: component } = await next();
       // A newer navigation started while this page was loading: keep that one.
       if (token !== latest) return;
+      // Only the route's own page proves its chunk works. The sign-in fallback loads first after a
+      // reload (auth is not restored yet), so clearing on it would let a broken protected page loop.
+      if (next === matched?.load) clearChunkReload(location.pathname);
       shown = { route, component };
     } catch (error) {
+      // Only the current navigation may reload or show an error; a stale failure is ignored.
       if (token !== latest) return;
       console.error('[router] Could not load the page.', error);
+      if (shouldReloadAfterChunkError(location.pathname)) {
+        location.reload();
+        return;
+      }
       shown = undefined;
       failed = true;
     }
