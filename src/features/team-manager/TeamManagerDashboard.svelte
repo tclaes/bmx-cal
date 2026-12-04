@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Card, Button, Input, Select, Alert, LoadingSpinner } from '@ui';
+  import { Card, Button, Input, Select, Alert, LoadingSpinner, EventTypeBadge } from '@ui';
   import { LocationPicker, DocumentUpload } from '@shared';
   import { authStore } from '@core/stores';
   import TeamMemberManager from './TeamMemberManager.svelte';
@@ -478,9 +478,7 @@
             {/if}
           </div>
           {#if teamEventType}
-            <span class="type-badge" style="background:{teamEventType.color_code}20; color:{teamEventType.color_code}; border-color:{teamEventType.color_code}40">
-              {teamEventType.name}
-            </span>
+            <EventTypeBadge name={teamEventType.name} color={teamEventType.color_code} />
           {/if}
         </div>
 
@@ -590,14 +588,6 @@
     border-radius: 20px;
     padding: var(--spacing-xs) var(--spacing-sm-plus);
     border: 1px solid var(--color-primary-200);
-  }
-
-  .type-badge {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    border-radius: 20px;
-    padding: var(--spacing-xs) var(--spacing-sm-plus);
-    border: 1px solid;
   }
 
   .tm-content {
