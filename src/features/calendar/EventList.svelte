@@ -17,6 +17,9 @@
   $: countLabel = (count: number): string =>
     count === 1 ? $t.calendar.raceCountOne : interpolate($t.calendar.raceCount, { count });
 
+  // Saving is for accounts only: signed-out visitors see no save star.
+  $: canSave = $authStore.user !== null;
+
   let previousUserId: string | null | undefined = undefined;
   // A save the account rejects is shown above the list; the list itself stays visible.
   let saveError = '';
@@ -106,6 +109,7 @@
       <CalendarHero
         event={hero}
         saved={$selectedEventIds.has(hero.id)}
+        {canSave}
         on:save={() => hero && save(hero.id)}
         on:navigate={(e) => navigate(e.detail)}
       />
@@ -122,6 +126,7 @@
           <CalendarRaceRow
             {event}
             saved={$selectedEventIds.has(event.id)}
+            {canSave}
             on:navigate={(e) => navigate(e.detail)}
             on:save={() => save(event.id)}
           />
@@ -143,6 +148,7 @@
                 {event}
                 headingLevel={4}
                 saved={$selectedEventIds.has(event.id)}
+                {canSave}
                 on:navigate={(e) => navigate(e.detail)}
                 on:save={() => save(event.id)}
               />
