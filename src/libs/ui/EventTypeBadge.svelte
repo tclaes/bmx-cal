@@ -31,8 +31,8 @@
     --type-color: var(--color-text-secondary);
 
     flex-shrink: 0;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
+    inline-size: var(--event-type-dot-size);
+    block-size: var(--event-type-dot-size);
     border-radius: var(--border-radius-full);
     background-color: var(--type-color);
   }

@@ -48,18 +48,32 @@ test('the admin event list has no axe violations', async ({ page, backend }) => 
   const admin: SessionUser = { id: 'a1', email: 'admin@example.test', role: 'admin' };
   const light = makeEventType({ name: 'Club Race', color_code: '#FFD700' });
   const pale = makeEventType({ name: 'Open Training', color_code: '#E0F7FA' });
+  const plain = makeEventType({ name: 'Club Meeting', color_code: '' });
   await backend({
     user: admin,
     tables: {
       events: [
         makeEvent({ title: 'Genk Club Race', date: futureDate(5), event_type: light, event_type_id: light.id }),
         makeEvent({ title: 'Zolder Training', date: futureDate(9), event_type: pale, event_type_id: pale.id }),
+        makeEvent({ title: 'Lommel Meeting', date: futureDate(12), event_type: plain, event_type_id: plain.id }),
       ],
-      event_types: [light, pale],
+      event_types: [light, pale, plain],
     },
   });
   await page.goto('/admin');
   await expect(page.locator('.event-item').getByText('Club Race', { exact: true })).toBeVisible();
 
   expect(await axeViolations(page)).toEqual([]);
+
+  // A type without a colour gets the neutral dot from the badge's stylesheet.
+  const dot = page.locator('.event-item').filter({ hasText: 'Lommel Meeting' }).locator('.dot');
+  const [dotColor, neutral] = await dot.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-text-secondary)';
+    document.body.append(probe);
+    const colors = [getComputedStyle(el).backgroundColor, getComputedStyle(probe).color];
+    probe.remove();
+    return colors;
+  });
+  expect(dotColor).toBe(neutral);
 });

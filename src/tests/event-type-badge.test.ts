@@ -13,12 +13,12 @@ describe('EventTypeBadge', () => {
     expect(badge.getAttribute('style')).toBeNull();
   });
 
-  it('falls back to a neutral dot without a colour', () => {
+  it('sets no inline dot colour without a type colour', () => {
     const { container } = render(EventTypeBadge, { props: { name: 'Training', color: null } });
     const dot = container.querySelector('.dot') as HTMLElement;
 
     expect(screen.getByText('Training')).toBeInTheDocument();
-    // No inline colour, so the stylesheet's neutral --type-color applies.
+    // jsdom does not apply component styles; the neutral fallback colour is checked in e2e/specs/a11y.spec.ts.
     expect(dot.style.getPropertyValue('--type-color')).toBe('');
   });
 });

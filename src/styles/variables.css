@@ -1,6 +1,7 @@
 :root {
   --hero-radius: 24px;
   --touch-target-min: 44px;
+  --event-type-dot-size: 10px;
   --spacing-xxs: 2px;
   --spacing-xs: 4px;
   --spacing-sm: 8px;
