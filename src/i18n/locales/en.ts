@@ -2,7 +2,7 @@ import type { Translations } from '../types';
 
 export const en: Translations = {
   nav: {
-    home: 'BMX Calendar home',
+    home: 'BMX Kalender home',
     events: 'Events',
     myCalendar: 'Create my calendar',
     about: 'About',
