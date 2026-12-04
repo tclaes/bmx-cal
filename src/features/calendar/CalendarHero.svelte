@@ -70,7 +70,7 @@
   </div>
 
   {#if canRegister || showOpens || canSave}
-    <div class="actions">
+    <div class="actions" class:star-only={!canRegister && !showOpens}>
       {#if canRegister}
         <a class="register" href={event.registration_url} target="_blank" rel="noopener noreferrer">{$t.calendar.registerAction}</a>
       {:else if showOpens}
@@ -233,6 +233,12 @@
     align-items: stretch;
   }
 
+  /* Narrow hero: the star alone sits in the card's corner (absolute), so the row would be
+     empty but still add the card's gap. Drop its box; the star then positions against the card. */
+  .actions.star-only {
+    display: contents;
+  }
+
   .register,
   .opens {
     flex: 1;
@@ -316,6 +322,8 @@
 
     /* Wide hero: the star sits next to the register button as in the desktop design */
     .has-save .top { padding-inline-end: 0; }
+
+    .actions.star-only { display: flex; }
 
     .save {
       position: static;
