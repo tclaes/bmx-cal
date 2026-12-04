@@ -1,3 +1,7 @@
+<script context="module" lang="ts">
+  let nextId = 0;
+</script>
+
 <script lang="ts">
   export let type: 'text' | 'email' | 'password' | 'date' | 'time' | 'url' = 'text';
   export let value = '';
@@ -9,10 +13,13 @@
   export let id = '';
   export let readonly = false;
 
-  $: errorId = id ? `${id}-error` : '';
+  // Without an id the <label for> points nowhere, so fall back to a generated one.
+  const fallbackId = `input-${++nextId}`;
+  $: inputId = id || fallbackId;
+  $: errorId = `${inputId}-error`;
   $: describedBy = error ? errorId : undefined;
   $: inputProps = {
-    id,
+    id: inputId,
     placeholder,
     disabled,
     required,
@@ -25,7 +32,7 @@
 
 <div class="input-wrapper">
   {#if label}
-    <label for={id} class="label">{label}</label>
+    <label for={inputId} class="label">{label}</label>
   {/if}
   {#if type === 'text'}
     <input type="text" {...inputProps} bind:value on:input on:change on:blur />

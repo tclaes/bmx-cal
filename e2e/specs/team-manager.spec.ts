@@ -30,10 +30,8 @@ const tables = {
 
 const eventRow = (page: Page, title: string) => page.locator('.event-row').filter({ hasText: title });
 
-// The form's <Input label> fields have no id, so their labels are not associated with the
-// inputs: address them by placeholder / type instead of by label.
-const titleInput = (page: Page) => page.getByPlaceholder('Event title');
-const dateInput = (page: Page) => page.locator('input[type="date"]').first();
+const titleInput = (page: Page) => page.getByLabel('Title');
+const dateInput = (page: Page) => page.getByLabel('Date', { exact: true });
 
 async function openTeam(page: Page) {
   await page.goto('/team-manager');

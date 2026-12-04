@@ -1,3 +1,7 @@
+<script context="module" lang="ts">
+  let nextId = 0;
+</script>
+
 <script lang="ts">
   export let value = '';
   export let label = '';
@@ -7,14 +11,18 @@
   export let id = '';
   export let options: Array<{ value: string; label: string }> = [];
   export let placeholder = 'Select an option';
+
+  // Without an id the <label for> points nowhere, so fall back to a generated one.
+  const fallbackId = `select-${++nextId}`;
+  $: selectId = id || fallbackId;
 </script>
 
 <div class="select-wrapper">
   {#if label}
-    <label for={id} class="label">{label}</label>
+    <label for={selectId} class="label">{label}</label>
   {/if}
   <select
-    {id}
+    id={selectId}
     {disabled}
     {required}
     class="select"
