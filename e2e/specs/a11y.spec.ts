@@ -33,12 +33,47 @@ for (const { path, heading } of PAGES) {
 test('the team-manager event form has no axe violations', async ({ page, backend }) => {
   const team = { id: 't1', name: 'Team One', created_at: '2025-01-01T00:00:00Z' };
   const manager: SessionUser = { id: 'm1', email: 'manager@example.test', role: 'user', managedTeams: [team] };
-  await backend({ user: manager, tables: { events: [], event_types: [makeEventType({ name: 'Team One Training', team_id: team.id })] } });
+  // A light type colour: the badge must stay readable whatever colour an event type has.
+  const training = makeEventType({ name: 'Team One Training', team_id: team.id, color_code: '#FFD700' });
+  await backend({ user: manager, tables: { events: [], event_types: [training] } });
   await page.goto('/team-manager');
   await page.getByRole('button', { name: '+ Add Event' }).click();
   await expect(page.getByLabel('Title')).toBeVisible();
+  await expect(page.getByText('Team One Training')).toBeVisible();
 
-  // The type badge is drawn in the event type's own colour, which can fail contrast: tracked
-  // separately, so leave it out here.
-  expect(await axeViolations(page, ['.type-badge'])).toEqual([]);
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test('the admin event list has no axe violations', async ({ page, backend }) => {
+  const admin: SessionUser = { id: 'a1', email: 'admin@example.test', role: 'admin' };
+  const light = makeEventType({ name: 'Club Race', color_code: '#FFD700' });
+  const pale = makeEventType({ name: 'Open Training', color_code: '#E0F7FA' });
+  const plain = makeEventType({ name: 'Club Meeting', color_code: '' });
+  await backend({
+    user: admin,
+    tables: {
+      events: [
+        makeEvent({ title: 'Genk Club Race', date: futureDate(5), event_type: light, event_type_id: light.id }),
+        makeEvent({ title: 'Zolder Training', date: futureDate(9), event_type: pale, event_type_id: pale.id }),
+        makeEvent({ title: 'Lommel Meeting', date: futureDate(12), event_type: plain, event_type_id: plain.id }),
+      ],
+      event_types: [light, pale, plain],
+    },
+  });
+  await page.goto('/admin');
+  await expect(page.locator('.event-item').getByText('Club Race', { exact: true })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+
+  // A type without a colour gets the neutral dot from the badge's stylesheet.
+  const dot = page.locator('.event-item').filter({ hasText: 'Lommel Meeting' }).locator('.dot');
+  const [dotColor, neutral] = await dot.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-text-secondary)';
+    document.body.append(probe);
+    const colors = [getComputedStyle(el).backgroundColor, getComputedStyle(probe).color];
+    probe.remove();
+    return colors;
+  });
+  expect(dotColor).toBe(neutral);
 });
