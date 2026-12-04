@@ -109,6 +109,8 @@
   $: canRegister = !!event && canRegisterFor(event, view?.status);
   $: saved = event ? $selectedEventIds.has(event.id) : false;
   $: canEdit = event ? canEditEvent(event, $authStore.user) : false;
+  // Saving is for accounts only: signed-out visitors get no save control.
+  $: canSave = $authStore.user !== null;
   $: dateText = event
     ? event.end_date && event.end_date !== event.date
       ? `${formatDate(event.date, { day: 'numeric', month: 'short' })} – ${formatLongDate(event.end_date)}`
@@ -188,17 +190,21 @@
       {#if saveError}
         <Alert type="danger" message={saveError} />
       {/if}
-      <div class="actions">
-        {#if view.ongoing && event.livestream_url}
-          <a class="secondary" href={event.livestream_url} target="_blank" rel="noopener noreferrer">{$t.calendar.watchLivestream}</a>
-        {/if}
-        <button type="button" class="secondary" aria-pressed={saved} on:click={() => event && save(event.id)}>
-          {saved ? $t.calendar.saved : $t.calendar.save}
-        </button>
-        {#if canEdit}
-          <Button variant="secondary" on:click={() => (editing = true)}>{$t.calendar.editEvent}</Button>
-        {/if}
-      </div>
+      {#if canSave || (view.ongoing && event.livestream_url)}
+        <div class="actions">
+          {#if view.ongoing && event.livestream_url}
+            <a class="secondary" href={event.livestream_url} target="_blank" rel="noopener noreferrer">{$t.calendar.watchLivestream}</a>
+          {/if}
+          {#if canSave}
+            <button type="button" class="secondary" aria-pressed={saved} on:click={() => event && save(event.id)}>
+              {saved ? $t.calendar.saved : $t.calendar.save}
+            </button>
+          {/if}
+          {#if canEdit}
+            <Button variant="secondary" on:click={() => (editing = true)}>{$t.calendar.editEvent}</Button>
+          {/if}
+        </div>
+      {/if}
     </article>
 
     {#if canEdit}

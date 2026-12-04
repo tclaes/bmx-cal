@@ -51,6 +51,27 @@ describe('EventDetailPage', () => {
     expect(document.title).toContain('Race 1');
   });
 
+  it('offers the save control only while a user is signed in', async () => {
+    eventsStore.setEvents([ev('1')]);
+    routeParams.set({ id: '1' });
+    const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
+    const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
+    try {
+      render(EventDetailPage);
+      expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Wedstrijd bewaren' })).not.toBeInTheDocument();
+
+      authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+      expect(await screen.findByRole('button', { name: 'Wedstrijd bewaren' })).toBeInTheDocument();
+
+      authStore.setUser(null);
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Wedstrijd bewaren' })).not.toBeInTheDocument());
+    } finally {
+      getUser.mockRestore();
+      getRemote.mockRestore();
+    }
+  });
+
   it('falls back to the service when opened directly', async () => {
     getEventById.mockResolvedValue(ev('9'));
     routeParams.set({ id: '9' });
