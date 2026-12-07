@@ -43,11 +43,9 @@ describe('SelectionBar', () => {
 
   it('signed in: shows the count and emits export and save', async () => {
     selectedEventIds.set(new Set(['1', '2']));
-    const { component } = render(SelectionBar, { isLoggedIn: true });
     const onExport = vi.fn();
     const onSave = vi.fn();
-    component.$on('export', onExport);
-    component.$on('save', onSave);
+    render(SelectionBar, { props: { isLoggedIn: true, onexport: onExport, onsave: onSave } });
 
     expect(screen.getByText('2 geselecteerd')).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Exporteren naar kalender (.ics)' }));
@@ -219,9 +217,10 @@ describe('SelectionBar', () => {
   it('emits a translated error and shows no undo message when clearing fails', async () => {
     vi.mocked(clearAllSelections).mockRejectedValueOnce(new Error('network down'));
     selectedEventIds.set(new Set(['1', '2']));
-    const { component } = render(SelectionBar, { isLoggedIn: true });
     const onError = vi.fn();
-    component.$on('error', (e: CustomEvent<string>) => onError(e.detail));
+    render(SelectionBar, {
+      props: { isLoggedIn: true, onerror: onError },
+    });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
     await waitFor(() => expect(onError).toHaveBeenCalledWith('Selectie wissen mislukt'));
@@ -231,9 +230,10 @@ describe('SelectionBar', () => {
 
   it('still restores the cleared races when removing a newer pick fails, and offers undo again', async () => {
     selectedEventIds.set(new Set(['1', '2']));
-    const { component } = render(SelectionBar, { isLoggedIn: true });
     const onError = vi.fn();
-    component.$on('error', (e: CustomEvent<string>) => onError(e.detail));
+    render(SelectionBar, {
+      props: { isLoggedIn: true, onerror: onError },
+    });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
     await waitFor(() => expect(get(selectedEventIds).size).toBe(0));
@@ -254,9 +254,10 @@ describe('SelectionBar', () => {
 
   it('keeps undo available when restoring fails, so nothing is lost', async () => {
     selectedEventIds.set(new Set(['1', '2', '3']));
-    const { component } = render(SelectionBar, { isLoggedIn: true });
     const onError = vi.fn();
-    component.$on('error', (e: CustomEvent<string>) => onError(e.detail));
+    render(SelectionBar, {
+      props: { isLoggedIn: true, onerror: onError },
+    });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
     await waitFor(() => expect(get(selectedEventIds).size).toBe(0));

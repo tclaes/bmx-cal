@@ -42,7 +42,7 @@ describe('Modal Accessibility', () => {
   });
 
   it('should trap focus within modal', async () => {
-    const { component } = render(Modal, {
+    render(Modal, {
       props: { open: true, title: 'Test Modal' }
     });
 
@@ -58,11 +58,9 @@ describe('Modal Accessibility', () => {
 
   it('should close on Escape key', async () => {
     const handleClose = vi.fn();
-    const { component } = render(Modal, {
-      props: { open: true, title: 'Test Modal' }
+    render(Modal, {
+      props: { open: true, title: 'Test Modal', onclose: handleClose },
     });
-
-    component.$on('close', handleClose);
 
     const dialog = screen.getByRole('dialog');
     await fireEvent.keyDown(dialog, { key: 'Escape' });

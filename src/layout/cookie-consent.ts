@@ -25,7 +25,9 @@ export function loadConsent(): ConsentState {
       ads: parsed.ads === 'granted' ? 'granted' : 'denied',
       decidedAt: parsed.decidedAt ?? null,
     };
-  } catch {
+  } catch (error) {
+    // Unreadable or corrupt stored consent: ask again, as if nothing was decided.
+    console.warn('[consent] Could not read the stored cookie consent.', error);
     return defaultState;
   }
 }

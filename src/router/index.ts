@@ -35,4 +35,6 @@ export function startRouter() {
   router.listen();
 }
 
+export { isAccessGranted, type AccessRule } from './routes';
+
 export default router;

@@ -8,10 +8,10 @@
     notifications: 'Deadline notifications block on My calendar (not finished yet).',
   };
 
-  let error = '';
-  let busyKey: string | null = null;
+  let error = $state('');
+  let busyKey = $state<string | null>(null);
 
-  $: flags = Object.values($featureFlagsStore.flags).sort((a, b) => a.key.localeCompare(b.key));
+  let flags = $derived(Object.values($featureFlagsStore.flags).sort((a, b) => a.key.localeCompare(b.key)));
 
   async function toggle(key: string, enabled: boolean) {
     busyKey = key;
@@ -56,7 +56,7 @@
             aria-checked={flag.enabled}
             aria-label={flag.key}
             disabled={busyKey === flag.key}
-            on:click={() => toggle(flag.key, !flag.enabled)}
+            onclick={() => toggle(flag.key, !flag.enabled)}
           >
             <span class="knob" aria-hidden="true"></span>
             <span class="state">{flag.enabled ? 'On' : 'Off'}</span>

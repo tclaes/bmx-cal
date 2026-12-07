@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toUserMessage, formatDate } from '@shared/utils';
-  import { Card, Button, LoadingSpinner, Alert } from '@ui';
+  import { Card, Button, LoadingSpinner, Alert, EventTypeBadge } from '@ui';
   import { authStore } from '@core/stores';
   import { EventsService } from '@core/services';
   import { supabase } from '@data';
@@ -12,18 +12,18 @@
   import FeatureFlagsPanel from './FeatureFlagsPanel.svelte';
   import TeamMemberManager from '@features/team-manager/TeamMemberManager.svelte';
 
-  let events: EventWithType[] = [];
-  let loading = false;
-  let error = '';
-  let deleteError = '';
-  let deleteSuccess = '';
-  let deletingEventId: string | null = null;
-  let confirmingDeleteId: string | null = null;
-  let allTeams: Team[] = [];
+  let events = $state<EventWithType[]>([]);
+  let loading = $state(false);
+  let error = $state('');
+  let deleteError = $state('');
+  let deleteSuccess = $state('');
+  let deletingEventId = $state<string | null>(null);
+  let confirmingDeleteId = $state<string | null>(null);
+  let allTeams = $state<Team[]>([]);
 
   const currentYear = new Date().getFullYear();
 
-  $: eventsByYear = groupEventsByYear(events);
+  let eventsByYear = $derived(groupEventsByYear(events));
 
   async function loadEvents() {
     loading = true;
@@ -200,12 +200,7 @@
                           <div class="event-header">
                             <h3 class="event-title">{event.title}</h3>
                             {#if event.event_type}
-                              <span
-                                class="event-badge"
-                                style="background-color: {event.event_type.color_code}20; color: {event.event_type.color_code}; border-color: {event.event_type.color_code}40;"
-                              >
-                                {event.event_type.name}
-                              </span>
+                              <EventTypeBadge name={event.event_type.name} color={event.event_type.color_code} />
                             {/if}
                           </div>
                           <div class="event-details">
@@ -222,7 +217,7 @@
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={() => confirmDeleteEvent(event.id, event.title)}
+                              onclick={() => confirmDeleteEvent(event.id, event.title)}
                             >
                               {deletingEventId === event.id ? 'Deleting...' : 'Confirm?'}
                             </Button>
@@ -230,7 +225,7 @@
                               variant="ghost"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={cancelDeleteConfirm}
+                              onclick={cancelDeleteConfirm}
                             >
                               Cancel
                             </Button>
@@ -239,7 +234,7 @@
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId !== null}
-                              on:click={() => requestDeleteConfirm(event.id)}
+                              onclick={() => requestDeleteConfirm(event.id)}
                             >
                               Delete
                             </Button>
@@ -475,14 +470,6 @@
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     margin: 0;
-  }
-
-  .event-badge {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--border-radius-sm);
-    border: 1px solid;
   }
 
   .event-details {

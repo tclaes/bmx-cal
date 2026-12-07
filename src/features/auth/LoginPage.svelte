@@ -6,10 +6,10 @@
   import { navigate } from '../../router';
   import { t } from '../../i18n';
 
-  let email = '';
-  let password = '';
-  let error = '';
-  let loading = false;
+  let email = $state('');
+  let password = $state('');
+  let error = $state('');
+  let loading = $state(false);
 
   async function handleSubmit() {
     error = '';
@@ -44,7 +44,7 @@
         <Alert type="danger" message={error} />
       {/if}
 
-      <form on:submit|preventDefault={handleSubmit} class="login-form">
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="login-form">
         <Input
           type="email"
           id="email"
@@ -69,12 +69,12 @@
       </form>
 
       <p class="forgot-hint">
-        <button class="link-btn" on:click={() => navigate('/forgot-password')}>{$t.auth.forgotPassword}</button>
+        <button class="link-btn" onclick={() => navigate('/forgot-password')}>{$t.auth.forgotPassword}</button>
       </p>
 
       <p class="register-hint">
         {$t.auth.noAccount}
-        <button class="link-btn" on:click={() => navigate('/register')}>{$t.auth.createOne}</button>
+        <button class="link-btn" onclick={() => navigate('/register')}>{$t.auth.createOne}</button>
       </p>
     </div>
   </Card>

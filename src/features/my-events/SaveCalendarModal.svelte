@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import Modal from '@ui/Modal.svelte';
   import Button from '@ui/Button.svelte';
   import Input from '@ui/Input.svelte';
@@ -8,20 +7,26 @@
   import type { SavedCalendar } from '@core/services';
   import { formatLongDate } from '@shared/utils';
 
-  export let open = false;
-  export let selectedEventIds: string[] = [];
-
-  const dispatch = createEventDispatcher<{ saved: SavedCalendar; close: void }>();
-
-  let name = '';
-  let saving = false;
-  let error = '';
-
-  $: if (!open) {
-    name = '';
-    error = '';
-    saving = false;
+  interface Props {
+    open?: boolean;
+    selectedEventIds?: string[];
+    onsaved?: (calendar: SavedCalendar) => void;
+    onclose?: () => void;
   }
+
+  let { open = false, selectedEventIds = [], onsaved, onclose }: Props = $props();
+
+  let name = $state('');
+  let saving = $state(false);
+  let error = $state('');
+
+  $effect.pre(() => {
+    if (!open) {
+      name = '';
+      error = '';
+      saving = false;
+    }
+  });
 
   async function handleSave() {
     error = '';
@@ -37,7 +42,7 @@
     saving = true;
     try {
       const saved = await CalendarService.saveCalendar(name, selectedEventIds);
-      dispatch('saved', saved);
+      onsaved?.(saved);
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to save calendar';
     } finally {
@@ -46,11 +51,11 @@
   }
 
   function handleClose() {
-    dispatch('close');
+    onclose?.();
   }
 </script>
 
-<Modal {open} title="Save calendar" on:close={handleClose}>
+<Modal {open} title="Save calendar" onclose={handleClose}>
   <div class="save-modal-body">
     <p class="description">
       Give your calendar a name to save your current selection of
@@ -61,7 +66,7 @@
       <Alert type="danger" message={error} />
     {/if}
 
-    <form on:submit|preventDefault={handleSave} class="form">
+    <form onsubmit={(e) => { e.preventDefault(); handleSave(); }} class="form">
       <Input
         type="text"
         id="calendar-name"
@@ -79,7 +84,7 @@
       </div>
 
       <div class="actions">
-        <Button type="button" variant="secondary" on:click={handleClose} disabled={saving}>
+        <Button type="button" variant="secondary" onclick={handleClose} disabled={saving}>
           Cancel
         </Button>
         <Button type="submit" variant="primary" disabled={saving}>

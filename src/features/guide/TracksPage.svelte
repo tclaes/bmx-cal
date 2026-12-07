@@ -7,7 +7,7 @@
     document.title = $t.tracks.docTitle;
   });
 
-  $: tracks = [
+  let tracks = $derived([
     { name: $t.tracks.desselName, location: $t.tracks.desselLocation, description: $t.tracks.desselDesc },
     { name: $t.tracks.ravelsName, location: $t.tracks.ravelsLocation, description: $t.tracks.ravelsDesc },
     { name: $t.tracks.zolderName, location: $t.tracks.zolderLocation, description: $t.tracks.zolderDesc },
@@ -23,7 +23,7 @@
     { name: $t.tracks.leuvenName, location: $t.tracks.leuvenLocation, description: $t.tracks.leuvenDesc },
     { name: $t.tracks.hobokenName, location: $t.tracks.hobokenLocation, description: $t.tracks.hobokenDesc },
     { name: $t.tracks.mortselName, location: $t.tracks.mortselLocation, description: $t.tracks.mortselDesc },
-  ];
+  ]);
 </script>
 
 <article class="tracks-page">
@@ -78,8 +78,8 @@
       <h2>{$t.tracks.ctaTitle}</h2>
       <p>{$t.tracks.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" on:click={() => navigate('/')}>{$t.tracks.ctaCalendar}</button>
-        <button class="btn-secondary" on:click={() => navigate('/guide')}>{$t.tracks.ctaGuide}</button>
+        <button class="btn-primary" onclick={() => navigate('/')}>{$t.tracks.ctaCalendar}</button>
+        <button class="btn-secondary" onclick={() => navigate('/guide')}>{$t.tracks.ctaGuide}</button>
       </div>
     </section>
   </div>

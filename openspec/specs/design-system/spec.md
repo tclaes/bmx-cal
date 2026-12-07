@@ -51,3 +51,82 @@ The application SHALL use logo B1 (gear ring with calendar page, orange header a
 #### Scenario: Header
 - **WHEN** the app loads
 - **THEN** the header shows logo B1 with the wordmark
+
+### Requirement: Spacing uses design tokens
+All `margin`, `padding`, `gap`, `row-gap` and `column-gap` declarations (including the legacy `grid-*gap` aliases) in application styles SHALL use the `--spacing-*` tokens defined in `src/styles/variables.css`.
+
+#### Scenario: Component styles use tokens
+- **WHEN** a `.svelte` `<style>` block or a `.css` file under `src/` declares margin, padding or gap
+- **THEN** every non-zero length is `var(--spacing-*)` or a `calc()` expression with no hard-coded lengths, which may combine spacing tokens with other design tokens (for example `calc(var(--touch-target-min) + var(--spacing-sm))`)
+
+#### Scenario: Permitted literals
+- **WHEN** a spacing declaration uses `0`, `auto`, `inherit`, `initial`, `unset` or a percentage
+- **THEN** it is allowed without a token
+
+#### Scenario: Changing a token
+- **WHEN** the value of `--spacing-md` is changed in `variables.css`
+- **THEN** every margin, padding and gap that used 16px reflects the new value without further edits
+
+### Requirement: Spacing regression prevention
+The lint step that runs in CI SHALL fail when a spacing declaration introduces a hard-coded `px`, `rem` or `em` length, in any letter case.
+
+#### Scenario: Hard-coded value added
+- **WHEN** a contributor adds `padding: 10px` or `padding: var(--spacing-sm) 0.75rem` to a component
+- **THEN** `npm run stylelint` fails and reports the file and line
+
+#### Scenario: Documented exception
+- **WHEN** a declaration needs a literal for a technical reason, such as the visually-hidden `margin: -1px`
+- **THEN** it carries a `stylelint-disable-next-line` comment that states the reason
+
+### Requirement: Event-type badge
+The application SHALL render an event type's name in a shared event-type badge whose text uses a token text colour, so it meets WCAG AA contrast (4.5:1) whatever the event type's `color_code`. The event type colour SHALL appear only as a non-text accent (a dot), and a missing colour SHALL fall back to a neutral dot.
+
+#### Scenario: Light event type colour
+- **WHEN** a badge renders for an event type with a light `color_code` such as `#FFD700`
+- **THEN** the name is drawn in `--color-text-primary` and axe reports no `color-contrast` violation for it
+
+#### Scenario: Type colour shown as accent
+- **WHEN** a badge renders for an event type with a `color_code`
+- **THEN** its dot has that colour and its text does not
+
+#### Scenario: Event type without a colour
+- **WHEN** a badge renders for an event type with no `color_code`
+- **THEN** the dot uses a neutral token colour and the name still shows
+
+#### Scenario: Both pages use the shared badge
+- **WHEN** the team-manager event form or the admin event list shows an event type
+- **THEN** it uses the shared badge, and neither page sets the badge colours inline
+
+### Requirement: One brand name
+The application SHALL call itself "BMX Kalender" in every language: in the logo, the home link label, page and document titles, meta tags, the manifest short name, the iCal export's calendar name, the footer copyright, e-mails and the copy that names the app. Generic words for a calendar SHALL stay translated. The manifest `name` and the calendar page heading ("BMX Events Calendar", "BMX Evenementenkalender") describe the page rather than name the app, and stay as they are.
+
+#### Scenario: English interface
+- **WHEN** the interface is in English
+- **THEN** the About page title reads "About BMX Kalender" and the footer copyright names "BMX Kalender"
+
+#### Scenario: French interface
+- **WHEN** the interface is in French
+- **THEN** the About page title reads "À propos de BMX Kalender"
+
+#### Scenario: Generic calendar wording stays translated
+- **WHEN** the interface is in English or French
+- **THEN** phrases such as "Create my calendar" and "calendrier personnel" are unchanged
+
+### Requirement: Type label placement in the race row
+On a narrow race row the type label SHALL sit in the top-right corner of the row, directly left of the save star when the row has one, and the date column SHALL show only the day and month. The title SHALL wrap before the label and star and never overlap them. On a wide race row the type label SHALL keep its own column.
+
+#### Scenario: Narrow row with a save star
+- **WHEN** a race row with a save star is shown on a narrow screen
+- **THEN** the type label sits directly left of the star in the top-right corner and nothing is shown under the date
+
+#### Scenario: Narrow row without a save star
+- **WHEN** a race row without a save star is shown on a narrow screen
+- **THEN** the type label sits alone in the top-right corner
+
+#### Scenario: Long title
+- **WHEN** a race title is long enough to wrap on a narrow row
+- **THEN** it wraps before the type label and star and does not overlap them
+
+#### Scenario: Wide row
+- **WHEN** a race row is wide (desktop list)
+- **THEN** the type label keeps its own column between the registration state and the action

@@ -70,13 +70,16 @@ Svelte stores are used for global state:
 
 ### Routing
 
-Client-side routing via Navaid. Routes are defined in `src/router/index.ts`. Route guards in `App.svelte` check authentication and role before rendering admin, team-manager, and profile pages.
+Client-side routing via Navaid. The route table is `src/router/routes.ts`; `src/router/index.ts` registers each path with Navaid. `src/router/RouteOutlet.svelte` checks the route's access rule (authentication or role) and renders the page, or the route's sign-in fallback.
+
+Pages are code-split: every route has a `load` loader (`() => import(...)`), so a page's code downloads on its first visit. The calendar (`/`) is the exception and stays in the main bundle, because it is the landing page. If a page's chunk fails to load (usually an open tab after a deploy), `src/router/page-loader.ts` reloads the page once; if it fails again, `PageLoadError.svelte` asks the visitor to reload. The event-import file parsers load the same way, per file type, so only an import downloads papaparse or xlsx.
 
 ### Styling
 
 - CSS custom properties defined in `src/styles/palette.css` (color palette, the only raw color values), `src/styles/colors.css` (role-based color tokens built on the palette) and `src/styles/variables.css` (spacing scale, typography, border radii, shadows, transitions)
 - Mobile-first responsive design with breakpoints at 768px and 1024px
 - Scoped styles per Svelte component; no Tailwind or BEM
+- Fonts are self-hosted with Fontsource and imported in `src/main.ts`: Barlow 400/500/600 for body text and Barlow Condensed 600/700 for headings (`--font-family`, `--font-family-heading`). These are the same weights the old Google Fonts link loaded. Body text set in bold (`--font-weight-bold`, 700) and the logo's 800 have no font file, so the browser synthesizes them from the nearest loaded weight; this is deliberate, to keep the first load small. To get a true weight, import its Fontsource file in `src/main.ts` and list it here. Do not add third-party font stylesheets: they block the first render.
 
 ### Internationalization
 

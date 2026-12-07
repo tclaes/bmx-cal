@@ -12,6 +12,7 @@ export interface Translations {
     signOut: string;
     signIn: string;
     toggleMenu: string;
+    language: string;
   };
   common: {
     checking: string;
@@ -300,6 +301,9 @@ export interface Translations {
   notFound: {
     title: string;
     description: string;
+    /** Shown when a page's code fails to load, even after one automatic reload. */
+    loadFailedTitle: string;
+    loadFailedDescription: string;
   };
   guide: {
     docTitle: string;

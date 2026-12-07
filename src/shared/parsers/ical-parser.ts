@@ -10,7 +10,7 @@ export async function parseICalendar(file: File): Promise<ParsedEvent[]> {
         const events = parseICalText(text);
         resolve(events);
       } catch (error) {
-        reject(new Error('Failed to parse iCalendar file'));
+        reject(new Error('Failed to parse iCalendar file', { cause: error }));
       }
     };
 

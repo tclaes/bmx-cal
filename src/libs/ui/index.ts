@@ -14,3 +14,4 @@ export { default as TypeLabel } from './TypeLabel.svelte';
 export { default as StartLight } from './StartLight.svelte';
 export { default as RaceRow } from './RaceRow.svelte';
 export { default as TypeChip } from './TypeChip.svelte';
+export { default as EventTypeBadge } from './EventTypeBadge.svelte';

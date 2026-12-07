@@ -47,7 +47,8 @@ export async function loadUserSelections(): Promise<void> {
       claimAll();
       selectedEventIds.set(new Set(eventIds));
     }
-  } catch {
+  } catch (error) {
+    console.warn('[selection] Could not load the saved selection; using the copy on this device.', error);
     if (outdated()) return finishOutdated();
     const eventIds = selectionService.getLocalSelections();
     claimAll();

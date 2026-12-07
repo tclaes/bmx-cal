@@ -6,13 +6,13 @@
   import { navigate } from '../../router';
   import { t } from '../../i18n';
 
-  let password = '';
-  let confirmPassword = '';
-  let error = '';
-  let success = false;
-  let loading = false;
-  let sessionReady = false;
-  let sessionError = '';
+  let password = $state('');
+  let confirmPassword = $state('');
+  let error = $state('');
+  let success = $state(false);
+  let loading = $state(false);
+  let sessionReady = $state(false);
+  let sessionError = $state('');
 
   onMount(async () => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -101,7 +101,7 @@
       {#if sessionError}
         <div class="error-state">
           <Alert type="danger" message={sessionError} />
-          <Button variant="secondary" on:click={() => navigate('/forgot-password')}>{$t.auth.requestNewLink}</Button>
+          <Button variant="secondary" onclick={() => navigate('/forgot-password')}>{$t.auth.requestNewLink}</Button>
         </div>
       {:else if success}
         <div class="success-state">
@@ -113,14 +113,14 @@
           </div>
           <h2 class="success-title">{$t.auth.passwordUpdated}</h2>
           <p class="success-message">{$t.auth.passwordUpdatedMessage}</p>
-          <Button variant="primary" on:click={() => navigate('/login')}>{$t.auth.signInTitle}</Button>
+          <Button variant="primary" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</Button>
         </div>
       {:else if sessionReady}
         {#if error}
           <Alert type="danger" message={error} />
         {/if}
 
-        <form on:submit|preventDefault={handleSubmit} class="reset-form">
+        <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="reset-form">
           <Input
             type="password"
             id="password"

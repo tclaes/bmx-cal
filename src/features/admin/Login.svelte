@@ -1,16 +1,13 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import { toUserMessage } from '@shared/utils';
   import { Card, Input, Button, Alert } from '@ui';
   import { AuthService } from '@core/services';
   import { authStore } from '@core/stores';
 
-  const dispatch = createEventDispatcher();
-
-  let email = '';
-  let password = '';
-  let error = '';
-  let loading = false;
+  let email = $state('');
+  let password = $state('');
+  let error = $state('');
+  let loading = $state(false);
 
   async function handleSubmit() {
     error = '';
@@ -32,7 +29,6 @@
       }
 
       authStore.setUser(user);
-      dispatch('loginSuccess');
     } catch (err) {
       error = toUserMessage(err, 'Login failed');
     } finally {
@@ -51,7 +47,7 @@
         <Alert type="danger" message={error} />
       {/if}
 
-      <form on:submit|preventDefault={handleSubmit} class="login-form">
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="login-form">
         <Input
           type="email"
           id="email"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { TypeLabel, StartLight, LoadingSpinner, Alert, Button } from '@ui';
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
@@ -10,10 +10,10 @@
   import EventEditor from './EventEditor.svelte';
   import { getRaceView, canRegister as canRegisterFor } from '@shared/utils';
 
-  let event: EventWithDetails | null = null;
-  let loading = true;
-  let error = '';
-  let saveError = '';
+  let event = $state<EventWithDetails | null>(null);
+  let loading = $state(true);
+  let error = $state('');
+  let saveError = $state('');
 
   // A save result only counts for the race that is still open and the account it started for:
   // the page is reused when another race opens, and late results are ignored.
@@ -31,25 +31,15 @@
     try {
       await toggleEventSelection(eventId);
       if (current()) saveError = '';
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not update the saved state of this event.', error);
       if (current()) saveError = $t.calendar.selectionUpdateFailed;
     }
   }
 
   let previousUserId: string | null | undefined = undefined;
-  $: {
-    const currentUserId = $authStore.user?.id ?? null;
-    if (previousUserId !== undefined && previousUserId !== currentUserId) saveError = '';
-    previousUserId = currentUserId;
-  }
-  let editing = false;
+  let editing = $state(false);
   let requestedId = '';
-
-  $: id = $routeParams.id as string | undefined;
-  $: if (id && id !== requestedId) {
-    requestedId = id;
-    load(id);
-  }
 
   // Every load gets its own number, so a slow earlier request, even one for the same race (A,
   // then B, then A again), can never replace the result of the latest request.
@@ -105,27 +95,44 @@
     return v ? v.substring(0, 5) : '';
   }
 
-  $: view = event ? getRaceView(event, $t) : null;
-  $: canRegister = !!event && canRegisterFor(event, view?.status);
-  $: saved = event ? $selectedEventIds.has(event.id) : false;
-  $: canEdit = event ? canEditEvent(event, $authStore.user) : false;
-  $: dateText = event
+  onMount(() => {
+    loadUserSelections();
+  });
+  $effect(() => {
+    const currentUserId = $authStore.user?.id ?? null;
+    if (previousUserId !== undefined && previousUserId !== currentUserId) saveError = '';
+    previousUserId = currentUserId;
+  });
+  let id = $derived($routeParams.id as string | undefined);
+  $effect(() => {
+    if (id && id !== requestedId) {
+      requestedId = id;
+      const next = id;
+      // Only a new id reloads; what load() reads must not re-run this effect.
+      untrack(() => load(next));
+    }
+  });
+  let view = $derived(event ? getRaceView(event, $t) : null);
+  let canRegister = $derived(!!event && canRegisterFor(event, view?.status));
+  let saved = $derived(event ? $selectedEventIds.has(event.id) : false);
+  let canEdit = $derived(event ? canEditEvent(event, $authStore.user) : false);
+  // Saving is for accounts only: signed-out visitors get no save control.
+  let canSave = $derived($authStore.user !== null);
+  let dateText = $derived(event
     ? event.end_date && event.end_date !== event.date
       ? `${formatDate(event.date, { day: 'numeric', month: 'short' })} – ${formatLongDate(event.end_date)}`
       : formatLongDate(event.date)
-    : '';
-  $: timeText = event?.start_time ? `${time(event.start_time)}${event.end_time ? ` – ${time(event.end_time)}` : ''}` : '';
-  $: if (typeof document !== 'undefined') {
-    document.title = event ? `${event.title} - BMX Calendar` : document.title;
-  }
-
-  onMount(() => {
-    loadUserSelections();
+    : '');
+  let timeText = $derived(event?.start_time ? `${time(event.start_time)}${event.end_time ? ` – ${time(event.end_time)}` : ''}` : '');
+  $effect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = event ? `${event.title} - BMX Kalender` : document.title;
+    }
   });
 </script>
 
 <div class="detail">
-  <a class="back" href="/" on:click={back}>← {$t.calendar.backToCalendar}</a>
+  <a class="back" href="/" onclick={back}>← {$t.calendar.backToCalendar}</a>
 
   {#if loading}
     <div class="center"><LoadingSpinner size="lg" /></div>
@@ -135,7 +142,7 @@
     <div class="not-found">
       <h1>{$t.calendar.notFoundTitle}</h1>
       <p>{$t.calendar.notFoundDescription}</p>
-      <a class="register" href="/" on:click={back}>{$t.calendar.backToCalendar}</a>
+      <a class="register" href="/" onclick={back}>{$t.calendar.backToCalendar}</a>
     </div>
   {:else}
     <article class="card">
@@ -188,17 +195,21 @@
       {#if saveError}
         <Alert type="danger" message={saveError} />
       {/if}
-      <div class="actions">
-        {#if view.ongoing && event.livestream_url}
-          <a class="secondary" href={event.livestream_url} target="_blank" rel="noopener noreferrer">{$t.calendar.watchLivestream}</a>
-        {/if}
-        <button type="button" class="secondary" aria-pressed={saved} on:click={() => event && save(event.id)}>
-          {saved ? $t.calendar.saved : $t.calendar.save}
-        </button>
-        {#if canEdit}
-          <Button variant="secondary" on:click={() => (editing = true)}>{$t.calendar.editEvent}</Button>
-        {/if}
-      </div>
+      {#if canSave || (view.ongoing && event.livestream_url)}
+        <div class="actions">
+          {#if view.ongoing && event.livestream_url}
+            <a class="secondary" href={event.livestream_url} target="_blank" rel="noopener noreferrer">{$t.calendar.watchLivestream}</a>
+          {/if}
+          {#if canSave}
+            <button type="button" class="secondary" aria-pressed={saved} onclick={() => event && save(event.id)}>
+              {saved ? $t.calendar.saved : $t.calendar.save}
+            </button>
+          {/if}
+          {#if canEdit}
+            <Button variant="secondary" onclick={() => (editing = true)}>{$t.calendar.editEvent}</Button>
+          {/if}
+        </div>
+      {/if}
     </article>
 
     {#if canEdit}
@@ -206,8 +217,8 @@
         {event}
         eventTypes={$eventsStore.eventTypes}
         bind:open={editing}
-        on:saved={handleSaved}
-        on:close={() => (editing = false)}
+        onsaved={handleSaved}
+        onclose={() => (editing = false)}
       />
     {/if}
   {/if}

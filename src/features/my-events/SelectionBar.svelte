@@ -1,22 +1,27 @@
 <script lang="ts">
-  import { createEventDispatcher, onDestroy, tick } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { selectedEventIds, selectedCount, clearAllSelections, selectEventsByType, deselectEventsByType } from '@core/stores';
   import Button from '@ui/Button.svelte';
   import { navigate } from '../../router';
   import { t, interpolate } from '../../i18n';
 
-  export let isLoggedIn: boolean;
-  export let exporting = false;
+  interface Props {
+    isLoggedIn: boolean;
+    exporting?: boolean;
+    onexport?: () => void;
+    onsave?: () => void;
+    /** A message to show, or '' to clear a previous one after a successful action. */
+    onerror?: (message: string) => void;
+  }
 
-  // `error` carries a message to show, or '' to clear a previous one after a successful action.
-  const dispatch = createEventDispatcher<{ export: void; save: void; error: string }>();
+  let { isLoggedIn, exporting = false, onexport, onsave, onerror }: Props = $props();
 
   // Clearing is undoable for a few seconds instead of asking for confirmation.
   const UNDO_MS = 6000;
-  let clearedIds: string[] = [];
-  let undoVisible = false;
-  let undoButton: HTMLButtonElement | undefined;
-  let clearButton: HTMLButtonElement | undefined;
+  let clearedIds = $state<string[]>([]);
+  let undoVisible = $state(false);
+  let undoButton = $state<HTMLButtonElement | undefined>();
+  let clearButton = $state<HTMLButtonElement | undefined>();
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
   // Lets an undo that is still writing tell whether a newer clear happened, and whether it
   // succeeded: only a successful newer clear cancels the undo.
@@ -55,15 +60,16 @@
     const ids = Array.from($selectedEventIds);
     clearsStarted += 1;
     const clearing = clearAllSelections();
-    latestClear = clearing.catch(() => undefined);
+    latestClear = clearing.catch(() => /* ignored: the try below reports this failure */ undefined);
     try {
       await clearing;
-    } catch {
-      dispatch('error', $t.myEvents.clearFailed);
+    } catch (error) {
+      console.warn('[selection] Could not clear the selection.', error);
+      onerror?.($t.myEvents.clearFailed);
       return;
     }
     clearsSucceeded += 1;
-    dispatch('error', '');
+    onerror?.('');
     // The clear button is gone now; keep keyboard focus on the way back
     await showUndo(ids);
   }
@@ -81,22 +87,32 @@
     const toAdd = Array.from(wanted).filter(id => !current.has(id));
     let failed = false;
     if (toRemove.length > 0) {
-      try { await deselectEventsByType(toRemove); } catch { failed = true; }
+      try {
+        await deselectEventsByType(toRemove);
+      } catch (error) {
+        console.warn('[selection] Could not remove events while restoring the selection.', error);
+        failed = true;
+      }
     }
     // The user cleared again while the removal was pending: a successful newer clear wins.
     if (await newerClearSucceeded(started, succeeded)) return;
     if (toAdd.length > 0) {
-      try { await selectEventsByType(toAdd); } catch { failed = true; }
+      try {
+        await selectEventsByType(toAdd);
+      } catch (error) {
+        console.warn('[selection] Could not add events while restoring the selection.', error);
+        failed = true;
+      }
     }
     if (await newerClearSucceeded(started, succeeded)) return;
 
     if (failed) {
       // Keep the way back open: offer the same undo again so the user can retry.
-      dispatch('error', $t.myEvents.restoreFailed);
+      onerror?.($t.myEvents.restoreFailed);
       await showUndo(cleared);
       return;
     }
-    dispatch('error', '');
+    onerror?.('');
     // The undo button is gone now; keep keyboard focus on the clear control that came back
     await tick();
     clearButton?.focus();
@@ -114,18 +130,18 @@
         </svg>
         {interpolate($t.myEvents.selected, { count: $selectedCount })}
       </span>
-      <button type="button" class="clear" bind:this={clearButton} on:click={handleClearAll}>{$t.myEvents.clearSelection}</button>
+      <button type="button" class="clear" bind:this={clearButton} onclick={handleClearAll}>{$t.myEvents.clearSelection}</button>
     </div>
 
     {#if isLoggedIn}
       <div class="actions">
         <div class="act act-export">
-          <Button fullWidth on:click={() => dispatch('export')} disabled={exporting}>
+          <Button fullWidth onclick={() => onexport?.()} disabled={exporting}>
             {exporting ? $t.myEvents.exporting : $t.myEvents.exportToCalendar}
           </Button>
         </div>
         <div class="act act-save">
-          <Button variant="ghost" fullWidth on:click={() => dispatch('save')}>
+          <Button variant="ghost" fullWidth onclick={() => onsave?.()}>
             {$t.myEvents.saveCalendar}
           </Button>
         </div>
@@ -134,9 +150,9 @@
       <div class="actions account">
         <p class="reason">{$t.myEvents.accountReason}</p>
         <div class="act">
-          <Button fullWidth on:click={() => navigate('/register')}>{$t.myEvents.createAccountToExport}</Button>
+          <Button fullWidth onclick={() => navigate('/register')}>{$t.myEvents.createAccountToExport}</Button>
         </div>
-        <a class="signin" href="/login" on:click|preventDefault={() => navigate('/login')}>{$t.nav.signIn}</a>
+        <a class="signin" href="/login" onclick={(e) => { e.preventDefault(); navigate('/login'); }}>{$t.nav.signIn}</a>
       </div>
     {/if}
   </div>
@@ -145,7 +161,7 @@
 {#if undoVisible}
   <div class="undo" role="status">
     <span>{clearedIds.length === 1 ? $t.myEvents.selectionClearedOne : interpolate($t.myEvents.selectionCleared, { count: clearedIds.length })}</span>
-    <button type="button" class="undo-btn" bind:this={undoButton} on:click={handleUndo}>{$t.myEvents.undo}</button>
+    <button type="button" class="undo-btn" bind:this={undoButton} onclick={handleUndo}>{$t.myEvents.undo}</button>
   </div>
 {/if}
 

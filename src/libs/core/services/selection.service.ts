@@ -14,7 +14,8 @@ export const selectionService = {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       return stored ? JSON.parse(stored) : [];
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not read the selection saved on this device.', error);
       return [];
     }
   },

@@ -50,11 +50,15 @@ describe('CalendarHero', () => {
   });
 
   it('toggles the save star', async () => {
-    const { component } = render(CalendarHero, { props: { event: base('1'), saved: false } });
     let n = 0;
-    component.$on('save', () => n++);
+    render(CalendarHero, { props: { event: base('1'), saved: false, canSave: true, onsave: () => n++ } });
     await fireEvent.click(screen.getByRole('button', { name: 'Wedstrijd bewaren' }));
     expect(n).toBe(1);
+  });
+
+  it('shows no save star unless saving is allowed', () => {
+    render(CalendarHero, { props: { event: base('1') } });
+    expect(screen.queryByRole('button', { name: 'Wedstrijd bewaren' })).not.toBeInTheDocument();
   });
 });
 
@@ -213,6 +217,30 @@ describe('EventList', () => {
     }
   });
 
+  it('shows the save stars only while a user is signed in', async () => {
+    eventsStore.setLoading(false);
+    loaded.events = [base('1', { date: '2099-03-15' }), base('2', { date: '2099-04-19' })];
+    const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
+    // Signed in, the page reads the account's selection: keep that off the network.
+    const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
+    try {
+      render(EventList);
+      await screen.findByRole('link', { name: 'Race 2' });
+      expect(screen.queryByRole('button', { name: 'Wedstrijd bewaren' })).not.toBeInTheDocument();
+
+      // Hero and row get a star on sign-in, without a reload.
+      authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+      await waitFor(() => expect(screen.getAllByRole('button', { name: 'Wedstrijd bewaren' })).toHaveLength(2));
+
+      authStore.setUser(null);
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Wedstrijd bewaren' })).not.toBeInTheDocument());
+    } finally {
+      getUser.mockRestore();
+      getRemote.mockRestore();
+      authStore.setUser(null);
+    }
+  });
+
   it('shows the empty state with a reset action', async () => {
     loaded.events = [];
     render(EventList);
@@ -225,8 +253,10 @@ describe('Navigation', () => {
   it('shows an outlined sign-in link and a locale switcher for signed-out users', async () => {
     render(Navigation);
     expect(screen.getAllByRole('link', { name: 'Aanmelden' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'NL' })).toHaveAttribute('aria-pressed', 'true');
-    await fireEvent.click(screen.getByRole('button', { name: 'FR' }));
-    expect(screen.getByRole('button', { name: 'FR' })).toHaveAttribute('aria-pressed', 'true');
+    const language = screen.getByRole('combobox', { name: 'Taal' }) as HTMLSelectElement;
+    expect(language.value).toBe('nl');
+    language.value = 'fr';
+    await fireEvent.change(language);
+    expect((screen.getByRole('combobox', { name: 'Langue' }) as HTMLSelectElement).value).toBe('fr');
   });
 });

@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "Het menu bovenaan blijft nu in beeld terwijl je scrolt. Voorbije wedstrijden staan per jaar onder de komende wedstrijden. Wedstrijden bewaren in je kalender werkt betrouwbaarder.",
-    "fr": "Le menu du haut reste désormais visible pendant le défilement. Les courses passées sont classées par année sous les courses à venir. L'enregistrement des courses dans votre calendrier est plus fiable.",
-    "en": "The top menu now stays in view while you scroll. Past races are listed per year below the upcoming ones. Saving races to your calendar is more reliable."
+    "nl": "De app laadt sneller: elke pagina laadt pas wanneer je ze opent. Je kiest je taal nu in een keuzelijst in het menu. Op een smal scherm staat het wedstrijdtype rechtsboven in elke rij. De ster om wedstrijden te bewaren zie je alleen als je aangemeld bent. Overal heet de app nu BMX Kalender.",
+    "fr": "L'application se charge plus vite : chaque page ne se charge qu'à son ouverture. Vous choisissez maintenant votre langue dans une liste du menu. Sur un écran étroit, le type de course s'affiche en haut à droite de chaque ligne. L'étoile d'enregistrement n'apparaît que si vous êtes connecté. L'application s'appelle désormais partout BMX Kalender.",
+    "en": "The app loads faster: each page only loads when you open it. You now pick your language from a list in the menu. On a narrow screen the race type sits at the top right of each row. The save star only shows when you are signed in. The app is now called BMX Kalender everywhere."
   }
 }

@@ -51,4 +51,4 @@ Sessions expire after about an hour; re-run `test-env:login` to refresh.
 
 ### CI
 
-`.github/workflows/e2e.yml` runs the same commands on pull requests and uploads the Playwright report on failure. It uses no repository secrets.
+`.github/workflows/e2e.yml` runs the same commands on pull requests into `development` and `master` and uploads the Playwright report on failure. It uses no repository secrets. Pull requests into `development` that change only docs skip it (see "CI" in `docs/contribute.md`).

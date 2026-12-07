@@ -1,10 +1,18 @@
+// Self-hosted fonts (only the weights in use; font-display: swap). They replace the
+// render-blocking Google Fonts stylesheet; see docs/coding-styles.md.
+import '@fontsource/barlow/400.css'
+import '@fontsource/barlow/500.css'
+import '@fontsource/barlow/600.css'
+import '@fontsource/barlow-condensed/600.css'
+import '@fontsource/barlow-condensed/700.css'
 import './app.css'
+import { mount } from 'svelte'
 import App from './App.svelte'
 import { startUpdateChecks, featureFlagsStore } from '@core/stores';
 
 featureFlagsStore.load();
 
-const app = new App({
+const app = mount(App, {
   target: document.getElementById('app')!,
 })
 
@@ -13,7 +21,10 @@ window.addEventListener('load', () => {
   startUpdateChecks();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      // The app works without it; only offline support and push are missing.
+      console.warn('[pwa] Could not register the service worker.', error);
+    });
   }
 });
 

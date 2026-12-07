@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick } from '@shared/utils';
@@ -17,37 +17,16 @@
   import { supabase } from '@data';
   import { t } from '../../i18n';
 
-  let events: EventWithDetails[] = [];
-  let loading = true;
-  let error = '';
-  let exporting = false;
-  let showSaveModal = false;
-  let savedCalendarsRefresh = 0;
-  let pushSupported = false;
-  let pushEnabled = false;
-  let enablingPush = false;
-  let sendingTestPush = false;
-
-
-  $: isLoggedIn = !!$authStore.user;
-
-  $: sortedEvents = [...events]
-    .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-  $: eventTypes = (() => {
-    const map = new Map<string, { type: EventType; ids: string[] }>();
-    for (const event of events) {
-      if (event.event_type) {
-        const key = event.event_type.id;
-        if (!map.has(key)) {
-          map.set(key, { type: event.event_type, ids: [] });
-        }
-        map.get(key)!.ids.push(event.id);
-      }
-    }
-    return Array.from(map.values()).sort((a, b) => a.type.name.localeCompare(b.type.name));
-  })();
+  let events = $state<EventWithDetails[]>([]);
+  let loading = $state(true);
+  let error = $state('');
+  let exporting = $state(false);
+  let showSaveModal = $state(false);
+  let savedCalendarsRefresh = $state(0);
+  let pushSupported = $state(false);
+  let pushEnabled = $state(false);
+  let enablingPush = $state(false);
+  let sendingTestPush = $state(false);
 
   function isTypeFullySelected(ids: string[], selected: Set<string>): boolean {
     return ids.length > 0 && ids.every(id => selected.has(id));
@@ -60,8 +39,8 @@
   // A selection change the account rejects is shown above the list, which stays visible.
   // The message belongs to the change that failed (`failedKey`): only a later success of that
   // same change clears it, so another change succeeding never hides a failure that still stands.
-  let selectionError = '';
-  let failedKey: string | null = null;
+  let selectionError = $state('');
+  let failedKey = $state<string | null>(null);
 
   function showSelectionResult(key: string, message: string) {
     if (message) {
@@ -88,20 +67,13 @@
     try {
       await write();
       if (counts()) showSelectionResult(key, '');
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not save the selection change.', error);
       if (counts()) showSelectionResult(key, failMessage);
     }
   }
 
   let previousUserId: string | null | undefined = undefined;
-  $: {
-    const currentUserId = $authStore.user?.id ?? null;
-    if (previousUserId !== undefined && previousUserId !== currentUserId) {
-      selectionError = '';
-      failedKey = null;
-    }
-    previousUserId = currentUserId;
-  }
 
   function handleTypeToggle(ids: string[]) {
     const fully = isTypeFullySelected(ids, $selectedEventIds);
@@ -117,17 +89,12 @@
   const notificationsFlag = featureEnabled('notifications');
   let pushChecked = false;
 
-  $: showNotifications = $notificationsFlag && isLoggedIn;
-  $: if (showNotifications && !pushChecked) {
-    pushChecked = true;
-    checkPush();
-  }
-
   async function checkPush() {
     try {
       pushSupported = PushService.isSupported();
       pushEnabled = pushSupported && await PushService.isSubscribed();
-    } catch {
+    } catch (error) {
+      console.warn('[push] Could not read the push subscription; showing push as off.', error);
       pushEnabled = false;
     }
   }
@@ -177,7 +144,9 @@
     try {
       await PushService.subscribe();
       pushEnabled = true;
-    } catch {
+    } catch (error) {
+      // Includes the user declining the permission prompt; the toggle stays off.
+      console.warn('[push] Could not turn on push notifications.', error);
       pushEnabled = false;
     } finally {
       enablingPush = false;
@@ -231,6 +200,38 @@
       exporting = false;
     }
   }
+  let isLoggedIn = $derived(!!$authStore.user);
+  let sortedEvents = $derived([...events]
+    .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+  let eventTypes = $derived((() => {
+    const map = new Map<string, { type: EventType; ids: string[] }>();
+    for (const event of events) {
+      if (event.event_type) {
+        const key = event.event_type.id;
+        if (!map.has(key)) {
+          map.set(key, { type: event.event_type, ids: [] });
+        }
+        map.get(key)!.ids.push(event.id);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.type.name.localeCompare(b.type.name));
+  })());
+  $effect(() => {
+    const currentUserId = $authStore.user?.id ?? null;
+    if (previousUserId !== undefined && previousUserId !== currentUserId) {
+      selectionError = '';
+      failedKey = null;
+    }
+    previousUserId = currentUserId;
+  });
+  let showNotifications = $derived($notificationsFlag && isLoggedIn);
+  $effect(() => {
+    if (showNotifications && !pushChecked) {
+      pushChecked = true;
+      untrack(checkPush);
+    }
+  });
 </script>
 
 <div class="my-events-page">
@@ -242,9 +243,9 @@
   <SelectionBar
     {isLoggedIn}
     {exporting}
-    on:export={exportToCalendar}
-    on:save={handleSaveCalendar}
-    on:error={(e) => showSelectionResult('selection-bar', e.detail)}
+    onexport={exportToCalendar}
+    onsave={handleSaveCalendar}
+    onerror={(message) => showSelectionResult('selection-bar', message)}
   />
 
   {#if selectionError}
@@ -256,9 +257,9 @@
   {#if isLoggedIn}
     <SavedCalendarsList
       refreshTrigger={savedCalendarsRefresh}
-      on:loadStart={markLoadStarted}
-      on:load={(e) => handleLoadCalendar(e.detail)}
-      on:loadError={() => showSelectionResult('load-calendar', $t.myEvents.loadCalendarFailed)}
+      onloadstart={markLoadStarted}
+      onload={handleLoadCalendar}
+      onloaderror={() => showSelectionResult('load-calendar', $t.myEvents.loadCalendarFailed)}
     />
   {/if}
 
@@ -270,17 +271,17 @@
       {#if !pushSupported}
         <p class="notif-unsupported">{$t.myEvents.notifPushUnsupported}</p>
       {:else if !pushEnabled}
-        <Button variant="secondary" on:click={handleEnablePush} disabled={enablingPush}>
+        <Button variant="secondary" onclick={handleEnablePush} disabled={enablingPush}>
           {$t.myEvents.notifEnablePush}
         </Button>
       {:else}
         <p class="notif-enabled">{$t.myEvents.notifPushEnabled}</p>
         <p class="notif-description">{$t.myEvents.notifDescription}</p>
         <div class="notif-actions">
-          <Button variant="secondary" on:click={handleTestPush} disabled={sendingTestPush || enablingPush}>
+          <Button variant="secondary" onclick={handleTestPush} disabled={sendingTestPush || enablingPush}>
             {sendingTestPush ? $t.myEvents.notifTesting : $t.myEvents.notifTestPush}
           </Button>
-          <Button variant="secondary" on:click={handleDisablePush} disabled={enablingPush || sendingTestPush}>
+          <Button variant="secondary" onclick={handleDisablePush} disabled={enablingPush || sendingTestPush}>
             {$t.myEvents.notifDisablePush}
           </Button>
         </div>
@@ -309,7 +310,7 @@
               count={ids.length}
               state={fully ? 'on' : partial ? 'partial' : 'off'}
               title="{fully ? $t.myEvents.deselectAll : $t.myEvents.selectAll} {type.name} ({ids.length})"
-              on:click={() => handleTypeToggle(ids)}
+              onclick={() => handleTypeToggle(ids)}
             />
           {/each}
         </div>
@@ -326,8 +327,8 @@
           saved={selected}
           saveLabel={selected ? $t.calendar.saved : $t.calendar.save}
           registerLabel={$t.calendar.registerAction}
-          on:click={(e) => openDetail(e, view.href)}
-          on:save={() => handleToggle(event.id)}
+          onclick={(e) => openDetail(e, view.href)}
+          onsave={() => handleToggle(event.id)}
         />
       {/each}
     </div>
@@ -337,8 +338,8 @@
 <SaveCalendarModal
   open={showSaveModal}
   selectedEventIds={Array.from($selectedEventIds)}
-  on:saved={() => { showSaveModal = false; savedCalendarsRefresh += 1; }}
-  on:close={() => { showSaveModal = false; }}
+  onsaved={() => { showSaveModal = false; savedCalendarsRefresh += 1; }}
+  onclose={() => { showSaveModal = false; }}
 />
 
 <style>
@@ -446,8 +447,7 @@
     margin: 0 0 var(--spacing-sm) 0;
   }
 
-  .notif-unsupported,
-  .notif-no-types {
+  .notif-unsupported {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     margin: 0;

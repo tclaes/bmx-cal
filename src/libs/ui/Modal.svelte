@@ -1,19 +1,23 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount, tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
 
-  export let open = false;
-  export let title = '';
+  interface Props {
+    open?: boolean;
+    title?: string;
+    onclose?: () => void;
+    children?: Snippet;
+  }
 
-  const dispatch = createEventDispatcher();
+  let { open = false, title = '', onclose, children }: Props = $props();
 
-  let modalContent: HTMLDivElement;
+  let modalContent = $state<HTMLDivElement>();
   let previousActiveElement: HTMLElement | null = null;
   let focusableElements: HTMLElement[] = [];
   let firstFocusable: HTMLElement | null = null;
   let lastFocusable: HTMLElement | null = null;
 
   function close() {
-    dispatch('close');
+    onclose?.();
   }
 
   function handleBackdropClick(event: MouseEvent) {
@@ -81,18 +85,20 @@
     }
   }
 
-  $: if (open) {
-    setupFocusTrap();
-  } else {
-    restoreFocus();
-  }
+  $effect(() => {
+    if (open) {
+      setupFocusTrap();
+    } else {
+      restoreFocus();
+    }
+  });
 </script>
 
 {#if open}
   <div
     class="modal-backdrop"
     role="presentation"
-    on:click={handleBackdropClick}
+    onclick={handleBackdropClick}
   >
     <div
       class="modal-content"
@@ -101,14 +107,14 @@
       aria-labelledby="modal-title"
       tabindex="-1"
       bind:this={modalContent}
-      on:keydown={handleKeydown}
+      onkeydown={handleKeydown}
     >
       <div class="modal-header">
         <h2 id="modal-title" class="modal-title">{title}</h2>
-        <button class="close-button" on:click={close} aria-label="Close modal" type="button" style="width: 44px; height: 44px;">×</button>
+        <button class="close-button" onclick={close} aria-label="Close modal" type="button" style="width: 44px; height: 44px;">×</button>
       </div>
       <div class="modal-body">
-        <slot />
+        {@render children?.()}
       </div>
     </div>
   </div>

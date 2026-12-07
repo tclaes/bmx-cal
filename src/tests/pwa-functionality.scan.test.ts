@@ -9,7 +9,7 @@ describe('PWA Configuration', () => {
     const manifest = JSON.parse(manifestContent);
 
     expect(manifest.name).toBe('BMX Events Calendar');
-    expect(manifest.short_name).toBe('BMX Calendar');
+    expect(manifest.short_name).toBe('BMX Kalender');
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
     expect(manifest.display).toBe('standalone');

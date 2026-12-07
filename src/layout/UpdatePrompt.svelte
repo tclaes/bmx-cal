@@ -1,12 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { updateStore } from '@core/stores';
   import { t } from '../i18n';
 
-  let updating = false;
-  let announcement = '';
-
-  $: visible = $updateStore.state === 'optional';
-  $: announce(visible);
+  let updating = $state(false);
+  let announcement = $state('');
 
   // Screen readers do not reliably announce a region that is inserted together with its text,
   // so use ariaNotify() where available and otherwise a live region that is always in the page.
@@ -28,6 +26,12 @@
     updating = true;
     await updateStore.applyUpdate();
   }
+  let visible = $derived($updateStore.state === 'optional');
+  // Announce when the prompt shows or hides, not again when only the language changes.
+  $effect(() => {
+    const show = visible;
+    untrack(() => announce(show));
+  });
 </script>
 
 <div class="visually-hidden" aria-live="polite">{announcement}</div>
@@ -36,10 +40,10 @@
   <!-- Non-modal dialog: the app stays usable. Announced via the live region above. -->
   <dialog open class="update-banner" aria-labelledby="update-banner-text">
     <span id="update-banner-text" class="update-text">{$t.pwa.newVersion}</span>
-    <button class="update-btn" on:click={reload} disabled={updating}>
+    <button class="update-btn" onclick={reload} disabled={updating}>
       {$t.pwa.reload}
     </button>
-    <button class="dismiss-btn" aria-label={$t.pwa.dismiss} on:click={() => updateStore.dismiss()}>
+    <button class="dismiss-btn" aria-label={$t.pwa.dismiss} onclick={() => updateStore.dismiss()}>
       &times;
     </button>
   </dialog>

@@ -55,7 +55,7 @@ Use a lookup object when every branch only maps a value to another value.
 A `catch` block, or a promise `.catch()` handler, never swallows an error silently. It must do at least one of these with the error:
 
 - **Log it** with a message prefix naming the area, for example `console.warn('[selection] Could not save the selection on this device.', error)`. Use this when the app carries on with a fallback.
-- **Report it** to the user with a translated message. Do not show the raw error text: it can contain internal detail (see `toUserMessage`).
+- **Report it** to the user with a translated message. Do not show the raw error text: it can contain internal detail (see `toUserMessage`). Log the raw error as well, so the failure can still be diagnosed.
 - **Rethrow it**, or pass it on, so the caller decides.
 
 If ignoring the error is really the right thing, say so with a reason on the block: `// ignored: <reason>`. A comment that only says "ignore" or "keep going" is not enough, and an empty catch is never allowed.
@@ -77,11 +77,36 @@ try {
 }
 ```
 
-Existing catch blocks that do not follow this are tracked in #46, together with a lint rule that enforces it.
+The `local/no-swallowed-errors` ESLint rule (`eslint-rules/no-swallowed-errors.js`, run by `npm run sheriff`) enforces this in `src`, test files excepted. It reports a catch, or a `.catch()` handler written inline, that does not reference its error and has no `// ignored: <reason>` comment inside it. A marker without a reason is reported too. In a short arrow handler, put the marker as a block comment: `.catch(() => /* ignored: <reason> */ undefined)`.
 
 ### Prefer native HTML over hand-built behaviour
 
 When the platform has an element or API for something, use it instead of rebuilding it with `div`s and JavaScript. For example, the mandatory update dialog (`UpdateRequired.svelte`) uses `<dialog>` with `showModal()`, which provides the top layer, page inertness and focus handling, so no custom focus trap, `inert` toggling or extra z-index is needed. The optional banner (`UpdatePrompt.svelte`) is a non-modal `<dialog open>`, so the app stays usable.
+
+### Split smart and dumb components
+
+Split components into two kinds: smart components that decide *what* happens, and dumb components that decide *how it looks*. Also called container and presentational components.
+
+- **Smart components** know about the app. They read stores, call services, navigate, check access and keep state that matters beyond themselves. They pass data down as props and handle the events coming back. Pages and feature components in `src/features/` and layout components such as `Navigation.svelte` are smart.
+- **Dumb components** only render what they are given. Everything comes in through `$props()` (data, flags, snippets), and anything the user does goes out through a callback prop (`onclick`, `onselect`). They hold at most local UI state, such as whether a dropdown is open. They do not import stores, services, the router or Supabase. Components in `src/libs/ui/` are dumb.
+
+A dumb component is easy to reuse and to test: render it with props and check the output, with nothing to mock. When a component starts mixing data work and markup, move the markup into a dumb child and keep the data work in the parent.
+
+For example, `Navigation.svelte` is smart: it reads `authStore`, decides which links the user may see, signs out and navigates. Each link is a dumb `NavLink.svelte`, which gets `href`, `variant`, `active` and `onclick` as props and only renders the link:
+
+```svelte
+<!-- Avoid: the link checks the route and navigates itself -->
+<a class:active={$currentRoute === item.path} href={item.path} onclick={() => navigate(item.path)}>…</a>
+
+<!-- Prefer: the parent decides; the link only renders -->
+<NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+  {$t.nav[item.labelKey]}
+</NavLink>
+```
+
+Text comes in as props too, already translated: the components in `src/libs/ui/` do not read `$t`, so the parent picks the label.
+
+Keep it proportional (see KISS and YAGNI): a small component that is used once and does both is fine. Split when it helps reuse, testing or reading, not by default.
 
 ### Project conventions
 
@@ -89,6 +114,7 @@ When the platform has an element or API for something, use it instead of rebuild
 - Touch targets are at least 44px (`--touch-target-min`). Mobile comes first.
 - All user-facing text goes through i18n (`nl`, `fr`, `en`).
 - Module boundaries are enforced by Sheriff; see `docs/architecture.md` and `docs/contribute.md`.
+- Components use Svelte 5 runes; `svelte.config.js` compiles every component outside `node_modules` in runes mode. `export let`, `$:` and `<slot>` then fail the build; `on:` directives and `createEventDispatcher` only give a deprecation warning, so keep the build free of Svelte warnings. Props come from `$props()`, local state from `$state`, computed values from `$derived`, and side effects from `$effect`. A component tells its parent about something with a callback prop named `on<event>` (`onsave`, `onclose`), not `createEventDispatcher`, and takes content as snippets (`children`, `{@render …}`), not slots. Wrap work that an effect only triggers in `untrack(...)`, so what that work reads does not re-run the effect.
 
 ### Review with the `/code-review-and-quality` skill when the implementation is done
 

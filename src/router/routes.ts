@@ -1,26 +1,5 @@
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 import CalendarView from '@features/calendar/CalendarView.svelte';
-import AdminDashboard from '@features/admin/AdminDashboard.svelte';
-import Login from '@features/admin/Login.svelte';
-import MyEventsPage from '@features/my-events/MyEventsPage.svelte';
-import RegisterPage from '@features/auth/RegisterPage.svelte';
-import LoginPage from '@features/auth/LoginPage.svelte';
-import ForgotPasswordPage from '@features/auth/ForgotPasswordPage.svelte';
-import ResetPasswordPage from '@features/auth/ResetPasswordPage.svelte';
-import ProfilePage from '@features/profile/ProfilePage.svelte';
-import TeamManagerDashboard from '@features/team-manager/TeamManagerDashboard.svelte';
-import BugReportPage from '@features/bug-report/BugReportPage.svelte';
-import AboutPage from '@features/about/AboutPage.svelte';
-import GetInTouchPage from '@features/about/GetInTouchPage.svelte';
-import GuidePage from '@features/guide/GuidePage.svelte';
-import FaqPage from '@features/guide/FaqPage.svelte';
-import RaceDayPage from '@features/guide/RaceDayPage.svelte';
-import TracksPage from '@features/guide/TracksPage.svelte';
-import EventDetailPage from '@features/calendar/EventDetailPage.svelte';
-import NewsPage from '@features/news/NewsPage.svelte';
-import NewsArticlePage from '@features/news/NewsArticlePage.svelte';
-import PrivacyPolicyPage from '@features/legal/PrivacyPolicyPage.svelte';
-import TermsPage from '@features/legal/TermsPage.svelte';
 
 export type AccessRule = 'public' | 'authenticated' | 'admin' | 'teamManager';
 
@@ -29,12 +8,15 @@ export interface RouteMeta {
   description: string;
 }
 
+export type PageLoader = () => Promise<{ default: Component<any> }>;
+
 export interface RouteDefinition {
   path: string;
-  component: ComponentType;
+  /** Loads the page; every page except the calendar is its own chunk, downloaded on first visit. */
+  load: PageLoader;
   access?: AccessRule;
-  /** Component rendered when the access rule fails. */
-  fallback?: ComponentType;
+  /** Loads the page rendered when the access rule fails. */
+  loadFallback?: PageLoader;
   meta?: RouteMeta;
   /** Route is matched as a prefix (e.g. /news/:slug). */
   prefix?: boolean;
@@ -43,134 +25,135 @@ export interface RouteDefinition {
 export const routes: RouteDefinition[] = [
   {
     path: '/',
-    component: CalendarView,
+    // The landing page stays in the main bundle so its first render waits for no extra request.
+    load: () => Promise.resolve({ default: CalendarView }),
     meta: {
-      title: 'BMX Calendar - BMX events, races and competitions in Belgium',
+      title: 'BMX Kalender - BMX events, races and competitions in Belgium',
       description:
         'Discover upcoming BMX races, cups and shows across Belgium. Browse the shared calendar by date, club or type, build a personal schedule and export it to your calendar app.',
     },
   },
   {
     path: '/my-events',
-    component: MyEventsPage,
+    load: () => import('@features/my-events/MyEventsPage.svelte'),
     meta: {
-      title: 'Create my BMX calendar - BMX Calendar',
+      title: 'Create my BMX calendar - BMX Kalender',
       description:
         'Build a personal BMX season calendar: pick your races, export to Apple, Google or Outlook, and never miss a registration deadline.',
     },
   },
-  { path: '/login', component: LoginPage },
-  { path: '/register', component: RegisterPage },
-  { path: '/forgot-password', component: ForgotPasswordPage },
-  { path: '/reset-password', component: ResetPasswordPage },
+  { path: '/login', load: () => import('@features/auth/LoginPage.svelte') },
+  { path: '/register', load: () => import('@features/auth/RegisterPage.svelte') },
+  { path: '/forgot-password', load: () => import('@features/auth/ForgotPasswordPage.svelte') },
+  { path: '/reset-password', load: () => import('@features/auth/ResetPasswordPage.svelte') },
   {
     path: '/admin/login',
-    component: Login,
+    load: () => import('@features/admin/Login.svelte'),
   },
   {
     path: '/admin',
-    component: AdminDashboard,
+    load: () => import('@features/admin/AdminDashboard.svelte'),
     access: 'admin',
-    fallback: Login,
+    loadFallback: () => import('@features/admin/Login.svelte'),
   },
   {
     path: '/profile',
-    component: ProfilePage,
+    load: () => import('@features/profile/ProfilePage.svelte'),
     access: 'authenticated',
-    fallback: LoginPage,
+    loadFallback: () => import('@features/auth/LoginPage.svelte'),
   },
   {
     path: '/team-manager',
-    component: TeamManagerDashboard,
+    load: () => import('@features/team-manager/TeamManagerDashboard.svelte'),
     access: 'teamManager',
-    fallback: LoginPage,
+    loadFallback: () => import('@features/auth/LoginPage.svelte'),
   },
-  { path: '/report-bug', component: BugReportPage },
+  { path: '/report-bug', load: () => import('@features/bug-report/BugReportPage.svelte') },
   {
     path: '/about',
-    component: AboutPage,
+    load: () => import('@features/about/AboutPage.svelte'),
     meta: {
-      title: 'About - BMX Calendar',
-      description: 'Learn about BMX Calendar, a community project for Belgian BMX events.',
+      title: 'About - BMX Kalender',
+      description: 'Learn about BMX Kalender, a community project for Belgian BMX events.',
     },
   },
   {
     path: '/guide',
-    component: GuidePage,
+    load: () => import('@features/guide/GuidePage.svelte'),
     meta: {
-      title: 'BMX Racing Guide - BMX Calendar',
+      title: 'BMX Racing Guide - BMX Kalender',
       description:
         'A complete beginner guide to BMX racing in Belgium: event types, categories, registration, equipment, and useful links.',
     },
   },
   {
     path: '/faq',
-    component: FaqPage,
+    load: () => import('@features/guide/FaqPage.svelte'),
     meta: {
-      title: 'BMX Racing FAQ - BMX Calendar',
+      title: 'BMX Racing FAQ - BMX Kalender',
       description:
         'Frequently asked questions about BMX racing in Belgium: age requirements, costs, licensing, race format, and rankings.',
     },
   },
   {
     path: '/race-day',
-    component: RaceDayPage,
+    load: () => import('@features/guide/RaceDayPage.svelte'),
     meta: {
-      title: 'Race Day Checklist - BMX Calendar',
+      title: 'Race Day Checklist - BMX Kalender',
       description:
         'Everything you need for a BMX race day: preparation checklist, race format, nutrition tips, and weather advice.',
     },
   },
   {
     path: '/tracks',
-    component: TracksPage,
+    load: () => import('@features/guide/TracksPage.svelte'),
     meta: {
-      title: 'BMX Tracks in Belgium - BMX Calendar',
+      title: 'BMX Tracks in Belgium - BMX Kalender',
       description:
         'Discover BMX tracks across Belgium: locations, track features, and club information for over 15 circuits.',
     },
   },
   {
     path: '/news',
-    component: NewsPage,
+    load: () => import('@features/news/NewsPage.svelte'),
     meta: {
-      title: 'News & Updates - BMX Calendar',
+      title: 'News & Updates - BMX Kalender',
       description:
-        'Stay up to date with the latest features, improvements, and announcements from BMX Calendar.',
+        'Stay up to date with the latest features, improvements, and announcements from BMX Kalender.',
     },
   },
   {
     path: '/events/:id',
-    component: EventDetailPage,
+    load: () => import('@features/calendar/EventDetailPage.svelte'),
     prefix: true,
   },
   {
     path: '/news/:slug',
-    component: NewsArticlePage,
+    load: () => import('@features/news/NewsArticlePage.svelte'),
     prefix: true,
   },
   {
     path: '/get-in-touch',
-    component: GetInTouchPage,
+    load: () => import('@features/about/GetInTouchPage.svelte'),
     meta: {
-      title: 'Get in touch - BMX Calendar',
-      description: 'Contact the BMX Calendar team for questions, feedback or partnerships.',
+      title: 'Get in touch - BMX Kalender',
+      description: 'Contact the BMX Kalender team for questions, feedback or partnerships.',
     },
   },
   {
     path: '/privacy-policy',
-    component: PrivacyPolicyPage,
+    load: () => import('@features/legal/PrivacyPolicyPage.svelte'),
     meta: {
-      title: 'Privacy Policy - BMX Calendar',
-      description: 'How BMX Calendar handles your personal data, cookies and advertising.',
+      title: 'Privacy Policy - BMX Kalender',
+      description: 'How BMX Kalender handles your personal data, cookies and advertising.',
     },
   },
   {
     path: '/terms',
-    component: TermsPage,
+    load: () => import('@features/legal/TermsPage.svelte'),
     meta: {
-      title: 'Terms of Service - BMX Calendar',
-      description: 'The terms and conditions for using BMX Calendar.',
+      title: 'Terms of Service - BMX Kalender',
+      description: 'The terms and conditions for using BMX Kalender.',
     },
   },
 ];

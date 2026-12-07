@@ -3,33 +3,36 @@
   import { AuthService } from '@core/services';
   import { selectionService } from '@core/services';
   import { currentRoute, navigate } from '../router';
-  import { locale, t } from '../i18n';
-  import type { Locale } from '../i18n';
+  import { t } from '../i18n';
+  import { isPlainLeftClick } from '@shared/utils';
   import Logo from '@ui/Logo.svelte';
+  import LanguageSwitcher from './LanguageSwitcher.svelte';
+  import NavLink from './NavLink.svelte';
+  import { visibleNavItems, isNavItemActive } from './nav-items';
   import { onMount } from 'svelte';
 
-  let menuOpen = false;
-  let navEl: HTMLElement;
-  let barEl: HTMLElement;
+  let menuOpen = $state(false);
+  let navEl = $state<HTMLElement>();
+  let barEl = $state<HTMLElement>();
 
   // Publish the bar's height as --header-height so offsets (scroll padding, sticky
   // sidebar, mobile menu cap) clear the pinned header. Only the bar row is measured,
   // so opening the mobile menu does not change it.
   onMount(() => {
-    if (typeof ResizeObserver === 'undefined') return;
+    const nav = navEl;
+    const bar = barEl;
+    if (typeof ResizeObserver === 'undefined' || !nav || !bar) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
-      const border = parseFloat(getComputedStyle(navEl).borderBottomWidth) || 0;
-      root.style.setProperty('--header-height', `${barEl.offsetHeight + border}px`);
+      const border = parseFloat(getComputedStyle(nav).borderBottomWidth) || 0;
+      root.style.setProperty('--header-height', `${bar.offsetHeight + border}px`);
     });
-    observer.observe(barEl, { box: 'border-box' });
+    observer.observe(bar, { box: 'border-box' });
     return () => {
       observer.disconnect();
       root.style.removeProperty('--header-height');
     };
   });
-
-  const locales: Locale[] = ['en', 'nl', 'fr'];
 
   function closeMenu() {
     menuOpen = false;
@@ -43,11 +46,9 @@
     if (window.innerWidth >= 1024 && menuOpen) closeMenu();
   }
 
-  function handleOutsideClick(e: MouseEvent) {
-    if (menuOpen && navEl && !navEl.contains(e.target as Node)) closeMenu();
-  }
-
   function handleNav(e: MouseEvent, path: string) {
+    // Modified clicks (new tab or window) are left to the browser.
+    if (!isPlainLeftClick(e)) return;
     e.preventDefault();
     menuOpen = false;
     navigate(path);
@@ -63,88 +64,43 @@
     navigate('/');
   }
 
-  function setLocale(l: Locale) {
-    locale.setLocale(l);
-  }
-
-  $: user = $authStore.user;
-  $: isAdmin = user?.role === 'admin';
-  $: isTeamManager = isAdmin || (user?.managedTeams?.length ?? 0) > 0;
-  $: route = $currentRoute;
-  $: currentLocale = $locale;
+  let user = $derived($authStore.user);
+  let items = $derived(visibleNavItems(user));
+  let route = $derived($currentRoute);
 </script>
 
-<svelte:window on:keydown={handleKeydown} on:resize={handleResize} />
+<svelte:window onkeydown={handleKeydown} onresize={handleResize} />
 
-<nav class="navigation" aria-label="Main navigation" bind:this={navEl} on:click={handleOutsideClick}>
+<nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
-    <a class="nav-brand" href="/" on:click={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
+    <a class="nav-brand" href="/" onclick={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
       <Logo size={48} />
     </a>
 
     <ul class="nav-links" role="list">
-      <li>
-        <a class="nav-link" class:active={route === '/' || route.startsWith('/events/')} href="/" on:click={(e) => handleNav(e, '/')}>
-          {$t.nav.events}
-        </a>
-      </li>
-      <li>
-        <a class="nav-link" class:active={route === '/my-events'} href="/my-events" on:click={(e) => handleNav(e, '/my-events')}>
-          {$t.nav.myCalendar}
-        </a>
-      </li>
-      <li>
-        <a class="nav-link" class:active={route === '/news'} href="/news" on:click={(e) => handleNav(e, '/news')}>
-          {$t.nav.news}
-        </a>
-      </li>
+      {#each items as item (item.path)}
+        <li>
+          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+            {$t.nav[item.labelKey]}
+          </NavLink>
+        </li>
+      {/each}
 
       {#if user}
-        {#if isAdmin}
-          <li>
-            <a class="nav-link" class:active={route === '/admin'} href="/admin" on:click={(e) => handleNav(e, '/admin')}>
-              {$t.nav.admin}
-            </a>
-          </li>
-        {/if}
-        {#if isTeamManager}
-          <li>
-            <a class="nav-link" class:active={route === '/team-manager'} href="/team-manager" on:click={(e) => handleNav(e, '/team-manager')}>
-              {$t.nav.teamManager}
-            </a>
-          </li>
-        {/if}
         <li>
-          <a class="nav-link" class:active={route === '/profile'} href="/profile" on:click={(e) => handleNav(e, '/profile')}>
-            {$t.nav.profile}
-          </a>
-        </li>
-        <li>
-          <a class="nav-link nav-link--signout" href="/" on:click={handleLogout}>
+          <NavLink variant="nav" tone="signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
-          </a>
+          </NavLink>
         </li>
       {:else}
         <li>
-          <a class="nav-link nav-link--signin" href="/login" on:click={(e) => handleNav(e, '/login')}>
+          <NavLink variant="nav" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
-          </a>
+          </NavLink>
         </li>
       {/if}
 
-      <li class="locale-switcher" aria-label="Language switcher">
-        {#each locales as l}
-          <button
-            class="locale-btn"
-            class:active={currentLocale === l}
-            on:click={() => setLocale(l)}
-            aria-pressed={currentLocale === l}
-            aria-label={l.toUpperCase()}
-          >
-            {l.toUpperCase()}
-          </button>
-        {/each}
-      </li>
+      <li class="nav-language"><LanguageSwitcher variant="nav" /></li>
     </ul>
 
     <button
@@ -152,7 +108,7 @@
       aria-label={$t.nav.toggleMenu}
       aria-expanded={menuOpen}
       aria-controls="mobile-menu"
-      on:click={() => (menuOpen = !menuOpen)}
+      onclick={() => (menuOpen = !menuOpen)}
     >
       <span class="hamburger-bar" class:open={menuOpen}></span>
       <span class="hamburger-bar" class:open={menuOpen}></span>
@@ -162,68 +118,29 @@
 
   {#if menuOpen}
     <ul class="mobile-menu" id="mobile-menu" role="list">
-      <li>
-        <a class="mobile-link" class:active={route === '/' || route.startsWith('/events/')} href="/" on:click={(e) => handleNav(e, '/')}>
-          {$t.nav.events}
-        </a>
-      </li>
-      <li>
-        <a class="mobile-link" class:active={route === '/my-events'} href="/my-events" on:click={(e) => handleNav(e, '/my-events')}>
-          {$t.nav.myCalendar}
-        </a>
-      </li>
-      <li>
-        <a class="mobile-link" class:active={route === '/news'} href="/news" on:click={(e) => handleNav(e, '/news')}>
-          {$t.nav.news}
-        </a>
-      </li>
+      {#each items as item (item.path)}
+        <li>
+          <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+            {$t.nav[item.labelKey]}
+          </NavLink>
+        </li>
+      {/each}
 
       {#if user}
-        {#if isAdmin}
-          <li>
-            <a class="mobile-link" class:active={route === '/admin'} href="/admin" on:click={(e) => handleNav(e, '/admin')}>
-              {$t.nav.admin}
-            </a>
-          </li>
-        {/if}
-        {#if isTeamManager}
-          <li>
-            <a class="mobile-link" class:active={route === '/team-manager'} href="/team-manager" on:click={(e) => handleNav(e, '/team-manager')}>
-              {$t.nav.teamManager}
-            </a>
-          </li>
-        {/if}
         <li>
-          <a class="mobile-link" class:active={route === '/profile'} href="/profile" on:click={(e) => handleNav(e, '/profile')}>
-            {$t.nav.profile}
-          </a>
-        </li>
-        <li>
-          <a class="mobile-link mobile-link--signout" href="/" on:click={handleLogout}>
+          <NavLink variant="menu" tone="signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
-          </a>
+          </NavLink>
         </li>
       {:else}
         <li>
-          <a class="mobile-link mobile-link--signin" href="/login" on:click={(e) => handleNav(e, '/login')}>
+          <NavLink variant="menu" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
-          </a>
+          </NavLink>
         </li>
       {/if}
 
-      <li class="mobile-locale-switcher" aria-label="Language switcher">
-        {#each locales as l}
-          <button
-            class="locale-btn"
-            class:active={currentLocale === l}
-            on:click={() => setLocale(l)}
-            aria-pressed={currentLocale === l}
-            aria-label={l.toUpperCase()}
-          >
-            {l.toUpperCase()}
-          </button>
-        {/each}
-      </li>
+      <li class="mobile-language"><LanguageSwitcher variant="menu" /></li>
     </ul>
   {/if}
 </nav>
@@ -255,94 +172,6 @@
     list-style: none;
     margin: 0;
     padding: 0 0 var(--spacing-sm);
-  }
-
-  .nav-link {
-    display: block;
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    color: var(--color-text-secondary);
-    transition: all var(--transition-base);
-    text-decoration: none;
-    text-transform: uppercase;
-    border-radius: 0;
-    border-block-end: 3px solid transparent;
-  }
-
-  .nav-link:hover {
-    color: var(--color-text-primary);
-  }
-
-  .nav-link.active {
-    color: var(--color-text-primary);
-    border-block-end-color: var(--color-accent);
-  }
-
-  .nav-link--signin {
-    color: var(--color-text-primary);
-    border: 2px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-  }
-
-  .nav-link--signin:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary-hover);
-  }
-
-  .nav-link--signout:hover {
-    color: var(--color-danger);
-    background-color: var(--color-danger-light);
-  }
-
-  .locale-switcher {
-    display: flex;
-    align-items: center;
-    align-self: center;
-    margin-inline-start: var(--spacing-xs);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    overflow: hidden;
-    gap: 0;
-    padding: 0;
-  }
-
-  .locale-btn {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
-    padding: var(--spacing-xxs) var(--spacing-xs);
-    border-radius: 0;
-    cursor: pointer;
-    transition: all var(--transition-base);
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: var(--touch-target-min);
-    min-block-size: var(--touch-target-min);
-    text-align: center;
-  }
-
-  /* Compact size for the desktop nav only; the mobile menu keeps the full touch target. */
-  .locale-switcher .locale-btn {
-    min-inline-size: 2rem;
-    min-block-size: 2rem;
-  }
-
-  .locale-btn:hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-secondary);
-  }
-
-  .locale-btn.active {
-    color: var(--color-text-on-accent);
-    background-color: var(--color-primary);
-    font-weight: var(--font-weight-bold);
   }
 
   .hamburger {
@@ -423,44 +252,13 @@
     }
   }
 
-  .mobile-link {
-    display: block;
-    padding: var(--spacing-sm-plus) var(--spacing-sm);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-secondary);
-    border-radius: var(--border-radius-md);
-    transition: all var(--transition-base);
-    text-decoration: none;
+  /* .nav-links aligns its items to the bottom; the language select is centred instead. */
+  .nav-language {
+    align-self: center;
+    margin-inline-start: var(--spacing-xs);
   }
 
-  .mobile-link:hover,
-  .mobile-link.active {
-    color: var(--color-primary);
-    background-color: var(--color-primary-light);
-  }
-
-  .mobile-link--signin {
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
-    margin-top: var(--spacing-sm);
-    text-align: center;
-  }
-
-  .mobile-link--signin:hover {
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-  }
-
-  .mobile-link--signout:hover {
-    color: var(--color-danger);
-    background-color: var(--color-danger-light);
-  }
-
-  .mobile-locale-switcher {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
+  .mobile-language {
     padding: var(--spacing-md) var(--spacing-sm) var(--spacing-sm);
     border-top: 1px solid var(--color-border);
     margin-top: var(--spacing-sm);

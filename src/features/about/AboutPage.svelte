@@ -24,7 +24,7 @@
           <h2>{$t.about.builtForTeamsTitle}</h2>
           <p>{$t.about.builtForTeamsPara1}</p>
           <p>{$t.about.builtForTeamsPara2}</p>
-          <button class="btn-primary" on:click={() => navigate('/get-in-touch')}>
+          <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
             {$t.about.getInTouchCta}
           </button>
         </div>
@@ -60,10 +60,10 @@
       <h2>{$t.about.questionsTitle}</h2>
       <p>{$t.about.questionsPara}</p>
       <div class="cta-row">
-        <button class="btn-primary" on:click={() => navigate('/get-in-touch')}>
+        <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
           {$t.about.contactUs}
         </button>
-        <button class="btn-secondary" on:click={() => navigate('/report-bug')}>
+        <button class="btn-secondary" onclick={() => navigate('/report-bug')}>
           {$t.about.reportBug}
         </button>
       </div>

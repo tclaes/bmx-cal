@@ -120,15 +120,15 @@
     <section class="related-section">
       <h2>{$t.guide.relatedTitle}</h2>
       <div class="related-links">
-        <a href="/faq" class="related-card" on:click|preventDefault={() => navigate('/faq')}>
+        <a href="/faq" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/faq'); }}>
           <strong>{$t.guide.relatedFaq}</strong>
           <span>{$t.guide.relatedFaqDesc}</span>
         </a>
-        <a href="/race-day" class="related-card" on:click|preventDefault={() => navigate('/race-day')}>
+        <a href="/race-day" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/race-day'); }}>
           <strong>{$t.guide.relatedRaceDay}</strong>
           <span>{$t.guide.relatedRaceDayDesc}</span>
         </a>
-        <a href="/tracks" class="related-card" on:click|preventDefault={() => navigate('/tracks')}>
+        <a href="/tracks" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/tracks'); }}>
           <strong>{$t.guide.relatedTracks}</strong>
           <span>{$t.guide.relatedTracksDesc}</span>
         </a>
@@ -139,8 +139,8 @@
       <h2>{$t.guide.ctaTitle}</h2>
       <p>{$t.guide.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" on:click={() => navigate('/')}>{$t.guide.ctaBrowse}</button>
-        <button class="btn-secondary" on:click={() => navigate('/my-events')}>{$t.guide.ctaCreate}</button>
+        <button class="btn-primary" onclick={() => navigate('/')}>{$t.guide.ctaBrowse}</button>
+        <button class="btn-secondary" onclick={() => navigate('/my-events')}>{$t.guide.ctaCreate}</button>
       </div>
     </section>
   </div>

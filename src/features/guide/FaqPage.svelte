@@ -155,8 +155,8 @@
       <h2>{$t.faq.ctaTitle}</h2>
       <p>{$t.faq.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" on:click={() => navigate('/')}>{$t.faq.ctaCalendar}</button>
-        <button class="btn-secondary" on:click={() => navigate('/guide')}>{$t.faq.ctaGuide}</button>
+        <button class="btn-primary" onclick={() => navigate('/')}>{$t.faq.ctaCalendar}</button>
+        <button class="btn-secondary" onclick={() => navigate('/guide')}>{$t.faq.ctaGuide}</button>
       </div>
     </section>
   </div>

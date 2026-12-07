@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Card, Button, Input, Select, Alert, LoadingSpinner } from '@ui';
+  import { Card, Button, Input, Select, Alert, LoadingSpinner, EventTypeBadge } from '@ui';
   import { LocationPicker, DocumentUpload } from '@shared';
   import { authStore } from '@core/stores';
   import TeamMemberManager from './TeamMemberManager.svelte';
@@ -10,41 +10,41 @@
   import { getInitialTeamExpandedState, formatDate, toUserMessage } from '@shared/utils';
   import type { EventWithDetails, EventType, Location, Team } from '@types';
 
-  let allEvents: EventWithDetails[] = [];
-  let locations: Location[] = [];
-  let globalEventTypes: EventType[] = [];
-  let teamEventType: EventType | null = null;
-  let allTeams: Team[] = [];
-  let selectedTeamId = '';
-  let loading = false;
-  let error = '';
-  let successMessage = '';
+  let allEvents = $state<EventWithDetails[]>([]);
+  let locations = $state<Location[]>([]);
+  let globalEventTypes = $state<EventType[]>([]);
+  let teamEventType = $state<EventType | null>(null);
+  let allTeams = $state<Team[]>([]);
+  let selectedTeamId = $state('');
+  let loading = $state(false);
+  let error = $state('');
+  let successMessage = $state('');
 
   let members: TeamMemberWithEmail[] = [];
   let loadingMembers = false;
-  let removingMemberId: string | null = null;
-  let confirmingRemoveId: string | null = null;
-  let memberError = '';
-  let memberSuccess = '';
+  let removingMemberId = $state<string | null>(null);
+  let confirmingRemoveId = $state<string | null>(null);
+  let memberError = $state('');
+  let memberSuccess = $state('');
 
-  let showForm = false;
-  let editingEvent: EventWithDetails | null = null;
-  let deletingEventId: string | null = null;
-  let confirmingDeleteId: string | null = null;
+  let showForm = $state(false);
+  let editingEvent = $state<EventWithDetails | null>(null);
+  let deletingEventId = $state<string | null>(null);
+  let confirmingDeleteId = $state<string | null>(null);
 
-  let teamMembers: Record<string, TeamMemberWithEmail[]> = {};
-  let loadingMembersMap: Record<string, boolean> = {};
+  let teamMembers = $state<Record<string, TeamMemberWithEmail[]>>({});
+  let loadingMembersMap = $state<Record<string, boolean>>({});
 
-  $: user = $authStore.user;
-  $: isAdmin = user?.role === 'admin';
-  $: selectedTeam = allTeams.find(t => t.id === selectedTeamId) ?? null;
+  let user = $derived($authStore.user);
+  let isAdmin = $derived(user?.role === 'admin');
+  let selectedTeam = $derived(allTeams.find(t => t.id === selectedTeamId) ?? null);
 
-  $: eventsByTeam = allTeams.reduce((acc, team) => {
+  let eventsByTeam = $derived(allTeams.reduce((acc, team) => {
     acc[team.id] = allEvents.filter(e => e.team_id === team.id);
     return acc;
-  }, {} as Record<string, EventWithDetails[]>);
+  }, {} as Record<string, EventWithDetails[]>));
 
-  let formData = {
+  let formData = $state({
     title: '',
     date: '',
     end_date: '',
@@ -55,10 +55,10 @@
     description: '',
     status: 'upcoming' as 'upcoming' | 'completed' | 'cancelled',
     related_event_type_id: '',
-  };
+  });
 
-  let saving = false;
-  let formError = '';
+  let saving = $state(false);
+  let formError = $state('');
 
   async function loadTeams() {
     if (isAdmin) {
@@ -105,7 +105,8 @@
     loadingMembersMap = { ...loadingMembersMap, [teamId]: true };
     try {
       teamMembers = { ...teamMembers, [teamId]: await TeamService.getTeamMembers(teamId) };
-    } catch {
+    } catch (error) {
+      console.warn('[teams] Could not load the team members.', error);
       teamMembers = { ...teamMembers, [teamId]: [] };
     } finally {
       loadingMembersMap = { ...loadingMembersMap, [teamId]: false };
@@ -180,13 +181,13 @@
     showForm = true;
   }
 
-  function handleLocationChange(e: CustomEvent<{ locationId: string; locationLabel: string }>) {
-    formData.location_id = e.detail.locationId;
-    formData.location = e.detail.locationLabel;
+  function handleLocationChange(change: { locationId: string; locationLabel: string }) {
+    formData.location_id = change.locationId;
+    formData.location = change.locationLabel;
   }
 
-  function handleLocationsUpdated(e: CustomEvent<Location[]>) {
-    locations = e.detail;
+  function handleLocationsUpdated(updated: Location[]) {
+    locations = updated;
   }
 
   async function handleSave() {
@@ -343,13 +344,13 @@
                           <span class="event-meta">{formatDate(event.date)} &middot; {event.location}</span>
                         </div>
                         <div class="event-actions">
-                          <Button variant="secondary" size="sm" on:click={() => openEditForm(event)}>Edit</Button>
+                          <Button variant="secondary" size="sm" onclick={() => openEditForm(event)}>Edit</Button>
                           {#if confirmingDeleteId === event.id}
                             <Button
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={() => confirmDelete(event)}
+                              onclick={() => confirmDelete(event)}
                             >
                               {deletingEventId === event.id ? '...' : 'Confirm?'}
                             </Button>
@@ -357,7 +358,7 @@
                               variant="ghost"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={cancelDeleteConfirm}
+                              onclick={cancelDeleteConfirm}
                             >
                               Cancel
                             </Button>
@@ -366,7 +367,7 @@
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId !== null}
-                              on:click={() => requestDeleteConfirm(event.id)}
+                              onclick={() => requestDeleteConfirm(event.id)}
                             >
                               Delete
                             </Button>
@@ -405,7 +406,7 @@
                                   variant="danger"
                                   size="sm"
                                   disabled={removingMemberId === member.id}
-                                  on:click={() => confirmRemoveMember(member, team)}
+                                  onclick={() => confirmRemoveMember(member, team)}
                                 >
                                   {removingMemberId === member.id ? '...' : 'Confirm?'}
                                 </Button>
@@ -413,7 +414,7 @@
                                   variant="ghost"
                                   size="sm"
                                   disabled={removingMemberId === member.id}
-                                  on:click={cancelRemoveConfirm}
+                                  onclick={cancelRemoveConfirm}
                                 >
                                   Cancel
                                 </Button>
@@ -422,7 +423,7 @@
                                   variant="danger"
                                   size="sm"
                                   disabled={removingMemberId !== null}
-                                  on:click={() => requestRemoveConfirm(member.id)}
+                                  onclick={() => requestRemoveConfirm(member.id)}
                                 >
                                   Remove
                                 </Button>
@@ -438,7 +439,7 @@
             </details>
             <!-- Outside the summary: interactive elements must not be nested in it -->
             <div class="team-summary-action">
-              <Button variant="primary" size="sm" on:click={() => openCreateForm(team.id)}>
+              <Button variant="primary" size="sm" onclick={() => openCreateForm(team.id)}>
                 + Add Event
               </Button>
             </div>
@@ -478,9 +479,7 @@
             {/if}
           </div>
           {#if teamEventType}
-            <span class="type-badge" style="background:{teamEventType.color_code}20; color:{teamEventType.color_code}; border-color:{teamEventType.color_code}40">
-              {teamEventType.name}
-            </span>
+            <EventTypeBadge name={teamEventType.name} color={teamEventType.color_code} />
           {/if}
         </div>
 
@@ -488,7 +487,7 @@
           <Alert type="danger" message={formError} />
         {/if}
 
-        <form on:submit|preventDefault={handleSave} class="event-form">
+        <form onsubmit={(e) => { e.preventDefault(); handleSave(); }} class="event-form">
           <div class="form-row">
             <Input label="Title" bind:value={formData.title} required placeholder="Event title" />
           </div>
@@ -507,8 +506,8 @@
               selectedLocationId={formData.location_id}
               selectedLocationLabel={formData.location}
               required
-              on:change={handleLocationChange}
-              on:locationsUpdated={handleLocationsUpdated}
+              onchange={handleLocationChange}
+              onlocationsupdated={handleLocationsUpdated}
             />
           </div>
 
@@ -537,11 +536,11 @@
               bind:value={formData.description}
               rows="3"
               placeholder="Optional description"
-            />
+            ></textarea>
           </div>
 
           <div class="form-actions">
-            <Button type="button" variant="ghost" on:click={() => { showForm = false; resetForm(); }} disabled={saving}>
+            <Button type="button" variant="ghost" onclick={() => { showForm = false; resetForm(); }} disabled={saving}>
               Cancel
             </Button>
             <Button type="submit" variant="primary" disabled={saving}>
@@ -590,14 +589,6 @@
     border-radius: 20px;
     padding: var(--spacing-xs) var(--spacing-sm-plus);
     border: 1px solid var(--color-primary-200);
-  }
-
-  .type-badge {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    border-radius: 20px;
-    padding: var(--spacing-xs) var(--spacing-sm-plus);
-    border: 1px solid;
   }
 
   .tm-content {

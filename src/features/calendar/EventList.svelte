@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { toUserMessage } from '@shared/utils';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import { eventsStore, filtersStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
@@ -10,20 +10,23 @@
   import CalendarRaceRow from './CalendarRaceRow.svelte';
   import { calendarSplit } from './visible-events';
 
-  $: ({ hero, upcoming, pastByYear } = $calendarSplit);
-  $: isEmpty = !hero && upcoming.length === 0 && pastByYear.length === 0;
+  let { hero, upcoming, pastByYear } = $derived($calendarSplit);
+  let isEmpty = $derived(!hero && upcoming.length === 0 && pastByYear.length === 0);
 
   // Reactive so every count re-renders when the language changes.
-  $: countLabel = (count: number): string =>
-    count === 1 ? $t.calendar.raceCountOne : interpolate($t.calendar.raceCount, { count });
+  let countLabel = $derived((count: number): string =>
+    count === 1 ? $t.calendar.raceCountOne : interpolate($t.calendar.raceCount, { count }));
+
+  // Saving is for accounts only: signed-out visitors see no save star.
+  let canSave = $derived($authStore.user !== null);
 
   let previousUserId: string | null | undefined = undefined;
   // A save the account rejects is shown above the list; the list itself stays visible.
-  let saveError = '';
+  let saveError = $state('');
 
   // The message belongs to the race whose save failed: only a later successful save of that
   // same race clears it, so saving another race never hides a failure that still stands.
-  let failedEventId: string | null = null;
+  let failedEventId = $state<string | null>(null);
 
   // A result only counts for the account the save started for: after a sign-in or sign-out
   // the message is reset, and a late result from the previous account is ignored.
@@ -43,7 +46,8 @@
         saveError = '';
         failedEventId = null;
       }
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not update the saved state of an event.', error);
       if (!counts()) return;
       saveError = $t.calendar.selectionUpdateFailed;
       failedEventId = eventId;
@@ -68,16 +72,19 @@
     }
   }
 
-  $: {
+  $effect(() => {
     const currentUserId = $authStore.user?.id ?? null;
     if (previousUserId !== undefined && previousUserId !== currentUserId) {
       saveError = '';
       failedEventId = null;
-      loadAll('Failed to reload events');
-      loadUserSelections();
+      // Only the account switch re-runs this; what the loaders read must not.
+      untrack(() => {
+        loadAll('Failed to reload events');
+        loadUserSelections();
+      });
     }
     previousUserId = currentUserId;
-  }
+  });
 
   onMount(() => {
     loadUserSelections();
@@ -96,7 +103,7 @@
     <div class="empty-state">
       <h3>{$t.calendar.noEventsTitle}</h3>
       <p>{$t.calendar.noEventsDescription}</p>
-      <Button variant="secondary" on:click={() => filtersStore.reset()}>{$t.filters.resetFilters}</Button>
+      <Button variant="secondary" onclick={() => filtersStore.reset()}>{$t.filters.resetFilters}</Button>
     </div>
   {:else}
     {#if saveError}
@@ -106,8 +113,9 @@
       <CalendarHero
         event={hero}
         saved={$selectedEventIds.has(hero.id)}
-        on:save={() => hero && save(hero.id)}
-        on:navigate={(e) => navigate(e.detail)}
+        {canSave}
+        onsave={() => hero && save(hero.id)}
+        onnavigate={navigate}
       />
     {/if}
 
@@ -122,8 +130,9 @@
           <CalendarRaceRow
             {event}
             saved={$selectedEventIds.has(event.id)}
-            on:navigate={(e) => navigate(e.detail)}
-            on:save={() => save(event.id)}
+            {canSave}
+            onnavigate={navigate}
+            onsave={() => save(event.id)}
           />
         {/each}
       </div>
@@ -143,8 +152,9 @@
                 {event}
                 headingLevel={4}
                 saved={$selectedEventIds.has(event.id)}
-                on:navigate={(e) => navigate(e.detail)}
-                on:save={() => save(event.id)}
+                {canSave}
+                onnavigate={navigate}
+                onsave={() => save(event.id)}
               />
             {/each}
           </div>

@@ -306,8 +306,8 @@
       <h2>{$t.raceDay.ctaTitle}</h2>
       <p>{$t.raceDay.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" on:click={() => navigate('/')}>{$t.raceDay.ctaCalendar}</button>
-        <button class="btn-secondary" on:click={() => navigate('/guide')}>{$t.raceDay.ctaGuide}</button>
+        <button class="btn-primary" onclick={() => navigate('/')}>{$t.raceDay.ctaCalendar}</button>
+        <button class="btn-secondary" onclick={() => navigate('/guide')}>{$t.raceDay.ctaGuide}</button>
       </div>
     </section>
   </div>

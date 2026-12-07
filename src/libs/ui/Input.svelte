@@ -1,18 +1,47 @@
-<script lang="ts">
-  export let type: 'text' | 'email' | 'password' | 'date' | 'time' | 'url' = 'text';
-  export let value = '';
-  export let placeholder = '';
-  export let label = '';
-  export let error = '';
-  export let disabled = false;
-  export let required = false;
-  export let id = '';
-  export let readonly = false;
+<script module lang="ts">
+  let nextId = 0;
+</script>
 
-  $: errorId = id ? `${id}-error` : '';
-  $: describedBy = error ? errorId : undefined;
-  $: inputProps = {
-    id,
+<script lang="ts">
+  type InputEvent = Event & { currentTarget: EventTarget & HTMLInputElement };
+
+  interface Props {
+    type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'url';
+    value?: string;
+    placeholder?: string;
+    label?: string;
+    error?: string;
+    disabled?: boolean;
+    required?: boolean;
+    id?: string;
+    readonly?: boolean;
+    oninput?: (event: InputEvent) => void;
+    onchange?: (event: InputEvent) => void;
+    onblur?: (event: FocusEvent & { currentTarget: EventTarget & HTMLInputElement }) => void;
+  }
+
+  let {
+    type = 'text',
+    value = $bindable(''),
+    placeholder = '',
+    label = '',
+    error = '',
+    disabled = false,
+    required = false,
+    id = '',
+    readonly = false,
+    oninput,
+    onchange,
+    onblur
+  }: Props = $props();
+
+  // Without an id the <label for> points nowhere, so fall back to a generated one.
+  const fallbackId = `input-${++nextId}`;
+  let inputId = $derived(id || fallbackId);
+  let errorId = $derived(`${inputId}-error`);
+  let describedBy = $derived(error ? errorId : undefined);
+  let inputProps = $derived({
+    id: inputId,
     placeholder,
     disabled,
     required,
@@ -20,25 +49,25 @@
     class: `input${error ? ' error' : ''}`,
     'aria-invalid': !!error || undefined,
     'aria-describedby': describedBy,
-  };
+  });
 </script>
 
 <div class="input-wrapper">
   {#if label}
-    <label for={id} class="label">{label}</label>
+    <label for={inputId} class="label">{label}</label>
   {/if}
   {#if type === 'text'}
-    <input type="text" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="text" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'email'}
-    <input type="email" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="email" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'password'}
-    <input type="password" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="password" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'date'}
-    <input type="date" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="date" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'time'}
-    <input type="time" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="time" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else}
-    <input type="url" {...inputProps} bind:value on:input on:change on:blur />
+    <input type="url" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {/if}
   {#if error}
     <span id={errorId} class="error-message">{error}</span>

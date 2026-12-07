@@ -1,9 +1,13 @@
 <script lang="ts">
   import type { RegistrationState } from '@shared/utils';
 
-  /** Derived from getRegistrationStatus(); this component never computes dates. */
-  export let state: RegistrationState;
-  export let label = '';
+  interface Props {
+    /** Derived from getRegistrationStatus(); this component never computes dates. */
+    state: RegistrationState;
+    label?: string;
+  }
+
+  let { state, label = '' }: Props = $props();
 </script>
 
 <span class="start-light start-light-{state}" role="img" aria-label={label || undefined} aria-hidden={label ? undefined : 'true'}>

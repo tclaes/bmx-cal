@@ -14,8 +14,8 @@ export async function parseExcel(file: File): Promise<ParsedEvent[]> {
         const jsonData: any[] = XLSX.utils.sheet_to_json(firstSheet);
 
         resolve(jsonData.map(row => normalizeRow(row, formatExcelDate)));
-      } catch {
-        reject(new Error('Failed to parse Excel file'));
+      } catch (error) {
+        reject(new Error('Failed to parse Excel file', { cause: error }));
       }
     };
 

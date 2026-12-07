@@ -1,17 +1,24 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import { TypeLabel, StartLight } from '@ui';
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
   import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE } from '@shared/utils';
 
-  export let event: EventWithDetails;
-  export let saved = false;
+  interface Props {
+    event: EventWithDetails;
+    saved?: boolean;
+    /** Show the save star; only signed-in users can save races. */
+    canSave?: boolean;
+    onsave?: () => void;
+    /** A plain left click on the title; receives the detail page href. */
+    onnavigate?: (href: string) => void;
+  }
 
-  const dispatch = createEventDispatcher<{ save: void; navigate: string }>();
+  let { event, saved = false, canSave = false, onsave, onnavigate }: Props = $props();
 
-  $: view = getRaceView(event, $t);
-  $: canRegister = canRegisterFor(event, view.status);
+  let view = $derived(getRaceView(event, $t));
+  let canRegister = $derived(canRegisterFor(event, view.status));
+  let showOpens = $derived(!canRegister && view.status?.state === REGISTRATION_STATE.soon && !!view.opensLabel);
 
   function mapsUrl(): string {
     return (
@@ -23,11 +30,11 @@
   function handleClick(e: MouseEvent) {
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    dispatch('navigate', view.href);
+    onnavigate?.(view.href);
   }
 </script>
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" class:has-save={canSave} aria-labelledby="hero-title">
   <header class="top">
     <p class="label">{$t.calendar.heroLabel}</p>
     {#if view.status}
@@ -49,7 +56,7 @@
 
     <div class="info">
       <h2 id="hero-title" class="title">
-        <a href={view.href} on:click={handleClick}>{event.title}</a>
+        <a href={view.href} onclick={handleClick}>{event.title}</a>
       </h2>
       <p class="where">
         {#if view.locationLabel}
@@ -66,25 +73,29 @@
     </div>
   </div>
 
-  <div class="actions">
-    {#if canRegister}
-      <a class="register" href={event.registration_url} target="_blank" rel="noopener noreferrer">{$t.calendar.registerAction}</a>
-    {:else if view.status?.state === REGISTRATION_STATE.soon && view.opensLabel}
-      <span class="opens">{view.opensLabel}</span>
-    {/if}
-    <button
-      type="button"
-      class="save"
-      class:saved
-      aria-pressed={saved}
-      aria-label={saved ? $t.calendar.saved : $t.calendar.save}
-      on:click={() => dispatch('save')}
-    >
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-        <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />
-      </svg>
-    </button>
-  </div>
+  {#if canRegister || showOpens || canSave}
+    <div class="actions" class:star-only={!canRegister && !showOpens}>
+      {#if canRegister}
+        <a class="register" href={event.registration_url} target="_blank" rel="noopener noreferrer">{$t.calendar.registerAction}</a>
+      {:else if showOpens}
+        <span class="opens">{view.opensLabel}</span>
+      {/if}
+      {#if canSave}
+        <button
+          type="button"
+          class="save"
+          class:saved
+          aria-pressed={saved}
+          aria-label={saved ? $t.calendar.saved : $t.calendar.save}
+          onclick={() => onsave?.()}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />
+          </svg>
+        </button>
+      {/if}
+    </div>
+  {/if}
 
   {#if view.deadlineLabel && canRegister}
     <p class="deadline">{view.deadlineLabel}</p>
@@ -111,8 +122,10 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     min-block-size: var(--touch-target-min);
+  }
 
-    /* Narrow hero: the save star sits in the top-right corner, keep the light clear of it */
+  /* Narrow hero: the save star sits in the top-right corner, keep the light clear of it */
+  .has-save .top {
     padding-inline-end: calc(var(--touch-target-min) + var(--spacing-sm));
   }
 
@@ -224,6 +237,12 @@
     align-items: stretch;
   }
 
+  /* Narrow hero: the star alone sits in the card's corner (absolute), so the row would be
+     empty but still add the card's gap. Drop its box; the star then positions against the card. */
+  .actions.star-only {
+    display: contents;
+  }
+
   .register,
   .opens {
     flex: 1;
@@ -306,7 +325,9 @@
     }
 
     /* Wide hero: the star sits next to the register button as in the desktop design */
-    .top { padding-inline-end: 0; }
+    .has-save .top { padding-inline-end: 0; }
+
+    .actions.star-only { display: flex; }
 
     .save {
       position: static;

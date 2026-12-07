@@ -1,27 +1,32 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { FileUpload, Button, Alert, LoadingSpinner, Select, Input } from '@ui';
   import { toUserMessage } from '@shared/utils';
   import { importStore, authStore } from '@core/stores';
   import { ImportService, EventsService } from '@core/services';
-  import { parseFile, getSupportedFileTypes } from './parsers/file-parser';
+  import { getSupportedFileTypes } from './parsers/file-types';
   import type { ParsedEvent, Location, EventType, Team } from '@types';
 
-  export let isAdmin = false;
-  export let teams: Team[] = [];
-  export let fixedTeamId: string | null = null;
+  interface Props {
+    isAdmin?: boolean;
+    teams?: Team[];
+    fixedTeamId?: string | null;
+  }
 
-  let selectedFile: File | null = null;
-  let parsedEvents: ParsedEvent[] = [];
-  let error = '';
-  let success = '';
-  let parsing = false;
-  let importing = false;
-  let step: 'edit' | 'confirm' = 'edit';
-  let currentEventIndex = 0;
+  let { isAdmin = false, teams = [], fixedTeamId = null }: Props = $props();
 
-  let allLocations: Location[] = [];
-  let allEventTypes: EventType[] = [];
-  let unknownLocations: Map<string, string | null> = new Map();
+  let selectedFile = $state<File | null>(null);
+  let parsedEvents = $state<ParsedEvent[]>([]);
+  let error = $state('');
+  let success = $state('');
+  let parsing = $state(false);
+  let importing = $state(false);
+  let step = $state<'edit' | 'confirm'>('edit');
+  let currentEventIndex = $state(0);
+
+  let allLocations = $state<Location[]>([]);
+  let allEventTypes = $state<EventType[]>([]);
+  let unknownLocations = $state<Map<string, string | null>>(new Map());
   let locationResolutions: Record<string, {
     action: 'match' | 'create' | 'skip';
     locationId?: string;
@@ -31,36 +36,37 @@
     country?: string;
     mapsUrl?: string;
     mapsConfirmed?: boolean;
-  }> = {};
+  }> = $state({});
   let creatingLocations = false;
 
-  let publicEventTypes: EventType[] = [];
-  let selectedTeamId = fixedTeamId ?? '';
+  let publicEventTypes = $state<EventType[]>([]);
+  // Seeded once from the prop; the user can pick another team afterwards.
+  let selectedTeamId = $state(untrack(() => fixedTeamId) ?? '');
 
-  $: user = $authStore.user;
-  $: showTeamSelector = isAdmin && !fixedTeamId;
-  $: teamOptions = [
+  let user = $derived($authStore.user);
+  let showTeamSelector = $derived(isAdmin && !fixedTeamId);
+  let teamOptions = $derived([
     { value: '', label: 'Public (no team)' },
     ...teams.map(t => ({ value: t.id, label: t.name })),
-  ];
+  ]);
 
-  $: availableEventTypes = fixedTeamId
+  let availableEventTypes = $derived(fixedTeamId
     ? allEventTypes.filter(et => et.team_id === fixedTeamId || et.team_id === null)
     : selectedTeamId
       ? allEventTypes.filter(et => et.team_id === selectedTeamId || et.team_id === null)
-      : publicEventTypes;
+      : publicEventTypes);
 
-  $: eventTypeOptions = [
+  let eventTypeOptions = $derived([
     { value: '', label: '-- Select type --' },
     ...availableEventTypes.map(et => ({ value: et.id, label: et.name })),
-  ];
+  ]);
 
-  $: currentEvent = parsedEvents[currentEventIndex] ?? null;
+  let currentEvent = $derived(parsedEvents[currentEventIndex] ?? null);
 
-  $: locationSelectOptions = allLocations.map(loc => ({ value: loc.id, label: loc.name }));
+  let locationSelectOptions = $derived(allLocations.map(loc => ({ value: loc.id, label: loc.name })));
 
-  async function handleFileSelected(event: CustomEvent<File>) {
-    selectedFile = event.detail;
+  async function handleFileSelected(file: File) {
+    selectedFile = file;
     error = '';
     success = '';
     parsedEvents = [];
@@ -72,6 +78,8 @@
     try {
       parsing = true;
       await loadEventTypes();
+      // Loaded on demand so pages without an import never download the parsers.
+      const { parseFile } = await import('./parsers/file-parser');
       parsedEvents = await parseFile(selectedFile);
       if (parsedEvents.length === 0) {
         error = 'No events found in the file.';
@@ -211,28 +219,28 @@
     unknownLocations = unknowns;
   }
 
-  $: currentLocationText = currentEvent?.location?.trim() ?? '';
-  $: currentLocationIsUnknown = currentLocationText !== '' && unknownLocations.has(currentLocationText);
+  let currentLocationText = $derived(currentEvent?.location?.trim() ?? '');
+  let currentLocationIsUnknown = $derived(currentLocationText !== '' && unknownLocations.has(currentLocationText));
 
-  $: hasUnresolvedLocations = unknownLocations.size > 0 &&
+  let hasUnresolvedLocations = $derived(unknownLocations.size > 0 &&
     Array.from(unknownLocations.keys()).some(loc =>
       locationResolutions[loc]?.action === 'match' && !locationResolutions[loc]?.locationId
-    );
+    ));
 
-  $: hasUnconfirmedMaps = Array.from(unknownLocations.keys()).some(loc => {
+  let hasUnconfirmedMaps = $derived(Array.from(unknownLocations.keys()).some(loc => {
     const r = locationResolutions[loc];
     return r?.action === 'create' && !r?.mapsConfirmed;
-  });
+  }));
 
-  $: allEventTypesAssigned = parsedEvents.length > 0 && parsedEvents.every(e => e.event_type_id);
+  let allEventTypesAssigned = $derived(parsedEvents.length > 0 && parsedEvents.every(e => e.event_type_id));
 
-  $: canProceedToConfirm = parsedEvents.length > 0 && !hasUnresolvedLocations && !importing && !parsing && allEventTypesAssigned;
-  $: canImport = step === 'confirm' && !hasUnconfirmedMaps && !importing;
+  let canProceedToConfirm = $derived(parsedEvents.length > 0 && !hasUnresolvedLocations && !importing && !parsing && allEventTypesAssigned);
+  let canImport = $derived(step === 'confirm' && !hasUnconfirmedMaps && !importing);
 
-  $: currentEventReady = currentEvent && (currentEvent.event_type_id || '') !== '' &&
+  let currentEventReady = $derived(currentEvent && (currentEvent.event_type_id || '') !== '' &&
     (!currentLocationIsUnknown ||
      locationResolutions[currentLocationText]?.action !== 'match' ||
-     locationResolutions[currentLocationText]?.locationId);
+     locationResolutions[currentLocationText]?.locationId));
 
   function setResolutionAction(locationText: string, action: 'match' | 'create' | 'skip') {
     const existing = locationResolutions[locationText];
@@ -457,7 +465,7 @@
     return true;
   }
 
-  $: completedCount = parsedEvents.filter((_, i) => isEventComplete(i)).length;
+  let completedCount = $derived(parsedEvents.filter((_, i) => isEventComplete(i)).length);
 </script>
 
 <div class="document-upload">
@@ -497,7 +505,7 @@
             <h3 class="editor-title">Event {currentEventIndex + 1} of {parsedEvents.length}</h3>
             <span class="progress-pill">{completedCount}/{parsedEvents.length} complete</span>
           </div>
-          <Button variant="ghost" size="sm" on:click={handleCancel} disabled={importing}>
+          <Button variant="ghost" size="sm" onclick={handleCancel} disabled={importing}>
             Cancel
           </Button>
         </div>
@@ -513,7 +521,7 @@
                 <Input
                   label="Title"
                   value={currentEvent.title}
-                  on:input={(e) => updateCurrentEvent('title', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('title', inputTargetValue(e))}
                 />
               </div>
               <div class="event-card-dates">
@@ -521,13 +529,13 @@
                   label="Date"
                   type="date"
                   value={currentEvent.date}
-                  on:input={(e) => updateCurrentEvent('date', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('date', inputTargetValue(e))}
                 />
                 <Input
                   label="End Date"
                   type="date"
                   value={currentEvent.end_date ?? ''}
-                  on:input={(e) => updateCurrentEvent('end_date', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('end_date', inputTargetValue(e))}
                 />
               </div>
               <div class="event-card-dates">
@@ -535,13 +543,13 @@
                   label="Start Time"
                   type="time"
                   value={currentEvent.start_time ?? ''}
-                  on:input={(e) => updateCurrentEvent('start_time', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('start_time', inputTargetValue(e))}
                 />
                 <Input
                   label="End Time"
                   type="time"
                   value={currentEvent.end_time ?? ''}
-                  on:input={(e) => updateCurrentEvent('end_time', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('end_time', inputTargetValue(e))}
                 />
               </div>
             </div>
@@ -553,7 +561,7 @@
                   id="event-type-select"
                   value={currentEvent.event_type_id ?? ''}
                   options={eventTypeOptions}
-                  on:change={(e) => setEventTypeForCurrent(selectTargetValue(e))}
+                  onchange={(e) => setEventTypeForCurrent(selectTargetValue(e))}
                 />
               </div>
 
@@ -563,7 +571,7 @@
                   id="event-location-input"
                   value={currentEvent.location ?? ''}
                   placeholder="Location name"
-                  on:input={(e) => updateCurrentEvent('location', inputTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('location', inputTargetValue(e))}
                 />
               </div>
 
@@ -578,21 +586,21 @@
                     <button
                       class="resolution-tab"
                       class:active={locationResolutions[currentLocationText]?.action === 'match'}
-                      on:click={() => setResolutionAction(currentLocationText, 'match')}
+                      onclick={() => setResolutionAction(currentLocationText, 'match')}
                     >
                       Match existing
                     </button>
                     <button
                       class="resolution-tab"
                       class:active={locationResolutions[currentLocationText]?.action === 'create'}
-                      on:click={() => setResolutionAction(currentLocationText, 'create')}
+                      onclick={() => setResolutionAction(currentLocationText, 'create')}
                     >
                       Create new
                     </button>
                     <button
                       class="resolution-tab"
                       class:active={locationResolutions[currentLocationText]?.action === 'skip'}
-                      on:click={() => setResolutionAction(currentLocationText, 'skip')}
+                      onclick={() => setResolutionAction(currentLocationText, 'skip')}
                     >
                       Skip
                     </button>
@@ -603,29 +611,29 @@
                       value={locationResolutions[currentLocationText]?.locationId ?? ''}
                       options={locationSelectOptions}
                       placeholder="Select a location"
-                      on:change={(e) => setMatchLocation(currentLocationText, selectTargetValue(e))}
+                      onchange={(e) => setMatchLocation(currentLocationText, selectTargetValue(e))}
                     />
                   {:else if locationResolutions[currentLocationText]?.action === 'create'}
                     <div class="create-fields">
                       <Input
                         label="Location name"
                         value={locationResolutions[currentLocationText]?.newName ?? currentLocationText}
-                        on:input={(e) => setCreateLocationField(currentLocationText, 'newName', inputTargetValue(e))}
+                        oninput={(e) => setCreateLocationField(currentLocationText, 'newName', inputTargetValue(e))}
                       />
                       <Input
                         label="City"
                         value={locationResolutions[currentLocationText]?.city ?? ''}
-                        on:input={(e) => setCreateLocationField(currentLocationText, 'city', inputTargetValue(e))}
+                        oninput={(e) => setCreateLocationField(currentLocationText, 'city', inputTargetValue(e))}
                       />
                       <Input
                         label="Address"
                         value={locationResolutions[currentLocationText]?.address ?? ''}
-                        on:input={(e) => setCreateLocationField(currentLocationText, 'address', inputTargetValue(e))}
+                        oninput={(e) => setCreateLocationField(currentLocationText, 'address', inputTargetValue(e))}
                       />
                       <Input
                         label="Country"
                         value={locationResolutions[currentLocationText]?.country ?? ''}
-                        on:input={(e) => setCreateLocationField(currentLocationText, 'country', inputTargetValue(e))}
+                        oninput={(e) => setCreateLocationField(currentLocationText, 'country', inputTargetValue(e))}
                       />
                     </div>
                     <div class="maps-preview">
@@ -646,14 +654,14 @@
                             <Button
                               variant="primary"
                               size="sm"
-                              on:click={() => confirmMapsUrl(currentLocationText)}
+                              onclick={() => confirmMapsUrl(currentLocationText)}
                             >
                               Confirm link
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              on:click={() => regenerateMapsUrl(currentLocationText)}
+                              onclick={() => regenerateMapsUrl(currentLocationText)}
                             >
                               Regenerate
                             </Button>
@@ -663,7 +671,7 @@
                         <Button
                           variant="ghost"
                           size="sm"
-                          on:click={() => generateMapsUrl(currentLocationText)}
+                          onclick={() => generateMapsUrl(currentLocationText)}
                         >
                           Generate Maps link
                         </Button>
@@ -682,7 +690,7 @@
                   class="event-desc"
                   value={currentEvent.description ?? ''}
                   placeholder="Optional description"
-                  on:input={(e) => updateCurrentEvent('description', textareaTargetValue(e))}
+                  oninput={(e) => updateCurrentEvent('description', textareaTargetValue(e))}
                   rows="3"
                 ></textarea>
               </div>
@@ -696,7 +704,7 @@
               class="nav-dot"
               class:active={i === currentEventIndex}
               class:done={isEventComplete(i)}
-              on:click={() => goToEvent(i)}
+              onclick={() => goToEvent(i)}
               aria-label="Go to event {i + 1}"
             >
               {i + 1}
@@ -708,7 +716,7 @@
           <Button
             variant="ghost"
             size="md"
-            on:click={prevEvent}
+            onclick={prevEvent}
             disabled={currentEventIndex === 0}
           >
             Previous
@@ -717,7 +725,7 @@
             <Button
               variant="primary"
               size="md"
-              on:click={nextEvent}
+              onclick={nextEvent}
             >
               Next Event
             </Button>
@@ -725,7 +733,7 @@
             <Button
               variant="primary"
               size="md"
-              on:click={proceedToConfirm}
+              onclick={proceedToConfirm}
               disabled={!canProceedToConfirm}
             >
               Review & Confirm
@@ -757,22 +765,19 @@
 
         <div class="confirm-events">
           {#each parsedEvents as event, i}
-            <button class="confirm-event-row" on:click={() => jumpToEvent(i)}>
-              <div class="confirm-event-main">
-                <strong>{event.title}</strong>
+            <button class="confirm-event-row" onclick={() => jumpToEvent(i)}>
+              <span class="confirm-event-main">
+                <strong class="confirm-event-title">{event.title}</strong>
                 <span class="confirm-event-date">{event.date}{#if event.end_date} – {event.end_date}{/if}</span>
-              </div>
-              <div class="confirm-event-details">
-                <span class="confirm-detail">
+                <span class="confirm-event-details">
                   <span class="confirm-detail-label">Type:</span> {getEventTypeName(event.event_type_id)}
-                </span>
-                <span class="confirm-detail">
+                  <span class="confirm-detail-sep" aria-hidden="true">·</span>
                   <span class="confirm-detail-label">Location:</span> {event.location || 'TBD'}
                   {#if event.location && unknownLocations.has(event.location.trim())}
                     ({getLocationResolutionSummary(event.location.trim())})
                   {/if}
                 </span>
-              </div>
+              </span>
               <span class="confirm-edit-hint">Edit</span>
             </button>
           {/each}
@@ -787,11 +792,11 @@
             variant="primary"
             size="md"
             disabled={!canImport}
-            on:click={handleImport}
+            onclick={handleImport}
           >
             {importing ? 'Importing...' : 'Import Events'}
           </Button>
-          <Button variant="ghost" size="md" disabled={importing} on:click={backToEdit}>
+          <Button variant="ghost" size="md" disabled={importing} onclick={backToEdit}>
             Back
           </Button>
         </div>
@@ -801,7 +806,7 @@
     <FileUpload
       accept={getSupportedFileTypes()}
       label="Upload Event Calendar"
-      on:fileSelected={handleFileSelected}
+      onfileselected={handleFileSelected}
       disabled={parsing || importing}
     />
   {/if}
@@ -1163,14 +1168,17 @@
     overflow-y: auto;
   }
 
+  /* A <button>: set font and colour explicitly, buttons don't inherit them. */
   .confirm-event-row {
     padding: var(--spacing-sm) var(--spacing-md);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
     border-radius: var(--border-radius-md);
-    font-size: var(--font-size-sm);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     gap: var(--spacing-md);
     border: 1px solid transparent;
     cursor: pointer;
@@ -1194,12 +1202,18 @@
     font-size: var(--font-size-xs);
   }
 
+  .confirm-event-title {
+    color: var(--color-text-primary);
+  }
+
   .confirm-event-details {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xxs);
-    text-align: right;
+    color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
+  }
+
+  .confirm-detail-sep {
+    color: var(--color-text-muted);
+    margin-inline: var(--spacing-xxs);
   }
 
   .confirm-detail-label {
@@ -1223,14 +1237,6 @@
     .create-fields,
     .event-card-dates {
       grid-template-columns: 1fr;
-    }
-
-    .confirm-event-row {
-      flex-direction: column;
-    }
-
-    .confirm-event-details {
-      text-align: left;
     }
 
     .editor-actions {

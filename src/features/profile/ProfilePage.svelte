@@ -8,22 +8,22 @@
   import { APP_VERSION } from '@config';
   import { t, interpolate } from '../../i18n';
 
-  let currentPassword = '';
-  let newPassword = '';
-  let confirmPassword = '';
-  let passwordError = '';
-  let passwordSuccess = '';
-  let passwordLoading = false;
+  let currentPassword = $state('');
+  let newPassword = $state('');
+  let confirmPassword = $state('');
+  let passwordError = $state('');
+  let passwordSuccess = $state('');
+  let passwordLoading = $state(false);
 
-  let deleteConfirmEmail = '';
-  let deleteError = '';
-  let deleteLoading = false;
-  let showDeleteConfirm = false;
+  let deleteConfirmEmail = $state('');
+  let deleteError = $state('');
+  let deleteLoading = $state(false);
+  let showDeleteConfirm = $state(false);
 
-  let updateCheckMessage = '';
-  let updateCheckSuccess = false;
+  let updateCheckMessage = $state('');
+  let updateCheckSuccess = $state(false);
 
-  $: user = $authStore.user;
+  let user = $derived($authStore.user);
 
   async function handleCheckForUpdates() {
     updateCheckMessage = '';
@@ -121,92 +121,102 @@
     </div>
 
     <Card padding="lg" shadow="md">
-      <h2 class="section-title">{$t.profile.appVersion}</h2>
-      <p class="version-info">{interpolate($t.profile.currentVersion, { version: APP_VERSION })}</p>
+      <div class="section">
+        <h2 class="section-title">{$t.profile.appVersion}</h2>
+        <p class="version-info">{interpolate($t.profile.currentVersion, { version: APP_VERSION })}</p>
 
-      {#if updateCheckMessage}
-        <Alert type={updateCheckSuccess ? 'success' : 'danger'} message={updateCheckMessage} />
-      {/if}
-
-      <Button variant="secondary" on:click={handleCheckForUpdates} disabled={$updateStore.checking}>
-        {$updateStore.checking ? $t.common.checking : $t.profile.checkForUpdates}
-      </Button>
-    </Card>
-
-    <Card padding="lg" shadow="md">
-      <h2 class="section-title">{$t.profile.changePassword}</h2>
-
-      {#if passwordError}
-        <Alert type="danger" message={passwordError} />
-      {/if}
-      {#if passwordSuccess}
-        <Alert type="success" message={passwordSuccess} />
-      {/if}
-
-      <form on:submit|preventDefault={handleChangePassword} class="form">
-        <Input
-          type="password"
-          id="current-password"
-          label={$t.profile.currentPassword}
-          placeholder={$t.profile.currentPasswordPlaceholder}
-          bind:value={currentPassword}
-          required
-        />
-        <Input
-          type="password"
-          id="new-password"
-          label={$t.auth.newPassword}
-          placeholder={$t.profile.newPasswordPlaceholder}
-          bind:value={newPassword}
-          required
-        />
-        <Input
-          type="password"
-          id="confirm-password"
-          label={$t.profile.repeatNewPassword}
-          placeholder={$t.auth.confirmNewPasswordPlaceholder}
-          bind:value={confirmPassword}
-          required
-        />
-        <Button type="submit" variant="primary" disabled={passwordLoading}>
-          {passwordLoading ? $t.common.updating : $t.common.updatePassword}
-        </Button>
-      </form>
-    </Card>
-
-    <Card padding="lg" shadow="md">
-      <h2 class="section-title section-title--danger">{$t.profile.deleteAccount}</h2>
-      <p class="delete-warning">
-        {$t.profile.deleteWarning}
-      </p>
-
-      {#if !showDeleteConfirm}
-        <Button variant="danger" on:click={() => (showDeleteConfirm = true)}>
-          {$t.profile.deleteMyAccount}
-        </Button>
-      {:else}
-        {#if deleteError}
-          <Alert type="danger" message={deleteError} />
+        {#if updateCheckMessage}
+          <Alert type={updateCheckSuccess ? 'success' : 'danger'} message={updateCheckMessage} />
         {/if}
-        <form on:submit|preventDefault={handleDeleteAccount} class="form">
+
+        <div class="actions">
+          <Button variant="secondary" onclick={handleCheckForUpdates} disabled={$updateStore.checking}>
+            {$updateStore.checking ? $t.common.checking : $t.profile.checkForUpdates}
+          </Button>
+        </div>
+      </div>
+    </Card>
+
+    <Card padding="lg" shadow="md">
+      <div class="section">
+        <h2 class="section-title">{$t.profile.changePassword}</h2>
+
+        {#if passwordError}
+          <Alert type="danger" message={passwordError} />
+        {/if}
+        {#if passwordSuccess}
+          <Alert type="success" message={passwordSuccess} />
+        {/if}
+
+        <form onsubmit={(e) => { e.preventDefault(); handleChangePassword(); }} class="form">
           <Input
-            type="email"
-            id="delete-confirm-email"
-            label={$t.profile.typeEmailToConfirm}
-            placeholder={user?.email}
-            bind:value={deleteConfirmEmail}
+            type="password"
+            id="current-password"
+            label={$t.profile.currentPassword}
+            placeholder={$t.profile.currentPasswordPlaceholder}
+            bind:value={currentPassword}
             required
           />
-          <div class="delete-actions">
-            <Button variant="ghost" on:click={() => { showDeleteConfirm = false; deleteConfirmEmail = ''; deleteError = ''; }}>
-              {$t.common.cancel}
-            </Button>
-            <Button type="submit" variant="danger" disabled={deleteLoading}>
-              {deleteLoading ? $t.profile.deleting : $t.profile.permanentlyDelete}
+          <Input
+            type="password"
+            id="new-password"
+            label={$t.auth.newPassword}
+            placeholder={$t.profile.newPasswordPlaceholder}
+            bind:value={newPassword}
+            required
+          />
+          <Input
+            type="password"
+            id="confirm-password"
+            label={$t.profile.repeatNewPassword}
+            placeholder={$t.auth.confirmNewPasswordPlaceholder}
+            bind:value={confirmPassword}
+            required
+          />
+          <Button type="submit" variant="primary" disabled={passwordLoading}>
+            {passwordLoading ? $t.common.updating : $t.common.updatePassword}
+          </Button>
+        </form>
+      </div>
+    </Card>
+
+    <Card padding="lg" shadow="md">
+      <div class="section">
+        <h2 class="section-title section-title--danger">{$t.profile.deleteAccount}</h2>
+        <p class="delete-warning">
+          {$t.profile.deleteWarning}
+        </p>
+
+        {#if !showDeleteConfirm}
+          <div class="actions">
+            <Button variant="danger" onclick={() => (showDeleteConfirm = true)}>
+              {$t.profile.deleteMyAccount}
             </Button>
           </div>
-        </form>
-      {/if}
+        {:else}
+          {#if deleteError}
+            <Alert type="danger" message={deleteError} />
+          {/if}
+          <form onsubmit={(e) => { e.preventDefault(); handleDeleteAccount(); }} class="form">
+            <Input
+              type="email"
+              id="delete-confirm-email"
+              label={$t.profile.typeEmailToConfirm}
+              placeholder={user?.email}
+              bind:value={deleteConfirmEmail}
+              required
+            />
+            <div class="delete-actions">
+              <Button variant="ghost" onclick={() => { showDeleteConfirm = false; deleteConfirmEmail = ''; deleteError = ''; }}>
+                {$t.common.cancel}
+              </Button>
+              <Button type="submit" variant="danger" disabled={deleteLoading}>
+                {deleteLoading ? $t.profile.deleting : $t.profile.permanentlyDelete}
+              </Button>
+            </div>
+          </form>
+        {/if}
+      </div>
     </Card>
   </div>
 </div>
@@ -243,11 +253,18 @@
     margin: 0;
   }
 
+  /* Spaces each card's title, text, alerts and actions so an alert never touches what follows it. */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
   .section-title {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-lg);
+    margin: 0 0 var(--spacing-sm);
   }
 
   .section-title--danger {
@@ -263,10 +280,11 @@
   .delete-warning {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-lg);
+    margin: 0 0 var(--spacing-sm);
     line-height: var(--line-height-normal);
   }
 
+  .actions,
   .delete-actions {
     display: flex;
     gap: var(--spacing-sm);
@@ -276,7 +294,7 @@
   .version-info {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-lg);
+    margin: 0 0 var(--spacing-sm);
   }
 
 </style>

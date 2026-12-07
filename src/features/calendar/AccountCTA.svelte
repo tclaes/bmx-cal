@@ -22,13 +22,13 @@
   <div class="cta-actions">
     <button
       class="cta-btn cta-btn--primary"
-      on:click={() => navigate('/register')}
+      onclick={() => navigate('/register')}
     >
       {$t.cta.createAccount}
     </button>
     <button
       class="cta-btn cta-btn--ghost"
-      on:click={() => navigate('/login')}
+      onclick={() => navigate('/login')}
     >
       {$t.cta.signIn}
     </button>
