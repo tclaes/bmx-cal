@@ -19,7 +19,8 @@ jobs:
     name: Changes
     runs-on: ubuntu-latest
     outputs:
-      # 'true' when the full suites must run: not a PR into development, or app code changed.
+      # 'false' only on a pull request into development; then the unit tests run affected-only.
+      # Whether E2E runs is decided by `app`, not by this.
       full: ${{ steps.scope.outputs.full }}
       app: ${{ steps.app.outputs.app }}
 
@@ -79,18 +80,20 @@ jobs:
       - name: Module boundaries
         run: npm run sheriff
 
+      # The affected-only path needs the changes job to have succeeded as a whole; any
+      # failure there runs the full unit suite instead.
       - name: Run affected tests
-        if: ${{ needs.changes.outputs.full == 'false' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.full == 'false' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: npm run test:affected -- "$BASE_SHA"
 
       - name: Run tests that read files from disk
-        if: ${{ needs.changes.outputs.full == 'false' }}
+        if: ${{ needs.changes.result == 'success' && needs.changes.outputs.full == 'false' }}
         run: npm run test:scan
 
       - name: Run all tests
-        if: ${{ needs.changes.outputs.full != 'false' }}
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.full != 'false' }}
         run: npm test
 
       - name: Build
@@ -101,8 +104,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: changes
     # A skipped job counts as passed for the required check. If the changes job failed,
-    # its outputs are empty and this runs.
-    if: ${{ !cancelled() && (needs.changes.outputs.full != 'false' || needs.changes.outputs.app != 'false') }}
+    # this runs.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.full != 'false' || needs.changes.outputs.app != 'false') }}
 
     steps:
       - name: Checkout

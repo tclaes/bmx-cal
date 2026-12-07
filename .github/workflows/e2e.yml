@@ -38,7 +38,7 @@ jobs:
     needs: changes
     # Pull requests into development skip this when they change no app code (issue #95).
     # Pull requests into master always run it, and so does this job if the changes job failed.
-    if: ${{ !cancelled() && (github.base_ref != 'development' || needs.changes.outputs.app != 'false') }}
+    if: ${{ !cancelled() && (github.base_ref != 'development' || needs.changes.result != 'success' || needs.changes.outputs.app != 'false') }}
 
     steps:
       - name: Checkout

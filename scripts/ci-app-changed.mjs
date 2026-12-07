@@ -35,7 +35,9 @@ if (isMain) {
     console.log('No BASE_SHA: treating this as an app change.');
   } else {
     try {
-      const files = execFileSync('git', ['diff', '--name-only', BASE_SHA, 'HEAD'], { encoding: 'utf8' })
+      // --no-renames lists both sides of a rename, so moving app code into docs/ still
+      // counts as an app change.
+      const files = execFileSync('git', ['diff', '--name-only', '--no-renames', BASE_SHA, 'HEAD'], { encoding: 'utf8' })
         .split('\n')
         .filter(Boolean);
       app = hasAppChanges(files);
