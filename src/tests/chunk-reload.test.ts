@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { clearChunkReload, importOrReload, shouldReloadAfterChunkError } from '../shared/utils/chunk-reload';
 
 beforeEach(() => sessionStorage.clear());
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('shouldReloadAfterChunkError', () => {
   it('allows one reload per path and records it', () => {
@@ -70,7 +73,7 @@ describe('importOrReload', () => {
 
   it('reloads once when the import fails', async () => {
     const reload = vi.fn();
-    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload });
+    vi.stubGlobal('location', { ...window.location, reload });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     void importOrReload('parser:csv', () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')));
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
@@ -79,7 +82,7 @@ describe('importOrReload', () => {
 
   it('rethrows when this key was already reloaded once', async () => {
     const reload = vi.fn();
-    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload });
+    vi.stubGlobal('location', { ...window.location, reload });
     sessionStorage.setItem('chunk-reload', JSON.stringify(['parser:csv']));
     const failure = new TypeError('Failed to fetch dynamically imported module');
     await expect(importOrReload('parser:csv', () => Promise.reject(failure))).rejects.toBe(failure);

@@ -61,10 +61,12 @@ export function formatDayMonth(iso: string): string {
 
 const HOUR = '(?:[01]\\d|2[0-3])';
 const MINUTE = '[0-5]\\d';
+// 60 allows a UTC leap second such as 23:59:60Z, which ISO 8601 permits.
+const SECOND = '(?:[0-5]\\d|60)';
 // YYYY-MM-DD, optionally followed by an ISO time and offset (e.g. T23:30:00Z, T10:00+02:00).
 // Hours, minutes, seconds and the offset are range-checked here; the date itself is checked in yearOf.
 const ISO_DATE = new RegExp(
-  `^(\\d{4})-(\\d{2})-(\\d{2})(?:T${HOUR}:${MINUTE}(?::${MINUTE}(?:\\.\\d+)?)?(?:Z|[+-]${HOUR}:?${MINUTE})?)?$`,
+  `^(\\d{4})-(\\d{2})-(\\d{2})(?:T${HOUR}:${MINUTE}(?::${SECOND}(?:\\.\\d+)?)?(?:Z|[+-]${HOUR}:?${MINUTE})?)?$`,
 );
 
 /**

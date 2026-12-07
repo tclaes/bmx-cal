@@ -28,6 +28,10 @@ describe('yearOf', () => {
     expect(yearOf('2026-03-29T10:00:00.000+0200')).toBe(2026);
   });
 
+  it('accepts a leap second', () => {
+    expect(yearOf('2016-12-31T23:59:60Z')).toBe(2016);
+  });
+
   it('reads years 0000-0099 as written', () => {
     expect(yearOf('0000-01-01')).toBe(0);
     expect(yearOf('0099-12-31')).toBe(99);
