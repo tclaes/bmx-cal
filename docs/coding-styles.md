@@ -77,7 +77,7 @@ try {
 }
 ```
 
-The `local/no-swallowed-errors` ESLint rule (`eslint-rules/no-swallowed-errors.js`, run by `npm run sheriff`) enforces this in `src`, test files excepted. It reports a catch, or a `.catch()` handler written inline, that does not reference its error and has no `// ignored: <reason>` comment inside it. A marker without a reason is reported too. In a short arrow handler, put the marker as a block comment: `.catch(() => /* ignored: <reason> */ undefined)`.
+The `local/no-swallowed-errors` ESLint rule (`eslint-rules/no-swallowed-errors.js`, run by `npm run sheriff`) enforces this in `src`, test files excepted. It reports a catch, or a `.catch()` handler written inline, that does not read its error and has no `// ignored: <reason>` comment inside it. Only assigning to the error, such as `error = null`, does not count as reading it. A marker without a reason is reported too. In a short arrow handler, put the marker as a block comment: `.catch(() => /* ignored: <reason> */ undefined)`.
 
 ### Prefer native HTML over hand-built behaviour
 
