@@ -92,7 +92,8 @@
     padding-block: var(--spacing-md);
 
     /* Narrow row: room the title leaves for the type label (widest: a three-letter code,
-       see getRaceTypeCode) and for the save star, a touch target pulled spacing-sm outward */
+       see getRaceTypeCode) and for the save star, a touch target pulled spacing-sm outward.
+       The label width follows its text, not a design token, like the wide row's type column. */
     --row-type-width: 2.75rem;
     --row-star-space: calc(var(--touch-target-min) - var(--spacing-sm));
   }

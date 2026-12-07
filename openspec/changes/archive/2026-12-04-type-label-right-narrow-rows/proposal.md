@@ -25,5 +25,5 @@ None.
 
 ## Impact
 
-- Code: `src/libs/ui/RaceRow.svelte` (narrow layout only), `src/tests/race-row.test.ts`, an e2e check in `e2e/specs/smoke.mobile.spec.ts`.
+- Code: `src/libs/ui/RaceRow.svelte` (narrow layout only), and an e2e check in `e2e/specs/smoke.mobile.spec.ts`. Layout is not measurable in jsdom, so the unit tests in `src/tests/race-row.test.ts` stay as they are.
 - Layout only. No API or data change.
