@@ -6,7 +6,7 @@ Issue #46: the review of #45 found catch blocks that swallow errors silently. Wh
 
 ## What Changes
 
-- A local ESLint rule, `local/no-swallowed-errors` (`eslint-rules/no-swallowed-errors.js`), switched on as an error for every `.ts`, `.js` and `.svelte` file the lint run covers, not only `src`: e2e specs, `scripts/` and the config files are checked too. Only the global ignores (`dist`, `node_modules`, `supabase`, `public`) and the unit tests in `src/tests/**` are left out. It reports a catch or inline `.catch()` handler that does not reference its error and has no `// ignored: <reason>` comment, and a marker without a reason.
+- A local ESLint rule, `local/no-swallowed-errors` (`eslint-rules/no-swallowed-errors.js`), switched on as an error for `.ts`, `.js` and `.svelte` files in `src`, because the lint run (`npm run sheriff`) is `eslint src`. Test files in `src/tests/**` are excluded, as for the other lint rules. The config itself is not limited to `src` (it skips only the global ignores, `src/tests/**` and `sheriff.config.ts`), so an `eslint` run over other folders would apply the rule there too. It reports a catch or inline `.catch()` handler that does not reference its error and has no `// ignored: <reason>` comment, and a marker without a reason.
 - All 29 current violations fixed:
   - Logged with an area prefix (`console.warn('[selection] ...', error)`) where the app carries on with a fallback: selection, saved calendars, push, bug reports, cookie consent, team members, event locations, service worker registration.
   - Logged as well where the user already sees a translated message (event detail, event list, My calendar, selection bar), which resolves the issue's open question that way.

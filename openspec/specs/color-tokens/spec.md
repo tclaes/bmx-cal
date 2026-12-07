@@ -84,8 +84,8 @@ The Stylelint color rules SHALL run in CI and fail the CI job on violation. The 
 - **THEN** the CI lint job fails
 
 ### Requirement: Accessibility contrast is preserved
-Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text). Status and badge colors are solid backgrounds with white text. No automated test checks contrast: whoever changes one of these tokens checks the pair, and code review confirms it.
+Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text). Badge colors (`--badge-*-bg`) are solid backgrounds with white text. The E2E test "the Confirm Import rows are readable and list details under the title" in `e2e/specs/admin.spec.ts` checks the text on the Confirm Import rows for at least 4.5:1; other pairs have no automated check, so whoever changes one of these tokens checks the pair and code review confirms it. Known exception: `--badge-default-bg` (`--palette-blue-500`) with white text is about 3.7:1 and does not meet this yet. The `--color-status-*` tokens are text colors that no component renders at the moment.
 
 #### Scenario: Status badge
-- **WHEN** a `--color-status-*` or `--badge-*-bg` token is used as a solid background with white text
+- **WHEN** `--badge-success-bg`, `--badge-warning-bg` or `--badge-error-bg` is used as a solid background with white text
 - **THEN** the pair has contrast ≥ 4.5:1
