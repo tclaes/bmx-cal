@@ -30,13 +30,15 @@
 </script>
 
 <dl class="facts">
-  <div><dt>{$t.calendar.dateLabel}</dt><dd>{dateText}</dd></div>
-  {#if timeText}<div><dt>{$t.calendar.timeLabel}</dt><dd>{timeText}</dd></div>{/if}
+  <dt>{$t.calendar.dateLabel}</dt>
+  <dd>{dateText}</dd>
+  {#if timeText}
+    <dt>{$t.calendar.timeLabel}</dt>
+    <dd>{timeText}</dd>
+  {/if}
   {#if locationLabel}
-    <div>
-      <dt>{$t.calendar.locationLabel}</dt>
-      <dd><a href={mapsUrl} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{locationLabel}</a></dd>
-    </div>
+    <dt>{$t.calendar.locationLabel}</dt>
+    <dd><a href={mapsUrl} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{locationLabel}</a></dd>
   {/if}
 </dl>
 
@@ -46,15 +48,12 @@
 
 <style>
   .facts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-sm);
     margin: 0;
   }
 
-  .facts div {
-    display: flex;
-    flex-direction: column;
+  /* Space between the label-value pairs, none inside a pair. */
+  dd + dt {
+    margin-block-start: var(--spacing-sm);
   }
 
   dt {

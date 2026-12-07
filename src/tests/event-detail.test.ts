@@ -264,9 +264,9 @@ describe('EventDetailPage', () => {
 
     expect(screen.getByText('Cycling Vlaanderen')).toBeInTheDocument();
     const facts = Object.fromEntries(
-      Array.from(container.querySelectorAll('dl > div')).map((row) => [
-        row.querySelector('dt')?.textContent?.trim(),
-        row.querySelector('dd')?.textContent?.trim(),
+      Array.from(container.querySelectorAll('dl > dt')).map((dt) => [
+        dt.textContent?.trim(),
+        dt.nextElementSibling?.textContent?.trim(),
       ]),
     );
     // Built with the page's own formatters: the shown day follows the local timezone.

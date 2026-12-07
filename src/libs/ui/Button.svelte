@@ -7,6 +7,12 @@
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
     fullWidth?: boolean;
+    /** Toggle buttons only: whether the toggle is on (sets aria-pressed). */
+    pressed?: boolean;
+    /** Renders a link with the button look instead of a button. */
+    href?: string;
+    /** With href: opens in a new tab, without opener or referrer. */
+    external?: boolean;
     onclick?: (event: MouseEvent) => void;
     children?: Snippet;
   }
@@ -17,20 +23,37 @@
     disabled = false,
     type = 'button',
     fullWidth = false,
+    pressed,
+    href,
+    external = false,
     onclick,
     children
   }: Props = $props();
 </script>
 
-<button
-  {type}
-  {disabled}
-  class="button button-{variant} button-{size}"
-  class:full-width={fullWidth}
-  {onclick}
->
-  {@render children?.()}
-</button>
+{#if href}
+  <a
+    {href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+    class="button button-{variant} button-{size}"
+    class:full-width={fullWidth}
+    {onclick}
+  >
+    {@render children?.()}
+  </a>
+{:else}
+  <button
+    {type}
+    {disabled}
+    aria-pressed={pressed}
+    class="button button-{variant} button-{size}"
+    class:full-width={fullWidth}
+    {onclick}
+  >
+    {@render children?.()}
+  </button>
+{/if}
 
 <style>
   .button {
@@ -46,6 +69,7 @@
     transition: all var(--transition-base);
     cursor: pointer;
     border: 1px solid transparent;
+    text-decoration: none;
   }
 
   .button:disabled {
@@ -108,6 +132,11 @@
 
   .button-ghost:hover:not(:disabled) {
     background-color: var(--color-bg-secondary);
+  }
+
+  .button[aria-pressed='true'] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
   }
 
   .full-width {
