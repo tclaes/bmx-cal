@@ -8,6 +8,7 @@
   import Logo from '@ui/Logo.svelte';
   import MenuButton from '@ui/MenuButton.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
+  import MobileMenu from './MobileMenu.svelte';
   import NavLink from './NavLink.svelte';
   import { visibleNavItems, isNavItemActive } from './nav-items';
   import { onMount } from 'svelte';
@@ -35,18 +36,6 @@
     };
   });
 
-  function closeMenu() {
-    menuOpen = false;
-  }
-
-  function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape' && menuOpen) closeMenu();
-  }
-
-  function handleResize() {
-    if (window.innerWidth >= 1024 && menuOpen) closeMenu();
-  }
-
   function handleNav(e: MouseEvent, path: string) {
     // Modified clicks (new tab or window) are left to the browser.
     if (!isPlainLeftClick(e)) return;
@@ -69,8 +58,6 @@
   let items = $derived(visibleNavItems(user));
   let route = $derived($currentRoute);
 </script>
-
-<svelte:window onkeydown={handleKeydown} onresize={handleResize} />
 
 <nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
@@ -109,33 +96,15 @@
     </div>
   </div>
 
-  {#if menuOpen}
-    <ul class="mobile-menu" id="mobile-menu" role="list">
-      {#each items as item (item.path)}
-        <li>
-          <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
-            {$t.nav[item.labelKey]}
-          </NavLink>
-        </li>
-      {/each}
-
-      {#if user}
-        <li>
-          <NavLink variant="menu" tone="signout" href="/" onclick={handleLogout}>
-            {$t.nav.signOut}
-          </NavLink>
-        </li>
-      {:else}
-        <li>
-          <NavLink variant="menu" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
-            {$t.nav.signIn}
-          </NavLink>
-        </li>
-      {/if}
-
-      <li class="mobile-language"><LanguageSwitcher variant="menu" /></li>
-    </ul>
-  {/if}
+  <MobileMenu
+    bind:open={menuOpen}
+    id="mobile-menu"
+    {items}
+    {route}
+    signedIn={!!user}
+    onnavigate={handleNav}
+    onsignout={handleLogout}
+  />
 </nav>
 
 <style>
@@ -171,54 +140,10 @@
     display: none;
   }
 
-  .mobile-menu {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-    margin: 0;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-bg-primary);
-    animation: slide-down 0.15s ease;
-
-    /* The menu opens inside the pinned header: keep it within the viewport and let
-       it scroll on its own so the last items stay reachable on short screens. */
-    max-height: calc(100vh - var(--header-height));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* dvh follows the mobile address bar. Guarded with @supports because a
-     declaration containing var() is only rejected at computed-value time, so an
-     unsupported unit would drop the vh fallback above instead of keeping it. */
-  @supports (height: 100dvh) {
-    .mobile-menu {
-      max-height: calc(100dvh - var(--header-height));
-    }
-  }
-
-  @keyframes slide-down {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   /* .nav-links aligns its items to the bottom; the language select is centred instead. */
   .nav-language {
     align-self: center;
     margin-inline-start: var(--spacing-xs);
-  }
-
-  .mobile-language {
-    padding: var(--spacing-md) var(--spacing-sm) var(--spacing-sm);
-    border-top: 1px solid var(--color-border);
-    margin-top: var(--spacing-sm);
   }
 
   @media (max-width: 1023px) {
@@ -232,12 +157,6 @@
 
     .menu-toggle {
       display: flex;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .mobile-menu {
-      display: none !important;
     }
   }
 </style>
