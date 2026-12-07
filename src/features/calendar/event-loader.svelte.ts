@@ -45,13 +45,20 @@ export function createEventLoader({ findCached, onreloaded }: EventLoaderOptions
     }
   }
 
-  /** Fetch the shown race again, e.g. after it was edited. */
+  /**
+   * Fetch the shown race again, e.g. after it was edited. When another race was requested
+   * while the reload ran, its result is dropped so it never replaces the newer race.
+   */
   async function reload(): Promise<void> {
     if (!event) return;
+    const attempt = attempts;
     try {
-      event = await EventsService.getEventById(event.id);
+      const reloaded = await EventsService.getEventById(event.id);
+      if (attempt !== attempts) return;
+      event = reloaded;
       await onreloaded?.();
     } catch (err) {
+      if (attempt !== attempts) return;
       error = toUserMessage(err, 'Failed to reload event');
     }
   }

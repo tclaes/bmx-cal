@@ -56,8 +56,12 @@ export function createSaveAction({ isCurrent, toggle, message }: SaveActionOptio
       return error;
     },
     save,
-    /** Clear the error, e.g. when another race opens. */
+    /**
+     * Clear the error, e.g. when another race opens. Pending saves no longer count, so a late
+     * failure from before (A, then B, then A again) does not show on the race opened again.
+     */
     reset() {
+      counter++;
       error = '';
     },
   };

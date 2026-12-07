@@ -104,6 +104,38 @@ describe('createEventLoader', () => {
     expect(onreloaded).toHaveBeenCalledOnce();
   });
 
+  it('drops a reload result when another race was requested meanwhile', async () => {
+    const onreloaded = vi.fn(async () => {});
+    const loader = createEventLoader({
+      findCached: (id) => (id === 'A' ? ev('A') : id === 'B' ? ev('B') : undefined),
+      onreloaded,
+    });
+    await loader.load('A');
+
+    const calls = deferredService();
+    const reload = loader.reload();
+    await loader.load('B');
+    calls[0].resolve(ev('A', 'Late A'));
+    await reload;
+
+    expect(loader.event?.id).toBe('B');
+    expect(onreloaded).not.toHaveBeenCalled();
+  });
+
+  it('drops a late reload failure when another race was requested meanwhile', async () => {
+    const loader = createEventLoader({ findCached: (id) => ev(id) });
+    await loader.load('A');
+
+    const calls = deferredService();
+    const reload = loader.reload();
+    await loader.load('B');
+    calls[0].reject(new Error('late'));
+    await reload;
+
+    expect(loader.event?.id).toBe('B');
+    expect(loader.error).toBe('');
+  });
+
   it('reports a failed reload', async () => {
     const loader = createEventLoader({ findCached: () => ev('A') });
     await loader.load('A');

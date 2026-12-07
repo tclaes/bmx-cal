@@ -66,7 +66,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-block-size: calc(var(--touch-target-min) + 8px);
+    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
     border-radius: var(--border-radius-lg);
     background-color: var(--color-accent);
     color: var(--color-text-on-accent);

@@ -15,6 +15,7 @@ import { eventsStore, authStore } from '@core/stores';
 import { selectionService } from '@core/services';
 import { supabase } from '@data';
 import { locale } from '../i18n';
+import { formatDate, formatLongDate } from '@shared/utils';
 
 const ev = (id: string, o: Partial<EventWithDetails> = {}): EventWithDetails => ({
   id, title: `Race ${id}`, status: 'upcoming', date: '2099-03-15', end_date: null, location: 'Dessel',
@@ -268,7 +269,11 @@ describe('EventDetailPage', () => {
         row.querySelector('dd')?.textContent?.trim(),
       ]),
     );
-    expect(facts['Datum']).toMatch(/15.*mrt.*–.*16.*maart.*2099/i);
+    // Built with the page's own formatters: the shown day follows the local timezone.
+    expect(facts['Datum']).toBe(
+      `${formatDate('2099-03-15', { day: 'numeric', month: 'short' })} – ${formatLongDate('2099-03-16')}`,
+    );
+    expect(facts['Datum']).toMatch(/2099$/);
     expect(facts['Uur']).toBe('09:30 – 17:00');
     expect(facts['Locatie']).toBeTruthy();
     const map = screen.getByRole('link', { name: facts['Locatie'] as string });
@@ -297,9 +302,14 @@ describe('EventDetailPage', () => {
   });
 
   it('shows the ongoing badge and livestream link only while the race is ongoing', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    // A race from yesterday to tomorrow is ongoing in every timezone the tests run in.
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    };
     eventsStore.setEvents([
-      ev('live', { date: today, livestream_url: 'https://live.example' }),
+      ev('live', { date: day(-1), end_date: day(1), livestream_url: 'https://live.example' }),
       ev('later', { livestream_url: 'https://live.example' }),
     ]);
     routeParams.set({ id: 'live' });

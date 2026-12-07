@@ -115,6 +115,20 @@ describe('createSaveAction', () => {
     expect(action.error).toBe('');
   });
 
+  it('ignores a late result after reset, even when the same race opens again (A, B, A)', async () => {
+    const { toggle, calls } = deferredToggle();
+    const action = setup(toggle);
+
+    const pending = action.save('A');
+    current = 'B';
+    action.reset();
+    current = 'A';
+    action.reset();
+    calls[0].reject(new Error('late'));
+    await pending;
+    expect(action.error).toBe('');
+  });
+
   it('clears the error on reset', async () => {
     const action = setup(vi.fn(async () => Promise.reject(new Error('no'))));
     await action.save('A');
