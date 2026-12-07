@@ -43,9 +43,10 @@
     </script>
     <!-- ga:start (kept only when VITE_GA_MEASUREMENT_ID is set, see vite.config.ts) -->
     <script>gtag('config', '__GA_MEASUREMENT_ID__', { send_page_view: false });</script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_MEASUREMENT_ID__"></script>
     <!-- ga:end -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4950654000854684" crossorigin="anonymous"></script>
+    <!-- gtag.js and AdSense load after the page has loaded (AdSense only after ad consent):
+         src/layout/third-party-scripts.ts. The meta tag keeps the AdSense site verification. -->
+    <meta name="google-adsense-account" content="ca-pub-4950654000854684" />
 
     <script type="application/ld+json">
       {
