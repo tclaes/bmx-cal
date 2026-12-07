@@ -2,7 +2,7 @@
 
 ## Tech Stack
 
-- **Svelte 5** - Reactive UI framework (components still use Svelte 4 syntax and run in legacy mode)
+- **Svelte 5** - Reactive UI framework (runes mode only: `$props`, `$state`, `$derived`, `$effect`, callback props, snippets)
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **Supabase** - PostgreSQL database, Auth, Edge Functions, and storage

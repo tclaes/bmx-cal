@@ -13,9 +13,11 @@
   import CookieConsent from './CookieConsent.svelte';
   import { locale } from '../i18n';
 
-  $: if (typeof document !== 'undefined') {
-    document.documentElement.lang = $locale;
-  }
+  $effect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = $locale;
+    }
+  });
 
   let loading = import.meta.env.MODE !== 'test';
 

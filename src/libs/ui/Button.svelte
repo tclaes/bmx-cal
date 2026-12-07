@@ -1,9 +1,25 @@
 <script lang="ts">
-  export let variant: 'primary' | 'secondary' | 'danger' | 'ghost' = 'primary';
-  export let size: 'sm' | 'md' | 'lg' = 'md';
-  export let disabled = false;
-  export let type: 'button' | 'submit' | 'reset' = 'button';
-  export let fullWidth = false;
+  import type { Snippet } from 'svelte';
+
+  interface Props {
+    variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+    size?: 'sm' | 'md' | 'lg';
+    disabled?: boolean;
+    type?: 'button' | 'submit' | 'reset';
+    fullWidth?: boolean;
+    onclick?: (event: MouseEvent) => void;
+    children?: Snippet;
+  }
+
+  let {
+    variant = 'primary',
+    size = 'md',
+    disabled = false,
+    type = 'button',
+    fullWidth = false,
+    onclick,
+    children
+  }: Props = $props();
 </script>
 
 <button
@@ -11,9 +27,9 @@
   {disabled}
   class="button button-{variant} button-{size}"
   class:full-width={fullWidth}
-  on:click
+  {onclick}
 >
-  <slot />
+  {@render children?.()}
 </button>
 
 <style>

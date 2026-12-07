@@ -1,39 +1,49 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import type { Snippet } from 'svelte';
 
-  export let label: string;
-  export let id: string;
-  export let selectedCount = 0;
-  export let open = false;
-  export let placeholder = 'Select options';
+  interface Props {
+    label: string;
+    id: string;
+    selectedCount?: number;
+    open?: boolean;
+    placeholder?: string;
+    ontoggle?: () => void;
+    children?: Snippet;
+  }
 
-  const dispatch = createEventDispatcher<{
-    toggle: void;
-  }>();
+  let {
+    label,
+    id,
+    selectedCount = 0,
+    open = false,
+    placeholder = 'Select options',
+    ontoggle,
+    children
+  }: Props = $props();
 
   function handleToggle(event: Event) {
     event.stopPropagation();
-    dispatch('toggle');
+    ontoggle?.();
   }
 
   function handleClickOutside(event: MouseEvent) {
     const target = event.target as HTMLElement;
     if (open && !target.closest(`#dropdown-${id}`)) {
-      dispatch('toggle');
+      ontoggle?.();
     }
   }
 
-  $: displayText = selectedCount === 0 ? placeholder : `${selectedCount} selected`;
+  let displayText = $derived(selectedCount === 0 ? placeholder : `${selectedCount} selected`);
 </script>
 
-<svelte:window on:click={handleClickOutside} />
+<svelte:window onclick={handleClickOutside} />
 
 <div id="dropdown-{id}" class="dropdown">
   <label class="dropdown-label" for="{id}-btn">{label}</label>
   <button
     id="{id}-btn"
     class="dropdown-button"
-    on:click={handleToggle}
+    onclick={handleToggle}
     type="button"
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -44,7 +54,7 @@
 
   {#if open}
     <div class="dropdown-menu">
-      <slot />
+      {@render children?.()}
     </div>
   {/if}
 </div>

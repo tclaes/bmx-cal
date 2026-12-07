@@ -1,19 +1,31 @@
 <script lang="ts">
   import { getRaceTypeKey, getRaceTypeCode } from '@shared/utils';
 
-  /** Event type name ("European Cup") or code ("EC"). */
-  export let type: string | null | undefined = '';
-  /** Overrides the text (e.g. "ALL"); a label without a type renders no dot. */
-  export let label = '';
-  export let count: number | null = null;
-  /** off = not selected, on = selected, partial = some of its items selected. */
-  export let state: 'off' | 'on' | 'partial' = 'off';
-  export let title: string | undefined = undefined;
+  interface Props {
+    /** Event type name ("European Cup") or code ("EC"). */
+    type?: string | null | undefined;
+    /** Overrides the text (e.g. "ALL"); a label without a type renders no dot. */
+    label?: string;
+    count?: number | null;
+    /** off = not selected, on = selected, partial = some of its items selected. */
+    state?: 'off' | 'on' | 'partial';
+    title?: string | undefined;
+    onclick?: (event: MouseEvent) => void;
+  }
 
-  $: key = getRaceTypeKey(type);
-  $: hasType = !!(type ?? '').trim();
-  $: text = label || (key === 'unknown' ? (type ?? '').trim() : getRaceTypeCode(type));
-  $: pressed = (state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false';
+  let {
+    type = '',
+    label = '',
+    count = null,
+    state = 'off',
+    title = undefined,
+    onclick
+  }: Props = $props();
+
+  let key = $derived(getRaceTypeKey(type));
+  let hasType = $derived(!!(type ?? '').trim());
+  let text = $derived(label || (key === 'unknown' ? (type ?? '').trim() : getRaceTypeCode(type)));
+  let pressed = $derived((state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false');
 </script>
 
 <button
@@ -24,7 +36,7 @@
   class:plain={!hasType}
   aria-pressed={pressed}
   title={title ?? (type || undefined)}
-  on:click
+  {onclick}
 >
   {#if hasType}<span class="dot dot-{key}" aria-hidden="true"></span>{/if}
   <span class="text">{text}</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { currentRoute } from './index';
   import { findRoute, isAccessGranted, shouldSuppressAds } from './routes';
   import type { Component } from 'svelte';
@@ -10,22 +11,17 @@
 
   const SITE_URL = 'https://bmxkalender.be';
 
-  let matched: RouteDefinition | undefined;
-  let loader: PageLoader | undefined;
   // The page on screen and the route it was loaded for. They change together, once the
   // new page's code has arrived, so the previous page never remounts under the new route.
-  let shown: { route: string; component: Component<any> } | undefined;
-  let failed = false;
+  let shown: { route: string; component: Component<any> } | undefined = $state();
+  let failed = $state(false);
   let latest = 0;
 
-  $: matched = findRoute($currentRoute);
-  $: loader =
-    matched && isAccessGranted(matched.access, $authStore.user)
-      ? matched.load
-      : matched?.loadFallback;
-  $: loadPage(loader, $currentRoute);
-  $: updateDocumentMeta($currentRoute, matched);
-  $: suppressAds = shouldSuppressAds($currentRoute);
+  let matched: RouteDefinition | undefined = $derived(findRoute($currentRoute));
+  let loader: PageLoader | undefined = $derived(
+    matched && isAccessGranted(matched.access, $authStore.user) ? matched.load : matched?.loadFallback
+  );
+  let suppressAds = $derived(shouldSuppressAds($currentRoute));
 
   async function loadPage(next: PageLoader | undefined, route: string) {
     const token = ++latest;
@@ -63,6 +59,17 @@
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', `${SITE_URL}${path === '/' ? '/' : path}`);
   }
+
+  // Load the page for every new loader or route; only those two re-run it.
+  $effect(() => {
+    const next = loader;
+    const route = $currentRoute;
+    untrack(() => loadPage(next, route));
+  });
+
+  $effect(() => {
+    updateDocumentMeta($currentRoute, matched);
+  });
 </script>
 
 <svelte:head>
@@ -78,6 +85,6 @@
   <NotFoundPage />
 {:else if shown}
   {#key shown.route}
-    <svelte:component this={shown.component} />
+    <shown.component />
   {/key}
 {/if}

@@ -1,18 +1,22 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import type { Event, EventType, Location } from '@types';
   import { Modal, Button, Input, Select } from '@ui';
   import { LocationPicker } from '@shared';
   import { EventsService } from '@core/services';
 
-  export let event: Event | null = null;
-  export let eventTypes: EventType[] = [];
-  export let open = false;
+  interface Props {
+    event?: Event | null;
+    eventTypes?: EventType[];
+    open?: boolean;
+    onsaved?: () => void;
+    onclose?: () => void;
+  }
 
-  const dispatch = createEventDispatcher();
+  let { event = null, eventTypes = [], open = $bindable(false), onsaved, onclose }: Props = $props();
 
-  let locations: Location[] = [];
-  let formData = {
+  let locations = $state<Location[]>([]);
+  let formData = $state({
     title: '',
     date: '',
     start_time: '',
@@ -26,10 +30,10 @@
     registration_opens: '',
     registration_deadline: '',
     registration_status: ''
-  };
+  });
 
-  let saving = false;
-  let error = '';
+  let saving = $state(false);
+  let error = $state('');
   let currentEventId: string | null = null;
 
   onMount(async () => {
@@ -41,36 +45,39 @@
     }
   });
 
-  $: if (event && open && event.id !== currentEventId) {
-    formData = {
-      title: event.title || '',
-      date: event.date || '',
-      start_time: event.start_time || '',
-      end_time: event.end_time || '',
-      location: event.location || '',
-      location_id: (event as any).location_id || '',
-      description: event.description || '',
-      event_type_id: event.event_type_id || '',
-      status: event.status || 'upcoming',
-      registration_url: event.registration_url || '',
-      registration_opens: event.registration_opens || '',
-      registration_deadline: event.registration_deadline || '',
-      registration_status: event.registration_status || ''
-    };
-    currentEventId = event.id;
+  // Fill the form before the modal renders, once per opened event.
+  $effect.pre(() => {
+    if (!open) {
+      currentEventId = null;
+      return;
+    }
+    if (event && event.id !== currentEventId) {
+      formData = {
+        title: event.title || '',
+        date: event.date || '',
+        start_time: event.start_time || '',
+        end_time: event.end_time || '',
+        location: event.location || '',
+        location_id: (event as any).location_id || '',
+        description: event.description || '',
+        event_type_id: event.event_type_id || '',
+        status: event.status || 'upcoming',
+        registration_url: event.registration_url || '',
+        registration_opens: event.registration_opens || '',
+        registration_deadline: event.registration_deadline || '',
+        registration_status: event.registration_status || ''
+      };
+      currentEventId = event.id;
+    }
+  });
+
+  function handleLocationChange(change: { locationId: string; locationLabel: string }) {
+    formData.location_id = change.locationId;
+    formData.location = change.locationLabel;
   }
 
-  $: if (!open) {
-    currentEventId = null;
-  }
-
-  function handleLocationChange(e: CustomEvent<{ locationId: string; locationLabel: string }>) {
-    formData.location_id = e.detail.locationId;
-    formData.location = e.detail.locationLabel;
-  }
-
-  function handleLocationsUpdated(e: CustomEvent<Location[]>) {
-    locations = e.detail;
+  function handleLocationsUpdated(updated: Location[]) {
+    locations = updated;
   }
 
   async function handleSave() {
@@ -97,7 +104,7 @@
       };
 
       await EventsService.updateEvent(event.id, updateData);
-      dispatch('saved');
+      onsaved?.();
       handleClose();
     } catch (e) {
       error = e instanceof Error ? e.message : 'Failed to save event';
@@ -109,12 +116,12 @@
   function handleClose() {
     open = false;
     error = '';
-    dispatch('close');
+    onclose?.();
   }
 </script>
 
-<Modal {open} on:close={handleClose} title="Edit Event">
-  <form on:submit|preventDefault={handleSave}>
+<Modal {open} onclose={handleClose} title="Edit Event">
+  <form onsubmit={(e) => { e.preventDefault(); handleSave(); }}>
     <div class="form-group">
       <Input
         label="Title"
@@ -151,8 +158,8 @@
         {locations}
         selectedLocationId={formData.location_id}
         selectedLocationLabel={formData.location}
-        on:change={handleLocationChange}
-        on:locationsUpdated={handleLocationsUpdated}
+        onchange={handleLocationChange}
+        onlocationsupdated={handleLocationsUpdated}
       />
     </div>
 
@@ -229,7 +236,7 @@
     {/if}
 
     <div class="form-actions">
-      <Button type="button" variant="secondary" on:click={handleClose} disabled={saving}>
+      <Button type="button" variant="secondary" onclick={handleClose} disabled={saving}>
         Cancel
       </Button>
       <Button type="submit" disabled={saving}>

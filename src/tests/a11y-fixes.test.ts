@@ -59,8 +59,7 @@ describe('Modal Accessibility', () => {
   it('should close on Escape key', async () => {
     const handleClose = vi.fn();
     render(Modal, {
-      props: { open: true, title: 'Test Modal' },
-      events: { close: handleClose },
+      props: { open: true, title: 'Test Modal', onclose: handleClose },
     });
 
     const dialog = screen.getByRole('dialog');

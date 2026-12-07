@@ -8,8 +8,8 @@
     window.dispatchEvent(new Event('open-cookie-settings'));
   }
 
-  let updateCheckMessage = '';
-  let showUpdateMessage = false;
+  let updateCheckMessage = $state('');
+  let showUpdateMessage = $state(false);
 
   async function handleCheckForUpdates() {
     showUpdateMessage = false;
@@ -33,17 +33,17 @@
 <footer class="footer">
   <div class="footer-inner">
     <span>{interpolate($t.footer.copyright, { year: new Date().getFullYear() })}</span>
-    <button class="footer-link" on:click={() => navigate('/about')}>{$t.footer.about}</button>
-    <button class="footer-link" on:click={() => navigate('/guide')}>{$t.footer.guide}</button>
-    <button class="footer-link" on:click={() => navigate('/news')}>{$t.nav.news}</button>
-    <button class="footer-link" on:click={() => navigate('/get-in-touch')}>{$t.footer.getInTouch}</button>
-    <button class="footer-link" on:click={() => navigate('/report-bug')}>{$t.footer.reportBug}</button>
-    <button class="footer-link" on:click={() => navigate('/privacy-policy')}>{$t.footer.privacy}</button>
-    <button class="footer-link" on:click={() => navigate('/terms')}>{$t.footer.terms}</button>
-    <button class="footer-link" on:click={openCookieSettings}>{$t.footer.cookieSettings}</button>
+    <button class="footer-link" onclick={() => navigate('/about')}>{$t.footer.about}</button>
+    <button class="footer-link" onclick={() => navigate('/guide')}>{$t.footer.guide}</button>
+    <button class="footer-link" onclick={() => navigate('/news')}>{$t.nav.news}</button>
+    <button class="footer-link" onclick={() => navigate('/get-in-touch')}>{$t.footer.getInTouch}</button>
+    <button class="footer-link" onclick={() => navigate('/report-bug')}>{$t.footer.reportBug}</button>
+    <button class="footer-link" onclick={() => navigate('/privacy-policy')}>{$t.footer.privacy}</button>
+    <button class="footer-link" onclick={() => navigate('/terms')}>{$t.footer.terms}</button>
+    <button class="footer-link" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
     <button
       class="footer-link footer-link--version"
-      on:click={handleCheckForUpdates}
+      onclick={handleCheckForUpdates}
       disabled={$updateStore.checking}
       title={interpolate($t.profile.currentVersion, { version: APP_VERSION })}
     >

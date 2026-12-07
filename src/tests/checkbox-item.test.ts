@@ -39,35 +39,31 @@ describe('CheckboxItem Component', () => {
     expect(checkbox.checked).toBe(true);
   });
 
-  it('dispatches change event with value when checkbox is clicked', async () => {
+  it('calls onchange with the value when the checkbox is clicked', async () => {
     const mockHandler = vi.fn();
     const { getByRole } = render(CheckboxItem, {
       props: {
         label: 'Test Option',
         value: 'test-value',
+        onchange: mockHandler,
       },
-      events: { change: mockHandler },
     });
 
     const checkbox = getByRole('checkbox');
     await fireEvent.click(checkbox);
 
     expect(mockHandler).toHaveBeenCalledTimes(1);
-    expect(mockHandler).toHaveBeenCalledWith(
-      expect.objectContaining({
-        detail: 'test-value',
-      })
-    );
+    expect(mockHandler).toHaveBeenCalledWith('test-value');
   });
 
-  it('dispatches change event when label is clicked', async () => {
+  it('calls onchange when the label is clicked', async () => {
     const mockHandler = vi.fn();
     const { getByText } = render(CheckboxItem, {
       props: {
         label: 'Test Option',
         value: 'test-value',
+        onchange: mockHandler,
       },
-      events: { change: mockHandler },
     });
 
     const label = getByText('Test Option');

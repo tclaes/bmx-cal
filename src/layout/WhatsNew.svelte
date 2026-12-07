@@ -9,11 +9,11 @@
   // Key used by the previous version checker; read once so users upgrading from it see the notes.
   const LEGACY_KEY = 'app_version';
 
-  let open = false;
+  let open = $state(false);
 
   // The locale is initialised in AppLayout's onMount, which runs after this component's,
   // so only the text follows the locale; whether to open depends on any notes existing.
-  $: notes = pickLocalized(RELEASE_NOTES, $locale);
+  let notes = $derived(pickLocalized(RELEASE_NOTES, $locale));
   const anyNotes = pickLocalized(RELEASE_NOTES, 'en');
 
   function read(key: string): string | null {
@@ -37,7 +37,7 @@
   });
 </script>
 
-<Modal {open} title={$t.pwa.whatsNewTitle} on:close={() => (open = false)}>
+<Modal {open} title={$t.pwa.whatsNewTitle} onclose={() => (open = false)}>
   <p class="whats-new__version">{interpolate($t.pwa.whatsNewVersion, { version: APP_VERSION })}</p>
   <p class="whats-new__notes">{notes}</p>
 </Modal>

@@ -5,8 +5,8 @@
   import { supabase } from '@data';
   import { t, interpolate } from '../../i18n';
 
-  let email = '';
-  let error = '';
+  let email = $state('');
+  let error = $state('');
 
   function escapeHtml(value: string): string {
     return value
@@ -16,8 +16,8 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-  let success = false;
-  let loading = false;
+  let success = $state(false);
+  let loading = $state(false);
 
   async function handleSubmit() {
     error = '';
@@ -71,14 +71,14 @@
           </div>
           <h2 class="success-title">{$t.auth.checkEmail}</h2>
           <p class="success-message">{@html interpolate($t.auth.resetLinkSent, { email: `<strong>${escapeHtml(email)}</strong>` })}</p>
-          <Button variant="secondary" on:click={() => navigate('/login')}>{$t.auth.backToSignIn}</Button>
+          <Button variant="secondary" onclick={() => navigate('/login')}>{$t.auth.backToSignIn}</Button>
         </div>
       {:else}
         {#if error}
           <Alert type="danger" message={error} />
         {/if}
 
-        <form on:submit|preventDefault={handleSubmit} class="forgot-form">
+        <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="forgot-form">
           <Input
             type="email"
             id="email"
@@ -95,7 +95,7 @@
 
         <p class="back-hint">
           {$t.auth.rememberPassword}
-          <button class="link-btn" on:click={() => navigate('/login')}>{$t.auth.signInTitle}</button>
+          <button class="link-btn" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</button>
         </p>
       {/if}
     </div>

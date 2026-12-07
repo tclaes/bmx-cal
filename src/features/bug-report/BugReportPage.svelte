@@ -6,14 +6,14 @@
 
   const MAX_DESCRIPTION_LENGTH = 5000;
 
-  let description = '';
-  let screenshotFile: File | null = null;
-  let reporterEmail = '';
-  let loading = false;
-  let error = '';
-  let success = false;
+  let description = $state('');
+  let screenshotFile = $state<File | null>(null);
+  let reporterEmail = $state('');
+  let loading = $state(false);
+  let error = $state('');
+  let success = $state(false);
 
-  $: user = $authStore.user;
+  let user = $derived($authStore.user);
 
   function handleFileChange(e: Event) {
     const input = e.target as HTMLInputElement;
@@ -89,14 +89,14 @@
           </div>
           <h2 class="success-title">Report submitted</h2>
           <p class="success-desc">Thank you for helping improve the app. We'll look into it shortly.</p>
-          <Button variant="primary" on:click={handleReset}>Submit another report</Button>
+          <Button variant="primary" onclick={handleReset}>Submit another report</Button>
         </div>
       {:else}
         {#if error}
           <Alert type="danger" message={error} />
         {/if}
 
-        <form on:submit|preventDefault={handleSubmit} class="bug-form">
+        <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="bug-form">
           <div class="field">
             <label class="field-label" for="description">
               Description <span class="required" aria-hidden="true">*</span>
@@ -135,7 +135,7 @@
                 type="file"
                 accept="image/*"
                 class="file-input"
-                on:change={handleFileChange}
+                onchange={handleFileChange}
                 disabled={loading}
               />
               <div class="file-input-display">

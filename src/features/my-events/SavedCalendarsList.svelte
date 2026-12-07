@@ -1,20 +1,25 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import { untrack } from 'svelte';
   import { CalendarService } from '@core/services';
   import { authStore } from '@core/stores';
   import type { SavedCalendar } from '@core/services';
   import Button from '@ui/Button.svelte';
   import { formatDate } from '@shared/utils';
 
-  export let refreshTrigger = 0;
+  interface Props {
+    refreshTrigger?: number;
+    /** A load started; any load still running from an earlier click stops counting. */
+    onloadstart?: () => void;
+    /** The event ids of the calendar that was picked. */
+    onload?: (eventIds: string[]) => void;
+    onloaderror?: () => void;
+  }
 
-  const dispatch = createEventDispatcher<{ loadStart: void; load: string[]; loadError: void }>();
+  let { refreshTrigger = 0, onloadstart, onload, onloaderror }: Props = $props();
 
-  let calendars: SavedCalendar[] = [];
-  let loading = true;
-  let deletingId: string | null = null;
-
-  $: if (refreshTrigger >= 0) loadCalendars();
+  let calendars = $state<SavedCalendar[]>([]);
+  let loading = $state(true);
+  let deletingId = $state<string | null>(null);
 
   async function loadCalendars() {
     loading = true;
@@ -46,7 +51,7 @@
   async function handleLoad(id: string) {
     const load = ++latestLoad;
     // Tell the page right away, so a load still running from an earlier click stops counting.
-    dispatch('loadStart');
+    onloadstart?.();
     // A read that finishes after a sign-in or sign-out belongs to the previous account: drop it.
     const owner = $authStore.user?.id ?? null;
     const sameAccount = () => owner === ($authStore.user?.id ?? null) && load === latestLoad;
@@ -56,11 +61,16 @@
     } catch (error) {
       // Reading the saved calendar failed before anything changed; the page shows why.
       console.warn('[calendars] Could not read the saved calendar.', error);
-      if (sameAccount()) dispatch('loadError');
+      if (sameAccount()) onloaderror?.();
       return;
     }
-    if (sameAccount()) dispatch('load', eventIds);
+    if (sameAccount()) onload?.(eventIds);
   }
+
+  // Reload whenever the page bumps refreshTrigger.
+  $effect(() => {
+    if (refreshTrigger >= 0) untrack(loadCalendars);
+  });
 </script>
 
 {#if !loading && calendars.length > 0}
@@ -79,14 +89,14 @@
           </span>
         </div>
         <div class="item-actions">
-          <Button variant="secondary" size="sm" on:click={() => handleLoad(cal.id)}>
+          <Button variant="secondary" size="sm" onclick={() => handleLoad(cal.id)}>
             Load
           </Button>
           <Button
             variant="danger"
             size="sm"
             disabled={deletingId === cal.id}
-            on:click={() => handleDelete(cal.id)}
+            onclick={() => handleDelete(cal.id)}
           >
             {deletingId === cal.id ? '...' : 'Delete'}
           </Button>

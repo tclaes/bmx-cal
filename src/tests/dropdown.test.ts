@@ -35,8 +35,8 @@ describe('Dropdown Component', () => {
         label: 'Test Label',
         id: 'test-dropdown',
         open: false,
+        ontoggle: mockHandler,
       },
-      events: { toggle: mockHandler },
     });
 
     const button = getByRole('button');
@@ -55,8 +55,8 @@ describe('Dropdown Component', () => {
       props: {
         label: 'Test Label',
         id: 'test-dropdown',
+        ontoggle: mockHandler,
       },
-      events: { toggle: mockHandler },
     });
 
     const button = getByRole('button');
@@ -96,8 +96,8 @@ describe('Dropdown Component', () => {
         label: 'Test Label',
         id: 'test-dropdown',
         open: true,
+        ontoggle: mockHandler,
       },
-      events: { toggle: mockHandler },
     });
 
     await fireEvent.click(document.body);
@@ -112,8 +112,8 @@ describe('Dropdown Component', () => {
         label: 'Test Label',
         id: 'test-dropdown',
         open: true,
+        ontoggle: mockHandler,
       },
-      events: { toggle: mockHandler },
     });
 
     const button = getByRole('button');

@@ -12,18 +12,18 @@
   import FeatureFlagsPanel from './FeatureFlagsPanel.svelte';
   import TeamMemberManager from '@features/team-manager/TeamMemberManager.svelte';
 
-  let events: EventWithType[] = [];
-  let loading = false;
-  let error = '';
-  let deleteError = '';
-  let deleteSuccess = '';
-  let deletingEventId: string | null = null;
-  let confirmingDeleteId: string | null = null;
-  let allTeams: Team[] = [];
+  let events = $state<EventWithType[]>([]);
+  let loading = $state(false);
+  let error = $state('');
+  let deleteError = $state('');
+  let deleteSuccess = $state('');
+  let deletingEventId = $state<string | null>(null);
+  let confirmingDeleteId = $state<string | null>(null);
+  let allTeams = $state<Team[]>([]);
 
   const currentYear = new Date().getFullYear();
 
-  $: eventsByYear = groupEventsByYear(events);
+  let eventsByYear = $derived(groupEventsByYear(events));
 
   async function loadEvents() {
     loading = true;
@@ -217,7 +217,7 @@
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={() => confirmDeleteEvent(event.id, event.title)}
+                              onclick={() => confirmDeleteEvent(event.id, event.title)}
                             >
                               {deletingEventId === event.id ? 'Deleting...' : 'Confirm?'}
                             </Button>
@@ -225,7 +225,7 @@
                               variant="ghost"
                               size="sm"
                               disabled={deletingEventId === event.id}
-                              on:click={cancelDeleteConfirm}
+                              onclick={cancelDeleteConfirm}
                             >
                               Cancel
                             </Button>
@@ -234,7 +234,7 @@
                               variant="danger"
                               size="sm"
                               disabled={deletingEventId !== null}
-                              on:click={() => requestDeleteConfirm(event.id)}
+                              onclick={() => requestDeleteConfirm(event.id)}
                             >
                               Delete
                             </Button>

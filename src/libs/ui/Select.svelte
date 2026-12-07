@@ -1,20 +1,35 @@
-<script context="module" lang="ts">
+<script module lang="ts">
   let nextId = 0;
 </script>
 
 <script lang="ts">
-  export let value = '';
-  export let label = '';
-  export let error = '';
-  export let disabled = false;
-  export let required = false;
-  export let id = '';
-  export let options: Array<{ value: string; label: string }> = [];
-  export let placeholder = 'Select an option';
+  interface Props {
+    value?: string;
+    label?: string;
+    error?: string;
+    disabled?: boolean;
+    required?: boolean;
+    id?: string;
+    options?: Array<{ value: string; label: string }>;
+    placeholder?: string;
+    onchange?: (event: Event & { currentTarget: EventTarget & HTMLSelectElement }) => void;
+  }
+
+  let {
+    value = $bindable(''),
+    label = '',
+    error = '',
+    disabled = false,
+    required = false,
+    id = '',
+    options = [],
+    placeholder = 'Select an option',
+    onchange
+  }: Props = $props();
 
   // Without an id the <label for> points nowhere, so fall back to a generated one.
   const fallbackId = `select-${++nextId}`;
-  $: selectId = id || fallbackId;
+  let selectId = $derived(id || fallbackId);
 </script>
 
 <div class="select-wrapper">
@@ -28,7 +43,7 @@
     class="select"
     class:error={!!error}
     bind:value
-    on:change
+    {onchange}
   >
     <option value="" disabled selected>{placeholder}</option>
     {#each options as option}

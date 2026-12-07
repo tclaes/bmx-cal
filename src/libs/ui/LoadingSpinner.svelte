@@ -1,6 +1,10 @@
 <script lang="ts">
-  export let size: 'sm' | 'md' | 'lg' = 'md';
-  export let label = 'Loading...';
+  interface Props {
+    size?: 'sm' | 'md' | 'lg';
+    label?: string;
+  }
+
+  let { size = 'md', label = 'Loading...' }: Props = $props();
 </script>
 
 <div class="spinner spinner-{size}" role="status" aria-live="polite">

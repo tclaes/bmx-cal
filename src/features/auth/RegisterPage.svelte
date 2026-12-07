@@ -7,11 +7,11 @@
   import { navigate } from '../../router';
   import { t } from '../../i18n';
 
-  let email = '';
-  let password = '';
-  let confirmPassword = '';
-  let error = '';
-  let loading = false;
+  let email = $state('');
+  let password = $state('');
+  let confirmPassword = $state('');
+  let error = $state('');
+  let loading = $state(false);
 
   async function handleSubmit() {
     error = '';
@@ -59,7 +59,7 @@
         <Alert type="danger" message={error} />
       {/if}
 
-      <form on:submit|preventDefault={handleSubmit} class="register-form">
+      <form onsubmit={(e) => { e.preventDefault(); handleSubmit(); }} class="register-form">
         <Input
           type="email"
           id="email"
@@ -94,7 +94,7 @@
 
       <p class="login-hint">
         {$t.auth.alreadyHaveAccount}
-        <button class="link-btn" on:click={() => navigate('/admin/login')}>{$t.auth.signInTitle}</button>
+        <button class="link-btn" onclick={() => navigate('/admin/login')}>{$t.auth.signInTitle}</button>
       </p>
     </div>
   </Card>
