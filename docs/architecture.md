@@ -51,7 +51,7 @@ src/
 │   ├── profile/            # User profile page
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
-├── layout/                  # App shell (smart): AppLayout, Navigation, NavLink,
+├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
 │                            # LanguageSwitcher, Footer, CookieConsent, InstallPrompt,
 │                            # UpdatePrompt, UpdateRequired, WhatsNew, nav-items.ts
 │
