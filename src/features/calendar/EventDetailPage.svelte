@@ -31,7 +31,8 @@
     try {
       await toggleEventSelection(eventId);
       if (current()) saveError = '';
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not update the saved state of this event.', error);
       if (current()) saveError = $t.calendar.selectionUpdateFailed;
     }
   }

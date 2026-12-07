@@ -21,7 +21,10 @@ window.addEventListener('load', () => {
   startUpdateChecks();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      // The app works without it; only offline support and push are missing.
+      console.warn('[pwa] Could not register the service worker.', error);
+    });
   }
 });
 

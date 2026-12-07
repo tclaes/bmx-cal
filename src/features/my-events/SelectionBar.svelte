@@ -55,10 +55,11 @@
     const ids = Array.from($selectedEventIds);
     clearsStarted += 1;
     const clearing = clearAllSelections();
-    latestClear = clearing.catch(() => undefined);
+    latestClear = clearing.catch(() => /* ignored: the try below reports this failure */ undefined);
     try {
       await clearing;
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not clear the selection.', error);
       dispatch('error', $t.myEvents.clearFailed);
       return;
     }
@@ -81,12 +82,22 @@
     const toAdd = Array.from(wanted).filter(id => !current.has(id));
     let failed = false;
     if (toRemove.length > 0) {
-      try { await deselectEventsByType(toRemove); } catch { failed = true; }
+      try {
+        await deselectEventsByType(toRemove);
+      } catch (error) {
+        console.warn('[selection] Could not remove events while restoring the selection.', error);
+        failed = true;
+      }
     }
     // The user cleared again while the removal was pending: a successful newer clear wins.
     if (await newerClearSucceeded(started, succeeded)) return;
     if (toAdd.length > 0) {
-      try { await selectEventsByType(toAdd); } catch { failed = true; }
+      try {
+        await selectEventsByType(toAdd);
+      } catch (error) {
+        console.warn('[selection] Could not add events while restoring the selection.', error);
+        failed = true;
+      }
     }
     if (await newerClearSucceeded(started, succeeded)) return;
 

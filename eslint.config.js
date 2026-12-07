@@ -3,11 +3,15 @@ import svelteParser from 'svelte-eslint-parser';
 import tseslint from 'typescript-eslint';
 import { createJiti } from 'jiti';
 import { createSvelteBoundariesRule } from './eslint-rules/svelte-boundaries.js';
+import { noSwallowedErrorsRule } from './eslint-rules/no-swallowed-errors.js';
 
 const { sheriffConfig } = await createJiti(import.meta.url).import('./sheriff.config.ts');
-const local = { rules: { 'svelte-boundaries': createSvelteBoundariesRule(sheriffConfig) } };
+const local = {
+  rules: { 'svelte-boundaries': createSvelteBoundariesRule(sheriffConfig), 'no-swallowed-errors': noSwallowedErrorsRule },
+};
 
-// ESLint only enforces the Sheriff module boundaries (same rules as `sheriff verify`).
+// ESLint enforces the Sheriff module boundaries (same rules as `sheriff verify`) and
+// `local/no-swallowed-errors` (see "Always handle a catch block" in docs/coding-styles.md).
 // The CLI (`npm run sheriff`) does not read .svelte files; this config does.
 // Sheriff cannot resolve imports OF .svelte files (skipped in sheriff.config.ts); the local
 // `svelte-boundaries` rule applies the same depRules to those imports.
@@ -22,6 +26,7 @@ export default [
       '@softarc/sheriff/dependency-rule': 'error',
       '@softarc/sheriff/encapsulation': 'error',
       'local/svelte-boundaries': 'error',
+      'local/no-swallowed-errors': 'error',
     },
   },
   {
@@ -35,6 +40,7 @@ export default [
       '@softarc/sheriff/dependency-rule': 'error',
       '@softarc/sheriff/encapsulation': 'error',
       'local/svelte-boundaries': 'error',
+      'local/no-swallowed-errors': 'error',
     },
   },
 ];
