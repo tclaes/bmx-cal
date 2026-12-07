@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
 
   onMount(() => {
-    document.title = 'Privacy Policy - BMX Calendar';
+    document.title = 'Privacy Policy - BMX Kalender';
   });
 
   const lastUpdated = 'April 30, 2026';
@@ -18,7 +18,7 @@
     <section>
       <h2>1. Who we are</h2>
       <p>
-        BMX Calendar (<a href="https://bmxkalender.be">bmxkalender.be</a>) is a
+        BMX Kalender (<a href="https://bmxkalender.be">bmxkalender.be</a>) is a
         community project that publishes a shared calendar of BMX events in
         Belgium and neighbouring regions. This Privacy Policy explains what
         personal data we collect when you visit the site, why we collect it,

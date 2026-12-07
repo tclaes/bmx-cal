@@ -2,7 +2,7 @@ import type { Translations } from '../types';
 
 export const fr: Translations = {
   nav: {
-    home: 'BMX Kalender accueil',
+    home: 'Accueil BMX Kalender',
     events: 'Événements',
     myCalendar: 'Créer mon calendrier',
     about: 'À propos',
@@ -35,7 +35,7 @@ export const fr: Translations = {
     updating_: 'Mise à jour...',
   },
   footer: {
-    copyright: '© {year} BMX Calendrier. Tous droits réservés.',
+    copyright: '© {year} BMX Kalender. Tous droits réservés.',
     about: 'À propos',
     guide: 'Guide',
     getInTouch: 'Nous contacter',
@@ -224,13 +224,13 @@ export const fr: Translations = {
     notifNoTypes: 'Aucun type de course disponible pour les notifications.',
   },
   about: {
-    title: 'À propos de BMX Calendrier',
+    title: 'À propos de BMX Kalender',
     lead: 'Votre hub central pour les événements de course BMX — pour tenir les pilotes, les parents et les clubs informés et organisés tout au long de la saison.',
-    whatIsTitle: 'Qu\'est-ce que BMX Calendrier ?',
-    whatIsPara1: 'BMX Calendrier rassemble les calendriers de course de plusieurs organisations en un seul aperçu clair et facile à utiliser. Fini de chercher sur différents sites web ou de manquer une date limite d\'inscription — tout est au même endroit.',
+    whatIsTitle: 'Qu\'est-ce que BMX Kalender ?',
+    whatIsPara1: 'BMX Kalender rassemble les calendriers de course de plusieurs organisations en un seul aperçu clair et facile à utiliser. Fini de chercher sur différents sites web ou de manquer une date limite d\'inscription — tout est au même endroit.',
     whatIsPara2: 'Parcourez les événements à venir, filtrez par catégorie ou organisateur, exportez votre sélection vers votre application de calendrier personnel et restez informé des périodes d\'inscription.',
     builtForTeamsTitle: 'Aussi conçu pour les équipes',
-    builtForTeamsPara1: 'BMX Calendrier offre des fonctionnalités étendues spécialement conçues pour les clubs et les équipes. Les responsables d\'équipe disposent d\'outils dédiés pour gérer leur calendrier d\'événements, coordonner avec les membres et maintenir tout le monde aligné — le tout sur la même plateforme.',
+    builtForTeamsPara1: 'BMX Kalender offre des fonctionnalités étendues spécialement conçues pour les clubs et les équipes. Les responsables d\'équipe disposent d\'outils dédiés pour gérer leur calendrier d\'événements, coordonner avec les membres et maintenir tout le monde aligné — le tout sur la même plateforme.',
     builtForTeamsPara2: 'Ces fonctionnalités d\'équipe sont disponibles en tant qu\'option payante. Si votre club est intéressé par la rationalisation de l\'organisation et de la communication des événements, nous serions ravis de vous entendre.',
     getInTouchCta: 'Nous contacter pour les fonctionnalités d\'équipe',
     teamEventManagement: 'Gestion des événements d\'équipe',
@@ -240,7 +240,7 @@ export const fr: Translations = {
     dedicatedDashboard: 'Tableau de bord dédié',
     dedicatedDashboardDesc: 'Une vue gestionnaire adaptée à votre flux de travail',
     questionsTitle: 'Questions ou commentaires ?',
-    questionsPara: 'Vous avez trouvé un bug, vous avez une suggestion ou vous voulez en savoir plus sur ce que BMX Calendrier peut faire pour votre club ? Contactez-nous — nous sommes toujours heureux d\'entendre la communauté.',
+    questionsPara: 'Vous avez trouvé un bug, vous avez une suggestion ou vous voulez en savoir plus sur ce que BMX Kalender peut faire pour votre club ? Contactez-nous — nous sommes toujours heureux d\'entendre la communauté.',
     contactUs: 'Nous contacter',
     reportBug: 'Signaler un bug',
   },
@@ -249,7 +249,7 @@ export const fr: Translations = {
     title: 'Nous contacter',
     lead: 'Intéressé par les fonctionnalités d\'équipe pour votre club ? Remplissez le formulaire ci-dessous et nous vous recontacterons avec plus d\'informations. Aucun engagement n\'est requis.',
     whatToExpectTitle: 'À quoi s\'attendre',
-    whatToExpectPara1: 'Les fonctionnalités d\'équipe sont une option payante de BMX Calendrier. Nous n\'avons pas encore de tarification fixe — nous discutons avec les clubs pour comprendre ce qui fonctionne le mieux.',
+    whatToExpectPara1: 'Les fonctionnalités d\'équipe sont une option payante de BMX Kalender. Nous n\'avons pas encore de tarification fixe — nous discutons avec les clubs pour comprendre ce qui fonctionne le mieux.',
     whatToExpectPara2: 'Prendre contact est entièrement gratuit et sans engagement. Nous discuterons des besoins de votre club et vous donnerons une image claire de ce qui est inclus avant toute autre chose.',
     teamFeaturesTitle: 'Les fonctionnalités d\'équipe comprennent',
     feature1: 'Créez et gérez les propres événements de votre club',
@@ -285,7 +285,7 @@ export const fr: Translations = {
     signIn: 'Se connecter',
   },
   pwa: {
-    installTitle: 'Installer BMX Calendrier',
+    installTitle: 'Installer BMX Kalender',
     installDescription: 'Installez notre application pour un accès rapide et une prise en charge hors ligne !',
     install: 'Installer',
     notNow: 'Pas maintenant',
@@ -307,7 +307,7 @@ export const fr: Translations = {
     loadFailedDescription: 'Vérifiez votre connexion et rechargez la page.',
   },
   guide: {
-    docTitle: 'Guide BMX Racing - BMX Calendrier',
+    docTitle: 'Guide BMX Racing - BMX Kalender',
     eyebrow: 'Guide du débutant',
     heading: 'Votre guide complet des courses BMX en Belgique',
     lead: 'Tout ce que vous devez savoir sur les compétitions BMX : types d\'épreuves, catégories de pilotes, comment s\'inscrire et quel équipement est nécessaire.',
@@ -351,7 +351,7 @@ export const fr: Translations = {
     gsStep5: 'À mesure que vous progressez, passez aux courses régionales puis à la série de la Coupe de Belgique.',
     registrationTitle: 'Comment fonctionne l\'inscription aux courses',
     registrationP1: 'La plupart des événements BMX belges utilisent le système en ligne JSTiming pour les inscriptions. L\'inscription ouvre généralement 7 à 14 jours avant l\'événement et ferme 1-2 jours avant le jour de course. Certains événements ont des places limitées, donc une inscription anticipée est recommandée.',
-    registrationP2: 'Sur BMX Calendrier, nous affichons le statut d\'inscription pour chaque événement. Vous pouvez voir si l\'inscription est ouverte, fermée ou pas encore disponible. Créez un calendrier personnel pour être notifié quand l\'inscription ouvre pour les courses que vous prévoyez de disputer.',
+    registrationP2: 'Sur BMX Kalender, nous affichons le statut d\'inscription pour chaque événement. Vous pouvez voir si l\'inscription est ouverte, fermée ou pas encore disponible. Créez un calendrier personnel pour être notifié quand l\'inscription ouvre pour les courses que vous prévoyez de disputer.',
     equipmentTitle: 'Équipement obligatoire',
     equipmentIntro: 'Pour faire du BMX racing en Belgique, vous avez besoin de l\'équipement certifié suivant :',
     equipHelmet: 'Casque intégral : obligatoire en course, doit répondre aux normes de sécurité (ASTM ou équivalent). Certains clubs autorisent les casques ouverts uniquement pour l\'entraînement.',
@@ -379,7 +379,7 @@ export const fr: Translations = {
     ctaCreate: 'Créer mon calendrier',
   },
   faq: {
-    docTitle: 'FAQ BMX Racing - BMX Calendrier',
+    docTitle: 'FAQ BMX Racing - BMX Kalender',
     eyebrow: 'Questions fréquentes',
     heading: 'FAQ BMX Racing',
     lead: 'Réponses aux questions les plus courantes sur les courses BMX en Belgique — des premiers pas à la logistique du jour de course.',
@@ -427,7 +427,7 @@ export const fr: Translations = {
     ctaGuide: 'Lire le guide',
   },
   raceDay: {
-    docTitle: 'Checklist jour de course - BMX Calendrier',
+    docTitle: 'Checklist jour de course - BMX Kalender',
     eyebrow: 'Conseils jour de course',
     heading: 'Votre checklist jour de course BMX',
     lead: 'Tout ce dont vous avez besoin pour préparer, survivre et profiter d\'une journée de course BMX — de la veille au retour à la maison.',
@@ -520,7 +520,7 @@ export const fr: Translations = {
     ctaGuide: 'Lire le guide',
   },
   tracks: {
-    docTitle: 'Pistes BMX en Belgique - BMX Calendrier',
+    docTitle: 'Pistes BMX en Belgique - BMX Kalender',
     eyebrow: 'Répertoire des pistes',
     heading: 'Pistes BMX en Belgique',
     lead: 'Découvrez les pistes BMX à travers la Belgique — des circuits de club locaux aux installations de supercross de niveau international.',

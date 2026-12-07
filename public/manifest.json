@@ -1,6 +1,6 @@
 {
   "name": "BMX Events Calendar",
-  "short_name": "BMX Calendar",
+  "short_name": "BMX Kalender",
   "description": "View and manage BMX events, competitions, and shows",
   "start_url": "/",
   "scope": "/",

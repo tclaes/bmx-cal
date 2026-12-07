@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
     const htmlBody = `
       <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
         <h2 style="color: #1a1a1a;">Reset your password</h2>
-        <p style="color: #555;">You requested a password reset for your BMX Calendar account.</p>
+        <p style="color: #555;">You requested a password reset for your BMX Kalender account.</p>
         <p style="color: #555;">Click the button below to set a new password. This link is valid for 1 hour.</p>
         <a href="${escapedResetUrl}" style="display:inline-block;margin:24px 0;padding:12px 28px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">
           Reset password
@@ -120,11 +120,11 @@ Deno.serve(async (req: Request) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "BMX Calendar <bmxcalendar@tcla.be>",
+        from: "BMX Kalender <bmxcalendar@tcla.be>",
         to: [email.trim()],
-        subject: "Reset your BMX Calendar password",
+        subject: "Reset your BMX Kalender password",
         html: htmlBody,
-        text: `Reset your BMX Calendar password\n\nClick the link below to reset your password (valid for 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
+        text: `Reset your BMX Kalender password\n\nClick the link below to reset your password (valid for 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
       }),
     });
 
