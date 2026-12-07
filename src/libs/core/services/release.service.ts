@@ -18,6 +18,13 @@ export interface RawReleaseOverride {
   message: unknown;
 }
 
+/**
+ * The override as read, or `ok: false` when it could not be read (offline, error, timeout).
+ * `override: null` means the read worked and no override row exists: a failed read must not
+ * look like a cleared override, or a check could drop an active mandatory update.
+ */
+export type OverrideResult = { ok: true; override: RawReleaseOverride | null } | { ok: false };
+
 export class ReleaseService {
   /**
    * Fetch the published release information. Returns the parsed JSON, or null when it
@@ -44,8 +51,8 @@ export class ReleaseService {
     }
   }
 
-  /** Fetch the admin override of the minimum version. Returns null on any error or timeout. */
-  static async fetchOverride(): Promise<RawReleaseOverride | null> {
+  /** Fetch the admin override of the minimum version. Returns `ok: false` on any error or timeout. */
+  static async fetchOverride(): Promise<OverrideResult> {
     try {
       // Aborting (rather than only stopping to wait) also cancels the request itself.
       const { data, error } = await supabase
@@ -54,11 +61,12 @@ export class ReleaseService {
         .eq('id', 1)
         .abortSignal(timeoutSignal(OVERRIDE_TIMEOUT_MS))
         .maybeSingle();
-      if (error || !data) return null;
-      return { minVersion: data.min_version ?? null, message: data.message ?? null };
+      if (error) return { ok: false };
+      if (!data) return { ok: true, override: null };
+      return { ok: true, override: { minVersion: data.min_version ?? null, message: data.message ?? null } };
     } catch {
       // ignored: offline or a timeout is normal here; the next check retries
-      return null;
+      return { ok: false };
     }
   }
 }

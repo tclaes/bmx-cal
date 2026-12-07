@@ -15,7 +15,7 @@
   let error = $state('');
   let saveError = $state('');
 
-  // A save result only counts for the race that is still open and the account it started for:
+  // A save result only counts for the race that is still open and the session it started in:
   // the page is reused when another race opens, and late results are ignored.
   // Only the latest save counts, so an older save that finishes late (possible after the
   // store's queue timeout) never overrides the newer one's result.
@@ -98,11 +98,19 @@
   onMount(() => {
     loadUserSelections();
   });
-  $effect(() => {
-    const currentUserId = $authStore.user?.id ?? null;
-    if (previousUserId !== undefined && previousUserId !== currentUserId) saveError = '';
-    previousUserId = currentUserId;
-  });
+  // Every account change starts a new session for saving: pending saves from before it no
+  // longer count, and the error is cleared. Subscribing (instead of an effect on $authStore)
+  // sees each change, so signing out and back in as the same user also counts.
+  $effect(() =>
+    authStore.subscribe((state) => {
+      const currentUserId = state.user?.id ?? null;
+      if (previousUserId !== undefined && previousUserId !== currentUserId) {
+        saveCounter++;
+        saveError = '';
+      }
+      previousUserId = currentUserId;
+    }),
+  );
   let id = $derived($routeParams.id as string | undefined);
   $effect(() => {
     if (id && id !== requestedId) {

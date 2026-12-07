@@ -289,18 +289,26 @@ export function deselectEventsByType(eventIds: string[]) {
  * account can be left partly replaced until the next load), this device keeps its current
  * selection, and the first failure is thrown.
  */
-export const replaceSelection = (eventIds: string[]) => serialized(async ({ userId, check }) => {
+export const replaceSelection = (eventIds: string[]) => serialized(async ({ userId, check, changed }) => {
   if (userId) {
     // Snapshot the account itself, not this device: it can hold races this device does not.
     const accountBefore = await selectionService.getRemoteSelections();
     check();
     await selectionService.clearRemoteSelections(userId);
+    // Every account write checks the account first. Once another account signs in, the
+    // database rejects writes for this one anyway, so stop here instead of sending them:
+    // the old account stays cleared until it signs in again and its next load reads it.
+    if (changed()) {
+      console.warn('[selection] The account changed while replacing the selection; its races stay cleared.');
+      check();
+    }
     const results = await Promise.allSettled(eventIds.map(id => remoteWrites.add(id, userId)));
     const failure = results.find(isRejected);
     if (failure) {
       try {
         check();
         await selectionService.clearRemoteSelections(userId);
+        check();
         const restored = await Promise.allSettled(accountBefore.map(id => remoteWrites.add(id, userId)));
         const restoreFailure = restored.find(isRejected);
         if (restoreFailure) throw restoreFailure.reason; // reported by the warning below

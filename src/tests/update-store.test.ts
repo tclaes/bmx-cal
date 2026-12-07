@@ -32,7 +32,7 @@ beforeEach(() => {
   localStorage.clear();
   updateStore.reset();
   fetchManifest.mockReset();
-  fetchOverride.mockReset().mockResolvedValue(null);
+  fetchOverride.mockReset().mockResolvedValue({ ok: true, override: null });
 });
 
 describe('updateStore.check', () => {
@@ -76,14 +76,31 @@ describe('updateStore.check', () => {
 
   it('override raises the minimum and carries its message', async () => {
     fetchManifest.mockResolvedValue(manifest('1.4.0', '1.2.0'));
-    fetchOverride.mockResolvedValue({ minVersion: '1.4.0', message: { nl: 'Belangrijke fix', fr: '', x: 1 } });
+    fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: { nl: 'Belangrijke fix', fr: '', x: 1 } } });
     expect(await updateStore.check()).toBe('mandatory');
     expect(get(updateStore).message).toEqual({ nl: 'Belangrijke fix' });
   });
 
-  it('override failure falls back to the published minimum', async () => {
+  it('override failure before any successful read falls back to the published minimum', async () => {
     fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
-    fetchOverride.mockResolvedValue(null);
+    fetchOverride.mockResolvedValue({ ok: false });
+    expect(await updateStore.check()).toBe('optional');
+  });
+
+  it('a failed override read keeps a mandatory update the override caused', async () => {
+    fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
+    fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: { en: 'Fix' } } });
+    expect(await updateStore.check()).toBe('mandatory');
+    fetchOverride.mockResolvedValue({ ok: false });
+    expect(await updateStore.check()).toBe('mandatory');
+    expect(get(updateStore)).toMatchObject({ state: 'mandatory', message: { en: 'Fix' } });
+  });
+
+  it('a cleared override ends the mandatory update', async () => {
+    fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
+    fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: null } });
+    expect(await updateStore.check()).toBe('mandatory');
+    fetchOverride.mockResolvedValue({ ok: true, override: null });
     expect(await updateStore.check()).toBe('optional');
   });
 

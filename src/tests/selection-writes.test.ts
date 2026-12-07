@@ -244,6 +244,21 @@ describe('selection writes', () => {
     expect(storeIds()).toEqual(['a']);
   });
 
+  it('a replace whose account changes while it clears sends no further account writes', async () => {
+    signIn('A');
+    setSelection(['a']);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let release!: () => void;
+    db.holdDelete = new Promise<void>(r => { release = r; });
+    const replacing = replaceSelection(['x', 'y']);
+    await new Promise(r => setTimeout(r, 0)); // clearing A's account
+    signIn('B');
+    release();
+    await expect(replacing).rejects.toBeInstanceOf(AccountChangedError);
+    expect(db.calls.map(c => `${c.op}:${c.eventId ?? 'all'}:${c.userId}`)).toEqual(['delete:all:A']);
+    expect(storeIds()).toEqual(['a']);
+  });
+
   it('a toggle whose account changes while it writes does not change the new account\'s device', async () => {
     signIn('A');
     let release!: () => void;

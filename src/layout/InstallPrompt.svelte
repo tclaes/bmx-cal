@@ -75,7 +75,8 @@
 </script>
 
 {#if showPrompt}
-  <div class="install-prompt-overlay" onclick={handleDismiss} onkeydown={(e) => e.key === 'Escape' && handleDismiss()} role="presentation">
+  <!-- Only a click on the overlay itself dismisses: clicks inside the dialog bubble up to here. -->
+  <div class="install-prompt-overlay" onclick={(e) => e.target === e.currentTarget && handleDismiss()} onkeydown={(e) => e.key === 'Escape' && handleDismiss()} role="presentation">
     <div class="install-prompt" role="dialog" aria-labelledby="install-title">
       <button class="close-button" onclick={handleDismiss} aria-label={$t.pwa.close} type="button">
         &times;

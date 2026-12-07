@@ -93,14 +93,16 @@ describe('ReleaseService.fetchOverride', () => {
 
   it('maps the policy row', async () => {
     maybeSingle.mockResolvedValue({ data: { min_version: '1.4.0', message: { nl: 'x' } }, error: null });
-    expect(await ReleaseService.fetchOverride()).toEqual({ minVersion: '1.4.0', message: { nl: 'x' } });
+    expect(await ReleaseService.fetchOverride()).toEqual({ ok: true, override: { minVersion: '1.4.0', message: { nl: 'x' } } });
   });
 
-  it('returns null on errors or a missing row', async () => {
+  it('reports a failed read apart from a missing row', async () => {
     maybeSingle.mockResolvedValueOnce({ data: null, error: { message: 'relation does not exist' } });
-    expect(await ReleaseService.fetchOverride()).toBeNull();
+    expect(await ReleaseService.fetchOverride()).toEqual({ ok: false });
     maybeSingle.mockResolvedValueOnce({ data: null, error: null });
-    expect(await ReleaseService.fetchOverride()).toBeNull();
+    expect(await ReleaseService.fetchOverride()).toEqual({ ok: true, override: null });
+    maybeSingle.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(await ReleaseService.fetchOverride()).toEqual({ ok: false });
   });
 
   it('aborts the request after 3 seconds', async () => {
@@ -111,6 +113,6 @@ describe('ReleaseService.fetchOverride', () => {
     }));
     const result = ReleaseService.fetchOverride();
     await vi.advanceTimersByTimeAsync(3000);
-    expect(await result).toBeNull();
+    expect(await result).toEqual({ ok: false });
   });
 });
