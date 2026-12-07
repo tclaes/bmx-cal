@@ -90,6 +90,12 @@
     position: relative;
     container-type: inline-size;
     padding-block: var(--spacing-md);
+
+    /* Narrow row: room the title leaves for the type label (widest: a three-letter code,
+       see getRaceTypeCode) and for the save star, a touch target pulled spacing-sm outward.
+       The label width follows its text, not a design token, like the wide row's type column. */
+    --row-type-width: 2.75rem;
+    --row-star-space: calc(var(--touch-target-min) - var(--spacing-sm));
   }
 
   .inner {
@@ -113,12 +119,18 @@
     line-height: 1;
   }
 
+  /* Narrow row: the type label sits in the top-right corner of the content column, left of
+     the save star when there is one. It shares the title's cell; the title keeps it clear. */
   .type {
-    grid-column: 1;
-    grid-row: 2;
+    grid-column: 3;
+    grid-row: 1;
     display: inline-flex;
-    place-self: start center;
-    margin-block-start: var(--spacing-xs);
+    place-self: start end;
+  }
+
+  .has-save .type {
+    /* The star is a touch target pulled spacing-sm past the content edge */
+    margin-inline-end: var(--row-star-space);
   }
 
   .rail {
@@ -180,7 +192,7 @@
   .race-wc .dot { border-color: var(--race-wc-ring); }
 
   .has-save .title {
-    padding-inline-end: var(--touch-target-min);
+    padding-inline-end: calc(var(--row-type-width) + var(--row-star-space) + var(--spacing-xs));
   }
 
   /* Above the stretched link so it never opens the detail page */
@@ -204,6 +216,7 @@
 
   .title {
     margin: 0;
+    padding-inline-end: calc(var(--row-type-width) + var(--spacing-xs));
     font-family: var(--font-family-heading);
     font-size: clamp(var(--font-size-xl), 5.5vw, var(--font-size-2xl));
     font-weight: var(--font-weight-bold);
@@ -351,6 +364,7 @@
       align-self: end;
     }
 
+    .title,
     .has-save .title {
       padding-inline-end: 0;
     }
@@ -370,11 +384,12 @@
       white-space: nowrap;
     }
 
-    .type {
+    .type,
+    .has-save .type {
       grid-column: 5;
       grid-row: 1 / 3;
       place-self: center center;
-      margin-block-start: 0;
+      margin-inline-end: 0;
     }
 
     /* Next to a register button the deadline text is enough, as in the design */
