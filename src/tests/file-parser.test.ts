@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-const loaded = vi.hoisted(() => ({ csv: 0, excel: 0 }));
+const loaded = vi.hoisted(() => ({ csv: 0, excel: 0, ical: 0, pdf: 0, image: 0 }));
 
 vi.mock('../shared/parsers/csv-parser', () => {
   loaded.csv++;
@@ -10,9 +10,18 @@ vi.mock('../shared/parsers/excel-parser', () => {
   loaded.excel++;
   return { parseExcel: vi.fn(async () => [{ title: 'From Excel' }]) };
 });
-vi.mock('../shared/parsers/ical-parser', () => ({ parseICalendar: vi.fn(async () => [{ title: 'From iCal' }]) }));
-vi.mock('../shared/parsers/pdf-parser', () => ({ parsePDF: vi.fn(async () => [{ title: 'From PDF' }]) }));
-vi.mock('../shared/parsers/image-parser', () => ({ parseImage: vi.fn(async () => [{ title: 'From image' }]) }));
+vi.mock('../shared/parsers/ical-parser', () => {
+  loaded.ical++;
+  return { parseICalendar: vi.fn(async () => [{ title: 'From iCal' }]) };
+});
+vi.mock('../shared/parsers/pdf-parser', () => {
+  loaded.pdf++;
+  return { parsePDF: vi.fn(async () => [{ title: 'From PDF' }]) };
+});
+vi.mock('../shared/parsers/image-parser', () => {
+  loaded.image++;
+  return { parseImage: vi.fn(async () => [{ title: 'From image' }]) };
+});
 
 import { parseFile } from '../shared/parsers/file-parser';
 import { getSupportedFileTypes } from '../shared/parsers/file-types';
@@ -22,8 +31,7 @@ const file = (name: string) => new File(['x'], name);
 describe('parseFile', () => {
   it('loads only the CSV parser for a CSV file', async () => {
     await expect(parseFile(file('races.csv'))).resolves.toEqual([{ title: 'From CSV' }]);
-    expect(loaded.csv).toBe(1);
-    expect(loaded.excel).toBe(0);
+    expect(loaded).toEqual({ csv: 1, excel: 0, ical: 0, pdf: 0, image: 0 });
   });
 
   it('loads the Excel parser for xlsx and xls files', async () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { FileUpload, Button, Alert, LoadingSpinner, Select, Input } from '@ui';
-  import { toUserMessage } from '@shared/utils';
+  import { toUserMessage, importOrReload } from '@shared/utils';
   import { importStore, authStore } from '@core/stores';
   import { ImportService, EventsService } from '@core/services';
   import { getSupportedFileTypes } from './parsers/file-types';
@@ -14,6 +14,16 @@
   }
 
   let { isAdmin = false, teams = [], fixedTeamId = null }: Props = $props();
+
+  // False once this upload is no longer shown: a parser that fails to load after the user
+  // moved to another page must not reload that page. Unmounting is not enough on its own:
+  // the router keeps the old page mounted while the next one loads, so the path counts too.
+  const pagePath = location.pathname;
+  let mounted = true;
+  $effect(() => () => {
+    mounted = false;
+  });
+  const isActive = () => mounted && location.pathname === pagePath;
 
   let selectedFile = $state<File | null>(null);
   let parsedEvents = $state<ParsedEvent[]>([]);
@@ -79,8 +89,8 @@
       parsing = true;
       await loadEventTypes();
       // Loaded on demand so pages without an import never download the parsers.
-      const { parseFile } = await import('./parsers/file-parser');
-      parsedEvents = await parseFile(selectedFile);
+      const { parseFile } = await importOrReload('parser', () => import('./parsers/file-parser'), isActive);
+      parsedEvents = await parseFile(selectedFile, isActive);
       if (parsedEvents.length === 0) {
         error = 'No events found in the file.';
         selectedFile = null;

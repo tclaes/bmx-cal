@@ -40,7 +40,7 @@
     try {
       locations = await EventsService.getLocations();
     } catch (error) {
-      // The location field still works as free text without suggestions.
+      // Without the list the location dropdown only offers "+ Add new location...".
       console.warn('[events] Could not load the location suggestions.', error);
     }
   });
@@ -58,7 +58,7 @@
         start_time: event.start_time || '',
         end_time: event.end_time || '',
         location: event.location || '',
-        location_id: (event as any).location_id || '',
+        location_id: event.location_id || '',
         description: event.description || '',
         event_type_id: event.event_type_id || '',
         status: event.status || 'upcoming',

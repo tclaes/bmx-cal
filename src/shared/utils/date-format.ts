@@ -59,20 +59,29 @@ export function formatDayMonth(iso: string): string {
   return localDate(iso).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' }).replace('.', '');
 }
 
+const HOUR = '(?:[01]\\d|2[0-3])';
+const MINUTE = '[0-5]\\d';
+// 60 allows a UTC leap second such as 23:59:60Z, which ISO 8601 permits.
+const SECOND = '(?:[0-5]\\d|60)';
+// YYYY-MM-DD, optionally followed by an ISO time and offset (e.g. T23:30:00Z, T10:00+02:00).
+// Hours, minutes, seconds and the offset are range-checked here; the date itself is checked in yearOf.
+const ISO_DATE = new RegExp(
+  `^(\\d{4})-(\\d{2})-(\\d{2})(?:T${HOUR}:${MINUTE}(?::${SECOND}(?:\\.\\d+)?)?(?:Z|[+-]${HOUR}:?${MINUTE})?)?$`,
+);
+
 /**
  * The calendar year written in an ISO date (`YYYY-MM-DD`) or date-time string.
  * Reads the text instead of `new Date(iso).getFullYear()`, which parses a plain
  * date as midnight UTC and so gives the previous year behind UTC on 1 January.
  */
-// YYYY-MM-DD, optionally followed by an ISO time and offset (e.g. T23:30:00Z, T10:00+02:00).
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
-
 export function yearOf(iso: string): number {
   const match = ISO_DATE.exec(iso);
   if (!match) throw new Error(`"${iso}" is not an ISO date`);
   const [year, month, day] = match.slice(1, 4).map(Number);
   // Reject impossible dates such as 2026-02-30 or 2026-13-01 (checked in UTC, so no time zone is involved).
-  const check = new Date(Date.UTC(year, month - 1, day));
+  // setUTCFullYear, unlike Date.UTC, does not map years 0-99 to 1900-1999.
+  const check = new Date(0);
+  check.setUTCFullYear(year, month - 1, day);
   if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
     throw new Error(`"${iso}" is not an ISO date`);
   }

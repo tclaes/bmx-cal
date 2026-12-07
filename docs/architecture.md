@@ -72,7 +72,7 @@ Svelte stores are used for global state:
 
 Client-side routing via Navaid. The route table is `src/router/routes.ts`; `src/router/index.ts` registers each path with Navaid. `src/router/RouteOutlet.svelte` checks the route's access rule (authentication or role) and renders the page, or the route's sign-in fallback.
 
-Pages are code-split: every route has a `load` loader (`() => import(...)`), so a page's code downloads on its first visit. The calendar (`/`) is the exception and stays in the main bundle, because it is the landing page. If a page's chunk fails to load (usually an open tab after a deploy), `src/router/page-loader.ts` reloads the page once; if it fails again, `PageLoadError.svelte` asks the visitor to reload. The event-import file parsers load the same way, per file type, so only an import downloads papaparse or xlsx.
+Pages are code-split: every route has a `load` loader (`() => import(...)`), so a page's code downloads on its first visit. The calendar (`/`) is the exception and stays in the main bundle, because it is the landing page. If a page's chunk fails to load (usually an open tab after a deploy), `src/shared/utils/chunk-reload.ts` reloads the page once; if it fails again, `PageLoadError.svelte` asks the visitor to reload. The event-import file parsers load the same way, per file type, so only an import downloads papaparse or xlsx, and a parser chunk that fails to load gets the same reload-once recovery (`importOrReload`); a second failure shows the import error.
 
 ### Styling
 

@@ -25,6 +25,8 @@ ruleTester.run('no-swallowed-errors', noSwallowedErrorsRule, {
     'p.catch(function (error) { throw error; });',
     'p.catch(() => /* ignored: the try below reports it */ undefined);',
     'p.catch(() => {\n  // ignored: best effort\n});',
+    // A marker in the outer catch still counts when it also holds a nested catch
+    'try { save(); } catch {\n  // ignored: optional\n  try { load(); } catch (error) { report(error); }\n}',
     // A named handler receives the error
     'p.catch(handleError);',
     'p.catch(console.error);',
@@ -44,5 +46,21 @@ ruleTester.run('no-swallowed-errors', noSwallowedErrorsRule, {
     { code: 'p.catch(() => undefined);', errors: [{ messageId: 'unused' }] },
     { code: 'p.catch((error) => null);', errors: [{ messageId: 'unused' }] },
     { code: 'p.catch(function () { return null; });', errors: [{ messageId: 'unused' }] },
+    // Overwriting the error is not handling it
+    { code: 'try { save(); } catch (error) { error = null; }', errors: [{ messageId: 'unused' }] },
+    { code: 'p.catch((error) => { error = undefined; });', errors: [{ messageId: 'unused' }] },
+    // A marker in a nested catch or callback belongs to that one, not to the enclosing catch
+    {
+      code: 'try { save(); } catch {\n  try { load(); } catch {\n    // ignored: optional\n  }\n}',
+      errors: [{ messageId: 'unused' }],
+    },
+    {
+      code: 'try { save(); } catch {\n  later(() => {\n    // ignored: best effort\n  });\n}',
+      errors: [{ messageId: 'unused' }],
+    },
+    {
+      code: 'p.catch(() => { q.catch(() => { /* ignored: best effort */ }); });',
+      errors: [{ messageId: 'unused' }],
+    },
   ],
 });
