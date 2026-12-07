@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { installPromptStore } from '@core/stores';
+  import { installPromptStore, updateStore } from '@core/stores';
   import Button from '@ui/Button.svelte';
   import { t } from '../i18n';
   import Logo from '@ui/Logo.svelte';
@@ -17,11 +17,21 @@
 
   // showModal() gives the backdrop, puts the prompt in the top layer, keeps focus inside it
   // and closes it on Escape (a `cancel` event), so no hand-made overlay is needed.
+  // A required update comes first: its own modal dialog holds the only way forward, so the
+  // install prompt waits (or steps aside) while it is shown, instead of covering it.
+  let updateRequired = $derived($updateStore.state === 'mandatory');
+  let visible = $derived(showPrompt && !updateRequired);
   $effect(() => {
     if (!dialog) return;
-    if (showPrompt && !dialog.open) dialog.showModal();
-    if (!showPrompt && dialog.open) dialog.close();
+    if (visible && !dialog.open) dialog.showModal();
+    if (!visible && dialog.open) dialog.close();
   });
+
+  // Closed by Escape, a button or the backdrop: stop showing it. Stepping aside for a
+  // required update is not a dismissal, so the prompt can come back afterwards.
+  function handleClose() {
+    if (!updateRequired) showPrompt = false;
+  }
 
   // A click on the dialog element itself can only come from its backdrop: the panel fills
   // the dialog, so clicks on the prompt's own content have a target inside the panel.
@@ -94,7 +104,7 @@
   class="install-prompt"
   aria-labelledby="install-title"
   oncancel={handleDismiss}
-  onclose={() => (showPrompt = false)}
+  onclose={handleClose}
   onclick={handleBackdropClick}
 >
   <!-- Always rendered (a closed dialog is hidden), so showModal() can focus its first button. -->
