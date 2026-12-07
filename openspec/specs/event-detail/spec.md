@@ -76,6 +76,10 @@ The detail page SHALL offer a save control to signed-in users only, adding or re
 - **WHEN** the save error is shown and the user signs out or another account signs in
 - **THEN** the error is cleared, and a save result from the previous account that arrives later is not shown
 
+#### Scenario: Signed out and back in as the same user
+- **WHEN** a save is still running and the user signs out and signs back in with the same account
+- **THEN** the result of that save is not shown
+
 #### Scenario: Signed-out user sees no save control
 - **WHEN** a signed-out user opens a race detail page
 - **THEN** no Save button is shown

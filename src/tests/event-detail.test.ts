@@ -131,6 +131,32 @@ describe('EventDetailPage', () => {
     }
   });
 
+  it('ignores a save result from before the user signed out and back in', async () => {
+    eventsStore.setEvents([ev('1')]);
+    routeParams.set({ id: '1' });
+    const user = { id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any;
+    authStore.setUser(user);
+    const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
+    const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
+    let rejectSave!: (e: Error) => void;
+    const spy = vi.spyOn(selectionService, 'addRemoteSelection')
+      .mockImplementationOnce(() => new Promise<void>((_, reject) => { rejectSave = reject; }));
+    try {
+      render(EventDetailPage);
+      await fireEvent.click(await screen.findByRole('button', { name: 'Wedstrijd bewaren' }));
+      await waitFor(() => expect(spy).toHaveBeenCalled());
+      authStore.setUser(null);
+      authStore.setUser({ ...user });
+      rejectSave(new Error('denied'));
+      await new Promise(r => setTimeout(r, 0));
+      expect(screen.queryByText('Je selectie bijwerken mislukt. Probeer opnieuw.')).not.toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+      getUser.mockRestore();
+      getRemote.mockRestore();
+    }
+  });
+
   it('does not show a failure from the previous race while the next race is still loading', async () => {
     eventsStore.setEvents([ev('1')]); // race 2 is not cached: the page keeps race 1 while it loads
     routeParams.set({ id: '1' });

@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import { ReleaseService } from '@core/services';
+import { ReleaseService, type RawReleaseOverride } from '@core/services';
 import {
   isValidManifest,
   isOverrideActive,
@@ -80,14 +80,20 @@ async function updateServiceWorker(): Promise<boolean> {
 function createUpdateStore() {
   const { subscribe, set, update } = writable<UpdateStoreState>({ ...initialState });
   let inFlight: Promise<UpdateCheckResult> | null = null;
+  // The last override that was read successfully. A failed read reuses it, so a transient
+  // error cannot clear a mandatory update the override caused.
+  let lastOverride: RawReleaseOverride | null = null;
 
   async function runCheck(): Promise<UpdateCheckResult> {
     update((s) => ({ ...s, checking: true }));
 
-    const [manifest, override] = await Promise.all([
+    const [manifest, overrideResult] = await Promise.all([
       ReleaseService.fetchManifest(),
       ReleaseService.fetchOverride(),
     ]);
+
+    // Remember a successful override read even when this check fails on the manifest.
+    if (overrideResult.ok) lastOverride = overrideResult.override;
 
     if (!isValidManifest(manifest)) {
       // Keep the last known result: a transient network error must not close an open
@@ -96,6 +102,7 @@ function createUpdateStore() {
       return 'error';
     }
 
+    const override = lastOverride;
     const overrideMin = override?.minVersion ?? null;
     const input = {
       running: APP_VERSION,
@@ -144,6 +151,7 @@ function createUpdateStore() {
     },
     reset(): void {
       inFlight = null;
+      lastOverride = null;
       memoryStorage.clear();
       set({ ...initialState });
     },

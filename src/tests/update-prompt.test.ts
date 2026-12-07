@@ -30,7 +30,7 @@ beforeEach(() => {
   locale.setLocale('en');
   updateStore.reset();
   fetchManifest.mockReset();
-  fetchOverride.mockReset().mockResolvedValue(null);
+  fetchOverride.mockReset().mockResolvedValue({ ok: true, override: null });
 });
 
 describe('UpdatePrompt (optional update)', () => {
@@ -142,7 +142,7 @@ describe('UpdateRequired (mandatory update)', () => {
   it('shows the override message in the user language', async () => {
     locale.setLocale('nl');
     fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
-    fetchOverride.mockResolvedValue({ minVersion: '1.4.0', message: { nl: 'Belangrijke fix voor inschrijvingen', en: 'Fix' } });
+    fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: { nl: 'Belangrijke fix voor inschrijvingen', en: 'Fix' } } });
     render(UpdateRequired);
     await updateStore.check();
     await tick();
@@ -153,7 +153,7 @@ describe('UpdateRequired (mandatory update)', () => {
   it('falls back to another language when the message lacks the user language', async () => {
     locale.setLocale('fr');
     fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
-    fetchOverride.mockResolvedValue({ minVersion: '1.4.0', message: { en: 'Important fix for registrations' } });
+    fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: { en: 'Important fix for registrations' } } });
     render(UpdateRequired);
     await updateStore.check();
     await tick();
