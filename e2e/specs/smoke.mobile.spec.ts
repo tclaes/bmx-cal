@@ -64,3 +64,37 @@ for (const { path, heading } of [{ path: '/', heading: 'BMX Events Calendar' }, 
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test.describe('race row type label', () => {
+  const longTitle = 'Zolder Worlds Supercross Grand Finale Weekend Edition';
+  const rowEvents = [events[0], makeEvent({ title: longTitle, date: futureDate(20), event_type: race, event_type_id: race.id })];
+  const rider = { id: 'u1', email: 'rider@example.test', role: 'user' as const };
+
+  async function boxes(page: import('@playwright/test').Page, withStar: boolean) {
+    const row = page.getByRole('article').filter({ hasText: longTitle });
+    await expect(row).toBeVisible();
+    const box = async (sel: string) => (await row.locator(sel).boundingBox())!;
+    return { row: await box('.inner'), when: await box('.when'), title: await box('.title a'), type: await box('.type'), star: withStar ? await box('.save') : null };
+  }
+
+  for (const [label, user, path] of [['calendar, signed out', null, '/'], ['calendar, signed in', rider, '/'], ['My calendar', null, '/my-events']] as const) {
+    test(`sits top-right, clear of the title (${label})`, async ({ page, backend }) => {
+      await backend({ tables: { events: rowEvents, event_types: [race] }, ...(user ? { user } : {}) });
+      await page.goto(path);
+      const withStar = user !== null || path === '/my-events';
+      const b = await boxes(page, withStar);
+
+      // Not under the date any more: it sits to the right of the title, in the title's first line.
+      expect(b.type.x).toBeGreaterThan(b.when.x + b.when.width);
+      expect(b.type.x).toBeGreaterThanOrEqual(b.title.x + b.title.width);
+      expect(b.type.y).toBeLessThan(b.title.y + 20);
+      if (b.star) {
+        // Directly left of the star, without overlapping it.
+        expect(b.type.x + b.type.width).toBeLessThanOrEqual(b.star.x + 1);
+        expect(b.star.x - (b.type.x + b.type.width)).toBeLessThan(16);
+      } else {
+        expect(b.row.x + b.row.width - (b.type.x + b.type.width)).toBeLessThan(2);
+      }
+    });
+  }
+});
