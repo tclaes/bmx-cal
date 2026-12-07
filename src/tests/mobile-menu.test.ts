@@ -58,6 +58,13 @@ describe('MobileMenu', () => {
     expect(menu()).toBeNull();
   });
 
+  it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])('stays open on a %s click, which the browser handles', async (key) => {
+    const { onnavigate, menu } = setup();
+    await fireEvent.click(screen.getByRole('link', { name: 'News' }), { [key]: true });
+    expect(onnavigate).toHaveBeenCalledWith(expect.any(MouseEvent), '/news');
+    expect(menu()).not.toBeNull();
+  });
+
   it('closes and hands sign out to the parent', async () => {
     const { onsignout, menu } = setup({ signedIn: true });
     await fireEvent.click(screen.getByRole('link', { name: 'Sign out' }));

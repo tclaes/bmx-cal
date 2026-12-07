@@ -1,11 +1,12 @@
 <script lang="ts">
   import { t } from '../i18n';
+  import { isPlainLeftClick } from '@shared/utils';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import NavLink from './NavLink.svelte';
   import { isNavItemActive, type NavItem } from './nav-items';
 
   interface Props {
-    /** Whether the menu is open. Bindable; the menu closes itself on Escape, desktop width and link clicks. */
+    /** Whether the menu is open. Bindable; the menu closes itself on Escape, desktop width and plain link clicks. */
     open?: boolean;
     /** Id the menu toggle's `aria-controls` points at. */
     id: string;
@@ -33,7 +34,8 @@
   }
 
   function navigateTo(e: MouseEvent, path: string) {
-    open = false;
+    // Modified clicks (new tab or window) are left to the browser; the menu stays open.
+    if (isPlainLeftClick(e)) open = false;
     onnavigate(e, path);
   }
 
