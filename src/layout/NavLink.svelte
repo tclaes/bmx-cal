@@ -22,6 +22,7 @@
   class:signin={tone === 'signin'}
   class:signout={tone === 'signout'}
   class:active
+  aria-current={active ? 'page' : undefined}
   {href}
   {onclick}
 >
