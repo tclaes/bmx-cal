@@ -81,7 +81,7 @@
       <h2>6. Intellectual property</h2>
       <p>
         The service, its design and its code are the property of the BMX
-        Calendar project. Event names, logos and trademarks belong to their
+        Kalender project. Event names, logos and trademarks belong to their
         respective owners. The factual event information itself (dates,
         locations) is considered public data.
       </p>

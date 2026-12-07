@@ -98,7 +98,7 @@ The application SHALL render an event type's name in a shared event-type badge w
 - **THEN** it uses the shared badge, and neither page sets the badge colours inline
 
 ### Requirement: One brand name
-The application SHALL call itself "BMX Kalender" in every language: in the logo, the home link label, page and document titles, meta tags, the manifest short name, the footer copyright, e-mails and the copy that names the app. Generic words for a calendar SHALL stay translated.
+The application SHALL call itself "BMX Kalender" in every language: in the logo, the home link label, page and document titles, meta tags, the manifest short name, the iCal export's calendar name, the footer copyright, e-mails and the copy that names the app. Generic words for a calendar SHALL stay translated. The manifest `name` and the calendar page heading ("BMX Events Calendar", "BMX Evenementenkalender") describe the page rather than name the app, and stay as they are.
 
 #### Scenario: English interface
 - **WHEN** the interface is in English
