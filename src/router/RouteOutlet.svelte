@@ -13,7 +13,8 @@
 
   // The page on screen and the route it was loaded for. They change together, once the
   // new page's code has arrived, so the previous page never remounts under the new route.
-  // On a new route the previous page stays up meanwhile; on the same route it is cleared.
+  // On a new route the previous page stays up meanwhile; on the same route it is cleared
+  // only when access ends.
   let shown: { route: string; component: Component<any> } | undefined = $state();
   let failed = $state(false);
   let latest = 0;
@@ -27,9 +28,10 @@
   async function loadPage(next: PageLoader | undefined, route: string) {
     const token = ++latest;
     failed = false;
-    // Same route, new loader: access changed (signed out, role lost). Take the page down now
-    // rather than keep it on screen until the fallback's code arrives.
-    if (shown?.route === route) shown = undefined;
+    // Same route, and the new loader is not the route's own page: access ended (signed out, role
+    // lost). Take the page down now rather than keep it on screen until the fallback's code
+    // arrives. When access is granted instead, the fallback stays up until the page has loaded.
+    if (shown?.route === route && next !== matched?.load) shown = undefined;
     if (!next) {
       shown = undefined;
       return;

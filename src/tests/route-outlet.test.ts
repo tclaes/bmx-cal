@@ -118,6 +118,26 @@ describe('RouteOutlet', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
   });
 
+  it('keeps the sign-in fallback on screen while the page loads after sign-in', async () => {
+    const profile = deferred(page('Profile'));
+    state.routes = [{
+      path: '/profile',
+      access: 'authenticated',
+      load: profile.load,
+      loadFallback: () => Promise.resolve({ default: SignInPage }),
+    }];
+    currentRoute.set('/profile');
+    render(RouteOutlet);
+    expect(await screen.findByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
+
+    (authStore as unknown as ReturnType<typeof writable>).set({ user: { id: 'u1' } });
+    await tick();
+    expect(screen.getByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
+
+    profile.resolve();
+    expect(await screen.findByRole('heading', { name: 'Page Profile' })).toBeInTheDocument();
+  });
+
   it('keeps the current page on screen while the next route loads', async () => {
     const b = deferred(page('B'));
     state.routes = [{ path: '/', load: () => Promise.resolve({ default: page('A') as never }) }, { path: '/b', load: b.load }];
