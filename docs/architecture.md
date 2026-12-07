@@ -2,23 +2,32 @@
 
 ### Module Boundaries (Sheriff)
 
-Sheriff enforces strict import boundaries between modules to prevent circular dependencies:
+Sheriff enforces import boundaries between modules, so features stay independent and there are no circular dependencies. `sheriff.config.ts` is the source of truth: it tags each module folder and lists, per tag, which tags it may import. The summary below follows it; when the two disagree, the config wins.
 
-```
-features/calendar   → can import → [ui, components, services, stores, data, types]
-features/admin      → can import → [ui, components, services, stores, data, types]
-shared/components   → can import → [ui, services, stores, types]
-lib/core/services   → can import → [data, types]
-lib/core/stores     → can import → [services, utils, types, data, config]
-data                → can import → [types]
-types               → no dependencies
-```
+| Module (tag) | Folder | May import |
+| --- | --- | --- |
+| Features (`about`, `admin`, `auth`, `bug-report`, `calendar`, `guide`, `legal`, `my-events`, `news`, `profile`, `team-manager`) | `src/features/<name>` | `ui`, `shared`, `services`, `stores`, `data`, `types`, `i18n`, `router` |
+| `layout` | `src/layout` | `shared`, `ui`, `services`, `stores`, `types`, `config`, `router`, `i18n` |
+| `shared` | `src/shared` (incl. `utils/`, `parsers/`) | `shared`, `ui`, `stores`, `services`, `data`, `types`, `i18n`, `config` |
+| `ui` | `src/libs/ui` | `types`, `shared` |
+| `services` | `src/libs/core/services` | `data`, `types` |
+| `stores` | `src/libs/core/stores` | `services`, `shared`, `types`, `data`, `config` |
+| `data` | `src/data` | `types` |
+| `router` | `src/router` | `shared`, `i18n`, `stores`, and every feature (it lazy-loads the pages) |
+| `types`, `config`, `i18n` | `src/types`, `src/config`, `src/i18n` | nothing |
+| entry (`src/main.ts`) | | `stores`, `shared`, `layout` |
 
-Run `npm run sheriff` to verify boundaries are respected.
+Exceptions recorded in the config:
+
+- `admin` may also import `bug-report` and `team-manager` (the dashboard embeds the bug reports and `TeamMemberManager`).
+- `profile` may also import `config`.
+- Features do not import each other otherwise.
+
+Sheriff cannot resolve `.svelte` files, so it skips imports of them. The local ESLint rule `local/svelte-boundaries` (`eslint-rules/svelte-boundaries.js`) applies the same `depRules` to those imports. Run `npm run sheriff` (Sheriff plus ESLint) to verify both.
 
 ### Design Principles
 
-- **Smart/Dumb Components** - Smart components (in `features/`) handle data fetching and business logic; dumb components (in `shared/components/`) are pure presentation receiving data via props.
+- **Smart/Dumb Components** - Smart components know about the app (stores, services, navigation, access) and live in `src/features/` and `src/layout/`. Dumb components only render what they get as props and emit events; the shared ones live in `src/libs/ui/`, which may import only `types` and `shared`. See "Split smart and dumb components" in `docs/coding-styles.md` for the full rule and an example.
 - **Single Responsibility** - Each file has one clear purpose; things that change together belong together.
 - **KISS** - Simple, readable code over clever abstractions.
 
@@ -26,47 +35,61 @@ Run `npm run sheriff` to verify boundaries are respected.
 
 ```
 src/
-├── features/                # Feature modules (smart components)
-│   ├── calendar/           # Calendar view, event list, cards, filters, editor, export
-│   ├── admin/              # Admin dashboard, login, bug reports, document upload, team member manager
-│   ├── auth/               # Login, register, forgot/reset password pages
-│   ├── profile/            # User profile page
-│   ├── my-events/          # Personal calendar builder, saved calendars, iCal export
-│   ├── team-manager/       # Team manager dashboard
-│   ├── bug-report/         # Bug report form and service
+├── main.ts                  # App entry: mounts App.svelte, starts update checks and feature flags
+├── App.svelte               # Root component: renders AppLayout
+├── app.css                  # Global styles; imports src/styles/
+├── features/                # Feature modules (smart components), one Sheriff tag each
 │   ├── about/              # About and get-in-touch pages
+│   ├── admin/              # Admin dashboard, login, bug reports panel, feature flags panel
+│   ├── auth/               # Login, register, forgot/reset password pages
+│   ├── bug-report/         # Bug report form and service
+│   ├── calendar/           # Calendar view, race rows, filters, event detail and editor, export
 │   ├── guide/              # Guide, FAQ, race-day checklist, tracks pages
-│   └── legal/              # Privacy policy and terms pages
+│   ├── legal/              # Privacy policy and terms pages
+│   ├── my-events/          # Personal calendar builder, saved calendars, selection bar
+│   ├── news/               # News list and article pages
+│   ├── profile/            # User profile page
+│   └── team-manager/       # Team manager dashboard, team member manager
 │
-├── lib/                     # Reusable libraries
-│   ├── ui/                 # Dumb/presentational components (Button, Input, Modal, etc.)
+├── layout/                  # App shell (smart): AppLayout, Navigation, NavLink,
+│                            # LanguageSwitcher, Footer, CookieConsent, InstallPrompt,
+│                            # UpdatePrompt, UpdateRequired, WhatsNew, nav-items.ts
+│
+├── libs/                    # Reusable libraries
+│   ├── ui/                 # Dumb/presentational components (Button, Input, Modal, MenuButton, RaceRow, etc.)
 │   └── core/               # App-wide services and stores
-│       ├── services/       # Business logic (events, auth, import, calendar, team, selection)
-│       └── stores/         # Svelte stores (auth, events, filters, import, pwa, selection)
+│       ├── services/       # Business logic (auth, events, import, calendar, team, selection, news,
+│       │                   # feature flags, notification preferences, push, release)
+│       └── stores/         # Svelte stores (see State Management)
 │
 ├── shared/                  # Shared code across features
-│   ├── components/         # App-specific widgets (Navigation, InstallPrompt, LocationPicker, etc.)
-│   └── utils/              # Utilities (parsers, analytics, iCal export, permissions, etc.)
+│   ├── DocumentUpload.svelte   # Event import flow (used by the admin dashboard)
+│   ├── LocationPicker.svelte
+│   ├── parsers/            # File import parsers (CSV, Excel, iCal, PDF, image), row mapper; see docs/file-import.md
+│   └── utils/              # Utilities (analytics, iCal export, permissions, dates, chunk reload, version checker, etc.)
 │
 ├── data/                    # Supabase client and data layer
-├── types/                   # TypeScript type definitions
-├── router/                  # Client-side routing (Navaid)
+├── types/                   # TypeScript type definitions (incl. generated database types)
+├── router/                  # Client-side routing (Navaid): routes, RouteOutlet, not-found and load-error pages
 ├── i18n/                    # Internationalization (EN/NL/FR locales)
 ├── config/                  # Release definition (release.json → APP_VERSION, /version.json); see docs/releases.md
-├── styles/                  # CSS system (variables, reset, layout, utilities)
+├── styles/                  # CSS system (palette, colors, variables, reset, layout, utilities)
+├── tests/                   # Vitest unit and component tests, fixtures and stubs
 └── assets/                  # Static assets (PDF calendar)
 ```
 
 ### State Management
 
-Svelte stores are used for global state:
+Svelte stores in `src/libs/core/stores/` hold global state:
 
-- **authStore** - Current user, authentication state, role
-- **eventsStore** - Events list, event types, loading state
-- **filtersStore** - Active filters (type, date range, search, team)
-- **importStore** - Upload progress, import history
-- **selectionStore** - User's selected events for personal calendar
-- **pwaStore** - PWA install/update state
+- **authStore** (`auth.store.ts`) - Current user, authentication state, role
+- **eventsStore** (`events.store.ts`) - Events list, event types, loading state
+- **filtersStore** (`filters.store.ts`) - Active filters (type, date range, search, team)
+- **importStore** (`import.store.ts`) - Upload progress, import history
+- **selectedEventIds** and helpers (`selection.store.ts`) - User's selected events for the personal calendar
+- **updateStore**, **installPromptStore** (`pwa.store.ts`) - App update checks and the PWA install prompt
+- **featureFlagsStore** (`feature-flags.store.ts`) - Feature flags, read with `featureEnabled(key)` / `isFeatureEnabled(key)`
+- **notificationPrefStore** (`notification-preference.store.ts`) - The user's notification preferences, such as preferred event types
 
 ### Routing
 
