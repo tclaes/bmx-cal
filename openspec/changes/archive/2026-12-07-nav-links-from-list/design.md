@@ -9,7 +9,7 @@ See proposal.md - Why. The router already types access with `AccessRule` (`'publ
 **Goals:**
 - One typed source for the page links, shared by desktop and mobile rendering.
 - Visibility decided by the same function as the route guards, so a link and its route cannot disagree.
-- Pure, unit-testable helpers (no Svelte, no stores) for "which items show" and "is this item active".
+- Unit-testable helpers for "which items show" and "is this item active" that read no store and take the user and route as arguments. The module imports `isAccessGranted` from the router barrel, which also loads `svelte/store`, the router instance and the `CalendarView` component, so its unit test mocks `CalendarView`.
 
 **Non-Goals:**
 - Extracting the hamburger button or mobile menu into components (#61, #62).

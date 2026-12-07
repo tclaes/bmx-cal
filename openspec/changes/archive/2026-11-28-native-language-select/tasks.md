@@ -7,7 +7,7 @@
 
 ## 2. LanguageSwitcher component
 
-- [x] 2.1 Create `src/layout/LanguageSwitcher.svelte` with the `variant` prop (`nav` | `menu`): a native `<select>` over `SUPPORTED_LOCALES`, `value={$locale}`, `on:change` calling `locale.setLocale` with a guard, `aria-label={$t.nav.language}`, codes in `nav` (with an endonym `title`) and endonyms in `menu` (with a visible label). Styles use tokens only: `appearance: none`, a CSS chevron and `:focus-visible`. Verify `npm run stylelint` passes.
+- [x] 2.1 Create `src/layout/LanguageSwitcher.svelte` with the `variant` prop (`nav` | `menu`): a native `<select>` over `SUPPORTED_LOCALES`, `value={$locale}`, `onchange={handleChange}` (runes mode, not the legacy `on:change` directive) calling `locale.setLocale` with a guard, codes in `nav` (with an endonym `title` and `aria-label={$t.nav.language}`) and endonyms in `menu` (named by its visible label, so no `aria-label`). Styles use tokens only: `appearance: none`, a CSS chevron and `:focus-visible`. Verify `npm run stylelint` passes.
 - [x] 2.2 Add `src/tests/language-switcher.test.ts`: the accessible name in en, nl and fr; three options; the current locale preselected; a change updates the store and `localStorage['bmx-locale']`; option text per variant. Verify with `npx vitest run src/tests/language-switcher.test.ts`.
 
 ## 3. Use it in the navigation
