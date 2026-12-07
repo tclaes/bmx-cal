@@ -56,7 +56,7 @@ describe('CheckboxItem Component', () => {
     expect(mockHandler).toHaveBeenCalledWith('test-value');
   });
 
-  it('dispatches change event when label is clicked', async () => {
+  it('calls onchange when the label is clicked', async () => {
     const mockHandler = vi.fn();
     const { getByText } = render(CheckboxItem, {
       props: {

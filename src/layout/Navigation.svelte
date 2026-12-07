@@ -4,6 +4,7 @@
   import { selectionService } from '@core/services';
   import { currentRoute, navigate } from '../router';
   import { t } from '../i18n';
+  import { isPlainLeftClick } from '@shared/utils';
   import Logo from '@ui/Logo.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import { onMount } from 'svelte';
@@ -44,6 +45,8 @@
   }
 
   function handleNav(e: MouseEvent, path: string) {
+    // Modified clicks (new tab or window) are left to the browser.
+    if (!isPlainLeftClick(e)) return;
     e.preventDefault();
     menuOpen = false;
     navigate(path);

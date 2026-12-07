@@ -89,7 +89,7 @@ When the platform has an element or API for something, use it instead of rebuild
 - Touch targets are at least 44px (`--touch-target-min`). Mobile comes first.
 - All user-facing text goes through i18n (`nl`, `fr`, `en`).
 - Module boundaries are enforced by Sheriff; see `docs/architecture.md` and `docs/contribute.md`.
-- Components use Svelte 5 runes; `svelte.config.js` compiles everything under `src/` in runes mode, so Svelte 4 syntax fails the build. Props come from `$props()`, local state from `$state`, computed values from `$derived`, and side effects from `$effect`. A component tells its parent about something with a callback prop named `on<event>` (`onsave`, `onclose`), not `createEventDispatcher`, and takes content as snippets (`children`, `{@render …}`), not slots. Wrap work that an effect only triggers in `untrack(...)`, so what that work reads does not re-run the effect.
+- Components use Svelte 5 runes; `svelte.config.js` compiles every component outside `node_modules` in runes mode. `export let`, `$:` and `<slot>` then fail the build; `on:` directives and `createEventDispatcher` only give a deprecation warning, so keep the build free of Svelte warnings. Props come from `$props()`, local state from `$state`, computed values from `$derived`, and side effects from `$effect`. A component tells its parent about something with a callback prop named `on<event>` (`onsave`, `onclose`), not `createEventDispatcher`, and takes content as snippets (`children`, `{@render …}`), not slots. Wrap work that an effect only triggers in `untrack(...)`, so what that work reads does not re-run the effect.
 
 ### Review with the `/code-review-and-quality` skill when the implementation is done
 

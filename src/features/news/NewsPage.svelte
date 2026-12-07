@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate } from '../../router';
-  import { toUserMessage, formatLongDate } from '@shared/utils';
+  import { toUserMessage, formatLongDate, isPlainLeftClick } from '@shared/utils';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
@@ -22,7 +22,10 @@
     }
   }
 
-  function handleArticleClick(slug: string) {
+  function handleArticleClick(e: MouseEvent, slug: string) {
+    // Modified clicks (new tab or window) are left to the browser.
+    if (!isPlainLeftClick(e)) return;
+    e.preventDefault();
     navigate(`/news/${slug}`);
   }
 
@@ -54,7 +57,7 @@
                 <span class="article-date">{formatLongDate(article.published_at ?? '')}</span>
                 <span class="article-author">{article.author}</span>
               </div>
-              <h2 class="article-heading"><a class="article-link" href="/news/{article.slug}" onclick={(e) => { e.preventDefault(); handleArticleClick(article.slug); }}>{article.title}</a></h2>
+              <h2 class="article-heading"><a class="article-link" href="/news/{article.slug}" onclick={(e) => handleArticleClick(e, article.slug)}>{article.title}</a></h2>
               {#if article.excerpt}
                 <p class="article-excerpt">{article.excerpt}</p>
               {/if}

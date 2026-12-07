@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { toUserMessage } from '@shared/utils';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import { eventsStore, filtersStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
@@ -77,8 +77,11 @@
     if (previousUserId !== undefined && previousUserId !== currentUserId) {
       saveError = '';
       failedEventId = null;
-      loadAll('Failed to reload events');
-      loadUserSelections();
+      // Only the account switch re-runs this; what the loaders read must not.
+      untrack(() => {
+        loadAll('Failed to reload events');
+        loadUserSelections();
+      });
     }
     previousUserId = currentUserId;
   });
