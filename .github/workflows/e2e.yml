@@ -13,10 +13,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.app.outputs.app }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Did app code change?
+        id: app
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-app-changed.mjs
+
   e2e:
     name: Playwright against local Supabase
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    needs: changes
+    # Pull requests into development skip this when they change no app code (issue #95).
+    # Pull requests into master always run it, and so does this job if the changes job failed.
+    if: ${{ !cancelled() && (github.base_ref != 'development' || needs.changes.outputs.app != 'false') }}
 
     steps:
       - name: Checkout

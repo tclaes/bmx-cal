@@ -21,7 +21,7 @@ Every `margin*`, `padding*`, `gap`, `row-gap` and `column-gap` value (and the le
 
 Colors have two layers. `src/styles/palette.css` is the palette: `--palette-*` primitives named after the color (`--palette-cyan-500`), each raw hex value once. It is the only file allowed to contain raw color values. `src/styles/colors.css` defines the role-based tokens and builds them only from the palette (`var(--palette-*)`, `color-mix()` for alpha). Components, other stylesheets and non-test `.ts` files use `var(--color-*)` (or the `--race-*`, `--badge-*`, `--hero-*` groups). Allowed keywords: `transparent`, `currentColor`, `inherit`, `none`. For a translucent variant use `color-mix(in srgb, var(--color-primary) 10%, transparent)`. Never use `--palette-*` outside `colors.css`. If no token fits, add a semantic token to `colors.css` (and a primitive to `palette.css` for a new color) instead of writing a literal.
 
-`npm run stylelint` fails on hex colors, `rgb()/hsl()`-style functions and named colors outside `palette.css`; `src/tests/no-color-literals.test.ts` covers TypeScript and the palette rules.
+`npm run stylelint` fails on hex colors, `rgb()/hsl()`-style functions and named colors outside `palette.css`; `src/tests/no-color-literals.scan.test.ts` covers TypeScript and the palette rules.
 
 ## End-to-end tests
 
@@ -71,3 +71,12 @@ Archive an OpenSpec change in the same pull request that implements it, before t
 ## CI
 
 Every pull request must pass these gates: `npm run check`, `npm run sheriff`, `npm run stylelint`, `npm test` and `npm run build`. CI installs with `npm ci` and uses the Node version in `.nvmrc` (currently 24).
+
+The `Test` job always runs the type check, both linters and the build over the whole project. How many tests run depends on where the change goes:
+
+- **Pull requests into `development`** run only the unit tests the change affects (`npm run test:affected -- <base>`, which is `vitest run --changed`), plus every `*.scan.test.ts` (`npm run test:scan`). Vitest finds affected tests through imports, and reruns the whole suite when `package.json`, `vite.config.ts`, the test setup file or `.env` files change. Both E2E suites are skipped when the change touches only docs: markdown, `docs/`, `openspec/` or `.claude/` (`scripts/ci-app-changed.mjs`). A skipped job counts as passed for the required checks.
+- **Pushes to `development` and `master`, pull requests into `master` and manual runs** run the full unit and E2E suites, so anything the affected-only run misses shows up before a release.
+
+A unit test that reads files from disk (`readFileSync`, `readdirSync`, …) instead of importing them has no import link to those files, so `--changed` cannot tell when it is affected. Name it `*.scan.test.ts` so it always runs; `src/tests/scan-tests-named.scan.test.ts` fails otherwise.
+
+CI runs on push only for `development` and `master`; a feature branch gets CI by opening its pull request.

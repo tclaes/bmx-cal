@@ -18,6 +18,8 @@
     "stylelint:fix": "stylelint \"src/**/*.{css,svelte}\" --fix",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:affected": "vitest run --passWithNoTests --changed",
+    "test:scan": "vitest run .scan.test",
     "dev:e2e": "npm run dev",
     "test-env:start": "tsx scripts/test-env/start.ts",
     "test-env:reset": "tsx scripts/test-env/start.ts reset",
