@@ -9,7 +9,7 @@
     fullWidth?: boolean;
     /** Toggle buttons only: whether the toggle is on (sets aria-pressed). */
     pressed?: boolean;
-    /** Renders a link with the button look instead of a button. */
+    /** Renders a link with the button look instead of a button. With disabled, the link is inert. */
     href?: string;
     /** With href: opens in a new tab, without opener or referrer. */
     external?: boolean;
@@ -31,7 +31,12 @@
   }: Props = $props();
 </script>
 
-{#if href}
+{#if href && disabled}
+  <!-- No href: an inert link that cannot be followed or focused. -->
+  <a role="link" aria-disabled="true" class="button button-{variant} button-{size}" class:full-width={fullWidth}>
+    {@render children?.()}
+  </a>
+{:else if href}
   <a
     {href}
     target={external ? '_blank' : undefined}
@@ -72,9 +77,14 @@
     text-decoration: none;
   }
 
-  .button:disabled {
+  .button:disabled,
+  .button[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .button[aria-disabled='true'] {
+    pointer-events: none;
   }
 
   .button:focus-visible {
@@ -134,7 +144,8 @@
     background-color: var(--color-bg-secondary);
   }
 
-  .button[aria-pressed='true'] {
+  /* Only the outlined ghost toggle: on solid variants the accent text would vanish. */
+  .button-ghost[aria-pressed='true'] {
     color: var(--color-accent);
     border-color: var(--color-accent);
   }

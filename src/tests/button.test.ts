@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { Button } from '@ui';
 
@@ -31,5 +31,15 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'FAQ' });
     expect(link).not.toHaveAttribute('target');
     expect(link).not.toHaveAttribute('rel');
+  });
+
+  it('renders an inert link when disabled', async () => {
+    const onclick = vi.fn();
+    render(Button, { href: '/faq', disabled: true, onclick, children: label('FAQ') });
+    const link = screen.getByRole('link', { name: 'FAQ' });
+    expect(link).not.toHaveAttribute('href');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    await fireEvent.click(link);
+    expect(onclick).not.toHaveBeenCalled();
   });
 });
