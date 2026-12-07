@@ -84,8 +84,16 @@ The Stylelint color rules SHALL run in CI and fail the CI job on violation. The 
 - **THEN** the CI lint job fails
 
 ### Requirement: Accessibility contrast is preserved
-Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text). Badge colors (`--badge-*-bg`) are solid backgrounds with white text. The E2E test "the Confirm Import rows are readable and list details under the title" in `e2e/specs/admin.spec.ts` checks the text on the Confirm Import rows for at least 4.5:1; other pairs have no automated check, so whoever changes one of these tokens checks the pair and code review confirms it. Known exception: `--badge-default-bg` (`--palette-blue-500`) with white text is about 3.7:1 and does not meet this yet. The `--color-status-*` tokens are text colors that no component renders at the moment.
+Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text). Badge colors (`--badge-*-bg`) are solid backgrounds with white text. Pairs without an automated check are checked by whoever changes the token and confirmed in code review. The `--color-status-*` tokens are text colors that no component renders at the moment.
 
 #### Scenario: Status badge
 - **WHEN** `--badge-success-bg`, `--badge-warning-bg` or `--badge-error-bg` is used as a solid background with white text
 - **THEN** the pair has contrast ≥ 4.5:1
+
+#### Scenario: Confirm Import rows
+- **WHEN** the E2E test "the Confirm Import rows are readable and list details under the title" in `e2e/specs/admin.spec.ts` runs
+- **THEN** it fails if any text on the Confirm Import rows has contrast below 4.5:1 against its row
+
+#### Scenario: Known exception for the default badge
+- **WHEN** `--badge-default-bg` (`--palette-blue-500`) is used with white text
+- **THEN** the pair is about 3.7:1 and does not meet this requirement yet; it is a known exception until the token is darkened
