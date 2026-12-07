@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
 
   onMount(() => {
-    document.title = 'Terms of Service - BMX Calendar';
+    document.title = 'Terms of Service - BMX Kalender';
   });
 
   const lastUpdated = 'April 30, 2026';
@@ -27,7 +27,7 @@
     <section>
       <h2>2. What the service is</h2>
       <p>
-        BMX Calendar is a free, community-maintained calendar of BMX events.
+        BMX Kalender is a free, community-maintained calendar of BMX events.
         It lets visitors browse upcoming events, filter them by type or date,
         and export a personal selection to their favourite calendar app. It
         is not affiliated with any cycling federation unless explicitly
@@ -81,7 +81,7 @@
       <h2>6. Intellectual property</h2>
       <p>
         The service, its design and its code are the property of the BMX
-        Calendar project. Event names, logos and trademarks belong to their
+        Kalender project. Event names, logos and trademarks belong to their
         respective owners. The factual event information itself (dates,
         locations) is considered public data.
       </p>

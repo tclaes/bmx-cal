@@ -36,7 +36,7 @@
     <header class="news-header">
       <p class="news-eyebrow">Updates</p>
       <h1 class="news-title">News & Updates</h1>
-      <p class="news-lead">Stay up to date with the latest features, improvements, and announcements from BMX Calendar.</p>
+      <p class="news-lead">Stay up to date with the latest features, improvements, and announcements from BMX Kalender.</p>
     </header>
 
     {#if loading}

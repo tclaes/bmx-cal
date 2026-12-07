@@ -19,10 +19,10 @@ export function generateICalContent(events: EventWithDetails[]): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//BMX Events Calendar//EN',
+    'PRODID:-//BMX Kalender//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:BMX Events Calendar',
+    'X-WR-CALNAME:BMX Kalender',
     'X-WR-TIMEZONE:Europe/Brussels',
     'X-WR-CALDESC:BMX events, competitions, and shows',
     'BEGIN:VTIMEZONE',

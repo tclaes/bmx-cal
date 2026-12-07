@@ -1,4 +1,4 @@
-# BMX Calendar
+# BMX Kalender
 
 A Progressive Web App for discovering, tracking, and managing BMX races, cups, and events across Belgium. Built with Svelte, TypeScript, Vite, and Supabase. Available in Dutch, French and English.
 

@@ -28,7 +28,7 @@ export const routes: RouteDefinition[] = [
     // The landing page stays in the main bundle so its first render waits for no extra request.
     load: () => Promise.resolve({ default: CalendarView }),
     meta: {
-      title: 'BMX Calendar - BMX events, races and competitions in Belgium',
+      title: 'BMX Kalender - BMX events, races and competitions in Belgium',
       description:
         'Discover upcoming BMX races, cups and shows across Belgium. Browse the shared calendar by date, club or type, build a personal schedule and export it to your calendar app.',
     },
@@ -37,7 +37,7 @@ export const routes: RouteDefinition[] = [
     path: '/my-events',
     load: () => import('@features/my-events/MyEventsPage.svelte'),
     meta: {
-      title: 'Create my BMX calendar - BMX Calendar',
+      title: 'Create my BMX calendar - BMX Kalender',
       description:
         'Build a personal BMX season calendar: pick your races, export to Apple, Google or Outlook, and never miss a registration deadline.',
     },
@@ -73,15 +73,15 @@ export const routes: RouteDefinition[] = [
     path: '/about',
     load: () => import('@features/about/AboutPage.svelte'),
     meta: {
-      title: 'About - BMX Calendar',
-      description: 'Learn about BMX Calendar, a community project for Belgian BMX events.',
+      title: 'About - BMX Kalender',
+      description: 'Learn about BMX Kalender, a community project for Belgian BMX events.',
     },
   },
   {
     path: '/guide',
     load: () => import('@features/guide/GuidePage.svelte'),
     meta: {
-      title: 'BMX Racing Guide - BMX Calendar',
+      title: 'BMX Racing Guide - BMX Kalender',
       description:
         'A complete beginner guide to BMX racing in Belgium: event types, categories, registration, equipment, and useful links.',
     },
@@ -90,7 +90,7 @@ export const routes: RouteDefinition[] = [
     path: '/faq',
     load: () => import('@features/guide/FaqPage.svelte'),
     meta: {
-      title: 'BMX Racing FAQ - BMX Calendar',
+      title: 'BMX Racing FAQ - BMX Kalender',
       description:
         'Frequently asked questions about BMX racing in Belgium: age requirements, costs, licensing, race format, and rankings.',
     },
@@ -99,7 +99,7 @@ export const routes: RouteDefinition[] = [
     path: '/race-day',
     load: () => import('@features/guide/RaceDayPage.svelte'),
     meta: {
-      title: 'Race Day Checklist - BMX Calendar',
+      title: 'Race Day Checklist - BMX Kalender',
       description:
         'Everything you need for a BMX race day: preparation checklist, race format, nutrition tips, and weather advice.',
     },
@@ -108,7 +108,7 @@ export const routes: RouteDefinition[] = [
     path: '/tracks',
     load: () => import('@features/guide/TracksPage.svelte'),
     meta: {
-      title: 'BMX Tracks in Belgium - BMX Calendar',
+      title: 'BMX Tracks in Belgium - BMX Kalender',
       description:
         'Discover BMX tracks across Belgium: locations, track features, and club information for over 15 circuits.',
     },
@@ -117,9 +117,9 @@ export const routes: RouteDefinition[] = [
     path: '/news',
     load: () => import('@features/news/NewsPage.svelte'),
     meta: {
-      title: 'News & Updates - BMX Calendar',
+      title: 'News & Updates - BMX Kalender',
       description:
-        'Stay up to date with the latest features, improvements, and announcements from BMX Calendar.',
+        'Stay up to date with the latest features, improvements, and announcements from BMX Kalender.',
     },
   },
   {
@@ -136,24 +136,24 @@ export const routes: RouteDefinition[] = [
     path: '/get-in-touch',
     load: () => import('@features/about/GetInTouchPage.svelte'),
     meta: {
-      title: 'Get in touch - BMX Calendar',
-      description: 'Contact the BMX Calendar team for questions, feedback or partnerships.',
+      title: 'Get in touch - BMX Kalender',
+      description: 'Contact the BMX Kalender team for questions, feedback or partnerships.',
     },
   },
   {
     path: '/privacy-policy',
     load: () => import('@features/legal/PrivacyPolicyPage.svelte'),
     meta: {
-      title: 'Privacy Policy - BMX Calendar',
-      description: 'How BMX Calendar handles your personal data, cookies and advertising.',
+      title: 'Privacy Policy - BMX Kalender',
+      description: 'How BMX Kalender handles your personal data, cookies and advertising.',
     },
   },
   {
     path: '/terms',
     load: () => import('@features/legal/TermsPage.svelte'),
     meta: {
-      title: 'Terms of Service - BMX Calendar',
-      description: 'The terms and conditions for using BMX Calendar.',
+      title: 'Terms of Service - BMX Kalender',
+      description: 'The terms and conditions for using BMX Kalender.',
     },
   },
 ];

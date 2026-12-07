@@ -118,7 +118,7 @@
     : '';
   $: timeText = event?.start_time ? `${time(event.start_time)}${event.end_time ? ` – ${time(event.end_time)}` : ''}` : '';
   $: if (typeof document !== 'undefined') {
-    document.title = event ? `${event.title} - BMX Calendar` : document.title;
+    document.title = event ? `${event.title} - BMX Kalender` : document.title;
   }
 
   onMount(() => {
