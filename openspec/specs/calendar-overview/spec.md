@@ -67,7 +67,7 @@ On desktop (1024px and wider) the filters SHALL be shown in a sidebar next to th
 
 #### Scenario: Desktop
 - **WHEN** the viewport is 1024px or wider
-- **THEN** the filters, export and account call-to-action appear in a right-hand sidebar
+- **THEN** the filters appear in a right-hand sidebar, followed by the export action for a signed-in user or the account call-to-action for a signed-out visitor
 
 #### Scenario: Mobile
 - **WHEN** the viewport is narrower than 768px
