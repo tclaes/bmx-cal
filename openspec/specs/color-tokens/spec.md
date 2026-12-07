@@ -96,4 +96,4 @@ Text/background token pairs used for status and form feedback SHALL meet WCAG AA
 
 #### Scenario: Known exception for the default badge
 - **WHEN** `--badge-default-bg` (`--palette-blue-500`) is used with white text
-- **THEN** the pair is about 3.7:1 and does not meet this requirement yet; it is a known exception until the token is darkened
+- **THEN** the pair is about 3.7:1 and does not meet this requirement yet; it is a known exception until the token is darkened (#114)
