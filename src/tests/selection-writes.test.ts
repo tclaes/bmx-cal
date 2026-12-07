@@ -247,7 +247,6 @@ describe('selection writes', () => {
   it('a replace whose account changes while it clears sends no further account writes', async () => {
     signIn('A');
     setSelection(['a']);
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
     let release!: () => void;
     db.holdDelete = new Promise<void>(r => { release = r; });
     const replacing = replaceSelection(['x', 'y']);
@@ -256,6 +255,39 @@ describe('selection writes', () => {
     release();
     await expect(replacing).rejects.toBeInstanceOf(AccountChangedError);
     expect(db.calls.map(c => `${c.op}:${c.eventId ?? 'all'}:${c.userId}`)).toEqual(['delete:all:A']);
+    expect(storeIds()).toEqual(['a']);
+  });
+
+  it('a replace whose account changes while it writes reports the switch and does not roll back', async () => {
+    signIn('A');
+    setSelection(['a']);
+    db.remote = ['a'];
+    db.failFor.add('y');
+    let release!: () => void;
+    db.hold = new Promise<void>(r => { release = r; });
+    const replacing = replaceSelection(['x', 'y']);
+    await new Promise(r => setTimeout(r, 0)); // writing A's new races
+    signIn('B');
+    release();
+    await expect(replacing).rejects.toBeInstanceOf(AccountChangedError);
+    // No rollback for A once B signed in.
+    expect(db.calls.map(c => `${c.op}:${c.eventId ?? 'all'}:${c.userId}`)).toEqual(['delete:all:A', 'upsert:x:A', 'upsert:y:A']);
+    expect(storeIds()).toEqual(['a']);
+  });
+
+  it('a replace whose account changes during the rollback reports the switch', async () => {
+    signIn('A');
+    setSelection(['a']);
+    db.remote = ['a'];
+    db.failFor.add('y');
+    let release!: () => void;
+    // Only the rollback writes 'a' back: hold that write and switch accounts meanwhile.
+    db.holdFor.set('a', new Promise<void>(r => { release = r; }));
+    const replacing = replaceSelection(['x', 'y']);
+    await vi.waitFor(() => expect(db.calls.filter(c => c.op === 'delete')).toHaveLength(2));
+    signIn('B');
+    release();
+    await expect(replacing).rejects.toBeInstanceOf(AccountChangedError);
     expect(storeIds()).toEqual(['a']);
   });
 

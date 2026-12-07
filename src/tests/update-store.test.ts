@@ -96,6 +96,15 @@ describe('updateStore.check', () => {
     expect(get(updateStore)).toMatchObject({ state: 'mandatory', message: { en: 'Fix' } });
   });
 
+  it('remembers an override read during a check whose manifest failed', async () => {
+    fetchManifest.mockResolvedValueOnce(null);
+    fetchOverride.mockResolvedValueOnce({ ok: true, override: { minVersion: '1.4.0', message: null } });
+    expect(await updateStore.check()).toBe('error');
+    fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
+    fetchOverride.mockResolvedValue({ ok: false });
+    expect(await updateStore.check()).toBe('mandatory');
+  });
+
   it('a cleared override ends the mandatory update', async () => {
     fetchManifest.mockResolvedValue(manifest('1.4.0', '1.0.0'));
     fetchOverride.mockResolvedValue({ ok: true, override: { minVersion: '1.4.0', message: null } });

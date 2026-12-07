@@ -287,39 +287,43 @@ export function deselectEventsByType(eventIds: string[]) {
  * Replaces the whole selection, for example with a saved calendar. If the account rejects any
  * race, the account is put back to what it held before (best effort: if that also fails, the
  * account can be left partly replaced until the next load), this device keeps its current
- * selection, and the first failure is thrown.
+ * selection, and the first failure is thrown. If the account changes meanwhile, no more writes
+ * go to the previous account, this device keeps its selection and AccountChangedError is thrown.
  */
-export const replaceSelection = (eventIds: string[]) => serialized(async ({ userId, check, changed }) => {
+export const replaceSelection = (eventIds: string[]) => serialized(async ({ userId, check }) => {
   if (userId) {
     // Snapshot the account itself, not this device: it can hold races this device does not.
     const accountBefore = await selectionService.getRemoteSelections();
+    // Every batch of account writes checks the account first, and every step after one checks
+    // it again: once another account signed in, nothing more is sent to this one (the database
+    // would reject it anyway) and the switch is reported instead of a rejected write. The old
+    // account can then stay cleared or partly replaced until it signs in again.
+    const addAll = (ids: string[]) => {
+      check();
+      return Promise.allSettled(ids.map(id => remoteWrites.add(id, userId)));
+    };
     check();
     await selectionService.clearRemoteSelections(userId);
-    // Every account write checks the account first. Once another account signs in, the
-    // database rejects writes for this one anyway, so stop here instead of sending them:
-    // the old account stays cleared until it signs in again and its next load reads it.
-    if (changed()) {
-      console.warn('[selection] The account changed while replacing the selection; its races stay cleared.');
-      check();
-    }
-    const results = await Promise.allSettled(eventIds.map(id => remoteWrites.add(id, userId)));
+    const results = await addAll(eventIds);
+    check(); // switched while replacing: the new account's device is not replaced, and no rollback runs
     const failure = results.find(isRejected);
     if (failure) {
       try {
         check();
         await selectionService.clearRemoteSelections(userId);
+        const restored = await addAll(accountBefore);
         check();
-        const restored = await Promise.allSettled(accountBefore.map(id => remoteWrites.add(id, userId)));
         const restoreFailure = restored.find(isRejected);
         if (restoreFailure) throw restoreFailure.reason; // reported by the warning below
       } catch (rollbackError) {
+        // A switch during the rollback is reported as what it is.
+        if (rollbackError instanceof AccountChangedError) throw rollbackError;
         // The original failure is what the caller must see; the account can stay partly
         // replaced until the next load reads it again, so leave a trace of that.
         console.warn('[selection] Could not put the account back after a failed replace; the next load reads it again.', rollbackError);
       }
       throw failure.reason;
     }
-    check(); // switched while replacing: the new account's device is not replaced
   }
   claimAll();
   selectionService.saveLocalSelections(eventIds);

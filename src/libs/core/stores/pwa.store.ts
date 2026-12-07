@@ -92,6 +92,9 @@ function createUpdateStore() {
       ReleaseService.fetchOverride(),
     ]);
 
+    // Remember a successful override read even when this check fails on the manifest.
+    if (overrideResult.ok) lastOverride = overrideResult.override;
+
     if (!isValidManifest(manifest)) {
       // Keep the last known result: a transient network error must not close an open
       // mandatory dialog. Before any successful check the state is still 'none'.
@@ -99,7 +102,6 @@ function createUpdateStore() {
       return 'error';
     }
 
-    if (overrideResult.ok) lastOverride = overrideResult.override;
     const override = lastOverride;
     const overrideMin = override?.minVersion ?? null;
     const input = {

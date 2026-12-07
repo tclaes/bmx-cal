@@ -32,7 +32,7 @@ The page SHALL offer one chip per race type with the number of races of that typ
 - **THEN** all CV races are deselected
 
 ### Requirement: Saved calendars and export
-The page SHALL let a signed-in user export the selection to an iCal file and save it as a named calendar, and SHALL list saved calendars. The save dialog and the saved calendars list SHALL follow the dark theme tokens and have touch targets of at least 44px. Loading a saved calendar SHALL replace the selection as one change: if it fails, this device keeps its previous selection and the account is put back to what it held (best effort). If the account changes while the selection is being replaced, no further writes SHALL be sent to the previous account and this device SHALL keep its selection.
+The page SHALL let a signed-in user export the selection to an iCal file and save it as a named calendar, and SHALL list saved calendars. The save dialog and the saved calendars list SHALL follow the dark theme tokens and have touch targets of at least 44px. Loading a saved calendar SHALL replace the selection as one change: if it fails, this device keeps its previous selection and the account is put back to what it held (best effort). The exception is an account change during the replace: then no further writes SHALL be sent to the previous account, which can stay cleared or partly replaced until it signs in again, no rollback SHALL run for it, and this device SHALL keep its selection.
 
 #### Scenario: Export
 - **WHEN** the user exports with at least one race selected
