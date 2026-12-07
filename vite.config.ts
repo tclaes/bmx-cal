@@ -51,9 +51,10 @@ function releaseManifest(): Plugin {
 const GA_BLOCK = /[ \t]*<!-- ga:start[\s\S]*?<!-- ga:end -->\n?/
 
 /**
- * Fills the Google Analytics tag in index.html from VITE_GA_MEASUREMENT_ID,
- * or removes it when the variable is empty (local dev, deploy previews), so
- * those builds never load gtag.js or send hits.
+ * Fills the Google Analytics config in index.html from VITE_GA_MEASUREMENT_ID,
+ * or removes it when the variable is empty (local dev, deploy previews). gtag.js
+ * itself is loaded after page load by src/layout/third-party-scripts.ts, which
+ * reads the same variable, so those builds never load it or send hits.
  */
 function analyticsTag(): Plugin {
   let measurementId = ''
@@ -74,9 +75,34 @@ function analyticsTag(): Plugin {
   }
 }
 
+/**
+ * Adds a preconnect to the Supabase host, so the first data requests do not wait for
+ * DNS, TCP and TLS. `crossorigin` matches supabase-js's CORS fetches. Nothing is added
+ * when VITE_SUPABASE_URL is not set.
+ */
+function supabasePreconnect(): Plugin {
+  let origin = ''
+  return {
+    name: 'supabase-preconnect',
+    configResolved(config) {
+      const url = String(config.env.VITE_SUPABASE_URL ?? '')
+      if (!url) return
+      try {
+        origin = new URL(url).origin
+      } catch (error) {
+        throw new Error(`supabase-preconnect: VITE_SUPABASE_URL is not a valid URL (${String(error)})`)
+      }
+    },
+    transformIndexHtml() {
+      if (!origin) return []
+      return [{ tag: 'link', attrs: { rel: 'preconnect', href: origin, crossorigin: '' }, injectTo: 'head-prepend' }]
+    },
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [svelte(), releaseManifest(), analyticsTag()],
+  plugins: [svelte(), releaseManifest(), analyticsTag(), supabasePreconnect()],
   resolve: {
     // Since Vite 6 this list replaces Vite's defaults instead of adding to them. Keep the
     // client defaults, which include `browser`: without it Svelte resolves to its server

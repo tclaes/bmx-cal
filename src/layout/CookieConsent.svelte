@@ -7,6 +7,7 @@
     rejectAll,
     applyConsentToGoogle,
   } from './cookie-consent';
+  import { startThirdPartyScripts, onConsentChange } from './third-party-scripts';
   import { navigate } from '../router';
 
   let visible = $state(false);
@@ -14,6 +15,7 @@
   onMount(() => {
     const state = loadConsent();
     applyConsentToGoogle(state);
+    startThirdPartyScripts(state);
     visible = !hasDecided(state);
 
     const handler = () => {
@@ -24,7 +26,7 @@
   });
 
   function onAccept() {
-    acceptAll();
+    onConsentChange(acceptAll());
     visible = false;
   }
 

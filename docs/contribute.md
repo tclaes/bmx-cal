@@ -79,4 +79,6 @@ The `Test` job always runs the type check, both linters and the build over the w
 
 A unit test that reads files from disk (`readFileSync`, `readdirSync`, …) instead of importing them has no import link to those files, so `--changed` cannot tell when it is affected. Name it `*.scan.test.ts` so it always runs; `src/tests/scan-tests-named.scan.test.ts` fails otherwise.
 
+The `Lighthouse (mobile)` job builds the app with dummy Supabase values and runs Lighthouse CI (`npm run lighthouse`, settings in `lighthouserc.json`) on `/`: mobile preset, three runs, and it fails when the median performance score is below 90. The score covers the app shell and bundle, not real data latency, so it runs higher than a real deploy. The reports are uploaded as the `lighthouse-reports` artifact. It is skipped under the same rule as the E2E suites. `@lhci/cli` runs through a pinned `npx` version rather than a dev dependency, because its dependency tree carries an old `glob` with an open advisory. To run it locally, build first (`npm run build`, with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set) and then run `npm run lighthouse`.
+
 CI runs on push only for `development` and `master`; a feature branch gets CI by opening its pull request.

@@ -5,7 +5,7 @@
     document.title = 'Privacy Policy - BMX Kalender';
   });
 
-  const lastUpdated = 'April 30, 2026';
+  const lastUpdated = 'December 7, 2026';
 </script>
 
 <article class="legal-page">
@@ -108,9 +108,9 @@
         <li>
           <strong>Advertising</strong>: Google AdSense and its partners may
           set cookies such as <code>__gads</code> and <code>IDE</code> for ad
-          personalisation and measurement. For users in the EEA, UK and
-          Switzerland we use Google Consent Mode; ads are non-personalised
-          unless you opt in.
+          personalisation and measurement. AdSense is only loaded, and ads
+          are only shown, after you accept advertising cookies in the cookie
+          banner. If you reject them or do not choose, no AdSense code runs.
         </li>
       </ul>
       <p>
