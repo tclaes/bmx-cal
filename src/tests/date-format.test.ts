@@ -22,11 +22,21 @@ describe('yearOf', () => {
     expect(yearOf('2026-01-01')).toBe(2026);
   });
 
-  it('reads the year from a date-time with an offset', () => {
-    expect(yearOf('2026-03-29T10:00:00.000+02:00')).toBe(2026);
+  it('reads the written year from a date-time whose offset crosses a year boundary', () => {
+    // 2026-01-01T01:30Z in UTC, but the written year is 2025.
+    expect(yearOf('2025-12-31T23:30:00-02:00')).toBe(2025);
+    expect(yearOf('2026-03-29T10:00:00.000+0200')).toBe(2026);
   });
 
-  it.each(['01/01/2026', '', '2026-1-01', '2026-01-01junk', '2026-01-01T', '2026-13-01', '2026-02-30', '2025-02-29'])(
+  it('reads years 0000-0099 as written', () => {
+    expect(yearOf('0000-01-01')).toBe(0);
+    expect(yearOf('0099-12-31')).toBe(99);
+  });
+
+  it.each([
+    '01/01/2026', '', '2026-1-01', '2026-01-01junk', '2026-01-01T', '2026-13-01', '2026-02-30', '2025-02-29',
+    '2026-01-01T25:00', '2026-01-01T10:60', '2026-01-01T10:00:61', '2026-01-01T10:00+99:99', '2026-01-01T10:00+02:60',
+  ])(
     'rejects %j',
     (value) => {
       expect(() => yearOf(value)).toThrow('not an ISO date');

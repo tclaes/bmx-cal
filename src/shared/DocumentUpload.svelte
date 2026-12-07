@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { FileUpload, Button, Alert, LoadingSpinner, Select, Input } from '@ui';
-  import { toUserMessage } from '@shared/utils';
+  import { toUserMessage, importOrReload } from '@shared/utils';
   import { importStore, authStore } from '@core/stores';
   import { ImportService, EventsService } from '@core/services';
   import { getSupportedFileTypes } from './parsers/file-types';
@@ -79,7 +79,7 @@
       parsing = true;
       await loadEventTypes();
       // Loaded on demand so pages without an import never download the parsers.
-      const { parseFile } = await import('./parsers/file-parser');
+      const { parseFile } = await importOrReload('parser', () => import('./parsers/file-parser'));
       parsedEvents = await parseFile(selectedFile);
       if (parsedEvents.length === 0) {
         error = 'No events found in the file.';

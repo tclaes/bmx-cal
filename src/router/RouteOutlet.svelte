@@ -4,7 +4,7 @@
   import { findRoute, isAccessGranted, shouldSuppressAds } from './routes';
   import type { Component } from 'svelte';
   import type { PageLoader, RouteDefinition } from './routes';
-  import { clearChunkReload, shouldReloadAfterChunkError } from './page-loader';
+  import { clearChunkReload, shouldReloadAfterChunkError } from '@shared/utils';
   import { authStore } from '@core/stores';
   import NotFoundPage from './NotFoundPage.svelte';
   import PageLoadError from './PageLoadError.svelte';

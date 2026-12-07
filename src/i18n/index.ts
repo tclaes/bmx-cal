@@ -11,8 +11,8 @@ const STORAGE_KEY = 'bmx-locale';
 
 const locales: Record<Locale, Translations> = { en, nl, fr };
 
-/** Every locale the app supports, in the order the language switch lists them. */
-export const SUPPORTED_LOCALES: readonly Locale[] = ['en', 'nl', 'fr'];
+/** Every locale the app supports, in the order the language switch lists them (the order of `locales`). */
+export const SUPPORTED_LOCALES = Object.keys(locales) as readonly Locale[];
 
 export function isLocale(value: unknown): value is Locale {
   return SUPPORTED_LOCALES.includes(value as Locale);
