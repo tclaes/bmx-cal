@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md - Why. The app has 66 Svelte 4 components (13 use `createEventDispatcher`, 4 use slots, 25 use `export let`, 32 use `$:`), one `<svelte:component>` in `src/router/RouteOutlet.svelte`, and is mounted with `new App({ target })` in `src/main.ts`. Unit tests render components with `@testing-library/svelte` and seven test files listen to component events with `component.$on(...)` or update props with `component.$set(...)`. Before this change `vite.config.ts` set `resolve.conditions` to `['browser']` under vitest and to `[]` otherwise.
+See proposal.md - Why. Before this change (the parent of the commit that merged #80) the app has 66 Svelte 4 components (13 use `createEventDispatcher`, 4 use slots, 25 use `export let`, 32 use `$:`), one `<svelte:component>` in `src/router/RouteOutlet.svelte`, and is mounted with `new App({ target })` in `src/main.ts`. Unit tests render components with `@testing-library/svelte` and seven test files listen to component events with `component.$on(...)` or update props with `component.$set(...)`. Before this change `vite.config.ts` set `resolve.conditions` to `['browser']` under vitest and to `[]` otherwise.
 
 ## Goals / Non-Goals
 

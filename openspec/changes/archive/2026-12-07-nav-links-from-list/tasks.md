@@ -16,4 +16,4 @@
 
 ## Workflow follow-up
 
-- Archive the change (`/opsx:archive`, syncing the delta into `openspec/specs/site-navigation`) in the implementing PR, before merging.
+- Archive the change (`/opsx:archive`, syncing the delta into `openspec/specs/site-navigation`) in the implementing PR, before merging (done).

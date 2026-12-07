@@ -17,7 +17,7 @@ The app SHALL define every raw color value once, as a `--palette-*` custom prope
 - **THEN** the palette guard test fails
 
 ### Requirement: Colors are defined as design tokens
-The app SHALL define all role-based color tokens as CSS custom properties in `src/styles/colors.css`, built only from palette primitives (`var(--palette-*)`, or `color-mix()` of them).
+The app SHALL define all role-based color tokens as CSS custom properties in `src/styles/colors.css`, built only from palette primitives (`var(--palette-*)`, or `color-mix()` of them) or from other color tokens in the same file. A token MAY alias another token, as `--color-error: var(--color-danger)` does.
 
 #### Scenario: Token lookup
 - **WHEN** a component needs a color
@@ -66,14 +66,14 @@ Literal colors SHALL be permitted only in `src/styles/palette.css`.
 - **THEN** lint passes for that file
 
 ### Requirement: TypeScript does not hold color literals
-Non-test `.ts` files under `src/` SHALL NOT contain color literals. Status and category colors SHALL be expressed as token names or `var(--color-*)` references.
+Non-test `.ts` files under `src/` SHALL NOT contain hex colors or color functions (`rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()` and their alpha forms). Named colors in TypeScript are not checked. Status and category colors SHALL be expressed as token names or `var(--color-*)` references.
 
 #### Scenario: Registration status color
 - **WHEN** `registration-status.ts` provides a color for "Registration Open"
 - **THEN** it returns a `var(--color-status-open)` reference (or a key mapped to it), not `#047857`
 
 #### Scenario: Guard test
-- **WHEN** a non-test `.ts` file under `src/` contains `#[0-9a-f]{3,8}` as a color or `rgb(`
+- **WHEN** a non-test `.ts` file under `src/` contains a hex color such as `#fff` or `#FFF` (matched case-insensitively, as `#[0-9a-f]{3,8}` with the `i` flag) or a color function such as `rgb(` or `hsl(`
 - **THEN** the Vitest guard test fails
 
 ### Requirement: Enforcement runs in CI
@@ -84,8 +84,8 @@ The Stylelint color rules SHALL run in CI and fail the CI job on violation. The 
 - **THEN** the CI lint job fails
 
 ### Requirement: Accessibility contrast is preserved
-Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text).
+Text/background token pairs used for status and form feedback SHALL meet WCAG AA contrast (4.5:1 for normal text). Status and badge colors are solid backgrounds with white text. No automated test checks contrast: whoever changes one of these tokens checks the pair, and code review confirms it.
 
 #### Scenario: Status badge
-- **WHEN** a status color token is used as text on its light background token
+- **WHEN** a `--color-status-*` or `--badge-*-bg` token is used as a solid background with white text
 - **THEN** the pair has contrast ≥ 4.5:1

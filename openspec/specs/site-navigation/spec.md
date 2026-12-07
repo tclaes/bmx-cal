@@ -69,11 +69,11 @@ The navigation SHALL show exactly the page links whose access rule the current u
 
 #### Scenario: Team manager
 - **WHEN** a signed-in user who manages a team views the navigation
-- **THEN** it shows Team manager, Profile and Sign out, and does not show Admin
+- **THEN** it shows Events, My calendar, News, Team manager, Profile and Sign out, and does not show Admin
 
 #### Scenario: Admin
 - **WHEN** an admin views the navigation
-- **THEN** it shows Admin, Team manager, Profile and Sign out
+- **THEN** it shows Events, My calendar, News, Admin, Team manager, Profile and Sign out
 
 #### Scenario: Same links in the mobile menu
 - **WHEN** a user opens the mobile menu
