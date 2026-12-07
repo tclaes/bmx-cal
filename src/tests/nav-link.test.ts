@@ -6,9 +6,14 @@ import NavLink from '../layout/NavLink.svelte';
 const label = (text: string) => createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 
 describe('NavLink', () => {
-  it('marks the active link as the current page', () => {
-    render(NavLink, { href: '/news', variant: 'nav', active: true, children: label('News') });
+  it('marks the link to the page on screen as the current page', () => {
+    render(NavLink, { href: '/news', variant: 'nav', active: true, current: true, children: label('News') });
     expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('marks an active section link without calling it the current page', () => {
+    render(NavLink, { href: '/', variant: 'nav', active: true, children: label('Events') });
+    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'true');
   });
 
   it('leaves aria-current off an inactive link', () => {

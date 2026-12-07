@@ -80,7 +80,7 @@
     <ul class="nav-links" role="list">
       {#each items as item (item.path)}
         <li>
-          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} current={route === item.path} onclick={(e) => handleNav(e, item.path)}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>
@@ -120,7 +120,7 @@
     <ul class="mobile-menu" id="mobile-menu" role="list">
       {#each items as item (item.path)}
         <li>
-          <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+          <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} current={route === item.path} onclick={(e) => handleNav(e, item.path)}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>

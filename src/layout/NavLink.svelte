@@ -5,14 +5,24 @@
     href: string;
     /** `nav`: a link in the desktop bar. `menu`: a link in the mobile menu. */
     variant: 'nav' | 'menu';
+    /** Highlights the link: its page or a page under it (e.g. Events on an event detail page). */
     active?: boolean;
+    /** The link points at exactly the page on screen. */
+    current?: boolean;
     /** Sign-in is outlined; sign-out turns red on hover. */
     tone?: 'signin' | 'signout';
     onclick?: (e: MouseEvent) => void;
     children: Snippet;
   }
 
-  let { href, variant, active = false, tone, onclick, children }: Props = $props();
+  let { href, variant, active = false, current = false, tone, onclick, children }: Props = $props();
+
+  // "page" only for the exact page; "true" marks the current section without claiming the page.
+  let ariaCurrent: 'page' | true | undefined = $derived.by(() => {
+    if (current) return 'page';
+    if (active) return true;
+    return undefined;
+  });
 </script>
 
 <a
@@ -22,7 +32,7 @@
   class:signin={tone === 'signin'}
   class:signout={tone === 'signout'}
   class:active
-  aria-current={active ? 'page' : undefined}
+  aria-current={ariaCurrent}
   {href}
   {onclick}
 >
