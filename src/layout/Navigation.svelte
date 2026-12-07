@@ -6,6 +6,7 @@
   import { t } from '../i18n';
   import { isPlainLeftClick } from '@shared/utils';
   import Logo from '@ui/Logo.svelte';
+  import MenuButton from '@ui/MenuButton.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import NavLink from './NavLink.svelte';
   import { visibleNavItems, isNavItemActive } from './nav-items';
@@ -103,17 +104,9 @@
       <li class="nav-language"><LanguageSwitcher variant="nav" /></li>
     </ul>
 
-    <button
-      class="hamburger"
-      aria-label={$t.nav.toggleMenu}
-      aria-expanded={menuOpen}
-      aria-controls="mobile-menu"
-      onclick={() => (menuOpen = !menuOpen)}
-    >
-      <span class="hamburger-bar" class:open={menuOpen}></span>
-      <span class="hamburger-bar" class:open={menuOpen}></span>
-      <span class="hamburger-bar" class:open={menuOpen}></span>
-    </button>
+    <div class="menu-toggle">
+      <MenuButton bind:open={menuOpen} controls="mobile-menu" label={$t.nav.toggleMenu} />
+    </div>
   </div>
 
   {#if menuOpen}
@@ -174,44 +167,8 @@
     padding: 0 0 var(--spacing-sm);
   }
 
-  .hamburger {
+  .menu-toggle {
     display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--spacing-xs);
-    width: var(--touch-target-min);
-    height: var(--touch-target-min);
-    padding: var(--spacing-sm);
-    cursor: pointer;
-    border-radius: var(--border-radius-md);
-    transition: background-color var(--transition-base);
-  }
-
-  .hamburger:hover {
-    background-color: var(--color-bg-secondary);
-  }
-
-  .hamburger-bar {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background-color: var(--color-text-primary);
-    border-radius: 2px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-    transform-origin: center;
-  }
-
-  .hamburger-bar:nth-child(1).open {
-    transform: translateY(7px) rotate(45deg);
-  }
-
-  .hamburger-bar:nth-child(2).open {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-
-  .hamburger-bar:nth-child(3).open {
-    transform: translateY(-7px) rotate(-45deg);
   }
 
   .mobile-menu {
@@ -273,7 +230,7 @@
       display: none;
     }
 
-    .hamburger {
+    .menu-toggle {
       display: flex;
     }
   }
