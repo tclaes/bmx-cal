@@ -15,6 +15,14 @@
 
   let { isAdmin = false, teams = [], fixedTeamId = null }: Props = $props();
 
+  // False once this upload is no longer shown: a parser that fails to load after the user
+  // moved to another page must not reload that page.
+  let active = true;
+  $effect(() => () => {
+    active = false;
+  });
+  const isActive = () => active;
+
   let selectedFile = $state<File | null>(null);
   let parsedEvents = $state<ParsedEvent[]>([]);
   let error = $state('');
@@ -79,8 +87,8 @@
       parsing = true;
       await loadEventTypes();
       // Loaded on demand so pages without an import never download the parsers.
-      const { parseFile } = await importOrReload('parser', () => import('./parsers/file-parser'));
-      parsedEvents = await parseFile(selectedFile);
+      const { parseFile } = await importOrReload('parser', () => import('./parsers/file-parser'), isActive);
+      parsedEvents = await parseFile(selectedFile, isActive);
       if (parsedEvents.length === 0) {
         error = 'No events found in the file.';
         selectedFile = null;

@@ -10,7 +10,7 @@ afterEach(() => {
 describe('shouldReloadAfterChunkError', () => {
   it('allows one reload per path and records it', () => {
     expect(shouldReloadAfterChunkError('/faq')).toBe(true);
-    expect(sessionStorage.getItem('chunk-reload')).toBe(JSON.stringify(['/faq']));
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/faq']));
     expect(shouldReloadAfterChunkError('/faq')).toBe(false);
   });
 
@@ -23,7 +23,7 @@ describe('shouldReloadAfterChunkError', () => {
 
   it('treats an unreadable marker as empty', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    sessionStorage.setItem('chunk-reload', 'not json');
+    sessionStorage.setItem('page-chunk-reload', 'not json');
     expect(shouldReloadAfterChunkError('/faq')).toBe(true);
   });
 
@@ -46,29 +46,29 @@ describe('shouldReloadAfterChunkError', () => {
 
 describe('clearChunkReload', () => {
   it('clears the marker for the page that loaded', () => {
-    sessionStorage.setItem('chunk-reload', JSON.stringify(['/faq']));
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     clearChunkReload('/faq');
-    expect(sessionStorage.getItem('chunk-reload')).toBeNull();
+    expect(sessionStorage.getItem('page-chunk-reload')).toBeNull();
   });
 
   it('removes only the path that loaded', () => {
-    sessionStorage.setItem('chunk-reload', JSON.stringify(['/faq', '/profile']));
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq', '/profile']));
     clearChunkReload('/faq');
-    expect(sessionStorage.getItem('chunk-reload')).toBe(JSON.stringify(['/profile']));
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/profile']));
   });
 
   it('keeps the marker of another page', () => {
-    sessionStorage.setItem('chunk-reload', JSON.stringify(['/faq']));
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['/faq']));
     clearChunkReload('/');
-    expect(sessionStorage.getItem('chunk-reload')).toBe(JSON.stringify(['/faq']));
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['/faq']));
   });
 });
 
 describe('importOrReload', () => {
   it('returns the loaded module and clears an earlier reload for its key', async () => {
-    sessionStorage.setItem('chunk-reload', JSON.stringify(['parser:csv']));
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['parser:csv']));
     await expect(importOrReload('parser:csv', async () => 'module')).resolves.toBe('module');
-    expect(sessionStorage.getItem('chunk-reload')).toBeNull();
+    expect(sessionStorage.getItem('page-chunk-reload')).toBeNull();
   });
 
   it('reloads once when the import fails', async () => {
@@ -77,13 +77,22 @@ describe('importOrReload', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     void importOrReload('parser:csv', () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')));
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
-    expect(sessionStorage.getItem('chunk-reload')).toBe(JSON.stringify(['parser:csv']));
+    expect(sessionStorage.getItem('page-chunk-reload')).toBe(JSON.stringify(['parser:csv']));
+  });
+
+  it('rethrows without reloading when the code that asked for it is no longer shown', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    const failure = new TypeError('Failed to fetch dynamically imported module');
+    await expect(importOrReload('parser:csv', () => Promise.reject(failure), () => false)).rejects.toBe(failure);
+    expect(reload).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('page-chunk-reload')).toBeNull();
   });
 
   it('rethrows when this key was already reloaded once', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });
-    sessionStorage.setItem('chunk-reload', JSON.stringify(['parser:csv']));
+    sessionStorage.setItem('page-chunk-reload', JSON.stringify(['parser:csv']));
     const failure = new TypeError('Failed to fetch dynamically imported module');
     await expect(importOrReload('parser:csv', () => Promise.reject(failure))).rejects.toBe(failure);
     expect(reload).not.toHaveBeenCalled();

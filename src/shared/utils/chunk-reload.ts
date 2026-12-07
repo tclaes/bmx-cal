@@ -1,4 +1,5 @@
-const RELOAD_KEY = 'chunk-reload';
+// The key 1.2.0 already writes: keeping it means a marker set by that build still counts here.
+const RELOAD_KEY = 'page-chunk-reload';
 
 /** Keys (page paths or other lazily loaded code) already reloaded once in this session after their chunk failed. */
 function readReloaded(): string[] {
@@ -51,13 +52,17 @@ export function clearChunkReload(key: string): void {
  * Runs a lazy `import()` with the same reload-once recovery as pages: when it fails and this
  * key has not been reloaded yet, the page reloads (the returned promise then never settles);
  * otherwise the error is rethrown so the caller can show it.
+ *
+ * `isActive` says whether the code that asked for the import is still shown. When it is not
+ * (the user moved to another page while the import was loading), the error is rethrown
+ * without reloading, so the page now shown is not reloaded for an import it never asked for.
  */
-export async function importOrReload<T>(key: string, load: () => Promise<T>): Promise<T> {
+export async function importOrReload<T>(key: string, load: () => Promise<T>, isActive: () => boolean = () => true): Promise<T> {
   let loaded: T;
   try {
     loaded = await load();
   } catch (error) {
-    if (!shouldReloadAfterChunkError(key)) throw error;
+    if (!isActive() || !shouldReloadAfterChunkError(key)) throw error;
     console.warn(`[chunk-reload] Could not load ${key}; reloading once.`, error);
     location.reload();
     return new Promise<T>(() => {});
