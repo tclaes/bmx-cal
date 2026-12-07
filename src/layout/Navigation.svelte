@@ -7,6 +7,8 @@
   import { isPlainLeftClick } from '@shared/utils';
   import Logo from '@ui/Logo.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
+  import NavLink from './NavLink.svelte';
+  import { visibleNavItems, isNavItemActive } from './nav-items';
   import { onMount } from 'svelte';
 
   let menuOpen = $state(false);
@@ -63,8 +65,7 @@
   }
 
   let user = $derived($authStore.user);
-  let isAdmin = $derived(user?.role === 'admin');
-  let isTeamManager = $derived(isAdmin || (user?.managedTeams?.length ?? 0) > 0);
+  let items = $derived(visibleNavItems(user));
   let route = $derived($currentRoute);
 </script>
 
@@ -77,52 +78,25 @@
     </a>
 
     <ul class="nav-links" role="list">
-      <li>
-        <a class="nav-link" class:active={route === '/' || route.startsWith('/events/')} href="/" onclick={(e) => handleNav(e, '/')}>
-          {$t.nav.events}
-        </a>
-      </li>
-      <li>
-        <a class="nav-link" class:active={route === '/my-events'} href="/my-events" onclick={(e) => handleNav(e, '/my-events')}>
-          {$t.nav.myCalendar}
-        </a>
-      </li>
-      <li>
-        <a class="nav-link" class:active={route === '/news'} href="/news" onclick={(e) => handleNav(e, '/news')}>
-          {$t.nav.news}
-        </a>
-      </li>
+      {#each items as item (item.path)}
+        <li>
+          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+            {$t.nav[item.labelKey]}
+          </NavLink>
+        </li>
+      {/each}
 
       {#if user}
-        {#if isAdmin}
-          <li>
-            <a class="nav-link" class:active={route === '/admin'} href="/admin" onclick={(e) => handleNav(e, '/admin')}>
-              {$t.nav.admin}
-            </a>
-          </li>
-        {/if}
-        {#if isTeamManager}
-          <li>
-            <a class="nav-link" class:active={route === '/team-manager'} href="/team-manager" onclick={(e) => handleNav(e, '/team-manager')}>
-              {$t.nav.teamManager}
-            </a>
-          </li>
-        {/if}
         <li>
-          <a class="nav-link" class:active={route === '/profile'} href="/profile" onclick={(e) => handleNav(e, '/profile')}>
-            {$t.nav.profile}
-          </a>
-        </li>
-        <li>
-          <a class="nav-link nav-link--signout" href="/" onclick={handleLogout}>
+          <NavLink variant="nav" tone="signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
-          </a>
+          </NavLink>
         </li>
       {:else}
         <li>
-          <a class="nav-link nav-link--signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
+          <NavLink variant="nav" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
-          </a>
+          </NavLink>
         </li>
       {/if}
 
@@ -144,52 +118,25 @@
 
   {#if menuOpen}
     <ul class="mobile-menu" id="mobile-menu" role="list">
-      <li>
-        <a class="mobile-link" class:active={route === '/' || route.startsWith('/events/')} href="/" onclick={(e) => handleNav(e, '/')}>
-          {$t.nav.events}
-        </a>
-      </li>
-      <li>
-        <a class="mobile-link" class:active={route === '/my-events'} href="/my-events" onclick={(e) => handleNav(e, '/my-events')}>
-          {$t.nav.myCalendar}
-        </a>
-      </li>
-      <li>
-        <a class="mobile-link" class:active={route === '/news'} href="/news" onclick={(e) => handleNav(e, '/news')}>
-          {$t.nav.news}
-        </a>
-      </li>
+      {#each items as item (item.path)}
+        <li>
+          <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+            {$t.nav[item.labelKey]}
+          </NavLink>
+        </li>
+      {/each}
 
       {#if user}
-        {#if isAdmin}
-          <li>
-            <a class="mobile-link" class:active={route === '/admin'} href="/admin" onclick={(e) => handleNav(e, '/admin')}>
-              {$t.nav.admin}
-            </a>
-          </li>
-        {/if}
-        {#if isTeamManager}
-          <li>
-            <a class="mobile-link" class:active={route === '/team-manager'} href="/team-manager" onclick={(e) => handleNav(e, '/team-manager')}>
-              {$t.nav.teamManager}
-            </a>
-          </li>
-        {/if}
         <li>
-          <a class="mobile-link" class:active={route === '/profile'} href="/profile" onclick={(e) => handleNav(e, '/profile')}>
-            {$t.nav.profile}
-          </a>
-        </li>
-        <li>
-          <a class="mobile-link mobile-link--signout" href="/" onclick={handleLogout}>
+          <NavLink variant="menu" tone="signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
-          </a>
+          </NavLink>
         </li>
       {:else}
         <li>
-          <a class="mobile-link mobile-link--signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
+          <NavLink variant="menu" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
-          </a>
+          </NavLink>
         </li>
       {/if}
 
@@ -225,47 +172,6 @@
     list-style: none;
     margin: 0;
     padding: 0 0 var(--spacing-sm);
-  }
-
-  .nav-link {
-    display: block;
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    color: var(--color-text-secondary);
-    transition: all var(--transition-base);
-    text-decoration: none;
-    text-transform: uppercase;
-    border-radius: 0;
-    border-block-end: 3px solid transparent;
-  }
-
-  .nav-link:hover {
-    color: var(--color-text-primary);
-  }
-
-  .nav-link.active {
-    color: var(--color-text-primary);
-    border-block-end-color: var(--color-accent);
-  }
-
-  .nav-link--signin {
-    color: var(--color-text-primary);
-    border: 2px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-  }
-
-  .nav-link--signin:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary-hover);
-  }
-
-  .nav-link--signout:hover {
-    color: var(--color-danger);
-    background-color: var(--color-danger-light);
   }
 
   .hamburger {
@@ -344,40 +250,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .mobile-link {
-    display: block;
-    padding: var(--spacing-sm-plus) var(--spacing-sm);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-secondary);
-    border-radius: var(--border-radius-md);
-    transition: all var(--transition-base);
-    text-decoration: none;
-  }
-
-  .mobile-link:hover,
-  .mobile-link.active {
-    color: var(--color-primary);
-    background-color: var(--color-primary-light);
-  }
-
-  .mobile-link--signin {
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
-    margin-top: var(--spacing-sm);
-    text-align: center;
-  }
-
-  .mobile-link--signin:hover {
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-  }
-
-  .mobile-link--signout:hover {
-    color: var(--color-danger);
-    background-color: var(--color-danger-light);
   }
 
   /* .nav-links aligns its items to the bottom; the language select is centred instead. */

@@ -67,22 +67,26 @@ On desktop (1024px and wider) the filters SHALL be shown in a sidebar next to th
 
 #### Scenario: Desktop
 - **WHEN** the viewport is 1024px or wider
-- **THEN** the filters, export and account call-to-action appear in a right-hand sidebar
+- **THEN** the filters appear in a right-hand sidebar, followed by the export action for a signed-in user or the account call-to-action for a signed-out visitor
 
 #### Scenario: Mobile
 - **WHEN** the viewport is narrower than 768px
 - **THEN** the filters are collapsed behind a control and the list uses the full width
 
 ### Requirement: Export and account call-to-action
-The page SHALL offer export of the currently listed races to an iCal file, and SHALL show the account call-to-action to signed-out visitors only, readable on the dark theme.
+The page SHALL offer signed-in users export of the currently listed races to an iCal file, and SHALL show the account call-to-action to signed-out visitors only, readable on the dark theme. Signed-out visitors SHALL NOT see the export action; it SHALL appear on sign-in and disappear on sign-out without a reload.
 
 #### Scenario: Export
-- **WHEN** the user taps export
+- **WHEN** a signed-in user taps export
 - **THEN** an iCal file with the currently listed races is downloaded
 
 #### Scenario: Signed-in user
 - **WHEN** the user is signed in
-- **THEN** the account call-to-action is not shown
+- **THEN** the export action is shown and the account call-to-action is not shown
+
+#### Scenario: Signed-out visitor
+- **WHEN** the visitor is not signed in
+- **THEN** the account call-to-action is shown and the export action is not shown
 
 ### Requirement: Save race to my calendar
 The hero and each row SHALL offer a save control (star) to signed-in users only, adding or removing the race from the selection synced to their account. Signed-out users SHALL see no star, and the stars SHALL appear on sign-in and disappear on sign-out without a reload. If the account rejects the change, the star SHALL keep its previous state and a translated error SHALL be shown above the list without hiding it.

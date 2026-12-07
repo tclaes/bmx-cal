@@ -97,6 +97,16 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/tests/setup.ts'],
     include: ['src/tests/**/*.test.ts'],
+    // `vitest --changed` (CI on pull requests into development) reruns the whole suite when
+    // one of these changes. Vitest 4.1 only lists package.json and the Vite/Vitest config;
+    // .env files and the setup file reach every test without an import it can follow.
+    // Anchored to the project root: `**` does not cross dot folders such as .claude/worktrees.
+    forceRerunTriggers: [
+      '**/package.json/**',
+      '**/{vitest,vite}.config.*/**',
+      path.resolve(import.meta.dirname, '.env*'),
+      path.resolve(import.meta.dirname, 'src/tests/setup.ts'),
+    ],
     // Let tests import Supabase Edge Functions, which use Deno-style specifiers
     alias: [
       { find: /^(npm|jsr):@supabase\/supabase-js@2$/, replacement: '@supabase/supabase-js' },
