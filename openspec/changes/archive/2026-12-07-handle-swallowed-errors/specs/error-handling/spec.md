@@ -1,0 +1,22 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Catch blocks handle their errors
+Every `catch` block and inline promise `.catch()` handler in application code under `src` (test files excepted) SHALL use its error (log it, report it, pass it on or rethrow it) or carry a `// ignored: <reason>` comment inside it. A catch that reports a translated message to the user SHALL also log the raw error.
+
+#### Scenario: Swallowed error is flagged
+- **WHEN** a catch block or inline `.catch()` handler neither references its error nor has an `// ignored: <reason>` comment
+- **THEN** the `local/no-swallowed-errors` ESLint rule reports an error and CI fails
+
+#### Scenario: Using it or marking it passes
+- **WHEN** a catch logs, reports, passes on or rethrows its error, or has `// ignored: <reason>`
+- **THEN** the rule reports nothing
+
+#### Scenario: Marker without a reason
+- **WHEN** a catch has `// ignored:` with nothing after it
+- **THEN** the rule reports that the marker needs a reason
+
+#### Scenario: Behaviour is unchanged
+- **WHEN** a previously swallowed error is now logged or marked
+- **THEN** what users see is unchanged; the only addition is a console warning with an area prefix

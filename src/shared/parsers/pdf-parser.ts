@@ -56,6 +56,7 @@ export async function parsePDF(file: File): Promise<ParsedEvent[]> {
     try {
       error = JSON.parse(errorText);
     } catch {
+      // ignored: the error body is not JSON; its raw text becomes the message
       error = { error: errorText };
     }
     throw new Error(error.error || 'Failed to analyze PDF');

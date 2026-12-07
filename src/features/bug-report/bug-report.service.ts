@@ -69,7 +69,9 @@ async function createGithubIssue(report: BugReport): Promise<string | null> {
 
     const data = await response.json();
     return data.issue_url ?? null;
-  } catch {
+  } catch (error) {
+    // The report is saved either way; only the link to the GitHub issue is missing.
+    console.warn('[bug-report] Could not create the GitHub issue.', error);
     return null;
   }
 }
@@ -81,7 +83,9 @@ export const bugReportService = {
     if (screenshotFile) {
       try {
         screenshotUrl = await uploadScreenshot(screenshotFile);
-      } catch {
+      } catch (error) {
+        // The report is still worth sending without its screenshot.
+        console.warn('[bug-report] Could not upload the screenshot.', error);
         screenshotUrl = null;
       }
     }
@@ -122,8 +126,9 @@ async function updateGithubIssueState(githubIssueUrl: string, state: 'open' | 'c
       headers,
       body: JSON.stringify({ github_issue_url: githubIssueUrl, state }),
     });
-  } catch {
-    // non-fatal
+  } catch (error) {
+    // Non-fatal: the report's own status is already saved.
+    console.warn('[bug-report] Could not update the GitHub issue state.', error);
   }
 }
 
@@ -150,7 +155,9 @@ async function fetchGithubIssueStatuses(
       map[r.github_issue_url] = r.github_state;
     }
     return map;
-  } catch {
+  } catch (error) {
+    // The list still shows; the GitHub status column stays unknown.
+    console.warn('[bug-report] Could not fetch the GitHub issue statuses.', error);
     return {};
   }
 }

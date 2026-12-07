@@ -105,7 +105,8 @@
     loadingMembersMap = { ...loadingMembersMap, [teamId]: true };
     try {
       teamMembers = { ...teamMembers, [teamId]: await TeamService.getTeamMembers(teamId) };
-    } catch {
+    } catch (error) {
+      console.warn('[teams] Could not load the team members.', error);
       teamMembers = { ...teamMembers, [teamId]: [] };
     } finally {
       loadingMembersMap = { ...loadingMembersMap, [teamId]: false };

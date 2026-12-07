@@ -88,7 +88,8 @@
     try {
       await write();
       if (counts()) showSelectionResult(key, '');
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not save the selection change.', error);
       if (counts()) showSelectionResult(key, failMessage);
     }
   }
@@ -127,7 +128,8 @@
     try {
       pushSupported = PushService.isSupported();
       pushEnabled = pushSupported && await PushService.isSubscribed();
-    } catch {
+    } catch (error) {
+      console.warn('[push] Could not read the push subscription; showing push as off.', error);
       pushEnabled = false;
     }
   }
@@ -177,7 +179,9 @@
     try {
       await PushService.subscribe();
       pushEnabled = true;
-    } catch {
+    } catch (error) {
+      // Includes the user declining the permission prompt; the toggle stays off.
+      console.warn('[push] Could not turn on push notifications.', error);
       pushEnabled = false;
     } finally {
       enablingPush = false;

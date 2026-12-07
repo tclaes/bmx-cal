@@ -11,8 +11,8 @@ export async function parseCSV(file: File): Promise<ParsedEvent[]> {
       complete: (results: Papa.ParseResult<Record<string, string>>) => {
         try {
           resolve(results.data.map((row) => normalizeRow(row)));
-        } catch {
-          reject(new Error('Failed to parse CSV file'));
+        } catch (error) {
+          reject(new Error('Failed to parse CSV file', { cause: error }));
         }
       },
       error: (error: Error) => {

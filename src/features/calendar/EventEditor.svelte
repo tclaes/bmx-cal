@@ -35,7 +35,10 @@
   onMount(async () => {
     try {
       locations = await EventsService.getLocations();
-    } catch {}
+    } catch (error) {
+      // The location field still works as free text without suggestions.
+      console.warn('[events] Could not load the location suggestions.', error);
+    }
   });
 
   $: if (event && open && event.id !== currentEventId) {

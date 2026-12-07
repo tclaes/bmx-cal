@@ -46,7 +46,8 @@
         saveError = '';
         failedEventId = null;
       }
-    } catch {
+    } catch (error) {
+      console.warn('[selection] Could not update the saved state of an event.', error);
       if (!counts()) return;
       saveError = $t.calendar.selectionUpdateFailed;
       failedEventId = eventId;

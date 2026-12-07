@@ -66,8 +66,8 @@
     loadingUsers = true;
     try {
       allUsers = await TeamService.getAllUsers();
-    } catch (err) {
-      // ignore — non-admins won't have access
+    } catch {
+      // ignored: only admins may list all users; for anyone else the picker stays empty
     } finally {
       loadingUsers = false;
     }

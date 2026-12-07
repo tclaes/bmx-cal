@@ -55,7 +55,7 @@ Use a lookup object when every branch only maps a value to another value.
 A `catch` block, or a promise `.catch()` handler, never swallows an error silently. It must do at least one of these with the error:
 
 - **Log it** with a message prefix naming the area, for example `console.warn('[selection] Could not save the selection on this device.', error)`. Use this when the app carries on with a fallback.
-- **Report it** to the user with a translated message. Do not show the raw error text: it can contain internal detail (see `toUserMessage`).
+- **Report it** to the user with a translated message. Do not show the raw error text: it can contain internal detail (see `toUserMessage`). Log the raw error as well, so the failure can still be diagnosed.
 - **Rethrow it**, or pass it on, so the caller decides.
 
 If ignoring the error is really the right thing, say so with a reason on the block: `// ignored: <reason>`. A comment that only says "ignore" or "keep going" is not enough, and an empty catch is never allowed.
@@ -77,7 +77,7 @@ try {
 }
 ```
 
-Existing catch blocks that do not follow this are tracked in #46, together with a lint rule that enforces it.
+The `local/no-swallowed-errors` ESLint rule (`eslint-rules/no-swallowed-errors.js`, run by `npm run sheriff`) enforces this in `src`, test files excepted. It reports a catch, or a `.catch()` handler written inline, that does not reference its error and has no `// ignored: <reason>` comment inside it. A marker without a reason is reported too. In a short arrow handler, put the marker as a block comment: `.catch(() => /* ignored: <reason> */ undefined)`.
 
 ### Prefer native HTML over hand-built behaviour
 

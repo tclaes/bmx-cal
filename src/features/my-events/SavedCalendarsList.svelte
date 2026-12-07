@@ -20,7 +20,8 @@
     loading = true;
     try {
       calendars = await CalendarService.getUserCalendars();
-    } catch {
+    } catch (error) {
+      console.warn('[calendars] Could not load the saved calendars.', error);
       calendars = [];
     } finally {
       loading = false;
@@ -52,8 +53,9 @@
     let eventIds: string[];
     try {
       eventIds = await CalendarService.getCalendarEventIds(id);
-    } catch {
+    } catch (error) {
       // Reading the saved calendar failed before anything changed; the page shows why.
+      console.warn('[calendars] Could not read the saved calendar.', error);
       if (sameAccount()) dispatch('loadError');
       return;
     }

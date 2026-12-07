@@ -39,6 +39,7 @@ export class ReleaseService {
       // and the store validates the shape of whatever does parse.
       return await response.json();
     } catch {
+      // ignored: offline, a timeout or a non-JSON answer is normal here; the next check retries
       return null;
     }
   }
@@ -56,6 +57,7 @@ export class ReleaseService {
       if (error || !data) return null;
       return { minVersion: data.min_version ?? null, message: data.message ?? null };
     } catch {
+      // ignored: offline or a timeout is normal here; the next check retries
       return null;
     }
   }
