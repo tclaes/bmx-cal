@@ -247,4 +247,72 @@ describe('EventDetailPage', () => {
     render(EventDetailPage);
     expect(await screen.findByRole('button', { name: 'Evenement bewerken' })).toBeInTheDocument();
   });
+
+  it('shows the type, date range, time range, map link and description', async () => {
+    eventsStore.setEvents([
+      ev('1', {
+        end_date: '2099-03-16',
+        start_time: '09:30:00',
+        end_time: '17:00:00',
+        location_details: { maps_url: 'https://maps.example/dessel' } as any,
+      }),
+    ]);
+    routeParams.set({ id: '1' });
+    const { container } = render(EventDetailPage);
+    await screen.findByRole('heading', { level: 1, name: 'Race 1' });
+
+    expect(screen.getByText('Cycling Vlaanderen')).toBeInTheDocument();
+    const facts = Object.fromEntries(
+      Array.from(container.querySelectorAll('dl > div')).map((row) => [
+        row.querySelector('dt')?.textContent?.trim(),
+        row.querySelector('dd')?.textContent?.trim(),
+      ]),
+    );
+    expect(facts['Datum']).toMatch(/15.*mrt.*–.*16.*maart.*2099/i);
+    expect(facts['Uur']).toBe('09:30 – 17:00');
+    expect(facts['Locatie']).toBeTruthy();
+    const map = screen.getByRole('link', { name: facts['Locatie'] as string });
+    expect(map).toHaveAttribute('href', 'https://maps.example/dessel');
+    expect(map).toHaveAttribute('target', '_blank');
+    expect(screen.getByText('Fun race')).toBeInTheDocument();
+  });
+
+  it('links the location to a map search when the location has no map URL', async () => {
+    eventsStore.setEvents([ev('1', { end_time: null })]);
+    routeParams.set({ id: '1' });
+    render(EventDetailPage);
+    await screen.findByRole('heading', { level: 1, name: 'Race 1' });
+    const map = screen.getByTitle('Bekijken op Google Maps');
+    expect(map.getAttribute('href')).toBe('https://www.google.com/maps/search/?api=1&query=Dessel');
+    expect(screen.getByText('10:00')).toBeInTheDocument();
+  });
+
+  it('shows the registration heading, opening date and deadline', async () => {
+    eventsStore.setEvents([ev('1', { registration_opens: '2099-03-01' })]);
+    routeParams.set({ id: '1' });
+    render(EventDetailPage);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Inschrijving' })).toBeInTheDocument();
+    expect(screen.getByText(/^Inschrijving opent: .*2099/)).toBeInTheDocument();
+    expect(screen.getByText(/^Inschrijvingsdeadline: .*2099/)).toBeInTheDocument();
+  });
+
+  it('shows the ongoing badge and livestream link only while the race is ongoing', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    eventsStore.setEvents([
+      ev('live', { date: today, livestream_url: 'https://live.example' }),
+      ev('later', { livestream_url: 'https://live.example' }),
+    ]);
+    routeParams.set({ id: 'live' });
+    const { unmount } = render(EventDetailPage);
+    await screen.findByRole('heading', { level: 1, name: 'Race live' });
+    expect(screen.getByText('Bezig')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Livestream bekijken' })).toHaveAttribute('href', 'https://live.example');
+    unmount();
+
+    routeParams.set({ id: 'later' });
+    render(EventDetailPage);
+    await screen.findByRole('heading', { level: 1, name: 'Race later' });
+    expect(screen.queryByText('Bezig')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Livestream bekijken' })).not.toBeInTheDocument();
+  });
 });
