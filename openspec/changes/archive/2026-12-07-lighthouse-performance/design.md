@@ -39,4 +39,4 @@ On both, the LCP element is the cookie banner's description: TTFB about 0.7 s, t
 
 - Fewer ad impressions: no ads for visitors who reject or ignore the banner.
 - Ads and analytics start a little later in the page load. Page views are still sent: `trackPageView` pushes onto `dataLayer`, which `gtag.js` processes once it loads.
-- The CI score is measured against a local preview without real Supabase data, so it can be higher than a real deploy. Re-measuring the deploy preview stays a manual step in the PR.
+- The CI score is measured against a local preview without real Supabase data, so it can be higher than a real deploy. Measuring the real deploy stays a manual step: Netlify makes no deploy previews for pull requests into `development`, so it is done on the development deploy after the merge.
