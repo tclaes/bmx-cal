@@ -4,27 +4,41 @@
   import { getRaceTypeKey, canRegister as canRegisterFor, REGISTRATION_STATE } from '@shared/utils';
   import type { RaceView } from '@shared/utils';
   import type { EventWithDetails } from '@types';
-  import { createEventDispatcher } from 'svelte';
 
-  const dispatch = createEventDispatcher<{ save: void }>();
+  interface Props {
+    event: EventWithDetails;
+    /** From getRaceView(): date parts, meta line, registration state and the detail href. */
+    view: RaceView;
+    /** Save (star) control; hidden when saveLabel is empty. Calls `onsave` on click. */
+    saved?: boolean;
+    saveLabel?: string;
+    registerLabel?: string;
+    /** Heading level of the race title; use 4 when the rows sit under an h3 group heading. */
+    headingLevel?: 3 | 4;
+    /** Livestream link, shown while the race is ongoing and both url and label are set. */
+    livestreamLabel?: string;
+    /** Click on the title link; call preventDefault() to handle navigation yourself. */
+    onclick?: (event: MouseEvent) => void;
+    onsave?: () => void;
+  }
 
-  export let event: EventWithDetails;
-  /** From getRaceView(): date parts, meta line, registration state and the detail href. */
-  export let view: RaceView;
-  /** Save (star) control; hidden when saveLabel is empty. Emits `save` on click. */
-  export let saved = false;
-  export let saveLabel = '';
-  export let registerLabel = '';
-  /** Heading level of the race title; use 4 when the rows sit under an h3 group heading. */
-  export let headingLevel: 3 | 4 = 3;
-  /** Livestream link, shown while the race is ongoing and both url and label are set. */
-  export let livestreamLabel = '';
+  let {
+    event,
+    view,
+    saved = false,
+    saveLabel = '',
+    registerLabel = '',
+    headingLevel = 3,
+    livestreamLabel = '',
+    onclick,
+    onsave
+  }: Props = $props();
 
-  $: key = getRaceTypeKey(event.event_type?.name);
-  $: status = view.status;
-  $: canRegister = canRegisterFor(event, status);
-  $: soon = status?.state === REGISTRATION_STATE.soon;
-  $: livestreamUrl = view.ongoing ? event.livestream_url : null;
+  let key = $derived(getRaceTypeKey(event.event_type?.name));
+  let status = $derived(view.status);
+  let canRegister = $derived(canRegisterFor(event, status));
+  let soon = $derived(status?.state === REGISTRATION_STATE.soon);
+  let livestreamUrl = $derived(view.ongoing ? event.livestream_url : null);
 </script>
 
 <article class="race-row race-{key}" class:has-save={!!saveLabel}>
@@ -38,7 +52,7 @@
   <div class="rail" aria-hidden="true"><span class="dot"></span></div>
 
   <div class="content">
-    <svelte:element this={`h${headingLevel}`} class="title"><a class="row-link" href={view.href} on:click>{event.title}</a></svelte:element>
+    <svelte:element this={`h${headingLevel}`} class="title"><a class="row-link" href={view.href} {onclick}>{event.title}</a></svelte:element>
     {#if view.meta}
       <p class="meta">{view.meta}</p>
     {/if}
@@ -50,7 +64,7 @@
         class:saved
         aria-pressed={saved}
         aria-label={saveLabel}
-        on:click={() => dispatch('save')}
+        onclick={() => onsave?.()}
       >
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linejoin="round">
           <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />

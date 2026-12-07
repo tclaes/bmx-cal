@@ -1,8 +1,13 @@
 <script lang="ts">
-  /** Logo B1: gear ring with calendar page. `wordmark` adds the BMX / KALENDER text. */
-  export let wordmark = true;
-  export let size = 56;
-  export let title = 'BMX Kalender';
+
+  interface Props {
+    /** Logo B1: gear ring with calendar page. `wordmark` adds the BMX / KALENDER text. */
+    wordmark?: boolean;
+    size?: number;
+    title?: string;
+  }
+
+  let { wordmark = true, size = 56, title = 'BMX Kalender' }: Props = $props();
 
   const teeth = Array.from({ length: 12 }, (_, i) => i * 30);
 </script>

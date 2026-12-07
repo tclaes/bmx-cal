@@ -8,22 +8,22 @@
   import { APP_VERSION } from '@config';
   import { t, interpolate } from '../../i18n';
 
-  let currentPassword = '';
-  let newPassword = '';
-  let confirmPassword = '';
-  let passwordError = '';
-  let passwordSuccess = '';
-  let passwordLoading = false;
+  let currentPassword = $state('');
+  let newPassword = $state('');
+  let confirmPassword = $state('');
+  let passwordError = $state('');
+  let passwordSuccess = $state('');
+  let passwordLoading = $state(false);
 
-  let deleteConfirmEmail = '';
-  let deleteError = '';
-  let deleteLoading = false;
-  let showDeleteConfirm = false;
+  let deleteConfirmEmail = $state('');
+  let deleteError = $state('');
+  let deleteLoading = $state(false);
+  let showDeleteConfirm = $state(false);
 
-  let updateCheckMessage = '';
-  let updateCheckSuccess = false;
+  let updateCheckMessage = $state('');
+  let updateCheckSuccess = $state(false);
 
-  $: user = $authStore.user;
+  let user = $derived($authStore.user);
 
   async function handleCheckForUpdates() {
     updateCheckMessage = '';
@@ -130,7 +130,7 @@
         {/if}
 
         <div class="actions">
-          <Button variant="secondary" on:click={handleCheckForUpdates} disabled={$updateStore.checking}>
+          <Button variant="secondary" onclick={handleCheckForUpdates} disabled={$updateStore.checking}>
             {$updateStore.checking ? $t.common.checking : $t.profile.checkForUpdates}
           </Button>
         </div>
@@ -148,7 +148,7 @@
           <Alert type="success" message={passwordSuccess} />
         {/if}
 
-        <form on:submit|preventDefault={handleChangePassword} class="form">
+        <form onsubmit={(e) => { e.preventDefault(); handleChangePassword(); }} class="form">
           <Input
             type="password"
             id="current-password"
@@ -189,7 +189,7 @@
 
         {#if !showDeleteConfirm}
           <div class="actions">
-            <Button variant="danger" on:click={() => (showDeleteConfirm = true)}>
+            <Button variant="danger" onclick={() => (showDeleteConfirm = true)}>
               {$t.profile.deleteMyAccount}
             </Button>
           </div>
@@ -197,7 +197,7 @@
           {#if deleteError}
             <Alert type="danger" message={deleteError} />
           {/if}
-          <form on:submit|preventDefault={handleDeleteAccount} class="form">
+          <form onsubmit={(e) => { e.preventDefault(); handleDeleteAccount(); }} class="form">
             <Input
               type="email"
               id="delete-confirm-email"
@@ -207,7 +207,7 @@
               required
             />
             <div class="delete-actions">
-              <Button variant="ghost" on:click={() => { showDeleteConfirm = false; deleteConfirmEmail = ''; deleteError = ''; }}>
+              <Button variant="ghost" onclick={() => { showDeleteConfirm = false; deleteConfirmEmail = ''; deleteError = ''; }}>
                 {$t.common.cancel}
               </Button>
               <Button type="submit" variant="danger" disabled={deleteLoading}>

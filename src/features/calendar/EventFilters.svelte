@@ -3,16 +3,16 @@
   import { TypeChip } from '@ui';
   import { t } from '../../i18n';
 
-  let expanded = false;
+  let expanded = $state(false);
 
-  $: eventTypes = $eventsStore.eventTypes;
-  $: selected = $filtersStore.selectedEventTypes;
-  $: activeCount =
-    selected.length +
+  let eventTypes = $derived($eventsStore.eventTypes);
+  let selected = $derived($filtersStore.selectedEventTypes);
+  let activeCount =
+    $derived(selected.length +
     ($filtersStore.startDate ? 1 : 0) +
     ($filtersStore.endDate ? 1 : 0) +
     ($filtersStore.searchQuery ? 1 : 0) +
-    ($filtersStore.showPastEvents ? 1 : 0);
+    ($filtersStore.showPastEvents ? 1 : 0));
 
   function setDates(start: string, end: string) {
     filtersStore.setDateRange(start || null, end || null);
@@ -25,7 +25,7 @@
     type="button"
     aria-expanded={expanded}
     aria-controls="calendar-filters"
-    on:click={() => (expanded = !expanded)}
+    onclick={() => (expanded = !expanded)}
   >
     <span>{expanded ? $t.filters.hideFilters : $t.filters.showFilters}</span>
     {#if activeCount > 0}<span class="badge">{activeCount}</span>{/if}
@@ -40,7 +40,7 @@
         type="search"
         placeholder={$t.filters.searchPlaceholder}
         value={$filtersStore.searchQuery}
-        on:input={(e) => filtersStore.setSearchQuery(e.currentTarget.value)}
+        oninput={(e) => filtersStore.setSearchQuery(e.currentTarget.value)}
       />
     </div>
 
@@ -50,13 +50,13 @@
         <TypeChip
           label={$t.filters.allChip}
           state={selected.length === 0 ? 'on' : 'off'}
-          on:click={() => filtersStore.setEventTypes([])}
+          onclick={() => filtersStore.setEventTypes([])}
         />
         {#each eventTypes as type (type.id)}
           <TypeChip
             type={type.name}
             state={selected.includes(type.id) ? 'on' : 'off'}
-            on:click={() => filtersStore.toggleEventType(type.id)}
+            onclick={() => filtersStore.toggleEventType(type.id)}
           />
         {/each}
       </div>
@@ -65,21 +65,21 @@
     <div class="group dates">
       <label class="date">
         <span class="group-label">{$t.filters.startDate}</span>
-        <input class="field" type="date" value={$filtersStore.startDate ?? ''} on:change={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')} />
+        <input class="field" type="date" value={$filtersStore.startDate ?? ''} onchange={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')} />
       </label>
       <label class="date">
         <span class="group-label">{$t.filters.endDate}</span>
-        <input class="field" type="date" value={$filtersStore.endDate ?? ''} on:change={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)} />
+        <input class="field" type="date" value={$filtersStore.endDate ?? ''} onchange={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)} />
       </label>
     </div>
 
     <label class="check">
-      <input type="checkbox" checked={$filtersStore.showPastEvents} on:change={() => filtersStore.toggleShowPastEvents()} />
+      <input type="checkbox" checked={$filtersStore.showPastEvents} onchange={() => filtersStore.toggleShowPastEvents()} />
       <span>{$t.filters.showPastEvents}</span>
     </label>
 
     {#if activeCount > 0}
-      <button type="button" class="reset" on:click={() => filtersStore.reset()}>{$t.filters.resetFilters}</button>
+      <button type="button" class="reset" onclick={() => filtersStore.reset()}>{$t.filters.resetFilters}</button>
     {/if}
   </div>
 </section>

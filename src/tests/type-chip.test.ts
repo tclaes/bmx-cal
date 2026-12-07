@@ -24,7 +24,7 @@ describe('TypeChip', () => {
 
   it('renders a plain label chip without a dot and forwards clicks', async () => {
     let clicks = 0;
-    const { container } = render(TypeChip, { props: { label: 'ALLE', state: 'on' }, events: { click: () => clicks++ } });
+    const { container } = render(TypeChip, { props: { label: 'ALLE', state: 'on', onclick: () => clicks++ } });
     expect(container.querySelector('.dot')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'ALLE' }));
     expect(clicks).toBe(1);

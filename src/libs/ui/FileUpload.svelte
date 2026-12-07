@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  interface Props {
+    accept?: string;
+    label?: string;
+    disabled?: boolean;
+    onfileselected?: (file: File) => void;
+  }
 
-  export let accept = '';
-  export let label = 'Choose File';
-  export let disabled = false;
+  let { accept = '', label = 'Choose File', disabled = false, onfileselected }: Props = $props();
 
-  const dispatch = createEventDispatcher<{ fileSelected: File }>();
-
-  let isDragging = false;
-  let fileInput: HTMLInputElement;
+  let isDragging = $state(false);
 
   function handleFileSelect(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
-      dispatch('fileSelected', input.files[0]);
+      onfileselected?.(input.files[0]);
     }
   }
 
@@ -25,7 +25,7 @@
 
     const files = event.dataTransfer?.files;
     if (files && files[0]) {
-      dispatch('fileSelected', files[0]);
+      onfileselected?.(files[0]);
     }
   }
 
@@ -45,16 +45,15 @@
   class="file-upload"
   class:dragging={isDragging}
   class:disabled
-  on:drop={handleDrop}
-  on:dragover={handleDragOver}
-  on:dragleave={handleDragLeave}
+  ondrop={handleDrop}
+  ondragover={handleDragOver}
+  ondragleave={handleDragLeave}
 >
   <input
     type="file"
     {accept}
     {disabled}
-    bind:this={fileInput}
-    on:change={handleFileSelect}
+    onchange={handleFileSelect}
     class="file-input"
   />
   <div class="upload-content">

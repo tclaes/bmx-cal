@@ -3,20 +3,12 @@
   import { pickLocalized } from '@shared/utils';
   import { t, locale } from '../i18n';
 
-  let dialog: HTMLDialogElement;
-  let updating = false;
+  let dialog = $state<HTMLDialogElement>();
+  let updating = $state(false);
 
-  $: required = $updateStore.state === 'mandatory';
-  // An admin may write the message in one language only; any explanation beats the generic text.
-  $: message = pickLocalized($updateStore.message, $locale);
-
-  // showModal() puts the notice in the top layer (above every z-index) and makes the rest
-  // of the page inert, so the app cannot be used while an update is required.
-  $: if (dialog) syncOpen(required);
-
-  function syncOpen(open: boolean) {
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+  function syncOpen(el: HTMLDialogElement, open: boolean) {
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
   }
 
   // Escape must not dismiss a mandatory update.
@@ -26,13 +18,21 @@
 
   // Some browsers close a modal dialog on a repeated Escape even when cancel is prevented.
   function reopenIfRequired() {
-    if (required) dialog.showModal();
+    if (required) dialog?.showModal();
   }
 
   async function update() {
     updating = true;
     await updateStore.applyUpdate();
   }
+  let required = $derived($updateStore.state === 'mandatory');
+  // An admin may write the message in one language only; any explanation beats the generic text.
+  let message = $derived(pickLocalized($updateStore.message, $locale));
+  // showModal() puts the notice in the top layer (above every z-index) and makes the rest
+  // of the page inert, so the app cannot be used while an update is required.
+  $effect(() => {
+    if (dialog) syncOpen(dialog, required);
+  });
 </script>
 
 <dialog
@@ -41,14 +41,14 @@
   role="alertdialog"
   aria-labelledby="update-required-title"
   aria-describedby="update-required-body"
-  on:cancel={preventCancel}
-  on:close={reopenIfRequired}
+  oncancel={preventCancel}
+  onclose={reopenIfRequired}
 >
   <!-- Always rendered (a closed dialog is hidden), so showModal() can focus the button. -->
   <div class="update-required__panel">
     <h2 id="update-required-title" class="update-required__title">{$t.pwa.updateRequiredTitle}</h2>
     <p id="update-required-body" class="update-required__body">{message ?? $t.pwa.updateRequiredBody}</p>
-    <button class="update-required__button" on:click={update} disabled={updating}>
+    <button class="update-required__button" onclick={update} disabled={updating}>
       {$t.pwa.updateNow}
     </button>
   </div>

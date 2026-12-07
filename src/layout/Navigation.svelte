@@ -8,21 +8,23 @@
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import { onMount } from 'svelte';
 
-  let menuOpen = false;
-  let navEl: HTMLElement;
-  let barEl: HTMLElement;
+  let menuOpen = $state(false);
+  let navEl = $state<HTMLElement>();
+  let barEl = $state<HTMLElement>();
 
   // Publish the bar's height as --header-height so offsets (scroll padding, sticky
   // sidebar, mobile menu cap) clear the pinned header. Only the bar row is measured,
   // so opening the mobile menu does not change it.
   onMount(() => {
-    if (typeof ResizeObserver === 'undefined') return;
+    const nav = navEl;
+    const bar = barEl;
+    if (typeof ResizeObserver === 'undefined' || !nav || !bar) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => {
-      const border = parseFloat(getComputedStyle(navEl).borderBottomWidth) || 0;
-      root.style.setProperty('--header-height', `${barEl.offsetHeight + border}px`);
+      const border = parseFloat(getComputedStyle(nav).borderBottomWidth) || 0;
+      root.style.setProperty('--header-height', `${bar.offsetHeight + border}px`);
     });
-    observer.observe(barEl, { box: 'border-box' });
+    observer.observe(bar, { box: 'border-box' });
     return () => {
       observer.disconnect();
       root.style.removeProperty('--header-height');
@@ -57,33 +59,33 @@
     navigate('/');
   }
 
-  $: user = $authStore.user;
-  $: isAdmin = user?.role === 'admin';
-  $: isTeamManager = isAdmin || (user?.managedTeams?.length ?? 0) > 0;
-  $: route = $currentRoute;
+  let user = $derived($authStore.user);
+  let isAdmin = $derived(user?.role === 'admin');
+  let isTeamManager = $derived(isAdmin || (user?.managedTeams?.length ?? 0) > 0);
+  let route = $derived($currentRoute);
 </script>
 
-<svelte:window on:keydown={handleKeydown} on:resize={handleResize} />
+<svelte:window onkeydown={handleKeydown} onresize={handleResize} />
 
 <nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
-    <a class="nav-brand" href="/" on:click={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
+    <a class="nav-brand" href="/" onclick={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
       <Logo size={48} />
     </a>
 
     <ul class="nav-links" role="list">
       <li>
-        <a class="nav-link" class:active={route === '/' || route.startsWith('/events/')} href="/" on:click={(e) => handleNav(e, '/')}>
+        <a class="nav-link" class:active={route === '/' || route.startsWith('/events/')} href="/" onclick={(e) => handleNav(e, '/')}>
           {$t.nav.events}
         </a>
       </li>
       <li>
-        <a class="nav-link" class:active={route === '/my-events'} href="/my-events" on:click={(e) => handleNav(e, '/my-events')}>
+        <a class="nav-link" class:active={route === '/my-events'} href="/my-events" onclick={(e) => handleNav(e, '/my-events')}>
           {$t.nav.myCalendar}
         </a>
       </li>
       <li>
-        <a class="nav-link" class:active={route === '/news'} href="/news" on:click={(e) => handleNav(e, '/news')}>
+        <a class="nav-link" class:active={route === '/news'} href="/news" onclick={(e) => handleNav(e, '/news')}>
           {$t.nav.news}
         </a>
       </li>
@@ -91,31 +93,31 @@
       {#if user}
         {#if isAdmin}
           <li>
-            <a class="nav-link" class:active={route === '/admin'} href="/admin" on:click={(e) => handleNav(e, '/admin')}>
+            <a class="nav-link" class:active={route === '/admin'} href="/admin" onclick={(e) => handleNav(e, '/admin')}>
               {$t.nav.admin}
             </a>
           </li>
         {/if}
         {#if isTeamManager}
           <li>
-            <a class="nav-link" class:active={route === '/team-manager'} href="/team-manager" on:click={(e) => handleNav(e, '/team-manager')}>
+            <a class="nav-link" class:active={route === '/team-manager'} href="/team-manager" onclick={(e) => handleNav(e, '/team-manager')}>
               {$t.nav.teamManager}
             </a>
           </li>
         {/if}
         <li>
-          <a class="nav-link" class:active={route === '/profile'} href="/profile" on:click={(e) => handleNav(e, '/profile')}>
+          <a class="nav-link" class:active={route === '/profile'} href="/profile" onclick={(e) => handleNav(e, '/profile')}>
             {$t.nav.profile}
           </a>
         </li>
         <li>
-          <a class="nav-link nav-link--signout" href="/" on:click={handleLogout}>
+          <a class="nav-link nav-link--signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
           </a>
         </li>
       {:else}
         <li>
-          <a class="nav-link nav-link--signin" href="/login" on:click={(e) => handleNav(e, '/login')}>
+          <a class="nav-link nav-link--signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
           </a>
         </li>
@@ -129,7 +131,7 @@
       aria-label={$t.nav.toggleMenu}
       aria-expanded={menuOpen}
       aria-controls="mobile-menu"
-      on:click={() => (menuOpen = !menuOpen)}
+      onclick={() => (menuOpen = !menuOpen)}
     >
       <span class="hamburger-bar" class:open={menuOpen}></span>
       <span class="hamburger-bar" class:open={menuOpen}></span>
@@ -140,17 +142,17 @@
   {#if menuOpen}
     <ul class="mobile-menu" id="mobile-menu" role="list">
       <li>
-        <a class="mobile-link" class:active={route === '/' || route.startsWith('/events/')} href="/" on:click={(e) => handleNav(e, '/')}>
+        <a class="mobile-link" class:active={route === '/' || route.startsWith('/events/')} href="/" onclick={(e) => handleNav(e, '/')}>
           {$t.nav.events}
         </a>
       </li>
       <li>
-        <a class="mobile-link" class:active={route === '/my-events'} href="/my-events" on:click={(e) => handleNav(e, '/my-events')}>
+        <a class="mobile-link" class:active={route === '/my-events'} href="/my-events" onclick={(e) => handleNav(e, '/my-events')}>
           {$t.nav.myCalendar}
         </a>
       </li>
       <li>
-        <a class="mobile-link" class:active={route === '/news'} href="/news" on:click={(e) => handleNav(e, '/news')}>
+        <a class="mobile-link" class:active={route === '/news'} href="/news" onclick={(e) => handleNav(e, '/news')}>
           {$t.nav.news}
         </a>
       </li>
@@ -158,31 +160,31 @@
       {#if user}
         {#if isAdmin}
           <li>
-            <a class="mobile-link" class:active={route === '/admin'} href="/admin" on:click={(e) => handleNav(e, '/admin')}>
+            <a class="mobile-link" class:active={route === '/admin'} href="/admin" onclick={(e) => handleNav(e, '/admin')}>
               {$t.nav.admin}
             </a>
           </li>
         {/if}
         {#if isTeamManager}
           <li>
-            <a class="mobile-link" class:active={route === '/team-manager'} href="/team-manager" on:click={(e) => handleNav(e, '/team-manager')}>
+            <a class="mobile-link" class:active={route === '/team-manager'} href="/team-manager" onclick={(e) => handleNav(e, '/team-manager')}>
               {$t.nav.teamManager}
             </a>
           </li>
         {/if}
         <li>
-          <a class="mobile-link" class:active={route === '/profile'} href="/profile" on:click={(e) => handleNav(e, '/profile')}>
+          <a class="mobile-link" class:active={route === '/profile'} href="/profile" onclick={(e) => handleNav(e, '/profile')}>
             {$t.nav.profile}
           </a>
         </li>
         <li>
-          <a class="mobile-link mobile-link--signout" href="/" on:click={handleLogout}>
+          <a class="mobile-link mobile-link--signout" href="/" onclick={handleLogout}>
             {$t.nav.signOut}
           </a>
         </li>
       {:else}
         <li>
-          <a class="mobile-link mobile-link--signin" href="/login" on:click={(e) => handleNav(e, '/login')}>
+          <a class="mobile-link mobile-link--signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
             {$t.nav.signIn}
           </a>
         </li>

@@ -5,7 +5,7 @@
   import { t } from '../i18n';
   import Logo from '@ui/Logo.svelte';
 
-  let showPrompt = false;
+  let showPrompt = $state(false);
   interface BeforeInstallPromptEvent extends Event {
     prompt(): Promise<void>;
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -75,9 +75,9 @@
 </script>
 
 {#if showPrompt}
-  <div class="install-prompt-overlay" on:click={handleDismiss} on:keydown={(e) => e.key === 'Escape' && handleDismiss()} role="presentation">
+  <div class="install-prompt-overlay" onclick={handleDismiss} onkeydown={(e) => e.key === 'Escape' && handleDismiss()} role="presentation">
     <div class="install-prompt" role="dialog" aria-labelledby="install-title">
-      <button class="close-button" on:click={handleDismiss} aria-label={$t.pwa.close} type="button">
+      <button class="close-button" onclick={handleDismiss} aria-label={$t.pwa.close} type="button">
         &times;
       </button>
 
@@ -90,10 +90,10 @@
         <p>{$t.pwa.installDescription}</p>
 
         <div class="prompt-actions">
-          <Button variant="primary" on:click={handleInstall}>
+          <Button variant="primary" onclick={handleInstall}>
             {$t.pwa.install}
           </Button>
-          <Button variant="secondary" on:click={handleDismiss}>
+          <Button variant="secondary" onclick={handleDismiss}>
             {$t.pwa.notNow}
           </Button>
         </div>

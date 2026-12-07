@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate, routeParams } from '../../router';
   import { toUserMessage, formatLongDate } from '@shared/utils';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let article: NewsArticle | null = null;
-  let loading = true;
-  let error = '';
+  let article = $state<NewsArticle | null>(null);
+  let loading = $state(true);
+  let error = $state('');
 
   async function loadArticle(slug: string) {
     loading = true;
@@ -51,15 +51,18 @@
     return html;
   }
 
-  $: slug = $routeParams.slug;
+  let slug = $derived($routeParams.slug);
 
   onMount(() => {
     if (slug) loadArticle(slug);
   });
 
-  $: if (slug && !loading && !article && !error) {
-    loadArticle(slug);
-  }
+  $effect(() => {
+    if (slug && !loading && !article && !error) {
+      const next = slug;
+      untrack(() => loadArticle(next));
+    }
+  });
 </script>
 
 <div class="article-page">
@@ -69,11 +72,11 @@
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" on:click={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
       </div>
     {:else if article}
       <div class="article-back">
-        <Button variant="ghost" size="sm" on:click={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
       </div>
 
       <header class="article-header">
@@ -92,7 +95,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" on:click={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
       </div>
     {/if}
   </div>

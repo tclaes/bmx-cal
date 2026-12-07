@@ -3,13 +3,13 @@
   import { toUserMessage } from '@shared/utils';
   import { t, interpolate } from '../../i18n';
 
-  let name = '';
-  let email = '';
-  let clubName = '';
-  let message = '';
-  let submitted = false;
-  let submitting = false;
-  let error = '';
+  let name = $state('');
+  let email = $state('');
+  let clubName = $state('');
+  let message = $state('');
+  let submitted = $state(false);
+  let submitting = $state(false);
+  let error = $state('');
 
   async function handleSubmit(e: Event) {
     e.preventDefault();
@@ -53,7 +53,7 @@
   <div class="container">
     {#if !submitted}
       <div class="header">
-        <button class="back-link" on:click={() => navigate('/about')}>
+        <button class="back-link" onclick={() => navigate('/about')}>
           &larr; {$t.getInTouch.backToAbout}
         </button>
         <h1>{$t.getInTouch.title}</h1>
@@ -79,7 +79,7 @@
           </div>
         </div>
 
-        <form class="form" on:submit={handleSubmit}>
+        <form class="form" onsubmit={handleSubmit}>
           {#if error}
             <div class="alert-error">{error}</div>
           {/if}
@@ -142,10 +142,10 @@
         <h2>{$t.getInTouch.successTitle}</h2>
         <p>{interpolate($t.getInTouch.successMessage, { email })}</p>
         <div class="success-actions">
-          <button class="btn-primary" on:click={() => navigate('/')}>
+          <button class="btn-primary" onclick={() => navigate('/')}>
             {$t.getInTouch.backToCalendar}
           </button>
-          <button class="btn-secondary" on:click={() => { submitted = false; }}>
+          <button class="btn-secondary" onclick={() => { submitted = false; }}>
             {$t.getInTouch.sendAnother}
           </button>
         </div>

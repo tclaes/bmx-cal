@@ -80,7 +80,7 @@ describe('RaceRow save and livestream slots', () => {
   it('shows a pressed star button outside the row link and emits save', async () => {
     const { fireEvent } = await import('@testing-library/svelte');
     let saves = 0;
-    render(RaceRow, { props: props({ saveLabel: 'Bewaren', saved: true }), events: { save: () => saves++ } });
+    render(RaceRow, { props: { ...props({ saveLabel: 'Bewaren', saved: true }), onsave: () => saves++ } });
     const star = screen.getByRole('button', { name: 'Bewaren' });
     expect(star).toHaveAttribute('aria-pressed', 'true');
     expect(star.closest('.row-link')).toBeNull();

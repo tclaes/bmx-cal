@@ -9,7 +9,7 @@
   } from './cookie-consent';
   import { navigate } from '../router';
 
-  let visible = false;
+  let visible = $state(false);
 
   onMount(() => {
     const state = loadConsent();
@@ -56,14 +56,14 @@
           we also use analytics and advertising cookies (Google Analytics and
           Google AdSense) to measure traffic and fund the project. You can
           change your mind at any time from the footer. See our
-          <a href="/privacy-policy" on:click={openPrivacy}>Privacy Policy</a>.
+          <a href="/privacy-policy" onclick={openPrivacy}>Privacy Policy</a>.
         </p>
       </div>
       <div class="banner-actions">
-        <button type="button" class="btn btn--ghost" on:click={onReject}>
+        <button type="button" class="btn btn--ghost" onclick={onReject}>
           Reject non-essential
         </button>
-        <button type="button" class="btn btn--primary" on:click={onAccept}>
+        <button type="button" class="btn btn--primary" onclick={onAccept}>
           Accept all
         </button>
       </div>

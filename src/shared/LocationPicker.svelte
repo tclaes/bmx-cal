@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import { toUserMessage } from '@shared/utils';
   import type { Location } from '@types';
   import { EventsService } from '@core/services';
@@ -7,23 +6,31 @@
   import Button from '@ui/Button.svelte';
   import Alert from '@ui/Alert.svelte';
 
-  export let locations: Location[] = [];
-  export let selectedLocationId: string = '';
-  export let selectedLocationLabel: string = '';
-  export let required = false;
+  interface Props {
+    locations?: Location[];
+    selectedLocationId?: string;
+    selectedLocationLabel?: string;
+    required?: boolean;
+    onchange?: (change: { locationId: string; locationLabel: string }) => void;
+    onlocationsupdated?: (locations: Location[]) => void;
+  }
 
-  const dispatch = createEventDispatcher<{
-    change: { locationId: string; locationLabel: string };
-    locationsUpdated: Location[];
-  }>();
+  let {
+    locations = $bindable([]),
+    selectedLocationId = $bindable(''),
+    selectedLocationLabel = $bindable(''),
+    required = false,
+    onchange,
+    onlocationsupdated
+  }: Props = $props();
 
-  let showAddLocation = false;
-  let newLocationName = '';
-  let newLocationCity = '';
-  let newLocationAddress = '';
-  let newLocationCountry = 'Belgium';
-  let savingLocation = false;
-  let locationError = '';
+  let showAddLocation = $state(false);
+  let newLocationName = $state('');
+  let newLocationCity = $state('');
+  let newLocationAddress = $state('');
+  let newLocationCountry = $state('Belgium');
+  let savingLocation = $state(false);
+  let locationError = $state('');
 
   function locationLabel(loc: Location) {
     return loc.city ? `${loc.name}, ${loc.city}` : loc.name;
@@ -35,14 +42,14 @@
       showAddLocation = true;
       selectedLocationId = '';
       selectedLocationLabel = '';
-      dispatch('change', { locationId: '', locationLabel: '' });
+      onchange?.({ locationId: '', locationLabel: '' });
       return;
     }
     showAddLocation = false;
     const loc = locations.find(l => l.id === val);
     selectedLocationId = val;
     selectedLocationLabel = loc ? locationLabel(loc) : '';
-    dispatch('change', { locationId: val, locationLabel: selectedLocationLabel });
+    onchange?.({ locationId: val, locationLabel: selectedLocationLabel });
   }
 
   async function handleSaveLocation() {
@@ -64,8 +71,8 @@
       newLocationAddress = '';
       newLocationCountry = 'Belgium';
       showAddLocation = false;
-      dispatch('change', { locationId: created.id, locationLabel: selectedLocationLabel });
-      dispatch('locationsUpdated', locations);
+      onchange?.({ locationId: created.id, locationLabel: selectedLocationLabel });
+      onlocationsupdated?.(locations);
     } catch (err) {
       locationError = toUserMessage(err, 'Failed to create location');
     } finally {
@@ -82,7 +89,7 @@
     id="location-picker-select"
     class="location-select"
     value={selectedLocationId || ''}
-    on:change={handleLocationSelect}
+    onchange={handleLocationSelect}
     {required}
   >
     <option value="" disabled>Select a location...</option>
@@ -109,10 +116,10 @@
         <Input label="Address" bind:value={newLocationAddress} placeholder="Street and number (optional)" />
       </div>
       <div class="add-location-actions">
-        <Button type="button" variant="ghost" size="sm" on:click={() => { showAddLocation = false; }} disabled={savingLocation}>
+        <Button type="button" variant="ghost" size="sm" onclick={() => { showAddLocation = false; }} disabled={savingLocation}>
           Cancel
         </Button>
-        <Button type="button" variant="secondary" size="sm" on:click={handleSaveLocation} disabled={savingLocation || !newLocationName.trim()}>
+        <Button type="button" variant="secondary" size="sm" onclick={handleSaveLocation} disabled={savingLocation || !newLocationName.trim()}>
           {savingLocation ? 'Saving...' : 'Save Location'}
         </Button>
       </div>

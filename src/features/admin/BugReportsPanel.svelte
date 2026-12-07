@@ -5,10 +5,10 @@
   import { adminBugReportService } from '@features/bug-report/bug-report.service';
   import type { BugReport } from '@features/bug-report/bug-report.service';
 
-  let reports: BugReport[] = [];
-  let loading = false;
-  let error = '';
-  let updatingId: string | null = null;
+  let reports = $state<BugReport[]>([]);
+  let loading = $state(false);
+  let error = $state('');
+  let updatingId = $state<string | null>(null);
 
   const STATUS_LABELS: Record<string, string> = {
     open: 'Open',
@@ -53,7 +53,7 @@
 <div class="panel">
   <div class="panel-header">
     <p class="panel-desc">Bug reports submitted by users. Each open report automatically creates a GitHub issue.</p>
-    <Button variant="secondary" size="sm" on:click={load} disabled={loading}>
+    <Button variant="secondary" size="sm" onclick={load} disabled={loading}>
       {loading ? 'Refreshing...' : 'Refresh'}
     </Button>
   </div>
@@ -100,7 +100,7 @@
                   variant="secondary"
                   size="sm"
                   disabled={updatingId === report.id}
-                  on:click={() => updateStatus(report, 'in_progress')}
+                  onclick={() => updateStatus(report, 'in_progress')}
                 >
                   Mark in progress
                 </Button>
@@ -110,7 +110,7 @@
                   variant="secondary"
                   size="sm"
                   disabled={updatingId === report.id}
-                  on:click={() => updateStatus(report, 'resolved')}
+                  onclick={() => updateStatus(report, 'resolved')}
                 >
                   Resolve
                 </Button>
@@ -120,7 +120,7 @@
                   variant="secondary"
                   size="sm"
                   disabled={updatingId === report.id}
-                  on:click={() => updateStatus(report, 'open')}
+                  onclick={() => updateStatus(report, 'open')}
                 >
                   Reopen
                 </Button>

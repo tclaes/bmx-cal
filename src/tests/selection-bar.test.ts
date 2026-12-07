@@ -45,7 +45,7 @@ describe('SelectionBar', () => {
     selectedEventIds.set(new Set(['1', '2']));
     const onExport = vi.fn();
     const onSave = vi.fn();
-    render(SelectionBar, { props: { isLoggedIn: true }, events: { export: onExport, save: onSave } });
+    render(SelectionBar, { props: { isLoggedIn: true, onexport: onExport, onsave: onSave } });
 
     expect(screen.getByText('2 geselecteerd')).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Exporteren naar kalender (.ics)' }));
@@ -219,8 +219,7 @@ describe('SelectionBar', () => {
     selectedEventIds.set(new Set(['1', '2']));
     const onError = vi.fn();
     render(SelectionBar, {
-      props: { isLoggedIn: true },
-      events: { error: (e: CustomEvent<string>) => onError(e.detail) },
+      props: { isLoggedIn: true, onerror: onError },
     });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
@@ -233,8 +232,7 @@ describe('SelectionBar', () => {
     selectedEventIds.set(new Set(['1', '2']));
     const onError = vi.fn();
     render(SelectionBar, {
-      props: { isLoggedIn: true },
-      events: { error: (e: CustomEvent<string>) => onError(e.detail) },
+      props: { isLoggedIn: true, onerror: onError },
     });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
@@ -258,8 +256,7 @@ describe('SelectionBar', () => {
     selectedEventIds.set(new Set(['1', '2', '3']));
     const onError = vi.fn();
     render(SelectionBar, {
-      props: { isLoggedIn: true },
-      events: { error: (e: CustomEvent<string>) => onError(e.detail) },
+      props: { isLoggedIn: true, onerror: onError },
     });
 
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));

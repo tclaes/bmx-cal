@@ -1,11 +1,15 @@
 <script lang="ts">
   import { getRaceTypeKey, getRaceTypeCode } from '@shared/utils';
 
-  /** Event type name ("European Cup") or code ("EC"). */
-  export let type: string | null | undefined = '';
+  interface Props {
+    /** Event type name ("European Cup") or code ("EC"). */
+    type?: string | null | undefined;
+  }
 
-  $: key = getRaceTypeKey(type);
-  $: code = getRaceTypeCode(type);
+  let { type = '' }: Props = $props();
+
+  let key = $derived(getRaceTypeKey(type));
+  let code = $derived(getRaceTypeCode(type));
 </script>
 
 <span class="type-label type-{key}" title={type ?? ''}>

@@ -1,8 +1,17 @@
 <script lang="ts">
-  export let type: 'success' | 'warning' | 'danger' | 'info' = 'info';
-  export let message = '';
-  export let dismissible = false;
-  export let onDismiss: (() => void) | undefined = undefined;
+  interface Props {
+    type?: 'success' | 'warning' | 'danger' | 'info';
+    message?: string;
+    dismissible?: boolean;
+    onDismiss?: (() => void) | undefined;
+  }
+
+  let {
+    type = 'info',
+    message = '',
+    dismissible = false,
+    onDismiss = undefined
+  }: Props = $props();
 </script>
 
 {#if message}
@@ -13,7 +22,7 @@
   >
     <span class="alert-message">{message}</span>
     {#if dismissible && onDismiss}
-      <button class="dismiss-button" on:click={onDismiss} aria-label="Dismiss alert" type="button" style="width: 44px; height: 44px;">×</button>
+      <button class="dismiss-button" onclick={onDismiss} aria-label="Dismiss alert" type="button" style="width: 44px; height: 44px;">×</button>
     {/if}
   </div>
 {/if}

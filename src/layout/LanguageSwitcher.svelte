@@ -2,13 +2,17 @@
   import { locale, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
   import type { Locale } from '../i18n';
 
-  /** `nav`: compact, in the desktop bar. `menu`: full-width row in the mobile menu. */
-  export let variant: 'nav' | 'menu' = 'nav';
+  interface Props {
+    /** `nav`: compact, in the desktop bar. `menu`: full-width row in the mobile menu. */
+    variant?: 'nav' | 'menu';
+  }
+
+  let { variant = 'nav' }: Props = $props();
 
   // Each language in its own language, so it reads correctly whatever the current locale.
   const ENDONYMS: Record<Locale, string> = { en: 'English', nl: 'Nederlands', fr: 'Français' };
 
-  const id = `language-select-${variant}`;
+  let id = $derived(`language-select-${variant}`);
 
   function handleChange(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
@@ -26,7 +30,7 @@
       class="language-select"
       value={$locale}
       aria-label={variant === 'nav' ? $t.nav.language : undefined}
-      on:change={handleChange}
+      onchange={handleChange}
     >
       {#each SUPPORTED_LOCALES as code (code)}
         <option value={code} title={variant === 'nav' ? ENDONYMS[code] : undefined}>

@@ -1,24 +1,19 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-
-  export let label: string;
-  export let checked = false;
-  export let value: string;
-
-  const dispatch = createEventDispatcher<{
-    change: string;
-  }>();
-
-  function handleChange() {
-    dispatch('change', value);
+  interface Props {
+    label: string;
+    checked?: boolean;
+    value: string;
+    onchange?: (value: string) => void;
   }
+
+  let { label, checked = false, value, onchange }: Props = $props();
 </script>
 
 <label class="checkbox-item">
   <input
     type="checkbox"
     {checked}
-    on:change={handleChange}
+    onchange={() => onchange?.(value)}
   />
   <span class="checkbox-label">{label}</span>
 </label>

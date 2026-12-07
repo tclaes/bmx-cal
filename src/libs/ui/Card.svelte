@@ -1,10 +1,17 @@
 <script lang="ts">
-  export let padding: 'none' | 'sm' | 'md' | 'lg' = 'md';
-  export let shadow: 'sm' | 'md' | 'lg' = 'md';
+  import type { Snippet } from 'svelte';
+
+  interface Props {
+    padding?: 'none' | 'sm' | 'md' | 'lg';
+    shadow?: 'sm' | 'md' | 'lg';
+    children?: Snippet;
+  }
+
+  let { padding = 'md', shadow = 'md', children }: Props = $props();
 </script>
 
 <div class="card card-padding-{padding} card-shadow-{shadow}">
-  <slot />
+  {@render children?.()}
 </div>
 
 <style>

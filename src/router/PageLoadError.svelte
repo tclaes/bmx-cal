@@ -5,7 +5,7 @@
 <div class="load-error" role="alert">
   <h1>{$t.notFound.loadFailedTitle}</h1>
   <p>{$t.notFound.loadFailedDescription}</p>
-  <button type="button" on:click={() => location.reload()}>{$t.pwa.reload}</button>
+  <button type="button" onclick={() => location.reload()}>{$t.pwa.reload}</button>
 </div>
 
 <style>

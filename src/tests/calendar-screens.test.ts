@@ -51,7 +51,7 @@ describe('CalendarHero', () => {
 
   it('toggles the save star', async () => {
     let n = 0;
-    render(CalendarHero, { props: { event: base('1'), saved: false, canSave: true }, events: { save: () => n++ } });
+    render(CalendarHero, { props: { event: base('1'), saved: false, canSave: true, onsave: () => n++ } });
     await fireEvent.click(screen.getByRole('button', { name: 'Wedstrijd bewaren' }));
     expect(n).toBe(1);
   });

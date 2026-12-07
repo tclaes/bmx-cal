@@ -6,7 +6,7 @@
   import { authStore } from '@core/stores';
   import { t } from '../../i18n';
 
-  $: isAuthenticated = $authStore.user !== null;
+  let isAuthenticated = $derived($authStore.user !== null);
 </script>
 
 <div class="calendar-view">

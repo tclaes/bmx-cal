@@ -6,9 +6,9 @@
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let articles: NewsArticle[] = [];
-  let loading = true;
-  let error = '';
+  let articles = $state<NewsArticle[]>([]);
+  let loading = $state(true);
+  let error = $state('');
 
   async function loadArticles() {
     loading = true;
@@ -54,7 +54,7 @@
                 <span class="article-date">{formatLongDate(article.published_at ?? '')}</span>
                 <span class="article-author">{article.author}</span>
               </div>
-              <h2 class="article-heading"><a class="article-link" href="/news/{article.slug}" on:click|preventDefault={() => handleArticleClick(article.slug)}>{article.title}</a></h2>
+              <h2 class="article-heading"><a class="article-link" href="/news/{article.slug}" onclick={(e) => { e.preventDefault(); handleArticleClick(article.slug); }}>{article.title}</a></h2>
               {#if article.excerpt}
                 <p class="article-excerpt">{article.excerpt}</p>
               {/if}

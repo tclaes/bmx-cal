@@ -8,26 +8,26 @@
 
   type Tab = 'members' | 'managers';
 
-  let activeTab: Tab = 'members';
-  let teams: Team[] = [];
-  let selectedTeamId = '';
-  let members: TeamMemberWithEmail[] = [];
-  let managers: TeamManagerWithEmail[] = [];
-  let allUsers: { id: string; email: string }[] = [];
-  let selectedUserId = '';
+  let activeTab = $state<Tab>('members');
+  let teams = $state<Team[]>([]);
+  let selectedTeamId = $state('');
+  let members = $state<TeamMemberWithEmail[]>([]);
+  let managers = $state<TeamManagerWithEmail[]>([]);
+  let allUsers: { id: string; email: string }[] = $state([]);
+  let selectedUserId = $state('');
 
-  let loadingTeams = false;
-  let loadingList = false;
-  let loadingUsers = false;
-  let adding = false;
-  let removingId: string | null = null;
+  let loadingTeams = $state(false);
+  let loadingList = $state(false);
+  let loadingUsers = $state(false);
+  let adding = $state(false);
+  let removingId = $state<string | null>(null);
 
-  let error = '';
-  let success = '';
+  let error = $state('');
+  let success = $state('');
 
-  $: selectedTeam = teams.find(t => t.id === selectedTeamId) ?? null;
-  $: currentList = activeTab === 'members' ? members : managers;
-  $: assignableUsers = allUsers.filter(u => !currentList.some(m => m.user_id === u.id));
+  let selectedTeam = $derived(teams.find(t => t.id === selectedTeamId) ?? null);
+  let currentList = $derived(activeTab === 'members' ? members : managers);
+  let assignableUsers = $derived(allUsers.filter(u => !currentList.some(m => m.user_id === u.id)));
 
   async function loadTeams() {
     loadingTeams = true;
@@ -157,7 +157,7 @@
   {:else}
     <div class="team-selector">
       <label class="field-label" for="team-select">Team</label>
-      <select id="team-select" class="team-select" value={selectedTeamId} on:change={handleTeamChange}>
+      <select id="team-select" class="team-select" value={selectedTeamId} onchange={handleTeamChange}>
         {#each teams as team (team.id)}
           <option value={team.id}>{team.name}</option>
         {/each}
@@ -165,10 +165,10 @@
     </div>
 
     <div class="tab-bar">
-      <button class="tab-btn" class:active={activeTab === 'members'} on:click={() => handleTabChange('members')}>
+      <button class="tab-btn" class:active={activeTab === 'members'} onclick={() => handleTabChange('members')}>
         Members
       </button>
-      <button class="tab-btn" class:active={activeTab === 'managers'} on:click={() => handleTabChange('managers')}>
+      <button class="tab-btn" class:active={activeTab === 'managers'} onclick={() => handleTabChange('managers')}>
         Managers
       </button>
     </div>
@@ -193,7 +193,7 @@
           variant="primary"
           size="sm"
           disabled={!selectedUserId || adding}
-          on:click={handleAdd}
+          onclick={handleAdd}
         >
           {adding ? 'Adding...' : `Add ${activeTab === 'members' ? 'Member' : 'Manager'}`}
         </Button>
@@ -216,7 +216,7 @@
               variant="danger"
               size="sm"
               disabled={removingId === item.id}
-              on:click={() => handleRemove(item)}
+              onclick={() => handleRemove(item)}
             >
               {removingId === item.id ? '...' : 'Remove'}
             </Button>

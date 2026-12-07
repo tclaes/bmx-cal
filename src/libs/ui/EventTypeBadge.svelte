@@ -1,8 +1,13 @@
 <script lang="ts">
-  /** Event type name, shown as the badge text. */
-  export let name: string;
-  /** The event type's `color_code`. Only used for the dot, never for the text, so any colour stays readable. */
-  export let color: string | null | undefined = undefined;
+
+  interface Props {
+    /** Event type name, shown as the badge text. */
+    name: string;
+    /** The event type's `color_code`. Only used for the dot, never for the text, so any colour stays readable. */
+    color?: string | null | undefined;
+  }
+
+  let { name, color = undefined }: Props = $props();
 </script>
 
 <span class="event-type-badge">

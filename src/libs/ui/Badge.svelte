@@ -1,7 +1,11 @@
 <script lang="ts">
-  export let color = 'var(--badge-default-bg)';
-  export let label = '';
-  export let variant: 'default' | 'success' | 'warning' | 'error' | undefined = undefined;
+  interface Props {
+    color?: string;
+    label?: string;
+    variant?: 'default' | 'success' | 'warning' | 'error' | undefined;
+  }
+
+  let { color = 'var(--badge-default-bg)', label = '', variant = undefined }: Props = $props();
 
   const variantColors: Record<NonNullable<typeof variant>, string> = {
     default: 'var(--badge-default-bg)',
@@ -10,7 +14,7 @@
     error: 'var(--badge-error-bg)',
   };
 
-  $: effectiveColor = variant ? variantColors[variant] : color;
+  let effectiveColor = $derived(variant ? variantColors[variant] : color);
 </script>
 
 <span class="badge" style="background-color: {effectiveColor}; color: var(--badge-fg);">
