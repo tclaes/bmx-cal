@@ -83,6 +83,31 @@ The `local/no-swallowed-errors` ESLint rule (`eslint-rules/no-swallowed-errors.j
 
 When the platform has an element or API for something, use it instead of rebuilding it with `div`s and JavaScript. For example, the mandatory update dialog (`UpdateRequired.svelte`) uses `<dialog>` with `showModal()`, which provides the top layer, page inertness and focus handling, so no custom focus trap, `inert` toggling or extra z-index is needed. The optional banner (`UpdatePrompt.svelte`) is a non-modal `<dialog open>`, so the app stays usable.
 
+### Split smart and dumb components
+
+Split components into two kinds: smart components that decide *what* happens, and dumb components that decide *how it looks*. Also called container and presentational components.
+
+- **Smart components** know about the app. They read stores, call services, navigate, check access and keep state that matters beyond themselves. They pass data down as props and handle the events coming back. Pages and feature components in `src/features/` and layout components such as `Navigation.svelte` are smart.
+- **Dumb components** only render what they are given. Everything comes in through `$props()` (data, flags, snippets), and anything the user does goes out through a callback prop (`onclick`, `onselect`). They hold at most local UI state, such as whether a dropdown is open. They do not import stores, services, the router or Supabase. Components in `src/libs/ui/` are dumb.
+
+A dumb component is easy to reuse and to test: render it with props and check the output, with nothing to mock. When a component starts mixing data work and markup, move the markup into a dumb child and keep the data work in the parent.
+
+For example, `Navigation.svelte` is smart: it reads `authStore`, decides which links the user may see, signs out and navigates. Each link is a dumb `NavLink.svelte`, which gets `href`, `variant`, `active` and `onclick` as props and only renders the link:
+
+```svelte
+<!-- Avoid: the link checks the route and navigates itself -->
+<a class:active={$currentRoute === item.path} href={item.path} onclick={() => navigate(item.path)}>…</a>
+
+<!-- Prefer: the parent decides; the link only renders -->
+<NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+  {$t.nav[item.labelKey]}
+</NavLink>
+```
+
+Text comes in as props too, already translated: the components in `src/libs/ui/` do not read `$t`, so the parent picks the label.
+
+Keep it proportional (see KISS and YAGNI): a small component that is used once and does both is fine. Split when it helps reuse, testing or reading, not by default.
+
 ### Project conventions
 
 - Colours come from `var(--color-*)` tokens in `src/styles/colors.css`, which are built from the `--palette-*` primitives in `src/styles/palette.css` (never use `--palette-*`, hex, `rgb()`, `hsl()` or named colors in components). Spacing, radii, shadows and z-indexes come from tokens in `src/styles/variables.css`. Do not hardcode values in components.
