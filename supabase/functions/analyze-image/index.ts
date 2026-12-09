@@ -25,6 +25,19 @@ const ACCEPTED_TYPES = new Set([
   "image/webp",
 ]);
 
+/** Largest image accepted; bigger photos exhaust the worker's memory once base64 and JSON copies exist. */
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+// Chunks of 3 bytes multiples encode independently, so no full-size binary string is built.
+function encodeBase64(bytes: Uint8Array): string {
+  const chunkSize = 3 * 16384;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + chunkSize))));
+  }
+  return parts.join("");
+}
+
 async function analyzeImageWithAI(
   imageBuffer: ArrayBuffer,
   mimeType: string
@@ -36,13 +49,7 @@ async function analyzeImageWithAI(
   }
   void geminiApiKey.length;
 
-  const bytes = new Uint8Array(imageBuffer);
-  let binary = '';
-  const chunkSize = 8192;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  const base64 = btoa(binary);
+  const base64 = encodeBase64(new Uint8Array(imageBuffer));
 
   const prompt = `You are an expert at extracting BMX and cycling event information from images.
 Analyze the provided image and extract ALL events, including trainings, coaching sessions, races, and competitions.
@@ -162,8 +169,14 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "File must be an image (JPG, PNG, or WebP)" }, 400);
     }
 
+    if (imageFile.size > MAX_IMAGE_BYTES) {
+      return jsonResponse({ error: "Image is too large (max 8 MB). Use a smaller photo or a screenshot." }, 413);
+    }
+
+    const started = Date.now();
     const imageBuffer = await imageFile.arrayBuffer();
     const events = await analyzeImageWithAI(imageBuffer, fileType);
+    console.log(`analyze-image: ${fileType} ${imageFile.size} bytes, ${events.length} events, ${Date.now() - started} ms`);
 
     return jsonResponse({
         success: true,
