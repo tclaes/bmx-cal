@@ -126,3 +126,32 @@ test('deletes an event after confirmation', async ({ page, backend }) => {
     expect.objectContaining({ method: 'DELETE', table: 'events', query: `?id=eq.${ownEvent.id}` }),
   );
 });
+
+test('imports a file for the managed team without a team selector', async ({ page, backend }) => {
+  const otherType = makeEventType({ name: 'Other Team Night', team_id: 't2' });
+  const mock = await backend({ user: manager, tables: { ...tables, event_types: [race, teamType, otherType] } });
+  await page.goto('/team-manager');
+  await page.getByText('Import Events from File').click();
+  await expect(page.getByLabel('Assign to team')).toHaveCount(0);
+
+  const date = futureDate(30);
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'events.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(`title,date,location,event_type\nEvening,${date},Genk,Race`),
+  });
+
+  await expect(page.locator('#event-type-select option')).toHaveText([
+    'Select an option',
+    '-- Select type --',
+    'Race',
+    'Team One Training',
+  ]);
+  await page.getByRole('button', { name: 'Review & Confirm' }).click();
+  await expect(page.locator('.confirm-summary')).toContainText(team.name);
+  await page.getByRole('button', { name: 'Import Events' }).click();
+
+  await expect(page.getByText('Successfully imported 1 events!')).toBeVisible();
+  const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
+  expect(insert?.body).toEqual([expect.objectContaining({ title: 'Evening', date, team_id: team.id })]);
+});

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/test';
 import { makeEvent, makeEventType, futureDate } from '../fixtures/factories';
-import type { Account, SessionUser } from '../fixtures/mock-supabase';
+import type { Account, SessionUser, SupabaseMock } from '../fixtures/mock-supabase';
 
 const race = makeEventType({ name: 'Race' });
 const genkLocation = { id: 'loc-genk', name: 'Genk', city: 'Genk', address: null, country: 'BE', postal_code: null, maps_url: null };
@@ -117,6 +117,102 @@ test.describe('importing events from a file', () => {
     await page.getByRole('button', { name: 'Next Event' }).click();
     await expect(page.getByText('Event 2 of 2')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Review & Confirm' })).toBeVisible();
+  });
+
+  test.describe('with a location that is not in the database', () => {
+    const date = futureDate(30);
+    const tables = { events: [], event_types: [race], locations: [genkLocation] };
+    const resolver = (page: Page) => page.locator('.location-resolution-inline');
+    const reviewButton = (page: Page) => page.getByRole('button', { name: 'Review & Confirm' });
+    const insertedEvent = (mock: SupabaseMock) =>
+      (mock.writes.find((w) => w.table === 'events' && w.method === 'POST')?.body as Record<string, unknown>[])[0];
+
+    async function upload(page: Page) {
+      await page.goto('/admin');
+      await uploadCsv(page, csv([`Dessel Cup,${date},Dessel,Race`]));
+      await expect(resolver(page)).toContainText('This location was not found in the database');
+    }
+
+    async function confirmAndImport(page: Page, summary: string) {
+      await reviewButton(page).click();
+      await expect(page.locator('.confirm-event-row')).toContainText(`Dessel (${summary})`);
+      await page.getByRole('button', { name: 'Import Events' }).click();
+      await expect(page.getByText('Successfully imported 1 events!')).toBeVisible();
+    }
+
+    test('skips the location by default', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await upload(page);
+      await expect(resolver(page)).toContainText('imported without a linked location');
+
+      await confirmAndImport(page, 'Skipped (no link)');
+      expect(insertedEvent(mock)).not.toHaveProperty('location_id');
+      expect(mock.writes.some((w) => w.table === 'locations')).toBe(false);
+    });
+
+    test('matches it to an existing location', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await upload(page);
+      await resolver(page).getByRole('button', { name: 'Match existing' }).click();
+      await expect(reviewButton(page)).toBeDisabled();
+      await expect(page.getByText('0/1 complete')).toBeVisible();
+
+      await resolver(page).locator('select').selectOption(genkLocation.id);
+      await expect(page.getByText('1/1 complete')).toBeVisible();
+
+      await confirmAndImport(page, 'Matched: Genk');
+      expect(insertedEvent(mock)).toMatchObject({ location: 'Dessel', location_id: genkLocation.id });
+    });
+
+    test('creates it after the Maps link is confirmed', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await upload(page);
+      await resolver(page).getByRole('button', { name: 'Create new' }).click();
+      await page.getByLabel('City').fill('Dessel');
+      await page.getByLabel('Country').fill('BE');
+
+      // Unconfirmed: the list can be reviewed, but not imported.
+      await reviewButton(page).click();
+      await expect(page.getByText('Some Google Maps links need confirmation')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Import Events' })).toBeDisabled();
+      await page.locator('.confirm-event-row').click();
+
+      await resolver(page).getByRole('button', { name: 'Confirm link' }).click();
+      await expect(resolver(page).getByText('Confirmed', { exact: true })).toBeVisible();
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('BMX parcour near Dessel, Dessel, BE')}`;
+      await expect(resolver(page).getByRole('link')).toHaveAttribute('href', mapsUrl);
+
+      await confirmAndImport(page, 'New: Dessel');
+      const created = mock.writes.find((w) => w.table === 'locations' && w.method === 'POST');
+      expect(created?.body).toMatchObject({ name: 'Dessel', city: 'Dessel', country: 'BE', maps_url: mapsUrl });
+      expect(insertedEvent(mock).location_id).toMatch(/^new-locations-/);
+    });
+  });
+
+  test('offers the chosen team its own event types and imports for that team', async ({ page, backend }) => {
+    const team = { id: 't1', name: 'Team One', created_at: '2025-01-01T00:00:00Z' };
+    const teamType = makeEventType({ name: 'Club Night', team_id: team.id });
+    const mock = await backend({
+      user: admin,
+      tables: { events: [], teams: [team], event_types: [race, teamType], locations: [genkLocation] },
+    });
+    await page.goto('/admin');
+    await page.getByText('Import Events from File').click();
+    await page.getByLabel('Assign to team').selectOption(team.id);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'events.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(csv([`Evening,${futureDate(30)},Genk,Club Night`])),
+    });
+
+    await expect(page.locator('#event-type-select')).toHaveValue(teamType.id);
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await expect(page.locator('.confirm-summary')).toContainText('Team One');
+    await page.getByRole('button', { name: 'Import Events' }).click();
+
+    await expect(page.getByText('Successfully imported 1 events!')).toBeVisible();
+    const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
+    expect(insert?.body).toEqual([expect.objectContaining({ team_id: team.id, event_type_id: teamType.id })]);
   });
 
   test('the Confirm Import rows are readable and list details under the title', async ({ page, backend }) => {
