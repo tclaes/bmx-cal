@@ -31,6 +31,7 @@
       <button
         class="resolution-tab"
         class:active={resolution?.action === tab.action}
+        aria-pressed={resolution?.action === tab.action}
         onclick={() => session.setResolutionAction(text, tab.action)}
       >
         {tab.label}

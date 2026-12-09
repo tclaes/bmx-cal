@@ -114,9 +114,20 @@ describe('ImportSession', () => {
     const session = await open([parsed('Genk')]);
     await session.handleImport();
 
-    expect(session.error).not.toBe('');
+    expect(session.error).toBe('Failed to import events');
     expect(session.parsedEvents).toHaveLength(1);
     expect(session.importing).toBe(false);
+  });
+
+  it('does not create a location that no event uses any more', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'create');
+    session.updateCurrentEvent('location', 'Genk');
+    session.proceedToConfirm();
+    expect(session.canImport).toBe(true);
+
+    await session.handleImport();
+    expect(EventsService.createLocation).not.toHaveBeenCalled();
   });
 
   it('lists row errors from a partial import', async () => {

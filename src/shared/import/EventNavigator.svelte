@@ -11,6 +11,7 @@
       class="nav-dot"
       class:active={i === session.currentEventIndex}
       class:done={session.isComplete(i)}
+      aria-current={i === session.currentEventIndex ? 'step' : undefined}
       onclick={() => session.goToEvent(i)}
       aria-label="Go to event {i + 1}"
     >

@@ -48,6 +48,10 @@ describe('matchEventType', () => {
     expect(matchEventType('finale cup', all)).toBe('cv');
   });
 
+  it('ignores a shared word of two letters', () => {
+    expect(matchEventType('xx go', [type('go', 'Go Team')])).toBeUndefined();
+  });
+
   it('returns nothing for empty or unrelated text', () => {
     expect(matchEventType('   ', all)).toBeUndefined();
     expect(matchEventType('xx', all)).toBeUndefined();
@@ -83,6 +87,10 @@ describe('applyTrainingTitles', () => {
   it('names a training after its type and location', () => {
     expect(titled({ location: 'Genk' })).toBe('Training - Genk');
     expect(titled({ location: 'Genk', title: 'Evening' })).toBe('Training - Genk');
+  });
+
+  it('treats coaching like training', () => {
+    expect(titled({ event_type_id: 'co', location: 'Genk' })).toBe('Coaching - Genk');
   });
 
   it('keeps a title that already names the location', () => {

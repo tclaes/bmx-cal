@@ -28,4 +28,4 @@
 ## Workflow follow-up
 
 - Run the `/code-review-and-quality` skill before committing.
-- Archive the change in the implementing PR (target `development`).
+- Archive the change after all tracked tasks are checked, in the implementing PR (target `development`), before it merges (done).

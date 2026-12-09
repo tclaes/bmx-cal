@@ -326,6 +326,8 @@ test.describe('importing events from a file', () => {
       const mock = await backend({ user: admin, tables });
       await upload(page);
       await expect(resolver(page)).toContainText('imported without a linked location');
+      await expect(resolver(page).getByRole('button', { name: 'Skip' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByRole('button', { name: 'Go to event 1' })).toHaveAttribute('aria-current', 'step');
 
       await confirmAndImport(page, 'Skipped (no link)');
       expect(insertedEvent(mock)).not.toHaveProperty('location_id');
