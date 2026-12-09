@@ -18,20 +18,52 @@ interface ExtractedEvent {
   contact_info?: string;
 }
 
+/** Largest PDF accepted. */
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+/** Text extraction gets this long; pdf.js can stall on some fonts and would run into the 150 s worker limit (546). */
+const EXTRACTION_TIMEOUT_MS = 30_000;
+const MAX_PAGES = 40;
+const MAX_TEXT_CHARS = 100_000;
+
+export const PDF_UNREADABLE_MESSAGE =
+  "This PDF could not be read in time. Export it again, or import a CSV, Excel or iCal file instead.";
+
+class PdfExtractionTimeout extends Error {}
+
 async function extractTextFromPDF(pdfBuffer: ArrayBuffer): Promise<string> {
+  let loadingTask: { destroy?: () => Promise<void> } | undefined;
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new PdfExtractionTimeout()), EXTRACTION_TIMEOUT_MS);
+  });
   try {
+    return await Promise.race([extract(), timeout]);
+  } catch (error) {
+    if (error instanceof PdfExtractionTimeout) {
+      console.error(`PDF text extraction timed out after ${EXTRACTION_TIMEOUT_MS} ms`);
+      void loadingTask?.destroy?.().catch(() => {});
+      throw error;
+    }
+    console.error('Error extracting text from PDF:', error);
+    throw new Error('Failed to extract text from PDF');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  async function extract(): Promise<string> {
     const pdfjs = await import("npm:pdfjs-dist@4.0.379");
 
-    const loadingTask = pdfjs.getDocument({
+    const task = pdfjs.getDocument({
       data: new Uint8Array(pdfBuffer),
       useSystemFonts: true,
       standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/standard_fonts/",
     });
 
-    const pdf = await loadingTask.promise;
+    loadingTask = task;
+    const pdf = await task.promise;
     let fullText = '';
 
-    for (let i = 1; i <= pdf.numPages; i++) {
+    for (let i = 1; i <= Math.min(pdf.numPages, MAX_PAGES) && fullText.length < MAX_TEXT_CHARS; i++) {
       const page = await pdf.getPage(i);
       const textContent = await page.getTextContent();
       const pageText = textContent.items
@@ -40,10 +72,7 @@ async function extractTextFromPDF(pdfBuffer: ArrayBuffer): Promise<string> {
       fullText += pageText + '\n';
     }
 
-    return fullText;
-  } catch (error) {
-    console.error('Error extracting text from PDF:', error);
-    throw new Error('Failed to extract text from PDF');
+    return fullText.substring(0, MAX_TEXT_CHARS);
   }
 }
 
@@ -156,11 +185,20 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "File must be a PDF" }, 400);
     }
 
+    if (pdfFile.size > MAX_PDF_BYTES) {
+      return jsonResponse({ error: "PDF is too large (max 10 MB)." }, 413);
+    }
+
     const pdfBuffer = await pdfFile.arrayBuffer();
 
+    const started = Date.now();
     const extractedText = await extractTextFromPDF(pdfBuffer);
+    const extractedAt = Date.now();
 
     const events = await analyzeTextWithAI(extractedText);
+    console.log(
+      `analyze-pdf: ${pdfFile.size} bytes, ${extractedText.length} chars, extract ${extractedAt - started} ms, ai ${Date.now() - extractedAt} ms, ${events.length} events`,
+    );
 
     return jsonResponse({
         success: true,
@@ -171,6 +209,9 @@ Deno.serve(async (req: Request) => {
     if (error instanceof AiServiceError) {
       console.error("Error processing PDF:", error.detail);
       return jsonResponse({ error: error.message }, error.status);
+    }
+    if (error instanceof PdfExtractionTimeout) {
+      return jsonResponse({ error: PDF_UNREADABLE_MESSAGE }, 422);
     }
     console.error("Error processing PDF:", error);
     return jsonResponse({
