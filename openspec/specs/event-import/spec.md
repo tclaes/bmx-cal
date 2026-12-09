@@ -145,6 +145,6 @@ Once the import has created a location, the system SHALL treat that location's t
 - **WHEN** two new locations are chosen, creating the second one fails, and the user imports again
 - **THEN** only the second location is created and the events are linked to both locations
 
-#### Scenario: Retry after the events fail to import
-- **WHEN** a new location was created, importing the events fails, and the user reviews the event again
+#### Scenario: Import aborts after a location was created
+- **WHEN** a new location was created and the import then aborts with an error, which leaves the review open
 - **THEN** the location choice shows a match with the created location
