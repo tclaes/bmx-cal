@@ -174,6 +174,21 @@ test.describe('importing events from a file', () => {
       await expect(page.getByRole('button', { name: 'Review & Confirm' })).toBeEnabled();
     });
 
+    test('restoring a dismissed update does not duplicate a target another row now has', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(31)},Genk,Race`, `Existing Cup,${futureDate(32)},Genk,Race`]));
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByRole('button', { name: 'Dismiss' }).first().click();
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByText(/Dismissed \(1\)/).click();
+      await page.getByRole('button', { name: 'Restore' }).click();
+
+      // The restored row is undecided again and cannot take the target the other row holds.
+      await expect(page.getByRole('button', { name: 'Updated by another event' })).toBeDisabled();
+    });
+
     test('adds a doubtful match as a new event when asked', async ({ page, backend }) => {
       const mock = await backend({ user: admin, tables });
       await page.goto('/admin');

@@ -189,8 +189,9 @@
   function restoreEvent(dismissedIndex: number) {
     const item = dismissedEvents[dismissedIndex];
     if (!item || importing) return;
-    // A kept event goes back undecided, so the user chooses again.
-    const event: ParsedEvent = item.reason === 'kept' && item.event.match
+    // A kept event goes back undecided, and so does one whose update target another event has taken since.
+    const taken = parsedEvents.some(e => e.match?.decision === 'update' && e.match.matchId && e.match.matchId === item.event.match?.matchId);
+    const event: ParsedEvent = item.event.match && (item.reason === 'kept' || taken)
       ? { ...item.event, match: { ...item.event.match, decision: undefined, matchId: undefined } }
       : item.event;
     // Back before the first event that originally came after it, whatever was dismissed in between.
