@@ -96,6 +96,8 @@ export class ImportService {
         return hasLocation || (key !== 'location' && key !== 'location_id');
       })
     ) as Partial<CreateEventInput>;
+    // A new location without a known location record must not stay linked to the old one.
+    if (hasLocation && !changes.location_id) changes.location_id = null;
     // A kept end date that now lies before the new start date would be rejected by the database,
     // so it is cleared when the file gives no end date of its own.
     const stored = event.match?.candidates.find(c => c.id === updateId);

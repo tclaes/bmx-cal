@@ -132,6 +132,14 @@ describe('ImportService.importEvents', () => {
     expect(update.mock.calls[0][0]).not.toHaveProperty('end_date');
   });
 
+  it('unlinks the old location record when the file names a location that has no record', async () => {
+    const stored = { id: 'ev-9', title: 'Cup', date: '2027-05-10', end_date: null, location: 'Genk', location_id: 'loc-1' };
+    const match = { status: 'doubt' as const, candidates: [stored], decision: 'update' as const, matchId: 'ev-9' };
+    await ImportService.importEvents([parsed('Cup', { match, date: '2027-05-10', location: 'Zolder' })], 'f.pdf', 'u1');
+
+    expect(update.mock.calls[0][0]).toMatchObject({ location: 'Zolder', location_id: null });
+  });
+
   it('lets only the first of two rows update the same event', async () => {
     const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'ev-9' };
     const result = await ImportService.importEvents(

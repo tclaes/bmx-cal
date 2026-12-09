@@ -121,7 +121,7 @@ During review the user SHALL be able to dismiss any parsed event so it is not im
 
 #### Scenario: Restore
 - **WHEN** the user restores a dismissed event
-- **THEN** it returns to the review list with its previous values and choices
+- **THEN** it returns to the review list with its previous values and choices, except that an update choice is cleared when another row has taken that existing event in the meantime
 
 #### Scenario: Everything dismissed
 - **WHEN** no events remain after dismissing
