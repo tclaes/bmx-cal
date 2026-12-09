@@ -2,6 +2,15 @@ import { supabase } from '@data';
 import type { ImportLog, ImportResult, CreateEventInput, ParsedEvent, ExistingEventLite } from '@types';
 import { EventsService } from './events.service';
 
+type ImportError = { row: number; error: string };
+type PreparedEvent =
+  | { row: number; data: CreateEventInput; updateId?: string }
+  | { row: number; error: string };
+type SaveResult = { created: number; updated: number; errors: ImportError[] };
+
+const errorMessage = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+const isPrepared = (p: PreparedEvent): p is Extract<PreparedEvent, { data: CreateEventInput }> => 'data' in p;
+
 export class ImportService {
   static async importEvents(
     events: ParsedEvent[],
@@ -9,10 +18,6 @@ export class ImportService {
     userId: string,
     teamId?: string
   ): Promise<ImportResult> {
-    const errors: Array<{ row: number; error: string }> = [];
-    const toCreate: CreateEventInput[] = [];
-    const toUpdate: Array<{ id: string; row: number; data: CreateEventInput }> = [];
-
     const [eventTypes, locations] = await Promise.all([
       EventsService.getEventTypes(),
       EventsService.getLocations(),
@@ -21,46 +26,39 @@ export class ImportService {
     const eventTypeMap = new Map(eventTypes.map(et => [et.name.toLowerCase(), et.id]));
     const locationMap = new Map(locations.map(loc => [loc.name.toLowerCase().trim(), loc.id]));
 
-    events.forEach((event, index) => {
+    const prepared = events.map((event, index): PreparedEvent => {
+      const row = index + 1;
       try {
-        const data = this.validateEvent(event, eventTypeMap, locationMap, teamId);
-        if (event.match?.decision === 'update' && event.match.matchId) {
-          toUpdate.push({ id: event.match.matchId, row: index + 1, data });
-        } else {
-          toCreate.push(data);
-        }
+        const data = this.#validateEvent(event, eventTypeMap, locationMap, teamId);
+        const updateId = event.match?.decision === 'update' ? event.match.matchId : undefined;
+        return { row, data, updateId };
       } catch (error) {
-        errors.push({
-          row: index + 1,
-          error: error instanceof Error ? error.message : 'Unknown error',
-        });
+        return { row, error: errorMessage(error, 'Unknown error') };
       }
     });
 
-    let added = 0;
-    let updated = 0;
-    if (toCreate.length > 0 || toUpdate.length > 0) {
-      try {
-        const result = await this.saveEvents(toCreate, toUpdate);
-        added = result.created;
-        updated = result.updated;
-        errors.push(...result.errors);
-      } catch (error) {
-        errors.push({
-          row: 0,
-          error: error instanceof Error ? error.message : 'Failed to save events',
-        });
-      }
-    }
+    const valid = prepared.filter(isPrepared);
+    const toCreate = valid.filter(p => !p.updateId).map(p => p.data);
+    const toUpdate = valid.flatMap(p => (p.updateId ? [{ id: p.updateId, row: p.row, data: p.data }] : []));
+    const validationErrors = prepared.flatMap((p): ImportError[] => ('error' in p ? [{ row: p.row, error: p.error }] : []));
 
-    const imported = added + updated;
-    await this.logImport(filename, userId, imported, errors);
+    const saved: SaveResult = toCreate.length > 0 || toUpdate.length > 0
+      ? await this.#saveEvents(toCreate, toUpdate).catch((error): SaveResult => ({
+        created: 0,
+        updated: 0,
+        errors: [{ row: 0, error: errorMessage(error, 'Failed to save events') }],
+      }))
+      : { created: 0, updated: 0, errors: [] };
+
+    const errors = [...validationErrors, ...saved.errors];
+    const imported = saved.created + saved.updated;
+    await this.#logImport(filename, userId, imported, errors);
 
     return {
       success: errors.length === 0,
       imported,
-      added,
-      updated,
+      added: saved.created,
+      updated: saved.updated,
       errors,
     };
   }
@@ -78,14 +76,11 @@ export class ImportService {
   }
 
   /** Creates new events, and updates only the events the user explicitly chose to update. */
-  private static async saveEvents(
+  static async #saveEvents(
     toCreate: CreateEventInput[],
     toUpdate: Array<{ id: string; row: number; data: CreateEventInput }>
-  ): Promise<{ created: number; updated: number; errors: Array<{ row: number; error: string }> }> {
-    const errors: Array<{ row: number; error: string }> = [];
+  ): Promise<SaveResult> {
     let created = 0;
-    let updated = 0;
-
     if (toCreate.length > 0) {
       const { data, error } = await supabase
         .from('events')
@@ -95,18 +90,21 @@ export class ImportService {
       created = data?.length || 0;
     }
 
-    for (const { id, row, data } of toUpdate) {
+    const results = await Promise.all(toUpdate.map(async ({ id, row, data }) => {
       // Status and team stay as they are: the import only refreshes what the file says.
       const { status: _status, team_id: _team, ...changes } = data;
       const { error } = await supabase.from('events').update(changes).eq('id', id);
-      if (error) errors.push({ row, error: error.message });
-      else updated++;
-    }
+      return { row, error: error?.message };
+    }));
 
-    return { created, updated, errors };
+    return {
+      created,
+      updated: results.filter(r => !r.error).length,
+      errors: results.flatMap((r): ImportError[] => (r.error ? [{ row: r.row, error: r.error }] : [])),
+    };
   }
 
-  private static validateEvent(
+  static #validateEvent(
     event: ParsedEvent,
     eventTypeMap: Map<string, string>,
     locationMap: Map<string, string>,
@@ -182,11 +180,11 @@ export class ImportService {
     };
   }
 
-  private static async logImport(
+  static async #logImport(
     filename: string,
     userId: string,
     eventsCount: number,
-    errors: Array<{ row: number; error: string }>
+    errors: ImportError[]
   ): Promise<void> {
     const status = errors.length === 0 ? 'success' : eventsCount > 0 ? 'partial' : 'failed';
 

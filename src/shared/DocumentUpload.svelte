@@ -139,15 +139,13 @@
       throw new Error(toUserMessage(err, 'Failed to check the existing events'));
     }
     const matches = classifyParsedEvents(parsedEvents, existing);
-    const remaining: ParsedEvent[] = [];
-    const skipped: SkippedDuplicate[] = [];
-    parsedEvents.forEach((event, i) => {
-      const match = matches[i];
-      if (match.status === 'duplicate') skipped.push({ event, existing: match.candidates[0] });
-      else remaining.push(match.status === 'doubt' ? { ...event, match } : event);
-    });
-    skippedDuplicates = skipped;
-    parsedEvents = remaining;
+    const paired = parsedEvents.map((event, i) => ({ event, match: matches[i] }));
+    skippedDuplicates = paired
+      .filter(({ match }) => match.status === 'duplicate')
+      .map(({ event, match }) => ({ event, existing: match.candidates[0] }));
+    parsedEvents = paired
+      .filter(({ match }) => match.status !== 'duplicate')
+      .map(({ event, match }) => (match.status === 'doubt' ? { ...event, match } : event));
   }
 
   function chooseUpdate(existingId: string) {
