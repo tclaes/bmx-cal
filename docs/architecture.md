@@ -63,7 +63,8 @@ src/
 │       └── stores/         # Svelte stores (see State Management)
 │
 ├── shared/                  # Shared code across features
-│   ├── DocumentUpload.svelte   # Event import flow (used by the admin dashboard)
+│   ├── DocumentUpload.svelte   # Event import entry point (admin and team-manager dashboards)
+│   ├── import/             # Event import steps, ImportSession (state and actions) and its pure logic
 │   ├── LocationPicker.svelte
 │   ├── parsers/            # File import parsers (CSV, Excel, iCal, PDF, image), row mapper; see docs/file-import.md
 │   └── utils/              # Utilities (analytics, iCal export, permissions, dates, chunk reload, version checker, etc.)

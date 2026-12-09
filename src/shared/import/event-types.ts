@@ -1,0 +1,66 @@
+import type { EventType, ParsedEvent } from '@types';
+
+/** The types an import for this team may use: its own plus the public ones. Without a team, only public ones. */
+export function eventTypesForTeam(eventTypes: EventType[], teamId: string): EventType[] {
+  if (!teamId) return eventTypes.filter((et) => !et.team_id);
+  return eventTypes.filter((et) => et.team_id === teamId || et.team_id === null);
+}
+
+/** Finds the type a file's free text means: by full name, then by containment, then by a shared word. */
+export function matchEventType(rawType: string, eventTypes: EventType[]): string | undefined {
+  const trimmed = rawType.toLowerCase().trim();
+  if (!trimmed) return undefined;
+
+  const exact = eventTypes.find((et) => et.name.toLowerCase() === trimmed);
+  if (exact) return exact.id;
+
+  const partial = eventTypes.find((et) => {
+    const etName = et.name.toLowerCase();
+    return trimmed.includes(etName) || etName.includes(trimmed);
+  });
+  if (partial) return partial.id;
+
+  const words = trimmed.split(/\s+/).filter((w) => w.length >= 3);
+  const wordMatch = eventTypes.find((et) => {
+    const etWords = et.name.toLowerCase().split(/\s+/);
+    return words.some((w) => etWords.some((ew) => ew.includes(w) || w.includes(ew)));
+  });
+  return wordMatch?.id;
+}
+
+/** Gives every event an available type id, falling back to the first one. Changes the events in place. */
+export function assignDefaultEventTypes(events: ParsedEvent[], available: EventType[]): void {
+  for (const event of events) {
+    const matched = event.event_type ? matchEventType(event.event_type, available) : undefined;
+    if (matched) event.event_type_id = matched;
+    if (!event.event_type_id || !available.some((et) => et.id === event.event_type_id)) {
+      event.event_type_id = available[0]?.id ?? '';
+    }
+  }
+}
+
+/** Titles trainings and coaching sessions after their type and location. Changes the events in place. */
+export function applyTrainingTitles(events: ParsedEvent[], eventTypes: EventType[]): void {
+  for (const event of events) {
+    const eventType = eventTypes.find((et) => et.id === event.event_type_id);
+    if (!eventType) continue;
+    const typeName = eventType.name.toLowerCase();
+    if (!typeName.includes('training') && !typeName.includes('coaching')) continue;
+
+    const locText = event.location?.trim();
+    if (!locText) {
+      if (!event.title?.trim()) event.title = eventType.name;
+      continue;
+    }
+
+    const title = event.title?.trim() ?? '';
+    const alreadyCombined =
+      title.toLowerCase().includes(locText.toLowerCase()) || locText.toLowerCase().includes(title.toLowerCase());
+    if (!title || !alreadyCombined) event.title = `${eventType.name} - ${locText}`;
+  }
+}
+
+export function eventTypeName(eventTypes: EventType[], eventTypeId: string | undefined): string {
+  if (!eventTypeId) return 'Not set';
+  return eventTypes.find((et) => et.id === eventTypeId)?.name ?? 'Unknown';
+}
