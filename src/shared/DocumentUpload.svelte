@@ -4,6 +4,7 @@
   import { ImportSession } from './import/import-session.svelte';
   import EditStep from './import/EditStep.svelte';
   import ConfirmStep from './import/ConfirmStep.svelte';
+  import ImportReviewLists from './import/ImportReviewLists.svelte';
   import type { Team } from '@types';
 
   interface Props {
@@ -43,6 +44,7 @@
       <Select
         label="Assign to team"
         bind:value={session.selectedTeamId}
+        disabled={session.parsing || session.parsedEvents.length > 0}
         options={teamOptions}
         placeholder="Public (no team)"
       />
@@ -56,6 +58,17 @@
   {#if session.success}
     <Alert type="success" message={session.success} />
   {/if}
+
+  {#if session.info}
+    <Alert type="info" message={session.info} />
+  {/if}
+
+  <ImportReviewLists
+    skipped={session.skippedDuplicates}
+    dismissed={session.dismissedEvents}
+    onrestore={(index) => session.restoreEvent(index)}
+    disabled={session.importing}
+  />
 
   {#if session.parsing}
     <div class="parsing-container">

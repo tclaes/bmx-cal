@@ -19,6 +19,12 @@
   {/each}
 </div>
 
+{#if session.undecidedMatches > 0}
+  <p class="match-hint">
+    {session.undecidedMatches} possible {session.undecidedMatches === 1 ? 'duplicate needs' : 'duplicates need'} a choice before you can continue.
+  </p>
+{/if}
+
 <div class="editor-actions">
   <Button variant="ghost" size="md" onclick={() => session.prevEvent()} disabled={session.currentEventIndex === 0}>
     Previous
@@ -92,6 +98,12 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     margin-top: var(--spacing-xs);
+  }
+
+  .match-hint {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
   }
 
   @media (max-width: 640px) {

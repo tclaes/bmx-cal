@@ -64,13 +64,20 @@ export function isMatchPending(resolution: LocationResolution | undefined): bool
   return resolution?.action === 'match' && !resolution.locationId;
 }
 
-/** An event is complete when it has a type and its unknown location, if any, is not waiting for a choice. */
+/** The unknown locations an event still uses: a dismissed event's location needs no decision. */
+export function locationsInUse(unknown: ReadonlySet<string>, events: ParsedEvent[]): string[] {
+  const used = new Set(events.map((e) => e.location?.trim().toLowerCase()));
+  return [...unknown].filter((text) => used.has(text.toLowerCase()));
+}
+
+/** An event is complete when it has a type, and neither a duplicate nor its location is waiting for a choice. */
 export function isEventComplete(
   event: ParsedEvent | undefined,
   unknown: ReadonlySet<string>,
   resolutions: Record<string, LocationResolution>,
 ): boolean {
   if (!event?.event_type_id) return false;
+  if (event.match && !event.match.decision) return false;
   const text = event.location?.trim();
   if (!text || !unknown.has(text)) return true;
   return !isMatchPending(resolutions[text]);

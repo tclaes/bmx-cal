@@ -1,0 +1,35 @@
+import { toUserMessage } from '@shared/utils';
+import { EventsService } from '@core/services';
+import type { Location, ParsedEvent } from '@types';
+import { assignLocationId, type LocationResolution } from './locations';
+
+/**
+ * Carries out the choices for these unknown locations before the import: creates the new ones and
+ * links the events, in place, to the new or matched location.
+ */
+export async function resolveLocations(
+  events: ParsedEvent[],
+  texts: string[],
+  resolutions: Record<string, LocationResolution>,
+  oncreated: (location: Location) => void,
+): Promise<void> {
+  try {
+    for (const text of texts) {
+      const resolution = resolutions[text];
+      if (resolution.action === 'match' && resolution.locationId) assignLocationId(events, text, resolution.locationId);
+      if (resolution.action !== 'create') continue;
+
+      const location = await EventsService.createLocation({
+        name: resolution.newName?.trim() || text,
+        city: resolution.city?.trim() || undefined,
+        address: resolution.address?.trim() || undefined,
+        country: resolution.country?.trim() || undefined,
+        maps_url: resolution.mapsUrl || undefined,
+      });
+      assignLocationId(events, text, location.id);
+      oncreated(location);
+    }
+  } catch (err) {
+    throw new Error(toUserMessage(err, 'Failed to create location'));
+  }
+}

@@ -1,19 +1,22 @@
 import { get } from 'svelte/store';
-import { toUserMessage, importOrReload } from '@shared/utils';
+import { toUserMessage, importOrReload, classifyParsedEvents } from '@shared/utils';
 import { importStore, authStore } from '@core/stores';
 import { ImportService, EventsService } from '@core/services';
 import type { ParsedEvent, Location, EventType, Team } from '@types';
 import { applyTrainingTitles, assignDefaultEventTypes, eventTypesForTeam } from './event-types';
 import {
-  assignLocationId,
   buildMapsUrl,
   findUnknownLocations,
   isEventComplete,
   isMatchPending,
+  locationsInUse,
   type LocationResolution,
   type NewLocationField,
   type ResolutionAction,
 } from './locations';
+import { nothingNewMessage, restoreDismissed, resultMessage, splitDuplicates, updateTargets } from './review';
+import { resolveLocations } from './resolve-locations';
+import type { DismissedEvent, SkippedDuplicate } from './ImportReviewLists.svelte';
 
 interface SessionProps {
   fixedTeamId: string | null;
@@ -26,10 +29,14 @@ export class ImportSession {
   parsedEvents = $state<ParsedEvent[]>([]);
   error = $state('');
   success = $state('');
+  info = $state('');
   parsing = $state(false);
   importing = $state(false);
   step = $state<'edit' | 'confirm'>('edit');
   currentEventIndex = $state(0);
+  // Parsed events that are certainly in the calendar already, and events the user took out of the review.
+  skippedDuplicates = $state<SkippedDuplicate[]>([]);
+  dismissedEvents = $state<DismissedEvent[]>([]);
   allLocations = $state<Location[]>([]);
   allEventTypes = $state<EventType[]>([]);
   unknownLocations = $state<ReadonlySet<string>>(new Set());
@@ -59,8 +66,14 @@ export class ImportSession {
 
   completedCount = $derived.by(() => this.parsedEvents.filter((_, i) => this.isComplete(i)).length);
 
+  takenByOthers = $derived.by(() => updateTargets(this.parsedEvents, this.currentEventIndex));
+
+  undecidedMatches = $derived.by(() => this.parsedEvents.filter((e) => e.match && !e.match.decision).length);
+
+  activeUnknownLocations = $derived.by(() => locationsInUse(this.unknownLocations, this.parsedEvents));
+
   hasUnconfirmedMaps = $derived.by(() =>
-    [...this.unknownLocations].some((text) => {
+    this.activeUnknownLocations.some((text) => {
       const resolution = this.locationResolutions[text];
       return resolution?.action === 'create' && !resolution.mapsConfirmed;
     }),
@@ -69,13 +82,16 @@ export class ImportSession {
   canProceedToConfirm = $derived.by(
     () =>
       this.parsedEvents.length > 0 &&
-      ![...this.unknownLocations].some((text) => isMatchPending(this.locationResolutions[text])) &&
+      !this.activeUnknownLocations.some((text) => isMatchPending(this.locationResolutions[text])) &&
       !this.importing &&
       !this.parsing &&
-      this.parsedEvents.every((e) => e.event_type_id),
+      this.parsedEvents.every((e) => e.event_type_id) &&
+      this.undecidedMatches === 0,
   );
 
-  canImport = $derived.by(() => this.step === 'confirm' && !this.hasUnconfirmedMaps && !this.importing);
+  canImport = $derived.by(
+    () => this.step === 'confirm' && !this.hasUnconfirmedMaps && !this.importing && this.undecidedMatches === 0,
+  );
 
   /** `isActive` is false once the upload is no longer shown, so a failing parser chunk reloads nothing. */
   constructor(props: () => SessionProps, isActive: () => boolean) {
@@ -108,10 +124,17 @@ export class ImportSession {
       }
       assignDefaultEventTypes(this.parsedEvents, this.availableEventTypes);
       applyTrainingTitles(this.parsedEvents, this.allEventTypes);
+      await this.#matchExistingEvents();
+      if (this.parsedEvents.length === 0) {
+        this.info = nothingNewMessage(this.skippedDuplicates.length);
+        this.selectedFile = null;
+        return;
+      }
       await this.#detectUnknownLocations();
     } catch (err) {
       this.error = toUserMessage(err, 'Failed to parse file');
-      this.selectedFile = null;
+      // No half-matched review is left behind: without a file the import could not run anyway.
+      this.#reset();
     } finally {
       this.parsing = false;
     }
@@ -139,6 +162,45 @@ export class ImportSession {
 
   prevEvent(): void {
     this.goToEvent(this.currentEventIndex - 1);
+  }
+
+  chooseUpdate(existingId: string): void {
+    const event = this.currentEvent;
+    if (!event?.match || this.takenByOthers.has(existingId)) return;
+    const match = { ...event.match, decision: 'update' as const, matchId: existingId };
+    this.parsedEvents[this.currentEventIndex] = { ...event, match };
+  }
+
+  chooseAddAsNew(): void {
+    const event = this.currentEvent;
+    if (!event?.match) return;
+    const match = { ...event.match, decision: 'new' as const, matchId: undefined };
+    this.parsedEvents[this.currentEventIndex] = { ...event, match };
+  }
+
+  dismissEvent(index: number, reason: DismissedEvent['reason'] = 'dismissed'): void {
+    const event = this.parsedEvents[index];
+    if (!event) return;
+    const rest = this.parsedEvents.filter((_, i) => i !== index);
+    if (rest.length === 0) {
+      this.#reset();
+      this.info = 'No events left to import.';
+      return;
+    }
+    this.dismissedEvents = [...this.dismissedEvents, { event: $state.snapshot(event), reason }];
+    this.parsedEvents = rest;
+    const current = this.currentEventIndex > index ? this.currentEventIndex - 1 : this.currentEventIndex;
+    this.currentEventIndex = Math.min(current, rest.length - 1);
+  }
+
+  restoreEvent(dismissedIndex: number): void {
+    const item = this.dismissedEvents[dismissedIndex];
+    if (!item || this.importing) return;
+    const { events, at } = restoreDismissed(this.parsedEvents, item);
+    this.parsedEvents = events;
+    this.dismissedEvents = this.dismissedEvents.filter((_, i) => i !== dismissedIndex);
+    this.currentEventIndex = at;
+    this.step = 'edit';
   }
 
   setResolutionAction(locationText: string, action: ResolutionAction): void {
@@ -200,8 +262,11 @@ export class ImportSession {
       importStore.setUploading(true);
       this.error = '';
       this.success = '';
+      this.info = '';
 
-      if (this.unknownLocations.size > 0) await this.#resolveLocations();
+      await resolveLocations(this.parsedEvents, this.activeUnknownLocations, this.locationResolutions, (location) => {
+        this.allLocations = [...this.allLocations, location];
+      });
 
       const result = await ImportService.importEvents(
         this.parsedEvents,
@@ -210,9 +275,8 @@ export class ImportSession {
         this.teamId || undefined,
       );
 
-      this.success = result.success
-        ? `Successfully imported ${result.imported} events!`
-        : `Imported ${result.imported} events with ${result.errors.length} errors.`;
+      const kept = this.dismissedEvents.filter((e) => e.reason === 'kept').length;
+      this.success = resultMessage(result, this.skippedDuplicates.length + kept);
       if (!result.success && result.errors.length > 0) {
         this.error = result.errors.map((e) => `Row ${e.row}: ${e.error}`).join('\n');
       }
@@ -230,10 +294,25 @@ export class ImportSession {
   #reset(): void {
     this.selectedFile = null;
     this.parsedEvents = [];
+    this.skippedDuplicates = [];
+    this.dismissedEvents = [];
+    this.info = '';
     this.unknownLocations = new Set();
     this.locationResolutions = {};
     this.currentEventIndex = 0;
     this.step = 'edit';
+  }
+
+  async #matchExistingEvents(): Promise<void> {
+    let existing;
+    try {
+      existing = await ImportService.getExistingEvents(this.teamId || undefined);
+    } catch (err) {
+      throw new Error(toUserMessage(err, 'Failed to check the existing events'));
+    }
+    const { review, skipped } = splitDuplicates(this.parsedEvents, classifyParsedEvents(this.parsedEvents, existing));
+    this.skippedDuplicates = skipped;
+    this.parsedEvents = review;
   }
 
   async #detectUnknownLocations(): Promise<void> {
@@ -241,28 +320,5 @@ export class ImportSession {
     const unknown = findUnknownLocations(this.parsedEvents, this.allLocations);
     for (const text of unknown) this.locationResolutions[text] = { action: 'skip', mapsConfirmed: false };
     this.unknownLocations = new Set(unknown);
-  }
-
-  async #resolveLocations(): Promise<void> {
-    try {
-      for (const [text, resolution] of Object.entries(this.locationResolutions)) {
-        if (resolution.action === 'match' && resolution.locationId) {
-          assignLocationId(this.parsedEvents, text, resolution.locationId);
-        }
-        if (resolution.action !== 'create') continue;
-
-        const newLocation = await EventsService.createLocation({
-          name: resolution.newName?.trim() || text,
-          city: resolution.city?.trim() || undefined,
-          address: resolution.address?.trim() || undefined,
-          country: resolution.country?.trim() || undefined,
-          maps_url: resolution.mapsUrl || undefined,
-        });
-        assignLocationId(this.parsedEvents, text, newLocation.id);
-        this.allLocations = [...this.allLocations, newLocation];
-      }
-    } catch (err) {
-      throw new Error(toUserMessage(err, 'Failed to create location'));
-    }
   }
 }

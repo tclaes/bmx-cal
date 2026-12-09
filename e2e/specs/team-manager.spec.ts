@@ -151,7 +151,7 @@ test('imports a file for the managed team without a team selector', async ({ pag
   await expect(page.locator('.confirm-summary')).toContainText(team.name);
   await page.getByRole('button', { name: 'Import Events' }).click();
 
-  await expect(page.getByText('Successfully imported 1 events!')).toBeVisible();
+  await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
   const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
   expect(insert?.body).toEqual([expect.objectContaining({ title: 'Evening', date, team_id: team.id })]);
 });

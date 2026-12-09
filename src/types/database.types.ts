@@ -116,6 +116,30 @@ export interface UpdateEventInput extends Partial<CreateEventInput> {
   id: string;
 }
 
+/** Existing event fields the import matcher needs. */
+export interface ExistingEventLite {
+  id: string;
+  title: string;
+  date: string;
+  end_date: string | null;
+  location: string;
+  location_id: string | null;
+}
+
+export type MatchStatus = 'new' | 'duplicate' | 'doubt';
+
+export interface EventMatch {
+  status: MatchStatus;
+  /** Best candidate first. Empty for `new`. */
+  candidates: ExistingEventLite[];
+}
+
+/** What the user decided for a doubtful parsed event. `update` needs `matchId`. */
+export interface ImportMatch extends EventMatch {
+  decision?: 'update' | 'new';
+  matchId?: string;
+}
+
 export interface ParsedEvent {
   title: string;
   description?: string;
@@ -127,11 +151,18 @@ export interface ParsedEvent {
   location_id?: string;
   event_type?: string;
   event_type_id?: string;
+  /** Set by the import review when existing events look like this one. */
+  match?: ImportMatch;
+  /** Position in the review list, so a dismissed event can return to its place. */
+  review_order?: number;
 }
 
 export interface ImportResult {
   success: boolean;
+  /** Added plus updated. */
   imported: number;
+  added: number;
+  updated: number;
   errors: Array<{ row: number; error: string }>;
 }
 

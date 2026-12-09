@@ -2,6 +2,7 @@
   import { Alert, Button } from '@ui';
   import { eventTypeName } from './event-types';
   import { resolutionSummary } from './locations';
+  import { matchSummary } from './review';
   import type { ImportSession } from './import-session.svelte';
 
   let { session }: { session: ImportSession } = $props();
@@ -31,21 +32,29 @@
   <div class="confirm-events">
     {#each session.parsedEvents as event, i}
       {@const locationText = event.location?.trim() ?? ''}
-      <button class="confirm-event-row" onclick={() => session.jumpToEvent(i)}>
-        <span class="confirm-event-main">
-          <strong class="confirm-event-title">{event.title}</strong>
-          <span class="confirm-event-date">{event.date}{#if event.end_date} – {event.end_date}{/if}</span>
-          <span class="confirm-event-details">
-            <span class="confirm-detail-label">Type:</span> {eventTypeName(session.allEventTypes, event.event_type_id)}
-            <span class="confirm-detail-sep" aria-hidden="true">·</span>
-            <span class="confirm-detail-label">Location:</span> {event.location || 'TBD'}
-            {#if session.unknownLocations.has(locationText)}
-              ({resolutionSummary(locationText, session.locationResolutions[locationText], session.allLocations)})
+      <div class="confirm-event-item">
+        <button class="confirm-event-row" onclick={() => session.jumpToEvent(i)}>
+          <span class="confirm-event-main">
+            <strong class="confirm-event-title">{event.title}</strong>
+            <span class="confirm-event-date">{event.date}{#if event.end_date} – {event.end_date}{/if}</span>
+            <span class="confirm-event-details">
+              <span class="confirm-detail-label">Type:</span> {eventTypeName(session.allEventTypes, event.event_type_id)}
+              <span class="confirm-detail-sep" aria-hidden="true">·</span>
+              <span class="confirm-detail-label">Location:</span> {event.location || 'TBD'}
+              {#if session.unknownLocations.has(locationText)}
+                ({resolutionSummary(locationText, session.locationResolutions[locationText], session.allLocations)})
+              {/if}
+            </span>
+            {#if event.match}
+              <span class="confirm-event-match" class:undecided={!event.match.decision}>{matchSummary(event)}</span>
             {/if}
           </span>
-        </span>
-        <span class="confirm-edit-hint">Edit</span>
-      </button>
+          <span class="confirm-edit-hint">Edit</span>
+        </button>
+        <Button variant="ghost" size="sm" disabled={session.importing} onclick={() => session.dismissEvent(i)}>
+          Dismiss
+        </Button>
+      </div>
     {/each}
   </div>
 
@@ -116,8 +125,25 @@
     overflow-y: auto;
   }
 
+  .confirm-event-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .confirm-event-match {
+    color: var(--color-warning);
+    font-size: var(--font-size-xs);
+  }
+
+  .confirm-event-match:not(.undecided) {
+    color: var(--color-text-secondary);
+  }
+
   /* A <button>: set font and colour explicitly, buttons don't inherit them. */
   .confirm-event-row {
+    flex: 1;
+    min-width: 0;
     padding: var(--spacing-sm) var(--spacing-md);
     font: inherit;
     font-size: var(--font-size-sm);

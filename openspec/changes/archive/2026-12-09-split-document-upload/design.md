@@ -25,6 +25,8 @@ See proposal.md - Why. The existing mocked E2E tests cover a CSV import with a k
 |------|-------|
 | `event-types.ts` | match a type from raw text, filter types per team, default type assignment, training titles |
 | `locations.ts` | `LocationResolution` type, unknown-location detection, Maps URL, resolution summary, event completeness, applying a resolved location id to events |
+| `review.ts` | duplicate review from #125: setting duplicates aside, update targets, restoring a dismissed event, messages |
+| `resolve-locations.ts` | creating and linking the chosen locations before the import |
 | `import-session.svelte.ts` | `ImportSession`: state, derived checks, actions, service calls |
 | `EditStep.svelte` | editor header, progress bar, composes the next three |
 | `EventForm.svelte` | the current event's fields |
@@ -55,6 +57,10 @@ New E2E cases are written and run green against the unchanged component, then ke
 ### Safe simplifications
 
 Only where behaviour cannot differ: `generateMapsUrl` and `regenerateMapsUrl` are identical (one remains), `creatingLocations` and `currentEventReady` are never read, and the `x = x` self-assignments do nothing with runes.
+
+## Merged with #125
+
+`development` gained the duplicate review (#125) while this change was open. It was ported into this structure; `DuplicatePanel` and `ImportReviewLists` moved into `src/shared/import/`. #125 also changed the list below: it fixes 3 and 5, and the first half of 1 (an unused location is no longer created or required).
 
 ## Kept as is
 

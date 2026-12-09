@@ -7,7 +7,7 @@ import type { EventType, Location, ParsedEvent, Team } from '@types';
 
 vi.mock('@core/services', () => ({
   EventsService: { getEventTypes: vi.fn(), getLocations: vi.fn(), createLocation: vi.fn() },
-  ImportService: { importEvents: vi.fn() },
+  ImportService: { importEvents: vi.fn(), getExistingEvents: vi.fn() },
 }));
 vi.mock('@core/stores', async () => {
   const { readable } = await import('svelte/store');
@@ -32,7 +32,8 @@ beforeEach(() => {
   vi.mocked(EventsService.getEventTypes).mockResolvedValue([race]);
   vi.mocked(EventsService.getLocations).mockResolvedValue([genk]);
   vi.mocked(EventsService.createLocation).mockResolvedValue({ id: 'loc-new', name: 'Dessel' } as Location);
-  vi.mocked(ImportService.importEvents).mockResolvedValue({ success: true, imported: 1, errors: [] });
+  vi.mocked(ImportService.getExistingEvents).mockResolvedValue([]);
+  vi.mocked(ImportService.importEvents).mockResolvedValue({ success: true, imported: 1, added: 1, updated: 0, errors: [] });
 });
 
 describe('ImportSession', () => {
@@ -102,7 +103,7 @@ describe('ImportSession', () => {
       'u1',
       't1',
     );
-    expect(session.success).toBe('Successfully imported 1 events!');
+    expect(session.success).toBe('Successfully imported events (1 added, 0 updated).');
     expect(session.parsedEvents).toEqual([]);
     expect(importStore.setUploading).toHaveBeenLastCalledWith(false);
   });
@@ -122,12 +123,66 @@ describe('ImportSession', () => {
     vi.mocked(ImportService.importEvents).mockResolvedValue({
       success: false,
       imported: 0,
+      added: 0,
+      updated: 0,
       errors: [{ row: 1, error: 'Title is required' }],
     });
     const session = await open([parsed('Genk')]);
     await session.handleImport();
 
-    expect(session.success).toBe('Imported 0 events with 1 errors.');
+    expect(session.success).toBe('Imported events with 1 errors (0 added, 0 updated).');
     expect(session.error).toBe('Row 1: Title is required');
+  });
+
+  const existing = { id: 'old', title: 'Cup', date: '2090-01-02', end_date: null, location: 'Genk', location_id: null };
+
+  it('skips a certain duplicate and says so when nothing is left', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockResolvedValue([{ ...existing, date: '2090-01-01' }]);
+    const session = await open([parsed('Genk')]);
+
+    expect(session.skippedDuplicates).toHaveLength(1);
+    expect(session.info).toBe('The only event in this file already exists. There is nothing to import.');
+    expect(session.selectedFile).toBeNull();
+  });
+
+  it('asks for a choice on a doubtful match', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockResolvedValue([existing]);
+    const session = await open([parsed('Genk')]);
+    expect(session.canProceedToConfirm).toBe(false);
+
+    session.chooseUpdate('old');
+    expect(session.parsedEvents[0].match).toMatchObject({ decision: 'update', matchId: 'old' });
+    expect(session.canProceedToConfirm).toBe(true);
+
+    session.chooseAddAsNew();
+    expect(session.parsedEvents[0].match).toMatchObject({ decision: 'new', matchId: undefined });
+  });
+
+  it("dismisses and restores an event, and drops its location's requirements meanwhile", async () => {
+    const session = await open([parsed('Genk'), parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'match');
+    session.dismissEvent(1);
+    expect(session.canProceedToConfirm).toBe(true);
+
+    session.restoreEvent(0);
+    expect(session.parsedEvents).toHaveLength(2);
+    expect(session.currentEventIndex).toBe(1);
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
+  it('returns to the upload step when the last event is dismissed', async () => {
+    const session = await open([parsed('Genk')]);
+    session.dismissEvent(0);
+    expect(session.selectedFile).toBeNull();
+    expect(session.info).toBe('No events left to import.');
+  });
+
+  it('leaves no half-matched review behind when the check for existing events fails', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockRejectedValue(new Error('boom'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const session = await open([parsed('Genk')]);
+
+    expect(session.parsedEvents).toEqual([]);
+    expect(session.error).not.toBe('');
   });
 });
