@@ -1,7 +1,7 @@
 ## 1. Matching logic
 
 - [x] 1.1 Add `src/shared/utils/event-matching.ts` with title normalisation, title and location similarity, and `classifyParsedEvents` returning `new | duplicate | doubt` plus up to 3 candidates; thresholds as named constants
-- [x] 1.2 Unit tests with real examples from the 2026 calendar PDF: same event with different spelling, date moved 1 and 3 days, same title other date, other team, multi-day ranges
+- [x] 1.2 Unit tests with real examples from the 2026 calendar PDF: same event with different spelling, date moved 1 and 3 days, same title other date and other year, recurring titles, short locations; the team scope is covered in the import service tests
 - [x] 1.3 Export from `src/shared/utils/index.ts` and run `npm run sheriff`
 
 ## 2. Import service

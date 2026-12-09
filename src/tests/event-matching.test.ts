@@ -30,8 +30,10 @@ describe('normalizeTitle', () => {
     expect(normalizeTitle('Régionale wedstrijd – Wilrijk')).toBe('regionale wilrijk');
   });
 
-  it('keeps a title that only consists of noise words', () => {
-    expect(normalizeTitle('BMX Race 2026')).toBe('bmx race 2026');
+  it('keeps a title that only consists of noise words, without the season year', () => {
+    expect(normalizeTitle('BMX Race')).toBe('bmx race');
+    expect(normalizeTitle('BMX Race 2026')).toBe('bmx race');
+    expect(normalizeTitle('BMX Race 2027')).toBe('bmx race');
   });
 });
 
@@ -87,6 +89,23 @@ describe('classifyParsedEvents', () => {
     const e = existing('BK Pump Track', '2026-07-05');
     const [m] = classifyParsedEvents([parsed('BK Pump Track', '2026-07-12')], [e]);
     expect(m).toEqual({ status: 'doubt', candidates: [e] });
+  });
+
+  it('does not offer the same title from another season', () => {
+    const [m] = classifyParsedEvents([parsed('BK Pump Track', '2026-07-12')], [existing('BK Pump Track', '2025-07-13')]);
+    expect(m.status).toBe('new');
+  });
+
+  it('does not match a very short location inside a longer one', () => {
+    const e = existing('Club race', '2026-05-10', 'Dour Zolder Circuit');
+    const [m] = classifyParsedEvents([parsed('TC 3', '2026-05-11', 'Do')], [e]);
+    expect(m.status).toBe('new');
+  });
+
+  it('uses the end date of a multi-day existing event only as data, matching on the start date', () => {
+    const e = existing('3 nationscup Antoing', '2026-05-02', 'Antoing', { end_date: '2026-05-03' });
+    const [m] = classifyParsedEvents([parsed('3 nationscup Antoing', '2026-05-02', 'Antoing')], [e]);
+    expect(m.status).toBe('duplicate');
   });
 
   it('ignores a same title on another date when the title repeats in the file', () => {

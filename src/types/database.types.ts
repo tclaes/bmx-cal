@@ -153,6 +153,8 @@ export interface ParsedEvent {
   event_type_id?: string;
   /** Set by the import review when existing events look like this one. */
   match?: ImportMatch;
+  /** Position in the review list, so a dismissed event can return to its place. */
+  review_order?: number;
 }
 
 export interface ImportResult {

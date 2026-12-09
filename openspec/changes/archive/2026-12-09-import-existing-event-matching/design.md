@@ -14,13 +14,13 @@ Existing events are loaded once (`EventsService.getAllEvents` or a lighter selec
 
 ### 2. Matching rules (starting values, kept as named constants)
 
-Titles are normalised: lowercase, accents stripped, punctuation removed, common noise words (e.g. `bmx`, `race`, `wedstrijd`, season years) dropped, whitespace collapsed. Title similarity is equal-after-normalisation, containment, or a token-overlap ratio of at least 0.6. Location similarity uses the same normalise-and-contains rule as `detectUnknownLocations`, or the same `location_id`.
+Titles are normalised: lowercase, accents stripped, punctuation removed, common noise words (e.g. `bmx`, `race`, `wedstrijd`, season years) dropped, whitespace collapsed. Title similarity is equal-after-normalisation, containment, or a token-overlap ratio of at least 0.6. Location similarity is equality or containment of the normalised names (containment only when both are at least 4 characters), or the same `location_id`.
 
-- **Certain (`duplicate`)**: same date and (same normalised title, or same location with similar title). For multi-day events the date ranges overlap on the start date.
+- **Certain (`duplicate`)**: same date and (same normalised title, or same location with similar title). Multi-day events are compared on their start date only; `end_date` is shown to the user but not used for matching.
 - **Doubt**: not certain, and one of
   - date within ±3 days and similar title,
   - date within ±3 days and same location,
-  - same normalised title on another date (same season).
+  - same normalised title on another date in the same year (same season).
 - **New**: nothing above.
 
 The same title on another date only counts when the title is unique in the file (weekly trainings repeat a title on purpose), and an existing event that is a certain duplicate of one parsed event is not offered as a candidate for another.

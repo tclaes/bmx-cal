@@ -156,7 +156,7 @@ test.describe('importing events from a file', () => {
 
       await expect(page.getByText('Successfully imported events (0 added, 1 updated).')).toBeVisible();
       expect(mock.writes).toContainEqual(
-        expect.objectContaining({ method: 'PATCH', table: 'events', query: `?id=eq.${existingCup.id}` }),
+        expect.objectContaining({ method: 'PATCH', table: 'events', query: `?id=eq.${existingCup.id}&team_id=is.null&select=id` }),
       );
       expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'POST')).toEqual([]);
     });
@@ -171,7 +171,8 @@ test.describe('importing events from a file', () => {
       await page.getByRole('button', { name: 'Import Events' }).click();
 
       await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
-      expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'POST')).toHaveLength(1);
+      const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
+      expect(insert?.body).toEqual([expect.objectContaining({ title: 'Existing Cup', date: futureDate(32) })]);
       expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'PATCH')).toEqual([]);
     });
 
@@ -210,6 +211,42 @@ test.describe('importing events from a file', () => {
 
     await page.getByRole('button', { name: 'Import Events' }).click();
     await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
+  });
+
+  test('a dismissed event no longer needs its unknown location resolved', async ({ page, backend }) => {
+    await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`Known Cup,${futureDate(30)},Genk,Race`, `Lost Cup,${futureDate(31)},Nowhere Ring,Race`]));
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Create new', exact: true }).click();
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    // The new location still needs its Google Maps link confirmed.
+    await expect(page.getByRole('button', { name: 'Import Events' })).toBeDisabled();
+
+    await page.locator('.confirm-event-item').filter({ hasText: 'Lost Cup' }).getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByRole('button', { name: 'Import Events' })).toBeEnabled();
+  });
+
+  test('restores a dismissed event to its original place', async ({ page, backend }) => {
+    await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`A Cup,${futureDate(30)},Genk,Race`, `B Cup,${futureDate(31)},Genk,Race`, `C Cup,${futureDate(32)},Genk,Race`]));
+    // Dismiss the last one first, then the first one: positions shift in between.
+    await page.getByRole('button', { name: 'Go to event 3' }).click();
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+    await page.getByRole('button', { name: 'Go to event 1' }).click();
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+
+    await page.getByText('Dismissed (2)').click();
+    await page.locator('.review-item').filter({ hasText: 'C Cup' }).getByRole('button', { name: 'Restore' }).click();
+    await page.locator('.review-item').filter({ hasText: 'A Cup' }).getByRole('button', { name: 'Restore' }).click();
+
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await expect(page.locator('.confirm-event-title')).toHaveText(['A Cup', 'B Cup', 'C Cup']);
   });
 
   test('dismissing the last event returns to the upload step', async ({ page, backend }) => {

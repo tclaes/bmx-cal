@@ -9,8 +9,6 @@
 
   export interface DismissedEvent {
     event: ParsedEvent;
-    /** Where the event sat in the list, so a restore puts it back there. */
-    index: number;
     reason: 'dismissed' | 'kept';
   }
 

@@ -50,9 +50,9 @@ After a file is parsed (any format), each event is compared with the events that
 | Result | When | What happens |
 |--------|------|--------------|
 | Certain duplicate | Same date and same normalised title (case, accents, punctuation, words like "BMX"/"race" and years ignored), or same date, similar title and same location | Left out of the review; the existing event is not changed. The review shows "N existing events skipped". |
-| Doubt | Date within 3 days with a similar title or the same location, or the same (non-recurring) title on another date | Stays in the review with the existing candidates (at most 3). The user must choose: update that event, add as a new event, or keep the existing one (the parsed event is dropped). |
+| Doubt | Date within 3 days with a similar title or the same location, or the same title on another date in the same year when the title appears only once in the file | Stays in the review with the existing candidates (at most 3). The user must choose: update that event, add as a new event, or keep the existing one (the parsed event is dropped). |
 | New | Nothing close | Reviewed and imported as usual. |
 
 Any event can be dismissed during review (edit step and Confirm Import) and restored from the "Dismissed" list until the import runs. Dismissing every event returns to the upload step.
 
-The import never overwrites an event implicitly: an existing event is updated only when the user chose "Update" for it. An update refreshes the fields from the file but keeps the event's status and team. The team selector is locked while events are being reviewed, because the comparison depends on the team.
+The import never overwrites an event implicitly: an existing event is updated only when the user chose "Update" for it. An update refreshes only the fields the file provides (empty values and a missing location do not overwrite what is stored), keeps the event's status and team, and only applies to events in the import's team. The team selector is locked while events are being reviewed, because the comparison depends on the team.

@@ -5,9 +5,12 @@ export const DOUBT_DAY_WINDOW = 3;
 /** Share of title words two titles must have in common to count as similar. */
 export const TITLE_OVERLAP_THRESHOLD = 0.6;
 export const MAX_CANDIDATES = 3;
+const MIN_SUBSTRING_LOCATION_LENGTH = 4;
 
 // Words that say nothing about which event it is (and years, see normalizeTitle).
 const NOISE_WORDS = new Set(['bmx', 'race', 'races', 'wedstrijd', 'wedstrijden', 'course', 'courses']);
+
+const YEAR = /^20\d{2}$/;
 
 const baseNormalize = (text: string): string =>
   text
@@ -19,9 +22,12 @@ const baseNormalize = (text: string): string =>
 
 export function normalizeTitle(title: string): string {
   const base = baseNormalize(title);
-  const kept = base.split(' ').filter(w => w && !NOISE_WORDS.has(w) && !/^20\d{2}$/.test(w));
-  // A title made only of noise words ("BMX Race 2026") keeps its plain form instead of vanishing.
-  return kept.length > 0 ? kept.join(' ') : base;
+  const kept = base.split(' ').filter(w => w && !NOISE_WORDS.has(w) && !YEAR.test(w));
+  if (kept.length > 0) return kept.join(' ');
+  // A title made only of noise words ("BMX Race") keeps its plain form instead of vanishing;
+  // the season year still goes, so "BMX Race 2026" and "BMX Race 2027" are the same title.
+  const withoutYears = base.split(' ').filter(w => w && !YEAR.test(w)).join(' ');
+  return withoutYears || base;
 }
 
 export type TitleSimilarity = 'same' | 'similar' | 'none';
@@ -45,7 +51,8 @@ export function isSameLocation(parsed: ParsedEvent, existing: ExistingEventLite)
   const a = baseNormalize(parsed.location ?? '');
   const b = baseNormalize(existing.location ?? '');
   if (!a || !b || b === 'tbd' || a === 'tbd') return false;
-  return a === b || a.includes(b) || b.includes(a);
+  // Very short names would match inside any longer name, so only whole-name equality counts for them.
+  return a === b || (Math.min(a.length, b.length) >= MIN_SUBSTRING_LOCATION_LENGTH && (a.includes(b) || b.includes(a)));
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -77,8 +84,8 @@ function score(
     return { event: existing, status: 'doubt', distance };
   }
   // The same title on another date is only a hint when the title is not a recurring one
-  // (weekly trainings share a title on purpose).
-  if (title === 'same' && titleIsUnique) {
+  // (weekly trainings share a title on purpose) and the event is in the same year (same season).
+  if (title === 'same' && titleIsUnique && parsed.date.slice(0, 4) === existing.date.slice(0, 4)) {
     return { event: existing, status: 'doubt', distance };
   }
   return null;

@@ -145,7 +145,7 @@
       .map(({ event, match }) => ({ event, existing: match.candidates[0] }));
     parsedEvents = paired
       .filter(({ match }) => match.status !== 'duplicate')
-      .map(({ event, match }) => (match.status === 'doubt' ? { ...event, match } : event));
+      .map(({ event, match }, order) => ({ ...event, review_order: order, ...(match.status === 'doubt' ? { match } : {}) }));
   }
 
   function chooseUpdate(existingId: string) {
@@ -174,7 +174,7 @@
       info = 'No events left to import.';
       return;
     }
-    dismissedEvents = [...dismissedEvents, { event: $state.snapshot(event), index, reason }];
+    dismissedEvents = [...dismissedEvents, { event: $state.snapshot(event), reason }];
     parsedEvents = rest;
     currentEventIndex = Math.min(currentEventIndex > index ? currentEventIndex - 1 : currentEventIndex, rest.length - 1);
   }
@@ -186,7 +186,9 @@
     const event: ParsedEvent = item.reason === 'kept' && item.event.match
       ? { ...item.event, match: { ...item.event.match, decision: undefined, matchId: undefined } }
       : item.event;
-    const at = Math.min(item.index, parsedEvents.length);
+    // Back before the first event that originally came after it, whatever was dismissed in between.
+    const firstLater = parsedEvents.findIndex(e => (e.review_order ?? 0) > (event.review_order ?? 0));
+    const at = firstLater === -1 ? parsedEvents.length : firstLater;
     parsedEvents = [...parsedEvents.slice(0, at), event, ...parsedEvents.slice(at)];
     dismissedEvents = dismissedEvents.filter((_, i) => i !== dismissedIndex);
     currentEventIndex = at;
@@ -319,12 +321,17 @@
   let currentLocationText = $derived(currentEvent?.location?.trim() ?? '');
   let currentLocationIsUnknown = $derived(currentLocationText !== '' && unknownLocations.has(currentLocationText));
 
-  let hasUnresolvedLocations = $derived(unknownLocations.size > 0 &&
-    Array.from(unknownLocations.keys()).some(loc =>
+  // Unknown locations that a remaining event still uses: a dismissed event's location needs no decision.
+  let activeUnknownLocations = $derived(Array.from(unknownLocations.keys()).filter(loc =>
+    parsedEvents.some(e => e.location?.trim().toLowerCase() === loc.toLowerCase())
+  ));
+
+  let hasUnresolvedLocations = $derived(activeUnknownLocations.length > 0 &&
+    activeUnknownLocations.some(loc =>
       locationResolutions[loc]?.action === 'match' && !locationResolutions[loc]?.locationId
     ));
 
-  let hasUnconfirmedMaps = $derived(Array.from(unknownLocations.keys()).some(loc => {
+  let hasUnconfirmedMaps = $derived(activeUnknownLocations.some(loc => {
     const r = locationResolutions[loc];
     return r?.action === 'create' && !r?.mapsConfirmed;
   }));
@@ -406,7 +413,8 @@
   async function resolveLocations(): Promise<void> {
     creatingLocations = true;
     try {
-      for (const [locationText, resolution] of Object.entries(locationResolutions)) {
+      const active = new Set(activeUnknownLocations);
+      for (const [locationText, resolution] of Object.entries(locationResolutions).filter(([loc]) => active.has(loc))) {
         if (resolution.action === 'create') {
           const newLoc = await EventsService.createLocation({
             name: resolution.newName?.trim() || locationText,
@@ -485,7 +493,7 @@
       success = '';
       info = '';
 
-      if (unknownLocations.size > 0) {
+      if (activeUnknownLocations.length > 0) {
         await resolveLocations();
       }
 
@@ -498,7 +506,7 @@
         teamId
       );
 
-      const skippedCount = skippedDuplicates.length;
+      const skippedCount = skippedDuplicates.length + dismissedEvents.filter(e => e.reason === 'kept').length;
       const summary = `${result.added} added, ${result.updated} updated${skippedCount > 0 ? `, ${skippedCount} existing skipped` : ''}`;
       if (result.success) {
         success = `Successfully imported events (${summary}).`;

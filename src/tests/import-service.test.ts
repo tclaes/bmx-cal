@@ -17,6 +17,10 @@ import { ImportService } from '../libs/core/services/import.service';
 const insert = vi.fn();
 const update = vi.fn();
 const updateEq = vi.fn();
+const updateScope = vi.fn();
+const updateIs = vi.fn();
+let updatedRows: Array<{ id: string }> = [{ id: 'ev-9' }];
+let updateError: { message: string } | null = null;
 const logInsert = vi.fn();
 
 beforeEach(() => {
@@ -24,7 +28,12 @@ beforeEach(() => {
   mockGetEventTypes.mockResolvedValue([{ id: 'type-1', name: 'Race' }]);
   mockGetLocations.mockResolvedValue([]);
   insert.mockReturnValue({ select: () => Promise.resolve({ data: [{ id: 'new' }], error: null }) });
-  updateEq.mockResolvedValue({ error: null });
+  updatedRows = [{ id: 'ev-9' }];
+  updateError = null;
+  const finish = { select: () => Promise.resolve({ data: updateError ? null : updatedRows, error: updateError }) };
+  updateScope.mockReturnValue(finish);
+  updateIs.mockReturnValue(finish);
+  updateEq.mockReturnValue({ eq: updateScope, is: updateIs });
   update.mockReturnValue({ eq: updateEq });
   logInsert.mockResolvedValue({ error: null });
   mockFrom.mockImplementation((table: string) =>
@@ -68,15 +77,43 @@ describe('ImportService.importEvents', () => {
     expect(changes).toMatchObject({ title: 'TC 2 Zolder', date: '2026-04-12' });
     expect(changes).not.toHaveProperty('status');
     expect(changes).not.toHaveProperty('team_id');
+    expect(changes.updated_at).toEqual(expect.any(String));
+    expect(updateScope).toHaveBeenCalledWith('team_id', 'team-1');
     expect(result).toMatchObject({ success: true, imported: 1, added: 0, updated: 1 });
   });
 
   it('reports a failed update with its row instead of counting it', async () => {
-    updateEq.mockResolvedValue({ error: { message: 'denied' } });
+    updateError = { message: 'denied' };
     const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'ev-9' };
     const result = await ImportService.importEvents([parsed('TC 2 Zolder', { match })], 'f.pdf', 'u1');
 
     expect(result).toMatchObject({ success: false, imported: 0, updated: 0, errors: [{ row: 1, error: 'denied' }] });
+  });
+
+  it('limits an update of a public import to public events', async () => {
+    const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'ev-9' };
+    await ImportService.importEvents([parsed('TC 2 Zolder', { match })], 'f.pdf', 'u1');
+
+    expect(updateIs).toHaveBeenCalledWith('team_id', null);
+  });
+
+  it('reports an update that matched no event in scope instead of counting it', async () => {
+    updatedRows = [];
+    const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'other-team-event' };
+    const result = await ImportService.importEvents([parsed('TC 2 Zolder', { match })], 'f.pdf', 'u1');
+
+    expect(result).toMatchObject({ success: false, updated: 0, errors: [{ row: 1, error: 'Event was not found or could not be updated' }] });
+  });
+
+  it('does not blank fields the file does not provide when updating', async () => {
+    const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'ev-9' };
+    await ImportService.importEvents([parsed('TC 2 Zolder', { match, location: '', description: '' })], 'f.pdf', 'u1');
+
+    const changes = update.mock.calls[0][0];
+    expect(changes).not.toHaveProperty('location');
+    expect(changes).not.toHaveProperty('description');
+    expect(changes).not.toHaveProperty('start_time');
+    expect(changes).toMatchObject({ title: 'TC 2 Zolder' });
   });
 
   it('keeps invalid rows out and reports them', async () => {

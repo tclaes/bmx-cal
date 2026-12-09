@@ -4,7 +4,7 @@ import { EventsService } from './events.service';
 
 type ImportError = { row: number; error: string };
 type PreparedEvent =
-  | { row: number; data: CreateEventInput; updateId?: string }
+  | { row: number; data: CreateEventInput; updateId?: string; changes?: Partial<CreateEventInput> }
   | { row: number; error: string };
 type SaveResult = { created: number; updated: number; errors: ImportError[] };
 
@@ -31,7 +31,7 @@ export class ImportService {
       try {
         const data = this.#validateEvent(event, eventTypeMap, locationMap, teamId);
         const updateId = event.match?.decision === 'update' ? event.match.matchId : undefined;
-        return { row, data, updateId };
+        return { row, data, updateId, changes: updateId ? this.#updateChanges(data, event) : undefined };
       } catch (error) {
         return { row, error: errorMessage(error, 'Unknown error') };
       }
@@ -39,11 +39,11 @@ export class ImportService {
 
     const valid = prepared.filter(isPrepared);
     const toCreate = valid.filter(p => !p.updateId).map(p => p.data);
-    const toUpdate = valid.flatMap(p => (p.updateId ? [{ id: p.updateId, row: p.row, data: p.data }] : []));
+    const toUpdate = valid.flatMap(p => (p.updateId && p.changes ? [{ id: p.updateId, row: p.row, changes: p.changes }] : []));
     const validationErrors = prepared.flatMap((p): ImportError[] => ('error' in p ? [{ row: p.row, error: p.error }] : []));
 
     const saved: SaveResult = toCreate.length > 0 || toUpdate.length > 0
-      ? await this.#saveEvents(toCreate, toUpdate).catch((error): SaveResult => ({
+      ? await this.#saveEvents(toCreate, toUpdate, teamId).catch((error): SaveResult => ({
         created: 0,
         updated: 0,
         errors: [{ row: 0, error: errorMessage(error, 'Failed to save events') }],
@@ -75,10 +75,26 @@ export class ImportService {
     return (data ?? []) as ExistingEventLite[];
   }
 
+  /**
+   * What an update may change: the fields the file actually provides. Empty values, and the 'TBD'
+   * location placeholder, would blank data the existing event already has. Status and team stay.
+   */
+  static #updateChanges(data: CreateEventInput, event: ParsedEvent): Partial<CreateEventInput> {
+    const { status: _status, team_id: _team, ...rest } = data;
+    const hasLocation = Boolean(event.location?.trim());
+    return Object.fromEntries(
+      Object.entries(rest).filter(([key, value]) => {
+        if (value === undefined || value === null || value === '') return false;
+        return hasLocation || (key !== 'location' && key !== 'location_id');
+      })
+    ) as Partial<CreateEventInput>;
+  }
+
   /** Creates new events, and updates only the events the user explicitly chose to update. */
   static async #saveEvents(
     toCreate: CreateEventInput[],
-    toUpdate: Array<{ id: string; row: number; data: CreateEventInput }>
+    toUpdate: Array<{ id: string; row: number; changes: Partial<CreateEventInput> }>,
+    teamId?: string
   ): Promise<SaveResult> {
     let created = 0;
     if (toCreate.length > 0) {
@@ -90,11 +106,15 @@ export class ImportService {
       created = data?.length || 0;
     }
 
-    const results = await Promise.all(toUpdate.map(async ({ id, row, data }) => {
-      // Status and team stay as they are: the import only refreshes what the file says.
-      const { status: _status, team_id: _team, ...changes } = data;
-      const { error } = await supabase.from('events').update(changes).eq('id', id);
-      return { row, error: error?.message };
+    const results = await Promise.all(toUpdate.map(async ({ id, row, changes }) => {
+      // Same scope as the candidates were listed in: an id outside the import's team never updates.
+      const base = supabase
+        .from('events')
+        .update({ ...changes, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      const { data, error } = await (teamId ? base.eq('team_id', teamId) : base.is('team_id', null)).select('id');
+      if (error) return { row, error: error.message };
+      return data?.length ? { row, error: undefined } : { row, error: 'Event was not found or could not be updated' };
     }));
 
     return {
