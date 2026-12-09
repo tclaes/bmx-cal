@@ -130,6 +130,24 @@ describe('ImportSession', () => {
     expect(EventsService.createLocation).not.toHaveBeenCalled();
   });
 
+  it('links a new location to the events as they are when it has been created', async () => {
+    let created = (_location: Location) => {};
+    vi.mocked(EventsService.createLocation).mockReturnValue(new Promise((resolve) => (created = resolve)));
+    const session = await open([parsed('Genk'), parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'create');
+    const importing = session.handleImport();
+
+    // The review stays usable while the location is being created.
+    session.dismissEvent(0);
+    session.updateCurrentEvent('title', 'Renamed Cup');
+    created({ id: 'loc-new', name: 'Zolder Track' } as Location);
+    await importing;
+
+    expect(vi.mocked(ImportService.importEvents).mock.calls[0][0]).toEqual([
+      expect.objectContaining({ title: 'Renamed Cup', location_id: 'loc-new' }),
+    ]);
+  });
+
   it('lists row errors from a partial import', async () => {
     vi.mocked(ImportService.importEvents).mockResolvedValue({
       success: false,

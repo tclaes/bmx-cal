@@ -264,9 +264,12 @@ export class ImportSession {
       this.success = '';
       this.info = '';
 
-      await resolveLocations(this.parsedEvents, this.activeUnknownLocations, this.locationResolutions, (location) => {
-        this.allLocations = [...this.allLocations, location];
-      });
+      await resolveLocations(
+        () => this.parsedEvents,
+        this.activeUnknownLocations,
+        this.locationResolutions,
+        (location) => (this.allLocations = [...this.allLocations, location]),
+      );
 
       const result = await ImportService.importEvents(
         this.parsedEvents,

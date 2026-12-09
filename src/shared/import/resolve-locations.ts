@@ -5,18 +5,19 @@ import { assignLocationId, type LocationResolution } from './locations';
 
 /**
  * Carries out the choices for these unknown locations before the import: creates the new ones and
- * links the events, in place, to the new or matched location.
+ * links the events, in place, to the new or matched location. The choices are those at the start.
+ * `events` is read again after every creation: the review stays usable meanwhile and may replace the list.
  */
 export async function resolveLocations(
-  events: ParsedEvent[],
+  events: () => ParsedEvent[],
   texts: string[],
   resolutions: Record<string, LocationResolution>,
   oncreated: (location: Location) => void,
 ): Promise<void> {
   try {
-    for (const text of texts) {
-      const resolution = resolutions[text];
-      if (resolution.action === 'match' && resolution.locationId) assignLocationId(events, text, resolution.locationId);
+    const choices = texts.map((text) => [text, resolutions[text]] as const);
+    for (const [text, resolution] of choices) {
+      if (resolution.action === 'match' && resolution.locationId) assignLocationId(events(), text, resolution.locationId);
       if (resolution.action !== 'create') continue;
 
       const location = await EventsService.createLocation({
@@ -26,7 +27,7 @@ export async function resolveLocations(
         country: resolution.country?.trim() || undefined,
         maps_url: resolution.mapsUrl || undefined,
       });
-      assignLocationId(events, text, location.id);
+      assignLocationId(events(), text, location.id);
       oncreated(location);
     }
   } catch (err) {
