@@ -1,7 +1,7 @@
 # event-import Specification
 
 ## Purpose
-Defines how admins and team managers review the races found in an uploaded file or image before importing them: the Confirm Import list, matching against existing events, and dismissing events.
+Defines how admins and team managers review the races found in an uploaded file or image before importing them, starting with the Confirm Import list.
 
 ## Requirements
 
@@ -91,6 +91,14 @@ A parsed event that is probably but not certainly an existing event SHALL stay i
 #### Scenario: Update outside the import's team
 - **WHEN** an update targets an event that is not in the import's team (or not public, for an import without a team)
 - **THEN** nothing is updated and the row is reported as an error
+
+#### Scenario: One existing event, one update
+- **WHEN** a parsed event has already been set to update an existing event
+- **THEN** no other parsed event can choose to update that same event, and the import itself rejects a second row that targets it
+
+#### Scenario: End date no longer valid after an update
+- **WHEN** an update moves an event's start date past its stored end date and the file gives no end date
+- **THEN** the stored end date is cleared
 
 #### Scenario: Keep existing
 - **WHEN** the user chooses to keep the existing event

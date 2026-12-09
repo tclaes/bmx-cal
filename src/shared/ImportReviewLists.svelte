@@ -16,9 +16,10 @@
     skipped: SkippedDuplicate[];
     dismissed: DismissedEvent[];
     onrestore: (dismissedIndex: number) => void;
+    disabled?: boolean;
   }
 
-  let { skipped, dismissed, onrestore }: Props = $props();
+  let { skipped, dismissed, onrestore, disabled = false }: Props = $props();
 </script>
 
 {#if skipped.length > 0}
@@ -49,7 +50,7 @@
               {item.event.date} · {item.reason === 'kept' ? 'existing event kept' : 'not imported'}
             </span>
           </span>
-          <Button variant="secondary" size="sm" onclick={() => onrestore(i)}>Restore</Button>
+          <Button variant="secondary" size="sm" {disabled} onclick={() => onrestore(i)}>Restore</Button>
         </li>
       {/each}
     </ul>

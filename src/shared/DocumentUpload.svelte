@@ -111,6 +111,8 @@
     } catch (err) {
       error = toUserMessage(err, 'Failed to parse file');
       selectedFile = null;
+      // No half-matched review is left behind: without a file the import could not run anyway.
+      resetReview();
     } finally {
       parsing = false;
     }
@@ -148,8 +150,13 @@
       .map(({ event, match }, order) => ({ ...event, review_order: order, ...(match.status === 'doubt' ? { match } : {}) }));
   }
 
+  // Existing events another parsed event already updates: two rows must not write to the same event.
+  let takenByOthers = $derived(new Set(
+    parsedEvents.flatMap((e, i) => (i !== currentEventIndex && e.match?.decision === 'update' && e.match.matchId ? [e.match.matchId] : []))
+  ));
+
   function chooseUpdate(existingId: string) {
-    if (!currentEvent?.match) return;
+    if (!currentEvent?.match || takenByOthers.has(existingId)) return;
     parsedEvents[currentEventIndex] = {
       ...currentEvent,
       match: { ...currentEvent.match, decision: 'update', matchId: existingId },
@@ -181,7 +188,7 @@
 
   function restoreEvent(dismissedIndex: number) {
     const item = dismissedEvents[dismissedIndex];
-    if (!item) return;
+    if (!item || importing) return;
     // A kept event goes back undecided, so the user chooses again.
     const event: ParsedEvent = item.reason === 'kept' && item.event.match
       ? { ...item.event, match: { ...item.event.match, decision: undefined, matchId: undefined } }
@@ -607,7 +614,7 @@
     <Alert type="info" message={info} />
   {/if}
 
-  <ImportReviewLists skipped={skippedDuplicates} dismissed={dismissedEvents} onrestore={restoreEvent} />
+  <ImportReviewLists skipped={skippedDuplicates} dismissed={dismissedEvents} onrestore={restoreEvent} disabled={importing} />
 
   {#if parsing}
     <div class="parsing-container">
@@ -639,6 +646,7 @@
         {#if currentEvent?.match}
           <DuplicatePanel
             match={currentEvent.match}
+            taken={takenByOthers}
             onupdate={chooseUpdate}
             onaddnew={chooseAddAsNew}
             onkeep={() => dismissEvent(currentEventIndex, 'kept')}

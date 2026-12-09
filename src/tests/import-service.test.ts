@@ -116,6 +116,32 @@ describe('ImportService.importEvents', () => {
     expect(changes).toMatchObject({ title: 'TC 2 Zolder' });
   });
 
+  it('clears a stored end date that would now lie before the new start date', async () => {
+    const stored = { id: 'ev-9', title: 'Cup', date: '2027-05-10', end_date: '2027-05-11', location: 'Genk', location_id: null };
+    const match = { status: 'doubt' as const, candidates: [stored], decision: 'update' as const, matchId: 'ev-9' };
+    await ImportService.importEvents([parsed('Cup', { match, date: '2027-05-12' })], 'f.pdf', 'u1');
+
+    expect(update.mock.calls[0][0]).toMatchObject({ date: '2027-05-12', end_date: null });
+  });
+
+  it('keeps a stored end date that is still valid', async () => {
+    const stored = { id: 'ev-9', title: 'Cup', date: '2027-05-10', end_date: '2027-05-11', location: 'Genk', location_id: null };
+    const match = { status: 'doubt' as const, candidates: [stored], decision: 'update' as const, matchId: 'ev-9' };
+    await ImportService.importEvents([parsed('Cup', { match, date: '2027-05-10' })], 'f.pdf', 'u1');
+
+    expect(update.mock.calls[0][0]).not.toHaveProperty('end_date');
+  });
+
+  it('lets only the first of two rows update the same event', async () => {
+    const match = { status: 'doubt' as const, candidates: [], decision: 'update' as const, matchId: 'ev-9' };
+    const result = await ImportService.importEvents(
+      [parsed('First', { match }), parsed('Second', { match })], 'f.pdf', 'u1');
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update.mock.calls[0][0]).toMatchObject({ title: 'First' });
+    expect(result).toMatchObject({ updated: 1, errors: [{ row: 2, error: 'Another row already updates this event' }] });
+  });
+
   it('keeps invalid rows out and reports them', async () => {
     const result = await ImportService.importEvents([parsed(''), parsed('Valid')], 'f.pdf', 'u1');
 

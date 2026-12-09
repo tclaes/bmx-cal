@@ -161,6 +161,19 @@ test.describe('importing events from a file', () => {
       expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'POST')).toEqual([]);
     });
 
+    test('two parsed events cannot both update the same existing event', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(31)},Genk,Race`, `Existing Cup,${futureDate(32)},Genk,Race`]));
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByRole('button', { name: 'Next Event' }).click();
+
+      await expect(page.getByRole('button', { name: 'Updated by another event' })).toBeDisabled();
+      await page.getByRole('button', { name: 'Add as new event' }).click();
+      await expect(page.getByRole('button', { name: 'Review & Confirm' })).toBeEnabled();
+    });
+
     test('adds a doubtful match as a new event when asked', async ({ page, backend }) => {
       const mock = await backend({ user: admin, tables });
       await page.goto('/admin');

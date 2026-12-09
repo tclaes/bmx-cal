@@ -4,12 +4,14 @@
 
   interface Props {
     match: ImportMatch;
+    /** Existing events another parsed event already updates. */
+    taken?: ReadonlySet<string>;
     onupdate: (existingId: string) => void;
     onaddnew: () => void;
     onkeep: () => void;
   }
 
-  let { match, onupdate, onaddnew, onkeep }: Props = $props();
+  let { match, taken = new Set(), onupdate, onaddnew, onkeep }: Props = $props();
 
   const dates = (e: ExistingEventLite) => (e.end_date && e.end_date !== e.date ? `${e.date} – ${e.end_date}` : e.date);
 
@@ -34,9 +36,10 @@
         <Button
           variant={match.decision === 'update' && match.matchId === candidate.id ? 'primary' : 'secondary'}
           size="sm"
+          disabled={taken.has(candidate.id)}
           onclick={() => onupdate(candidate.id)}
         >
-          {single ? 'Update existing event' : 'Update this event'}
+          {taken.has(candidate.id) ? 'Updated by another event' : single ? 'Update existing event' : 'Update this event'}
         </Button>
       </li>
     {/each}

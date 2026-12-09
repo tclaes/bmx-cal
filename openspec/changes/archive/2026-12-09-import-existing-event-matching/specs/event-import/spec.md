@@ -60,6 +60,14 @@ A parsed event that is probably but not certainly an existing event SHALL stay i
 - **WHEN** an update targets an event that is not in the import's team (or not public, for an import without a team)
 - **THEN** nothing is updated and the row is reported as an error
 
+#### Scenario: One existing event, one update
+- **WHEN** a parsed event has already been set to update an existing event
+- **THEN** no other parsed event can choose to update that same event, and the import itself rejects a second row that targets it
+
+#### Scenario: End date no longer valid after an update
+- **WHEN** an update moves an event's start date past its stored end date and the file gives no end date
+- **THEN** the stored end date is cleared
+
 #### Scenario: Keep existing
 - **WHEN** the user chooses to keep the existing event
 - **THEN** the parsed event is not imported and the existing event is unchanged

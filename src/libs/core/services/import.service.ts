@@ -31,7 +31,7 @@ export class ImportService {
       try {
         const data = this.#validateEvent(event, eventTypeMap, locationMap, teamId);
         const updateId = event.match?.decision === 'update' ? event.match.matchId : undefined;
-        return { row, data, updateId, changes: updateId ? this.#updateChanges(data, event) : undefined };
+        return { row, data, updateId, changes: updateId ? this.#updateChanges(data, event, updateId) : undefined };
       } catch (error) {
         return { row, error: errorMessage(error, 'Unknown error') };
       }
@@ -39,8 +39,16 @@ export class ImportService {
 
     const valid = prepared.filter(isPrepared);
     const toCreate = valid.filter(p => !p.updateId).map(p => p.data);
-    const toUpdate = valid.flatMap(p => (p.updateId && p.changes ? [{ id: p.updateId, row: p.row, changes: p.changes }] : []));
-    const validationErrors = prepared.flatMap((p): ImportError[] => ('error' in p ? [{ row: p.row, error: p.error }] : []));
+    const updates = valid.flatMap(p => (p.updateId && p.changes ? [{ id: p.updateId, row: p.row, changes: p.changes }] : []));
+    // Two rows must not write to the same event: the first wins, the others are reported.
+    const toUpdate = updates.filter((u, i) => updates.findIndex(other => other.id === u.id) === i);
+    const duplicateTargets = updates
+      .filter(u => !toUpdate.includes(u))
+      .map((u): ImportError => ({ row: u.row, error: 'Another row already updates this event' }));
+    const validationErrors = [
+      ...prepared.flatMap((p): ImportError[] => ('error' in p ? [{ row: p.row, error: p.error }] : [])),
+      ...duplicateTargets,
+    ];
 
     const saved: SaveResult = toCreate.length > 0 || toUpdate.length > 0
       ? await this.#saveEvents(toCreate, toUpdate, teamId).catch((error): SaveResult => ({
@@ -79,15 +87,20 @@ export class ImportService {
    * What an update may change: the fields the file actually provides. Empty values, and the 'TBD'
    * location placeholder, would blank data the existing event already has. Status and team stay.
    */
-  static #updateChanges(data: CreateEventInput, event: ParsedEvent): Partial<CreateEventInput> {
+  static #updateChanges(data: CreateEventInput, event: ParsedEvent, updateId: string): Partial<CreateEventInput> {
     const { status: _status, team_id: _team, ...rest } = data;
     const hasLocation = Boolean(event.location?.trim());
-    return Object.fromEntries(
+    const changes = Object.fromEntries(
       Object.entries(rest).filter(([key, value]) => {
         if (value === undefined || value === null || value === '') return false;
         return hasLocation || (key !== 'location' && key !== 'location_id');
       })
     ) as Partial<CreateEventInput>;
+    // A kept end date that now lies before the new start date would be rejected by the database,
+    // so it is cleared when the file gives no end date of its own.
+    const stored = event.match?.candidates.find(c => c.id === updateId);
+    if (!changes.end_date && stored?.end_date && stored.end_date < data.date) changes.end_date = null;
+    return changes;
   }
 
   /** Creates new events, and updates only the events the user explicitly chose to update. */
