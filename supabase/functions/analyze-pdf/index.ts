@@ -25,7 +25,7 @@ const EXTRACTION_TIMEOUT_MS = 30_000;
 const MAX_PAGES = 40;
 const MAX_TEXT_CHARS = 100_000;
 
-export const PDF_UNREADABLE_MESSAGE =
+const PDF_UNREADABLE_MESSAGE =
   "This PDF could not be read in time. Export it again, or import a CSV, Excel or iCal file instead.";
 
 class PdfExtractionTimeout extends Error {}
