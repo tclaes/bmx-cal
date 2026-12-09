@@ -1,5 +1,5 @@
 import { supabase } from '@data';
-import type { ImportLog, ImportResult, CreateEventInput, ParsedEvent } from '@types';
+import type { ImportLog, ImportResult, CreateEventInput, ParsedEvent, ExistingEventLite } from '@types';
 import { EventsService } from './events.service';
 
 export class ImportService {
@@ -10,7 +10,8 @@ export class ImportService {
     teamId?: string
   ): Promise<ImportResult> {
     const errors: Array<{ row: number; error: string }> = [];
-    const validEvents: CreateEventInput[] = [];
+    const toCreate: CreateEventInput[] = [];
+    const toUpdate: Array<{ id: string; row: number; data: CreateEventInput }> = [];
 
     const [eventTypes, locations] = await Promise.all([
       EventsService.getEventTypes(),
@@ -22,7 +23,12 @@ export class ImportService {
 
     events.forEach((event, index) => {
       try {
-        validEvents.push(this.validateEvent(event, eventTypeMap, locationMap, teamId));
+        const data = this.validateEvent(event, eventTypeMap, locationMap, teamId);
+        if (event.match?.decision === 'update' && event.match.matchId) {
+          toUpdate.push({ id: event.match.matchId, row: index + 1, data });
+        } else {
+          toCreate.push(data);
+        }
       } catch (error) {
         errors.push({
           row: index + 1,
@@ -31,54 +37,52 @@ export class ImportService {
       }
     });
 
-    let imported = 0;
-    if (validEvents.length > 0) {
+    let added = 0;
+    let updated = 0;
+    if (toCreate.length > 0 || toUpdate.length > 0) {
       try {
-        const result = await this.upsertEvents(validEvents);
-        imported = result.created + result.updated;
+        const result = await this.saveEvents(toCreate, toUpdate);
+        added = result.created;
+        updated = result.updated;
+        errors.push(...result.errors);
       } catch (error) {
         errors.push({
           row: 0,
-          error: error instanceof Error ? error.message : 'Failed to upsert events',
+          error: error instanceof Error ? error.message : 'Failed to save events',
         });
       }
     }
 
+    const imported = added + updated;
     await this.logImport(filename, userId, imported, errors);
 
     return {
       success: errors.length === 0,
       imported,
+      added,
+      updated,
       errors,
     };
   }
 
-  private static async upsertEvents(
-    events: CreateEventInput[]
-  ): Promise<{ created: number; updated: number }> {
-    const { data: existingEvents, error: fetchError } = await supabase
-      .from('events')
-      .select('id, title, date');
+  /**
+   * Existing events an import can match against: the team's own events, or the public ones
+   * (no team) when none is given. Other teams' events never count.
+   */
+  static async getExistingEvents(teamId?: string): Promise<ExistingEventLite[]> {
+    let query = supabase.from('events').select('id, title, date, end_date, location, location_id');
+    query = teamId ? query.eq('team_id', teamId) : query.is('team_id', null);
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as ExistingEventLite[];
+  }
 
-    if (fetchError) throw fetchError;
-
-    const existingMap = new Map(
-      existingEvents?.map(e => [`${e.title.toLowerCase()}|${e.date}`, e.id]) || []
-    );
-
-    const toCreate: CreateEventInput[] = [];
-    const toUpdate: Array<{ id: string; data: CreateEventInput }> = [];
-
-    events.forEach(event => {
-      const key = `${event.title.toLowerCase()}|${event.date}`;
-      const existingId = existingMap.get(key);
-      if (existingId) {
-        toUpdate.push({ id: existingId, data: event });
-      } else {
-        toCreate.push(event);
-      }
-    });
-
+  /** Creates new events, and updates only the events the user explicitly chose to update. */
+  private static async saveEvents(
+    toCreate: CreateEventInput[],
+    toUpdate: Array<{ id: string; row: number; data: CreateEventInput }>
+  ): Promise<{ created: number; updated: number; errors: Array<{ row: number; error: string }> }> {
+    const errors: Array<{ row: number; error: string }> = [];
     let created = 0;
     let updated = 0;
 
@@ -91,15 +95,15 @@ export class ImportService {
       created = data?.length || 0;
     }
 
-    for (const { id, data } of toUpdate) {
-      const { error } = await supabase
-        .from('events')
-        .update(data)
-        .eq('id', id);
-      if (!error) updated++;
+    for (const { id, row, data } of toUpdate) {
+      // Status and team stay as they are: the import only refreshes what the file says.
+      const { status: _status, team_id: _team, ...changes } = data;
+      const { error } = await supabase.from('events').update(changes).eq('id', id);
+      if (error) errors.push({ row, error: error.message });
+      else updated++;
     }
 
-    return { created, updated };
+    return { created, updated, errors };
   }
 
   private static validateEvent(

@@ -23,16 +23,19 @@ Titles are normalised: lowercase, accents stripped, punctuation removed, common 
   - same normalised title on another date (same season).
 - **New**: nothing above.
 
+The same title on another date only counts when the title is unique in the file (weekly trainings repeat a title on purpose), and an existing event that is a certain duplicate of one parsed event is not offered as a candidate for another.
+
 When several existing events qualify, the best one is the first candidate (certain over doubt, then smallest date distance); up to 3 candidates are shown. Thresholds are constants so they can be tuned after real use.
 
 ### 3. Review model
 
-`ParsedEvent` gets no new persisted fields. `DocumentUpload` keeps a parallel state per parsed event: `decision: 'new' | 'update' | 'keep' | 'dismissed'` and `matchId?: string`.
+`ParsedEvent` (a transient type, never stored) gets an optional `match` with the candidates and the user's `decision` (`'update'` with `matchId`, or `'new'`). Keeping it on the event means edits and index shifts cannot desync it. Dismissed and kept events move to a separate `dismissedEvents` list with their former index and a reason.
 
 - `duplicate` events are removed from `parsedEvents` and counted in a `skippedDuplicates` list, shown as a note ("N existing events skipped") that can be expanded to see which ones.
 - `doubt` events keep an unresolved decision. The edit step shows a "Possible duplicate" panel with each candidate (title, date range, location) and three choices: update existing, keep existing, add as new. The user cannot continue to the confirm step while a doubt event has no choice.
 - Any event can be dismissed from the edit step and from the confirm list. A dismissed event leaves the progress count and the import, and can be restored from a "Dismissed (n)" list. Dismissing the last event returns to the empty state.
-- `keep` is equivalent to dismissed but remembers why, so the confirm list can say "Existing event kept".
+- Keeping the existing event moves the parsed event to the dismissed list with the reason "kept"; restoring it clears its choice.
+- The admin import UI is English-only today (no i18n keys in `DocumentUpload`), so the new texts follow that.
 - The confirm list shows the decision per row (new, will update "X", dismissed rows are collapsed).
 
 ### 4. Import service takes decisions

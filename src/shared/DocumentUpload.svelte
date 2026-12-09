@@ -1,9 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { FileUpload, Button, Alert, LoadingSpinner, Select, Input } from '@ui';
-  import { toUserMessage, importOrReload } from '@shared/utils';
+  import { toUserMessage, importOrReload, classifyParsedEvents } from '@shared/utils';
   import { importStore, authStore } from '@core/stores';
   import { ImportService, EventsService } from '@core/services';
+  import DuplicatePanel from './DuplicatePanel.svelte';
+  import ImportReviewLists, { type SkippedDuplicate, type DismissedEvent } from './ImportReviewLists.svelte';
   import { getSupportedFileTypes } from './parsers/file-types';
   import type { ParsedEvent, Location, EventType, Team } from '@types';
 
@@ -29,10 +31,14 @@
   let parsedEvents = $state<ParsedEvent[]>([]);
   let error = $state('');
   let success = $state('');
+  let info = $state('');
   let parsing = $state(false);
   let importing = $state(false);
   let step = $state<'edit' | 'confirm'>('edit');
   let currentEventIndex = $state(0);
+  // Parsed events that are certainly in the calendar already, and events the user took out of the review.
+  let skippedDuplicates = $state<SkippedDuplicate[]>([]);
+  let dismissedEvents = $state<DismissedEvent[]>([]);
 
   let allLocations = $state<Location[]>([]);
   let allEventTypes = $state<EventType[]>([]);
@@ -79,11 +85,7 @@
     selectedFile = file;
     error = '';
     success = '';
-    parsedEvents = [];
-    unknownLocations = new Map();
-    locationResolutions = {};
-    currentEventIndex = 0;
-    step = 'edit';
+    resetReview();
 
     try {
       parsing = true;
@@ -97,6 +99,14 @@
         return;
       }
       assignDefaultEventTypeIds();
+      await applyExistingEventMatching();
+      if (parsedEvents.length === 0) {
+        info = skippedDuplicates.length === 1
+          ? 'The only event in this file already exists. There is nothing to import.'
+          : `All ${skippedDuplicates.length} events in this file already exist. There is nothing to import.`;
+        selectedFile = null;
+        return;
+      }
       await detectUnknownLocations();
     } catch (err) {
       error = toUserMessage(err, 'Failed to parse file');
@@ -104,6 +114,85 @@
     } finally {
       parsing = false;
     }
+  }
+
+  function resetReview() {
+    parsedEvents = [];
+    skippedDuplicates = [];
+    dismissedEvents = [];
+    info = '';
+    unknownLocations = new Map();
+    locationResolutions = {};
+    currentEventIndex = 0;
+    step = 'edit';
+  }
+
+  /**
+   * Leaves certain duplicates out of the review (the existing event stays as it is) and attaches the
+   * candidates to doubtful events, so the user decides on those.
+   */
+  async function applyExistingEventMatching() {
+    let existing;
+    try {
+      existing = await ImportService.getExistingEvents(fixedTeamId || selectedTeamId || undefined);
+    } catch (err) {
+      throw new Error(toUserMessage(err, 'Failed to check the existing events'));
+    }
+    const matches = classifyParsedEvents(parsedEvents, existing);
+    const remaining: ParsedEvent[] = [];
+    const skipped: SkippedDuplicate[] = [];
+    parsedEvents.forEach((event, i) => {
+      const match = matches[i];
+      if (match.status === 'duplicate') skipped.push({ event, existing: match.candidates[0] });
+      else remaining.push(match.status === 'doubt' ? { ...event, match } : event);
+    });
+    skippedDuplicates = skipped;
+    parsedEvents = remaining;
+  }
+
+  function chooseUpdate(existingId: string) {
+    if (!currentEvent?.match) return;
+    parsedEvents[currentEventIndex] = {
+      ...currentEvent,
+      match: { ...currentEvent.match, decision: 'update', matchId: existingId },
+    };
+  }
+
+  function chooseAddAsNew() {
+    if (!currentEvent?.match) return;
+    parsedEvents[currentEventIndex] = {
+      ...currentEvent,
+      match: { ...currentEvent.match, decision: 'new', matchId: undefined },
+    };
+  }
+
+  function dismissEvent(index: number, reason: DismissedEvent['reason'] = 'dismissed') {
+    const event = parsedEvents[index];
+    if (!event) return;
+    const rest = parsedEvents.filter((_, i) => i !== index);
+    if (rest.length === 0) {
+      resetReview();
+      selectedFile = null;
+      info = 'No events left to import.';
+      return;
+    }
+    dismissedEvents = [...dismissedEvents, { event: $state.snapshot(event), index, reason }];
+    parsedEvents = rest;
+    currentEventIndex = Math.min(currentEventIndex > index ? currentEventIndex - 1 : currentEventIndex, rest.length - 1);
+  }
+
+  function restoreEvent(dismissedIndex: number) {
+    const item = dismissedEvents[dismissedIndex];
+    if (!item) return;
+    // A kept event goes back undecided, so the user chooses again.
+    const event: ParsedEvent = item.reason === 'kept' && item.event.match
+      ? { ...item.event, match: { ...item.event.match, decision: undefined, matchId: undefined } }
+      : item.event;
+    const at = Math.min(item.index, parsedEvents.length);
+    parsedEvents = [...parsedEvents.slice(0, at), event, ...parsedEvents.slice(at)];
+    dismissedEvents = dismissedEvents.filter((_, i) => i !== dismissedIndex);
+    currentEventIndex = at;
+    step = 'edit';
   }
 
   async function loadEventTypes() {
@@ -243,9 +332,10 @@
   }));
 
   let allEventTypesAssigned = $derived(parsedEvents.length > 0 && parsedEvents.every(e => e.event_type_id));
+  let undecidedMatches = $derived(parsedEvents.filter(e => e.match && !e.match.decision).length);
 
-  let canProceedToConfirm = $derived(parsedEvents.length > 0 && !hasUnresolvedLocations && !importing && !parsing && allEventTypesAssigned);
-  let canImport = $derived(step === 'confirm' && !hasUnconfirmedMaps && !importing);
+  let canProceedToConfirm = $derived(parsedEvents.length > 0 && !hasUnresolvedLocations && !importing && !parsing && allEventTypesAssigned && undecidedMatches === 0);
+  let canImport = $derived(step === 'confirm' && !hasUnconfirmedMaps && !importing && undecidedMatches === 0);
 
   let currentEventReady = $derived(currentEvent && (currentEvent.event_type_id || '') !== '' &&
     (!currentLocationIsUnknown ||
@@ -395,6 +485,7 @@
       importStore.setUploading(true);
       error = '';
       success = '';
+      info = '';
 
       if (unknownLocations.size > 0) {
         await resolveLocations();
@@ -409,21 +500,19 @@
         teamId
       );
 
+      const skippedCount = skippedDuplicates.length;
+      const summary = `${result.added} added, ${result.updated} updated${skippedCount > 0 ? `, ${skippedCount} existing skipped` : ''}`;
       if (result.success) {
-        success = `Successfully imported ${result.imported} events!`;
+        success = `Successfully imported events (${summary}).`;
       } else {
-        success = `Imported ${result.imported} events with ${result.errors.length} errors.`;
+        success = `Imported events with ${result.errors.length} errors (${summary}).`;
         if (result.errors.length > 0) {
           error = result.errors.map(e => `Row ${e.row}: ${e.error}`).join('\n');
         }
       }
 
       selectedFile = null;
-      parsedEvents = [];
-      unknownLocations = new Map();
-      locationResolutions = {};
-      currentEventIndex = 0;
-      step = 'edit';
+      resetReview();
     } catch (err) {
       error = toUserMessage(err, 'Failed to import events');
     } finally {
@@ -434,13 +523,9 @@
 
   function handleCancel() {
     selectedFile = null;
-    parsedEvents = [];
     error = '';
     success = '';
-    unknownLocations = new Map();
-    locationResolutions = {};
-    currentEventIndex = 0;
-    step = 'edit';
+    resetReview();
   }
 
   function getEventTypeName(eventTypeId: string | undefined): string {
@@ -463,10 +548,19 @@
     return '';
   }
 
+  function getMatchSummary(event: ParsedEvent): string {
+    const match = event.match;
+    if (!match?.decision) return 'Possible duplicate: choose what to do';
+    if (match.decision === 'new') return 'Possible duplicate: will be added as a new event';
+    const target = match.candidates.find(c => c.id === match.matchId);
+    return target ? `Will update "${target.title}" (${target.date})` : 'Will update an existing event';
+  }
+
   function isEventComplete(index: number): boolean {
     const event = parsedEvents[index];
     if (!event) return false;
     if (!event.event_type_id) return false;
+    if (event.match && !event.match.decision) return false;
     const locText = event.location?.trim();
     if (locText && unknownLocations.has(locText)) {
       const r = locationResolutions[locText];
@@ -488,6 +582,7 @@
       <Select
         label="Assign to team"
         bind:value={selectedTeamId}
+        disabled={parsing || parsedEvents.length > 0}
         options={teamOptions}
         placeholder="Public (no team)"
       />
@@ -502,6 +597,12 @@
     <Alert type="success" message={success} />
   {/if}
 
+  {#if info}
+    <Alert type="info" message={info} />
+  {/if}
+
+  <ImportReviewLists skipped={skippedDuplicates} dismissed={dismissedEvents} onrestore={restoreEvent} />
+
   {#if parsing}
     <div class="parsing-container">
       <LoadingSpinner size="lg" />
@@ -515,14 +616,28 @@
             <h3 class="editor-title">Event {currentEventIndex + 1} of {parsedEvents.length}</h3>
             <span class="progress-pill">{completedCount}/{parsedEvents.length} complete</span>
           </div>
-          <Button variant="ghost" size="sm" onclick={handleCancel} disabled={importing}>
-            Cancel
-          </Button>
+          <div class="editor-header-actions">
+            <Button variant="ghost" size="sm" onclick={() => dismissEvent(currentEventIndex)} disabled={importing}>
+              Dismiss event
+            </Button>
+            <Button variant="ghost" size="sm" onclick={handleCancel} disabled={importing}>
+              Cancel
+            </Button>
+          </div>
         </div>
 
         <div class="progress-bar">
           <div class="progress-bar-fill" style="width: {((currentEventIndex + 1) / parsedEvents.length) * 100}%"></div>
         </div>
+
+        {#if currentEvent?.match}
+          <DuplicatePanel
+            match={currentEvent.match}
+            onupdate={chooseUpdate}
+            onaddnew={chooseAddAsNew}
+            onkeep={() => dismissEvent(currentEventIndex, 'kept')}
+          />
+        {/if}
 
         {#if currentEvent}
           <div class="event-card" class:complete={isEventComplete(currentEventIndex)}>
@@ -722,6 +837,12 @@
           {/each}
         </div>
 
+        {#if undecidedMatches > 0}
+          <p class="match-hint">
+            {undecidedMatches} possible {undecidedMatches === 1 ? 'duplicate needs' : 'duplicates need'} a choice before you can continue.
+          </p>
+        {/if}
+
         <div class="editor-actions">
           <Button
             variant="ghost"
@@ -775,6 +896,7 @@
 
         <div class="confirm-events">
           {#each parsedEvents as event, i}
+            <div class="confirm-event-item">
             <button class="confirm-event-row" onclick={() => jumpToEvent(i)}>
               <span class="confirm-event-main">
                 <strong class="confirm-event-title">{event.title}</strong>
@@ -787,9 +909,16 @@
                     ({getLocationResolutionSummary(event.location.trim())})
                   {/if}
                 </span>
+                {#if event.match}
+                  <span class="confirm-event-match" class:undecided={!event.match.decision}>{getMatchSummary(event)}</span>
+                {/if}
               </span>
               <span class="confirm-edit-hint">Edit</span>
             </button>
+            <Button variant="ghost" size="sm" disabled={importing} onclick={() => dismissEvent(i)}>
+              Dismiss
+            </Button>
+            </div>
           {/each}
         </div>
 
@@ -860,6 +989,7 @@
 
   .editor-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
@@ -1179,7 +1309,35 @@
   }
 
   /* A <button>: set font and colour explicitly, buttons don't inherit them. */
+  .confirm-event-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  .confirm-event-match {
+    color: var(--color-warning);
+    font-size: var(--font-size-xs);
+  }
+
+  .confirm-event-match:not(.undecided) {
+    color: var(--color-text-secondary);
+  }
+
+  .match-hint {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .editor-header-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
   .confirm-event-row {
+    flex: 1;
+    min-width: 0;
     padding: var(--spacing-sm) var(--spacing-md);
     font: inherit;
     font-size: var(--font-size-sm);
