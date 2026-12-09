@@ -42,3 +42,17 @@ The parser accepts flexible column names:
 - Location is required
 - Event type is optional (mapped to existing types if provided)
 - Times are optional (HH:MM format)
+
+### Existing events
+
+After a file is parsed (any format), each event is compared with the events that already exist for the same team (public events when no team is chosen). The matcher lives in `src/shared/utils/event-matching.ts`.
+
+| Result | When | What happens |
+|--------|------|--------------|
+| Certain duplicate | Same date and same normalised title (case, accents, punctuation, words like "BMX"/"race" and years ignored), or same date, similar title and same location | Left out of the review; the existing event is not changed. The review shows "N existing events skipped". |
+| Doubt | Date within 3 days with a similar title or the same location, or the same title on another date in the same year when the title appears only once in the file | Stays in the review with the existing candidates (at most 3). The user must choose: update that event, add as a new event, or keep the existing one (the parsed event is dropped). |
+| New | Nothing close | Reviewed and imported as usual. |
+
+Any event can be dismissed during review (edit step and Confirm Import) and restored from the "Dismissed" list until the import runs. Dismissing every event returns to the upload step.
+
+The import never overwrites an event implicitly: an existing event is updated only when the user chose "Update" for it. An update refreshes only the fields the file provides (empty values and a missing location do not overwrite what is stored; a stored end date now before the new start date is cleared when the file gives no end date), keeps the event's status and team, and only applies to events in the import's team. The team selector is locked while events are being reviewed, because the comparison depends on the team.

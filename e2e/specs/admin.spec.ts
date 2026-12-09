@@ -99,12 +99,194 @@ test.describe('importing events from a file', () => {
     await expect(page.getByRole('heading', { name: 'Confirm Import' })).toBeVisible();
     await page.getByRole('button', { name: 'Import Events' }).click();
 
-    await expect(page.getByText('Successfully imported 1 events!')).toBeVisible();
+    await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
     const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
     expect(insert?.body).toEqual([
       expect.objectContaining({ title: 'New Cup', date, location_id: genkLocation.id, event_type_id: race.id }),
     ]);
     expect(mock.writes.some((w) => w.table === 'import_logs')).toBe(true);
+  });
+
+  test.describe('existing events', () => {
+    const date = futureDate(30);
+    const existingCup = makeEvent({ title: 'Existing Cup', location: 'Genk', date, event_type: race, event_type_id: race.id });
+    const tables = { events: [existingCup], event_types: [race], locations: [genkLocation] };
+
+    test('leaves a certain duplicate out of the review and keeps the existing event', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`existing cup,${date},Genk,Race`, `Fresh Cup,${futureDate(60)},Genk,Race`]));
+
+      await expect(page.getByText('Event 1 of 1')).toBeVisible();
+      await expect(page.getByText('1 existing event skipped')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Review & Confirm' }).click();
+      await page.getByRole('button', { name: 'Import Events' }).click();
+      await expect(page.getByText('Successfully imported events (1 added, 0 updated, 1 existing skipped).')).toBeVisible();
+      expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'PATCH')).toEqual([]);
+    });
+
+    test('tells the user when every event already exists', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${date},Genk,Race`]));
+
+      await expect(page.getByText('The only event in this file already exists. There is nothing to import.')).toBeVisible();
+      await expect(page.getByText('Event 1 of 1')).toHaveCount(0);
+      expect(mock.writes.filter((w) => w.table === 'events')).toEqual([]);
+    });
+
+    test('asks what to do with a doubtful match and updates the existing event when chosen', async ({ page, backend }) => {
+      const moved = futureDate(31);
+      const mock = await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${moved},Genk,Race`]));
+
+      await expect(page.getByRole('heading', { name: 'Possible duplicate' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Review & Confirm' })).toBeDisabled();
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await expect(page.getByText(`Will update "Existing Cup" (${date}).`)).toBeVisible();
+
+      await page.getByRole('button', { name: 'Review & Confirm' }).click();
+      await expect(page.getByText(`Will update "Existing Cup" (${date})`)).toBeVisible();
+      await page.getByRole('button', { name: 'Import Events' }).click();
+
+      await expect(page.getByText('Successfully imported events (0 added, 1 updated).')).toBeVisible();
+      expect(mock.writes).toContainEqual(
+        expect.objectContaining({ method: 'PATCH', table: 'events', query: `?id=eq.${existingCup.id}&team_id=is.null&select=id` }),
+      );
+      expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'POST')).toEqual([]);
+    });
+
+    test('two parsed events cannot both update the same existing event', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(31)},Genk,Race`, `Existing Cup,${futureDate(32)},Genk,Race`]));
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByRole('button', { name: 'Next Event' }).click();
+
+      await expect(page.getByRole('button', { name: 'Updated by another event' })).toBeDisabled();
+      await page.getByRole('button', { name: 'Add as new event' }).click();
+      await expect(page.getByRole('button', { name: 'Review & Confirm' })).toBeEnabled();
+    });
+
+    test('restoring a dismissed update does not duplicate a target another row now has', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(31)},Genk,Race`, `Existing Cup,${futureDate(32)},Genk,Race`]));
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByRole('button', { name: 'Dismiss' }).first().click();
+      await page.getByRole('button', { name: 'Update existing event' }).click();
+      await page.getByText(/Dismissed \(1\)/).click();
+      await page.getByRole('button', { name: 'Restore' }).click();
+
+      // The restored row is undecided again and cannot take the target the other row holds.
+      await expect(page.getByRole('button', { name: 'Updated by another event' })).toBeDisabled();
+    });
+
+    test('adds a doubtful match as a new event when asked', async ({ page, backend }) => {
+      const mock = await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(32)},Genk,Race`]));
+      await page.getByRole('button', { name: 'Add as new event' }).click();
+      await page.getByRole('button', { name: 'Review & Confirm' }).click();
+      await page.getByRole('button', { name: 'Import Events' }).click();
+
+      await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
+      const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
+      expect(insert?.body).toEqual([expect.objectContaining({ title: 'Existing Cup', date: futureDate(32) })]);
+      expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'PATCH')).toEqual([]);
+    });
+
+    test('keeping the existing event drops the parsed one, and it can be restored', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await page.goto('/admin');
+
+      await uploadCsv(page, csv([`Existing Cup,${futureDate(31)},Genk,Race`, `Fresh Cup,${futureDate(60)},Genk,Race`]));
+      await expect(page.getByText('Event 1 of 2')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Keep existing, skip this one' }).click();
+      await expect(page.getByText('Event 1 of 1')).toBeVisible();
+      await page.getByText('Dismissed (1)').click();
+      await expect(page.getByText('existing event kept')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Restore' }).click();
+      await expect(page.getByText('Event 1 of 2')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Possible duplicate' })).toBeVisible();
+    });
+  });
+
+  test('dismisses an event from the edit step and from the confirm list', async ({ page, backend }) => {
+    await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`First Cup,${futureDate(30)},Genk,Race`, `Second Cup,${futureDate(31)},Genk,Race`, `Third Cup,${futureDate(32)},Genk,Race`]));
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+    await expect(page.getByText('Event 1 of 2')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await expect(page.locator('.confirm-event-row')).toHaveCount(2);
+    await page.locator('.confirm-event-item').filter({ hasText: 'Third Cup' }).getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.locator('.confirm-event-row')).toHaveCount(1);
+    await expect(page.getByText('Dismissed (2)')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Import Events' }).click();
+    await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
+  });
+
+  test('a dismissed event no longer needs its unknown location resolved', async ({ page, backend }) => {
+    await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`Known Cup,${futureDate(30)},Genk,Race`, `Lost Cup,${futureDate(31)},Nowhere Ring,Race`]));
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Create new', exact: true }).click();
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    // The new location still needs its Google Maps link confirmed.
+    await expect(page.getByRole('button', { name: 'Import Events' })).toBeDisabled();
+
+    await page.locator('.confirm-event-item').filter({ hasText: 'Lost Cup' }).getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByRole('button', { name: 'Import Events' })).toBeEnabled();
+  });
+
+  test('restores a dismissed event to its original place', async ({ page, backend }) => {
+    await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`A Cup,${futureDate(30)},Genk,Race`, `B Cup,${futureDate(31)},Genk,Race`, `C Cup,${futureDate(32)},Genk,Race`]));
+    // Dismiss the last one first, then the first one: positions shift in between.
+    await page.getByRole('button', { name: 'Go to event 3' }).click();
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+    await page.getByRole('button', { name: 'Go to event 1' }).click();
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+
+    await page.getByText('Dismissed (2)').click();
+    await page.locator('.review-item').filter({ hasText: 'C Cup' }).getByRole('button', { name: 'Restore' }).click();
+    await page.locator('.review-item').filter({ hasText: 'A Cup' }).getByRole('button', { name: 'Restore' }).click();
+
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Next Event' }).click();
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await expect(page.locator('.confirm-event-title')).toHaveText(['A Cup', 'B Cup', 'C Cup']);
+  });
+
+  test('dismissing the last event returns to the upload step', async ({ page, backend }) => {
+    const mock = await backend({ user: admin, tables: { events: [], event_types: [race], locations: [genkLocation] } });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`Only Cup,${futureDate(30)},Genk,Race`]));
+    await page.getByRole('button', { name: 'Dismiss event' }).click();
+
+    await expect(page.getByText('No events left to import.')).toBeVisible();
+    await expect(page.locator('input[type="file"]')).toBeAttached();
+    expect(mock.writes.filter((w) => w.table === 'events')).toEqual([]);
   });
 
   test('walks through every event of a multi-row file', async ({ page, backend }) => {
