@@ -148,6 +148,30 @@ describe('ImportSession', () => {
     ]);
   });
 
+  it('reuses an already created location when a failed import is retried', async () => {
+    vi.mocked(EventsService.createLocation)
+      .mockResolvedValueOnce({ id: 'loc-dessel', name: 'Dessel' } as Location)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ id: 'loc-zolder', name: 'Zolder' } as Location);
+    const session = await open([parsed('Dessel'), parsed('Zolder')]);
+    session.setResolutionAction('Dessel', 'create');
+    session.setResolutionAction('Zolder', 'create');
+
+    await session.handleImport();
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'match', locationId: 'loc-dessel' });
+
+    await session.handleImport();
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual([
+      'Dessel',
+      'Zolder',
+      'Zolder',
+    ]);
+    expect(vi.mocked(ImportService.importEvents).mock.calls[0][0].map((e) => e.location_id)).toEqual([
+      'loc-dessel',
+      'loc-zolder',
+    ]);
+  });
+
   it('lists row errors from a partial import', async () => {
     vi.mocked(ImportService.importEvents).mockResolvedValue({
       success: false,

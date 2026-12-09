@@ -268,7 +268,11 @@ export class ImportSession {
         () => this.parsedEvents,
         this.activeUnknownLocations,
         this.locationResolutions,
-        (location) => (this.allLocations = [...this.allLocations, location]),
+        (location, text) => {
+          this.allLocations = [...this.allLocations, location];
+          // A retry after a later failure must not create it again: location names are unique.
+          this.setMatchLocation(text, location.id);
+        },
       );
 
       const result = await ImportService.importEvents(
