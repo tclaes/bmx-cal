@@ -22,6 +22,16 @@ describe('findUnknownLocations', () => {
     const events = [at(' Dessel '), at('dessel'), at('GENK'), at('BMX Genk'), at(''), at(undefined)];
     expect(findUnknownLocations(events, [genk])).toEqual(['Dessel']);
   });
+
+  it('does not match a short name by containment', () => {
+    const short = [{ id: 'loc-e', name: 'E' }, { id: 'loc-mol', name: 'Mol' }] as Location[];
+    const events = [at('Dessel'), at('BMX Mol'), at('mol')];
+    expect(findUnknownLocations(events, short)).toEqual(['Dessel', 'BMX Mol']);
+  });
+
+  it('does not match a short text inside a longer name', () => {
+    expect(findUnknownLocations([at('Gen')], [genk])).toEqual(['Gen']);
+  });
 });
 
 describe('buildMapsUrl', () => {

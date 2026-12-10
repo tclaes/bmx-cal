@@ -13,3 +13,4 @@ export { NewsService } from './news.service';
 export { ReleaseService } from './release.service';
 export type { RawReleaseOverride, OverrideResult } from './release.service';
 export { FeatureFlagService } from './feature-flag.service';
+export { matchesLocationName } from './location-match';
