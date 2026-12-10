@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Locations that differ only in case are one
-The review SHALL treat unknown location texts that differ only in case as one location with one choice, using the first spelling in the file for the new location until the user types another spelling in the editor.
+The review SHALL treat unknown location texts that differ only in case as one location with one choice, using the first spelling among the events in the review for the new location until the user types another spelling in the editor.
 
 #### Scenario: Same unknown location with different case
 - **WHEN** a file has one race at `Dessel` and one at `dessel`, both unknown
