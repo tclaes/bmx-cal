@@ -50,6 +50,19 @@ const parsed = (title: string, extra: Partial<ParsedEvent> = {}): ParsedEvent =>
 });
 
 describe('ImportService.importEvents', () => {
+  it.each([
+    ['Dessel', 'E', undefined],
+    ['BMX Mol', 'Mol', undefined],
+    ['Mol', 'Mol', 'loc-1'],
+    ['BMX Zolder', 'Zolder', 'loc-1'],
+  ])('links %s against location %s only by whole name or a long enough part', async (text, name, expected) => {
+    mockGetLocations.mockResolvedValue([{ id: 'loc-1', name }]);
+
+    await ImportService.importEvents([parsed('Cup', { location: text })], 'f.pdf', 'u1');
+
+    expect(insert.mock.calls[0][0][0].location_id).toBe(expected);
+  });
+
   it('creates events without a decision and never matches by title and date', async () => {
     const result = await ImportService.importEvents([parsed('TC 2 Zolder')], 'f.pdf', 'u1');
 

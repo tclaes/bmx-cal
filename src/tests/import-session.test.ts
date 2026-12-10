@@ -5,7 +5,8 @@ import { importStore } from '@core/stores';
 import { parseFile } from '@shared/parsers/file-parser';
 import type { EventType, Location, ParsedEvent, Team } from '@types';
 
-vi.mock('@core/services', () => ({
+vi.mock('@core/services', async () => ({
+  ...(await vi.importActual<object>('../libs/core/services/location-match')),
   EventsService: { getEventTypes: vi.fn(), getLocations: vi.fn(), createLocation: vi.fn() },
   ImportService: { importEvents: vi.fn(), getExistingEvents: vi.fn() },
 }));

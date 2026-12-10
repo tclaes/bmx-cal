@@ -1,6 +1,7 @@
 import { supabase } from '@data';
 import type { ImportLog, ImportResult, CreateEventInput, ParsedEvent, ExistingEventLite } from '@types';
 import { EventsService } from './events.service';
+import { matchesLocationName } from './location-match';
 
 type ImportError = { row: number; error: string };
 type PreparedEvent =
@@ -192,7 +193,7 @@ export class ImportService {
 
       if (!locationId) {
         for (const [locName, locId] of locationMap.entries()) {
-          if (locationLower.includes(locName) || locName.includes(locationLower)) {
+          if (matchesLocationName(locationLower, locName)) {
             locationId = locId;
             break;
           }

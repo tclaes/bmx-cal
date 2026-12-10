@@ -1,3 +1,4 @@
+import { matchesLocationName } from '@core/services';
 import type { Location, ParsedEvent } from '@types';
 
 export type ResolutionAction = 'match' | 'create' | 'skip';
@@ -17,9 +18,8 @@ export interface LocationResolution {
   mapsConfirmed?: boolean;
 }
 
-/** The location texts in the file that match no known location, by name or containment. */
+/** The location texts in the file that match no known location. */
 export function findUnknownLocations(events: ParsedEvent[], locations: Location[]): string[] {
-  const names = locations.map((loc) => loc.name.toLowerCase().trim());
   const seen = new Set<string>();
   const unknown: string[] = [];
 
@@ -28,8 +28,7 @@ export function findUnknownLocations(events: ParsedEvent[], locations: Location[
     if (!text || seen.has(text.toLowerCase())) continue;
     seen.add(text.toLowerCase());
 
-    const lower = text.toLowerCase();
-    if (names.some((name) => lower.includes(name) || name.includes(lower))) continue;
+    if (locations.some((loc) => matchesLocationName(text, loc.name))) continue;
     unknown.push(text);
   }
 

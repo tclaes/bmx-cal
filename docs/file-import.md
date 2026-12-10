@@ -43,6 +43,10 @@ The parser accepts flexible column names:
 - Event type is optional (mapped to existing types if provided)
 - Times are optional (HH:MM format)
 
+### Location matching
+
+A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip).
+
 ### Existing events
 
 After a file is parsed (any format), each event is compared with the events that already exist for the same team (public events when no team is chosen). The matcher lives in `src/shared/utils/event-matching.ts`.
