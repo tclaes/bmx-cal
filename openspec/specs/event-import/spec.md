@@ -165,7 +165,7 @@ The review SHALL offer a choice for an unknown location text typed in the editor
 - **THEN** the next import does not link the event to that earlier location
 
 ### Requirement: Short names do not match by containment
-The import SHALL link a location text to a location whose name differs, ignoring case, only when both have at least four characters and one contains the other. The review and the import SHALL use the same rule.
+The import SHALL link a location text to a location with an equal name, ignoring case, whatever its length. It SHALL link a text to a location with a different name only when both have at least four characters and one contains the other. The review and the import SHALL use the same rule.
 
 #### Scenario: Very short location name
 - **WHEN** a location named `E` exists and a file has an event at `Dessel`
