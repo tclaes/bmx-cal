@@ -2,8 +2,8 @@
   "version": "1.2.1",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "De eerste weergave is sneller en advertenties laden pas nadat je ze aanvaardt. De volgende wedstrijd is overzichtelijker. Bij het importeren worden bestaande wedstrijden herkend. De exportknop zie je alleen als je aangemeld bent. Verder enkele kleine oplossingen. Meer info bij Nieuws.",
-    "fr": "Le premier affichage est plus rapide et les publicités ne se chargent qu'après votre accord. La prochaine course est plus lisible. L'importation reconnaît les courses existantes. Le bouton d'exportation n'apparaît que si vous êtes connecté. Et quelques petites corrections. Plus d'infos dans les actualités.",
-    "en": "The first view is faster and ads only load after you accept them. The next race is easier to read. Importing recognises races that already exist. The export button only shows when you are signed in. Plus a few small fixes. More in News."
+    "nl": "De eerste weergave is sneller en advertenties laden pas nadat je ze aanvaardt. De volgende wedstrijd is overzichtelijker. Bij het importeren worden bestaande wedstrijden herkend. De exportknop zie je alleen als je aangemeld bent. Verder enkele kleine oplossingen.",
+    "fr": "Le premier affichage est plus rapide et les publicités ne se chargent qu'après votre accord. La prochaine course est plus lisible. L'importation reconnaît les courses existantes. Le bouton d'exportation n'apparaît que si vous êtes connecté. Et quelques petites corrections.",
+    "en": "The first view is faster and ads only load after you accept them. The next race is easier to read. Importing recognises races that already exist. The export button only shows when you are signed in. Plus a few small fixes."
   }
 }
