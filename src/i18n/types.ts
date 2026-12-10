@@ -499,4 +499,15 @@ export interface Translations {
     ctaCalendar: string;
     ctaGuide: string;
   };
+  news: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    empty: string;
+    readMore: string;
+    back: string;
+    notFound: string;
+    listFailed: string;
+    articleFailed: string;
+  };
 }

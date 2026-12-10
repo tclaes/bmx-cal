@@ -19,4 +19,5 @@ export type {
   ImportMatch,
   ImportResult,
   NewsArticle,
+  NewsTranslation,
 } from './database.types';

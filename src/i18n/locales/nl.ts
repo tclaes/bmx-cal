@@ -594,4 +594,15 @@ export const nl: Translations = {
     ctaCalendar: 'Evenementen bekijken',
     ctaGuide: 'Lees de gids',
   },
+  news: {
+    eyebrow: 'Updates',
+    title: 'Nieuws & updates',
+    lead: 'Blijf op de hoogte van de nieuwste functies, verbeteringen en aankondigingen van BMX Kalender.',
+    empty: 'Nog geen nieuwsberichten. Kom snel nog eens terug!',
+    readMore: 'Lees meer',
+    back: 'Terug naar het nieuws',
+    notFound: 'Bericht niet gevonden.',
+    listFailed: 'Het nieuws kon niet geladen worden',
+    articleFailed: 'Het bericht kon niet geladen worden',
+  },
 };

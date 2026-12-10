@@ -594,4 +594,15 @@ export const en: Translations = {
     ctaCalendar: 'Browse events',
     ctaGuide: 'Read the guide',
   },
+  news: {
+    eyebrow: 'Updates',
+    title: 'News & Updates',
+    lead: 'Stay up to date with the latest features, improvements, and announcements from BMX Kalender.',
+    empty: 'No news articles yet. Check back soon!',
+    readMore: 'Read more',
+    back: 'Back to news',
+    notFound: 'Article not found.',
+    listFailed: 'Failed to load news',
+    articleFailed: 'Failed to load article',
+  },
 };
