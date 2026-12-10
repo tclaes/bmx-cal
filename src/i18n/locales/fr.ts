@@ -594,4 +594,15 @@ export const fr: Translations = {
     ctaCalendar: 'Voir les événements',
     ctaGuide: 'Lire le guide',
   },
+  news: {
+    eyebrow: 'Mises à jour',
+    title: 'Actualités et mises à jour',
+    lead: 'Suivez les dernières fonctionnalités, améliorations et annonces de BMX Kalender.',
+    empty: 'Pas encore d’actualités. Revenez bientôt !',
+    readMore: 'Lire la suite',
+    back: 'Retour aux actualités',
+    notFound: 'Article introuvable.',
+    listFailed: 'Impossible de charger les actualités',
+    articleFailed: 'Impossible de charger l’article',
+  },
 };

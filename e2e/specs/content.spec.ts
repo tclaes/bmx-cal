@@ -73,6 +73,8 @@ test.describe('news', () => {
 
     await expect(page.getByRole('link', { name: 'Seizoensopener aangekondigd' })).toBeVisible();
     await expect(page.getByText('The first race of the season is set.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Nieuws & updates' })).toBeVisible();
+    await expect(page.getByText('Lees meer')).toBeVisible();
   });
 
   test('shows an empty state without articles', async ({ page, backend }) => {

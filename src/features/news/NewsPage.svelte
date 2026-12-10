@@ -3,7 +3,7 @@
   import { NewsService } from '@core/services';
   import { navigate } from '../../router';
   import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
-  import { locale } from '../../i18n';
+  import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
@@ -18,7 +18,7 @@
     try {
       articles = await NewsService.getPublishedArticles();
     } catch (err) {
-      error = toUserMessage(err, 'Failed to load news');
+      error = toUserMessage(err, $t.news.listFailed);
     } finally {
       loading = false;
     }
@@ -39,9 +39,9 @@
 <div class="news-page">
   <div class="news-container">
     <header class="news-header">
-      <p class="news-eyebrow">Updates</p>
-      <h1 class="news-title">News & Updates</h1>
-      <p class="news-lead">Stay up to date with the latest features, improvements, and announcements from BMX Kalender.</p>
+      <p class="news-eyebrow">{$t.news.eyebrow}</p>
+      <h1 class="news-title">{$t.news.title}</h1>
+      <p class="news-lead">{$t.news.lead}</p>
     </header>
 
     {#if loading}
@@ -49,7 +49,7 @@
     {:else if error}
       <Alert type="danger" message={error} />
     {:else if articles.length === 0}
-      <p class="news-empty">No news articles yet. Check back soon!</p>
+      <p class="news-empty">{$t.news.empty}</p>
     {:else}
       <div class="articles-list">
         {#each localized as article (article.id)}
@@ -63,7 +63,7 @@
               {#if article.excerpt}
                 <p class="article-excerpt">{article.excerpt}</p>
               {/if}
-              <span class="article-readmore">Read more</span>
+              <span class="article-readmore">{$t.news.readMore}</span>
             </div>
           </article>
         {/each}

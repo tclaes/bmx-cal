@@ -3,7 +3,7 @@
   import { NewsService } from '@core/services';
   import { navigate, routeParams } from '../../router';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
-  import { locale } from '../../i18n';
+  import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import type { NewsArticle } from '@types';
 
@@ -11,17 +11,19 @@
   let article = $derived(loaded && localizeArticle(loaded, $locale));
   let loading = $state(true);
   let error = $state('');
+  let notFound = $state(false);
 
   async function loadArticle(slug: string) {
     loading = true;
     error = '';
+    notFound = false;
     try {
       loaded = await NewsService.getArticleBySlug(slug);
       if (!loaded) {
-        error = 'Article not found.';
+        notFound = true;
       }
     } catch (err) {
-      error = toUserMessage(err, 'Failed to load article');
+      error = toUserMessage(err, $t.news.articleFailed);
     } finally {
       loading = false;
     }
@@ -60,7 +62,7 @@
   });
 
   $effect(() => {
-    if (slug && !loading && !article && !error) {
+    if (slug && !loading && !article && !error && !notFound) {
       const next = slug;
       untrack(() => loadArticle(next));
     }
@@ -71,14 +73,14 @@
   <div class="article-container">
     {#if loading}
       <div class="article-loading"><LoadingSpinner size="lg" /></div>
-    {:else if error}
-      <Alert type="danger" message={error} />
+    {:else if error || notFound}
+      <Alert type="danger" message={notFound ? $t.news.notFound : error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
     {:else if article}
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
 
       <header class="article-header">
@@ -97,7 +99,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
     {/if}
   </div>
