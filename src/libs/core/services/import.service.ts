@@ -187,7 +187,7 @@ export class ImportService {
 
     if (event.location_id) {
       locationId = event.location_id;
-    } else {
+    } else if (!event.location_skipped) {
       const locationLower = locationText.toLowerCase();
       locationId = locationMap.get(locationLower);
 

@@ -182,3 +182,14 @@ The import SHALL link a location text to a location with an equal name, ignoring
 #### Scenario: Long enough part
 - **WHEN** a location named `Zolder` exists and a file has an event at `BMX Zolder`
 - **THEN** the event is linked to `Zolder`
+
+### Requirement: Skipped locations stay unlinked
+The import SHALL NOT link an event to any location when the choice for its unknown location text is "Skip", also after an earlier import attempt had linked it.
+
+#### Scenario: Skipped text contained in a new location
+- **WHEN** the user skips `BMX Mol`, creates `BMX Mol Park` and imports
+- **THEN** the event at `BMX Mol` is not linked to `BMX Mol Park`
+
+#### Scenario: Skip after a failed attempt
+- **WHEN** an import linked an event and then failed, and the user changes its choice to "Skip" and imports again
+- **THEN** the event is saved without a location link

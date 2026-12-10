@@ -173,6 +173,34 @@ describe('ImportSession', () => {
     ]);
   });
 
+  it('removes the link of a failed import when the choice becomes skip', async () => {
+    vi.mocked(EventsService.createLocation).mockRejectedValueOnce(new Error('offline'));
+    const session = await open([parsed('Dessel'), parsed('Zolder')]);
+    session.setMatchLocation('Dessel', genk.id);
+    session.setResolutionAction('Zolder', 'create');
+    await session.handleImport();
+    expect(session.parsedEvents[0].location_id).toBe(genk.id);
+
+    session.setResolutionAction('Dessel', 'skip');
+    session.setResolutionAction('Zolder', 'skip');
+    await session.handleImport();
+    const [events] = vi.mocked(ImportService.importEvents).mock.calls[0];
+    expect(events.map((e) => [e.location_id, e.location_skipped])).toEqual([
+      [undefined, true],
+      [undefined, true],
+    ]);
+  });
+
+  it('forgets a skip when the location text changes', async () => {
+    vi.mocked(ImportService.importEvents).mockRejectedValueOnce(new Error('offline'));
+    const session = await open([parsed('Dessel')]);
+    await session.handleImport();
+    expect(session.parsedEvents[0].location_skipped).toBe(true);
+
+    session.updateCurrentEvent('location', 'Genk');
+    expect(session.parsedEvents[0].location_skipped).toBeUndefined();
+  });
+
   it('offers a choice for a newly typed unknown location', async () => {
     const session = await open([parsed('Genk')]);
     for (const text of ['Z', 'Zo', 'Zolder']) session.updateCurrentEvent('location', text);

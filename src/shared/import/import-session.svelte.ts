@@ -150,9 +150,10 @@ export class ImportSession {
     const event = this.currentEvent;
     if (!event) return;
     const updated = { ...event, [field]: value };
-    // A link made for the old text, by an import that failed, must not outlive it.
+    // A link or skip made for the old text, by an import that failed, must not outlive it.
     if (field === 'location' && value.trim().toLowerCase() !== event.location?.trim().toLowerCase()) {
       delete updated.location_id;
+      delete updated.location_skipped;
     }
     this.parsedEvents[this.currentEventIndex] = updated;
     if (field === 'location') this.#addUnknownLocations([updated]);

@@ -5,6 +5,7 @@ The import links a location text to a known location when either name contains t
 ## What Changes
 
 - Detection of unknown locations and the import use one rule: equal names, or containment only when both names have at least four characters.
+- A skipped location stays unlinked, which the import now guarantees.
 - A short name inside a longer text (a three-letter town in `BMX <town>`) is now reported as unknown.
 
 ## Capabilities

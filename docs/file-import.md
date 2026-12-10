@@ -45,7 +45,7 @@ The parser accepts flexible column names:
 
 ### Location matching
 
-A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip).
+A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip). A skipped location is saved without a link.
 
 ### Existing events
 

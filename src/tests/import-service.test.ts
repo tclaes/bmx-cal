@@ -50,6 +50,14 @@ const parsed = (title: string, extra: Partial<ParsedEvent> = {}): ParsedEvent =>
 });
 
 describe('ImportService.importEvents', () => {
+  it('does not link a skipped location to a record that contains it', async () => {
+    mockGetLocations.mockResolvedValue([{ id: 'loc-park', name: 'BMX Mol Park' }]);
+
+    await ImportService.importEvents([parsed('Cup', { location: 'BMX Mol', location_skipped: true })], 'f.pdf', 'u1');
+
+    expect(insert.mock.calls[0][0][0].location_id).toBeUndefined();
+  });
+
   it.each([
     ['Dessel', 'E', undefined],
     ['BMX Mol', 'Mol', undefined],

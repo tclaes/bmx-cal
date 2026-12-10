@@ -82,9 +82,22 @@ export function isEventComplete(
   return !isMatchPending(resolutions[text]);
 }
 
+function eventsAt(events: ParsedEvent[], locationText: string): ParsedEvent[] {
+  return events.filter((event) => event.location?.trim().toLowerCase() === locationText.toLowerCase());
+}
+
 /** Links every event with this location text, ignoring case, to the location. Changes the events in place. */
 export function assignLocationId(events: ParsedEvent[], locationText: string, locationId: string): void {
-  for (const event of events) {
-    if (event.location?.trim().toLowerCase() === locationText.toLowerCase()) event.location_id = locationId;
+  for (const event of eventsAt(events, locationText)) {
+    event.location_id = locationId;
+    delete event.location_skipped;
+  }
+}
+
+/** Keeps those events unlinked, also after an earlier import attempt had linked them. Changes them in place. */
+export function skipLocation(events: ParsedEvent[], locationText: string): void {
+  for (const event of eventsAt(events, locationText)) {
+    delete event.location_id;
+    event.location_skipped = true;
   }
 }
