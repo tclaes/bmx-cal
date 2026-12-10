@@ -70,6 +70,12 @@ export function locationsInUse(unknown: ReadonlySet<string>, events: ParsedEvent
   return [...unknown].filter((text) => used.has(text.toLowerCase()));
 }
 
+/** The spelling under which this location text is listed as unknown: case makes no other location. */
+export function listedLocation(unknown: ReadonlySet<string>, text: string | undefined): string | undefined {
+  const wanted = text?.trim().toLowerCase();
+  return [...unknown].find((listed) => listed.toLowerCase() === wanted);
+}
+
 /** An event is complete when it has a type, and neither a duplicate nor its location is waiting for a choice. */
 export function isEventComplete(
   event: ParsedEvent | undefined,
@@ -78,8 +84,8 @@ export function isEventComplete(
 ): boolean {
   if (!event?.event_type_id) return false;
   if (event.match && !event.match.decision) return false;
-  const text = event.location?.trim();
-  if (!text || !unknown.has(text)) return true;
+  const text = listedLocation(unknown, event.location);
+  if (!text) return true;
   return !isMatchPending(resolutions[text]);
 }
 

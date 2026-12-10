@@ -53,6 +53,16 @@ describe('ImportSession', () => {
     expect(session.canProceedToConfirm).toBe(true);
   });
 
+  it('gives a differently cased location the same choice', async () => {
+    const session = await open([parsed('Dessel'), parsed('dessel')]);
+    session.goToEvent(1);
+    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.currentUnknownLocation).toBe('Dessel');
+
+    session.setResolutionAction(session.currentUnknownLocation, 'match');
+    expect(session.completedCount).toBe(0);
+  });
+
   it('blocks the confirm step until a match is picked', async () => {
     const session = await open([parsed('Dessel')]);
     session.setResolutionAction('Dessel', 'match');
