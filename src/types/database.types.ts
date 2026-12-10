@@ -149,6 +149,8 @@ export interface ParsedEvent {
   end_time?: string;
   location?: string;
   location_id?: string;
+  /** Set at import time when the review chose "Skip": the event gets no location link. */
+  location_skipped?: boolean;
   event_type?: string;
   event_type_id?: string;
   /** Set by the import review when existing events look like this one. */
