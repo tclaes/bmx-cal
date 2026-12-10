@@ -52,7 +52,7 @@
       />
     </div>
 
-    {#if session.currentLocationIsUnknown}
+    {#if session.currentUnknownLocation}
       <LocationResolver {session} />
     {/if}
 

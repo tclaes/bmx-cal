@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Alert, Button } from '@ui';
   import { eventTypeName } from './event-types';
-  import { resolutionSummary } from './locations';
+  import { listedLocation, resolutionSummary } from './locations';
   import { matchSummary } from './review';
   import type { ImportSession } from './import-session.svelte';
 
@@ -32,6 +32,7 @@
   <div class="confirm-events">
     {#each session.parsedEvents as event, i}
       {@const locationText = event.location?.trim() ?? ''}
+      {@const listed = listedLocation(locationText, session.unknownLocations)}
       <div class="confirm-event-item">
         <button class="confirm-event-row" onclick={() => session.jumpToEvent(i)}>
           <span class="confirm-event-main">
@@ -41,8 +42,8 @@
               <span class="confirm-detail-label">Type:</span> {eventTypeName(session.allEventTypes, event.event_type_id)}
               <span class="confirm-detail-sep" aria-hidden="true">·</span>
               <span class="confirm-detail-label">Location:</span> {event.location || 'TBD'}
-              {#if session.unknownLocations.has(locationText)}
-                ({resolutionSummary(locationText, session.locationResolutions[locationText], session.allLocations)})
+              {#if listed}
+                ({resolutionSummary(listed, session.locationResolutions[listed], session.allLocations)})
               {/if}
             </span>
             {#if event.match}

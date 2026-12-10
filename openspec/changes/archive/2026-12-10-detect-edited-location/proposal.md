@@ -19,4 +19,4 @@ None.
 
 ## Impact
 
-`src/shared/import/import-session.svelte.ts`. No database or API change. A text that differs only in case from an already listed one stays covered by #130.
+`src/shared/import/import-session.svelte.ts`. No database or API change. Texts that differ only in case share one choice (#130).

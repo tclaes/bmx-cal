@@ -160,6 +160,10 @@ The review SHALL offer a choice for an unknown location text typed in the editor
 - **WHEN** the user changes an event's location to the name of a known location
 - **THEN** no choice is offered
 
+#### Scenario: Locations that differ only in case
+- **WHEN** one event has an unknown location `Dessel` and another has `dessel`, or the user changes only the capitals
+- **THEN** both spellings show the same choice, in the editor and in Confirm Import
+
 #### Scenario: Editing after an aborted import
 - **WHEN** an aborted import had linked an event to a location and the user then changes its location text
 - **THEN** the next import does not link the event to that earlier location

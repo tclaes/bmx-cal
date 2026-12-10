@@ -64,6 +64,12 @@ export function isMatchPending(resolution: LocationResolution | undefined): bool
   return resolution?.action === 'match' && !resolution.locationId;
 }
 
+/** The listed unknown location for this text: texts that differ only in case share one choice. */
+export function listedLocation(text: string, unknown: ReadonlySet<string>): string | undefined {
+  const lower = text.toLowerCase();
+  return [...unknown].find((listed) => listed.toLowerCase() === lower);
+}
+
 /** The unknown locations an event still uses: a dismissed event's location needs no decision. */
 export function locationsInUse(unknown: ReadonlySet<string>, events: ParsedEvent[]): string[] {
   const used = new Set(events.map((e) => e.location?.trim().toLowerCase()));
@@ -78,9 +84,8 @@ export function isEventComplete(
 ): boolean {
   if (!event?.event_type_id) return false;
   if (event.match && !event.match.decision) return false;
-  const text = event.location?.trim();
-  if (!text || !unknown.has(text)) return true;
-  return !isMatchPending(resolutions[text]);
+  const listed = listedLocation(event.location?.trim() ?? '', unknown);
+  return listed === undefined || !isMatchPending(resolutions[listed]);
 }
 
 /** Links every event with this location text, ignoring case, to the location. Changes the events in place. */

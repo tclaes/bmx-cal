@@ -48,7 +48,7 @@ describe('ImportSession', () => {
     const session = await open([parsed('Dessel'), parsed('Genk')]);
     expect(session.parsedEvents.map((e) => e.event_type_id)).toEqual(['race', 'race']);
     expect([...session.unknownLocations]).toEqual(['Dessel']);
-    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.currentUnknownLocation).not.toBe('');
     expect(session.completedCount).toBe(2);
     expect(session.canProceedToConfirm).toBe(true);
   });
@@ -175,7 +175,7 @@ describe('ImportSession', () => {
   it('offers a choice for a newly typed unknown location', async () => {
     const session = await open([parsed('Genk')]);
     for (const text of ['Z', 'Zo', 'Zolder']) session.updateCurrentEvent('location', text);
-    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.currentUnknownLocation).not.toBe('');
     expect(session.locationResolutions['Zolder']).toMatchObject({ action: 'skip' });
 
     session.setResolutionAction('Zolder', 'create');
@@ -187,7 +187,7 @@ describe('ImportSession', () => {
   it('offers no choice for a typed location that is known', async () => {
     const session = await open([parsed('Dessel')]);
     session.updateCurrentEvent('location', 'Genk');
-    expect(session.currentLocationIsUnknown).toBe(false);
+    expect(session.currentUnknownLocation).toBe('');
   });
 
   it('keeps a choice when the text is changed and typed again', async () => {
@@ -207,6 +207,30 @@ describe('ImportSession', () => {
 
     await session.handleImport();
     expect(vi.mocked(ImportService.importEvents).mock.calls[1][0][0].location_id).toBeUndefined();
+  });
+
+  it('shows one choice for texts that differ only in case', async () => {
+    const session = await open([parsed('Dessel'), parsed('dessel')]);
+    session.setResolutionAction('Dessel', 'match');
+    session.goToEvent(1);
+
+    expect(session.currentUnknownLocation).toBe('Dessel');
+    expect(session.completedCount).toBe(0);
+  });
+
+  it('keeps the choice, in the new spelling, when only the capitals are corrected', async () => {
+    const session = await open([parsed('zolder')]);
+    session.setResolutionAction('zolder', 'create');
+    session.updateCurrentEvent('location', 'Zolder');
+
+    expect(session.currentUnknownLocation).toBe('Zolder');
+    await session.handleImport();
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual(['Zolder']);
+  });
+
+  it('lists an unknown location when another event has none', async () => {
+    const session = await open([parsed('Dessel'), { title: 'Cup', date: '2090-01-02' }]);
+    expect(session.currentUnknownLocation).toBe('Dessel');
   });
 
   it('lists row errors from a partial import', async () => {

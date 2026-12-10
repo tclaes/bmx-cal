@@ -9,8 +9,9 @@ import {
   findUnknownLocations,
   isEventComplete,
   isMatchPending,
-  locationsInUse,
+  listedLocation,
   type LocationResolution,
+  locationsInUse,
   type NewLocationField,
   type ResolutionAction,
 } from './locations';
@@ -60,9 +61,8 @@ export class ImportSession {
 
   currentLocationText = $derived.by(() => this.currentEvent?.location?.trim() ?? '');
 
-  currentLocationIsUnknown = $derived.by(
-    () => this.currentLocationText !== '' && this.unknownLocations.has(this.currentLocationText),
-  );
+  /** The key of the current event's choice in `locationResolutions`, empty when its location is known. */
+  currentUnknownLocation = $derived.by(() => listedLocation(this.currentLocationText, this.unknownLocations) ?? '');
 
   completedCount = $derived.by(() => this.parsedEvents.filter((_, i) => this.isComplete(i)).length);
 
@@ -278,7 +278,7 @@ export class ImportSession {
         (location, text) => {
           this.allLocations = [...this.allLocations, location];
           // A retry after a later failure must not create it again: location names are unique.
-          this.setMatchLocation(text, location.id);
+          this.setMatchLocation(listedLocation(text, this.unknownLocations) ?? text, location.id);
         },
       );
 
@@ -336,13 +336,23 @@ export class ImportSession {
 
   /**
    * Gives each new unknown location text of these events a choice, skipped until the user picks another.
-   * Texts are only added, so a choice survives its text being edited away and back.
+   * Texts are only added, so a choice survives its text being edited away and back. A text that differs
+   * only in case shares the choice, which takes the new spelling once no event has the old one.
    */
   #addUnknownLocations(events: ParsedEvent[]): void {
-    const listed = new Set([...this.unknownLocations].map((text) => text.toLowerCase()));
-    const added = findUnknownLocations(events, this.allLocations).filter((text) => !listed.has(text.toLowerCase()));
-    if (added.length === 0) return;
-    for (const text of added) this.locationResolutions[text] = { action: 'skip', mapsConfirmed: false };
-    this.unknownLocations = new Set([...this.unknownLocations, ...added]);
+    const unknown = new Set(this.unknownLocations);
+    for (const text of findUnknownLocations(events, this.allLocations)) {
+      const listed = listedLocation(text, unknown);
+      if (listed !== undefined && this.parsedEvents.some((e) => e.location?.trim() === listed)) continue;
+      if (listed === undefined) {
+        this.locationResolutions[text] = { action: 'skip', mapsConfirmed: false };
+      } else {
+        this.locationResolutions[text] = this.locationResolutions[listed];
+        delete this.locationResolutions[listed];
+        unknown.delete(listed);
+      }
+      unknown.add(text);
+    }
+    this.unknownLocations = unknown;
   }
 }
