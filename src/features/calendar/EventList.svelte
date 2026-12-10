@@ -8,6 +8,8 @@
   import { navigate } from '../../router';
   import CalendarHero from './CalendarHero.svelte';
   import CalendarRaceRow from './CalendarRaceRow.svelte';
+  import AccountCTA from './AccountCTA.svelte';
+  import { isSignupDismissed, dismissSignup } from './signup-dismiss';
   import { calendarSplit } from './visible-events';
 
   let { hero, upcoming, pastByYear } = $derived($calendarSplit);
@@ -19,6 +21,15 @@
 
   // Saving is for accounts only: signed-out visitors see no save star.
   let canSave = $derived($authStore.user !== null);
+
+  // The narrow layout's sign-up card; from 1024px the sidebar has it instead.
+  let signupClosed = $state(isSignupDismissed());
+  let showSignup = $derived(!$authStore.loading && $authStore.user === null && !signupClosed);
+
+  function closeSignup() {
+    signupClosed = true;
+    dismissSignup();
+  }
 
   let previousUserId: string | null | undefined = undefined;
   // A save the account rejects is shown above the list; the list itself stays visible.
@@ -92,7 +103,17 @@
   });
 </script>
 
+{#snippet signup()}
+  {#if showSignup}
+    <div class="list-signup"><AccountCTA onclose={closeSignup} /></div>
+  {/if}
+{/snippet}
+
 <div class="event-list">
+  {#if !$eventsStore.loading && ($eventsStore.error || !hero)}
+    {@render signup()}
+  {/if}
+
   {#if $eventsStore.loading}
     <div class="loading-container">
       <LoadingSpinner size="lg" />
@@ -117,6 +138,7 @@
         onsave={() => hero && save(hero.id)}
         onnavigate={navigate}
       />
+      {@render signup()}
     {/if}
 
     {#if upcoming.length > 0}
@@ -167,6 +189,14 @@
 <style>
   .event-list {
     width: 100%;
+  }
+
+  .list-signup { margin-block: var(--spacing-md); }
+
+  .list-signup:first-child { margin-block-start: 0; }
+
+  @media (min-width: 1024px) {
+    .list-signup { display: none; }
   }
 
   .loading-container {

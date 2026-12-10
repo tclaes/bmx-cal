@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { filtersStore, eventsStore } from '@core/stores';
+  import { filtersStore, eventsStore, authStore } from '@core/stores';
   import { TypeChip } from '@ui';
   import { t } from '../../i18n';
 
   let expanded = $state(false);
+  let showMore = $state(false);
 
   let eventTypes = $derived($eventsStore.eventTypes);
   let selected = $derived($filtersStore.selectedEventTypes);
@@ -13,6 +14,15 @@
     ($filtersStore.endDate ? 1 : 0) +
     ($filtersStore.searchQuery ? 1 : 0) +
     ($filtersStore.showPastEvents ? 1 : 0));
+
+  // From 1024px, signed-out visitors get the dates and past races behind "More filters".
+  // An active one is never hidden, and stays open while it is being edited.
+  let signedOut = $derived($authStore.user === null);
+  let secondaryActive = $derived(!!($filtersStore.startDate || $filtersStore.endDate || $filtersStore.showPastEvents));
+
+  $effect(() => {
+    if (secondaryActive) showMore = true;
+  });
 
   function setDates(start: string, end: string) {
     filtersStore.setDateRange(start || null, end || null);
@@ -62,21 +72,29 @@
       </div>
     </div>
 
-    <div class="group dates">
-      <label class="date">
-        <span class="group-label">{$t.filters.startDate}</span>
-        <input class="field" type="date" value={$filtersStore.startDate ?? ''} onchange={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')} />
-      </label>
-      <label class="date">
-        <span class="group-label">{$t.filters.endDate}</span>
-        <input class="field" type="date" value={$filtersStore.endDate ?? ''} onchange={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)} />
+    {#if signedOut && !secondaryActive}
+      <button type="button" class="more" aria-expanded={showMore} aria-controls="secondary-filters" onclick={() => (showMore = !showMore)}>
+        {showMore ? $t.filters.fewerFilters : $t.filters.moreFilters}
+      </button>
+    {/if}
+
+    <div id="secondary-filters" class="secondary" class:tucked={signedOut && !showMore && !secondaryActive}>
+      <div class="group dates">
+        <label class="date">
+          <span class="group-label">{$t.filters.startDate}</span>
+          <input class="field" type="date" value={$filtersStore.startDate ?? ''} onchange={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')} />
+        </label>
+        <label class="date">
+          <span class="group-label">{$t.filters.endDate}</span>
+          <input class="field" type="date" value={$filtersStore.endDate ?? ''} onchange={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)} />
+        </label>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" checked={$filtersStore.showPastEvents} onchange={() => filtersStore.toggleShowPastEvents()} />
+        <span>{$t.filters.showPastEvents}</span>
       </label>
     </div>
-
-    <label class="check">
-      <input type="checkbox" checked={$filtersStore.showPastEvents} onchange={() => filtersStore.toggleShowPastEvents()} />
-      <span>{$t.filters.showPastEvents}</span>
-    </label>
 
     {#if activeCount > 0}
       <button type="button" class="reset" onclick={() => filtersStore.reset()}>{$t.filters.resetFilters}</button>
@@ -191,6 +209,16 @@
     accent-color: var(--color-primary);
   }
 
+  .secondary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  /* Below 1024px the whole panel is already behind its own toggle. */
+  .more { display: none; }
+
+  .more,
   .reset {
     min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
@@ -201,6 +229,10 @@
 
   @media (min-width: 1024px) {
     .toggle { display: none; }
+
+    .more { display: block; }
+
+    .secondary.tucked { display: none; }
 
     .filters, .filters.collapsed {
       display: flex;

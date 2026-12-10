@@ -20,6 +20,10 @@ async function openCalendar(page: Page, backend: (d?: object) => Promise<unknown
   // Filters are collapsed behind a toggle on narrow viewports and always open on desktop.
   const toggle = filters(page).getByRole('button', { name: 'Show filters' });
   if (await toggle.isVisible()) await toggle.click();
+  // On desktop, signed-out visitors open the dates and past races separately.
+  const more = filters(page).getByRole('button', { name: 'More filters' });
+  await expect(filters(page)).toBeVisible();
+  if (await more.isVisible()) await more.click();
 }
 
 const visible = (page: Page, title: string) => page.getByText(title, { exact: true });
