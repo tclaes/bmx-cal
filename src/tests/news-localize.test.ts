@@ -21,6 +21,11 @@ describe('localizeArticle', () => {
     expect(localizeArticle(article, 'nl')).toMatchObject({ title: 'Titel', excerpt: 'Excerpt', content: 'Inhoud' });
   });
 
+  it('lets an empty excerpt hide the English one, but not an empty title', () => {
+    const translations = { nl: { title: '', excerpt: '' } };
+    expect(localizeArticle({ ...article, translations }, 'nl')).toMatchObject({ title: 'Title', excerpt: '' });
+  });
+
   it.each([null, undefined])('keeps the article when translations is %s', (translations) => {
     expect(localizeArticle({ ...article, translations }, 'fr')).toMatchObject({ title: 'Title', content: 'Content' });
   });
