@@ -128,7 +128,7 @@
     min-block-size: var(--touch-target-min);
   }
 
-  /* Narrow hero: the save star sits in the top-right corner, keep the light clear of it */
+  /* The save star sits in the top-right corner, keep the light clear of it */
   .has-save .top {
     padding-inline-end: calc(var(--touch-target-min) + var(--spacing-sm));
   }
@@ -248,7 +248,7 @@
     align-items: stretch;
   }
 
-  /* Narrow hero: the star alone sits in the card's corner (absolute), so the row would be
+  /* The star sits in the card's corner (absolute), so with the star alone the row would be
      empty but still add the card's gap. Drop its box; the star then positions against the card. */
   .actions.star-only {
     display: contents;
@@ -288,7 +288,7 @@
     align-items: center;
     justify-content: center;
 
-    /* Narrow hero: top-right corner of the card */
+    /* Top-right corner of the card, level with the label */
     position: absolute;
     inset-block-start: var(--spacing-lg);
     inset-inline-end: var(--spacing-lg);
@@ -314,6 +314,11 @@
 
   @media (min-width: 768px) {
     .hero { padding: var(--spacing-xl); }
+
+    .save {
+      inset-block-start: var(--spacing-xl);
+      inset-inline-end: var(--spacing-xl);
+    }
     .light-text { display: inline; }
   }
 
@@ -333,17 +338,6 @@
     .register, .opens {
       flex: 0 0 auto;
       padding-inline: var(--spacing-xl);
-    }
-
-    /* Wide hero: the star sits next to the register button as in the desktop design */
-    .has-save .top { padding-inline-end: 0; }
-
-    .actions.star-only { display: flex; }
-
-    .save {
-      position: static;
-      min-inline-size: calc(var(--touch-target-min) + 8px);
-      min-block-size: calc(var(--touch-target-min) + 8px);
     }
   }
 </style>
