@@ -277,7 +277,7 @@ export const nl: Translations = {
   },
   cta: {
     title: 'Jouw persoonlijke BMX-kalender',
-    description: 'Bewaar wedstrijden en zet ze op je telefoon.',
+    description: 'Bewaar wedstrijden en exporteer ze naar de agenda op je telefoon.',
     createAccount: 'Gratis account aanmaken',
     haveAccount: 'Al een account?',
     signIn: 'Aanmelden',

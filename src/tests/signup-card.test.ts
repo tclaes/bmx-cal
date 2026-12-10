@@ -3,11 +3,16 @@ import { render, screen, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
 const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@core/services', async (orig) => ({
+  ...(await orig<typeof import('@core/services')>()),
+  EventsService: { getAllEvents: vi.fn(async () => []), getEventTypes: vi.fn(async () => []), getLocations: vi.fn(async () => []) },
+}));
 vi.mock('../router', async (orig) => ({ ...(await orig<typeof import('../router')>()), navigate }));
 
 import AccountCTA from '../features/calendar/AccountCTA.svelte';
 import CalendarView from '../features/calendar/CalendarView.svelte';
 import EventFilters from '../features/calendar/EventFilters.svelte';
+import EventList from '../features/calendar/EventList.svelte';
 import { isSignupDismissed, dismissSignup, SIGNUP_HIDDEN_MS } from '../features/calendar/signup-dismiss';
 import { authStore, filtersStore } from '@core/stores';
 import { locale } from '../i18n';
@@ -60,7 +65,14 @@ describe('sign-up card on the calendar', () => {
 });
 
 describe('closing the card', () => {
-  const now = 1_800_000_000_000;
+  const now = 1_700_000_000_000;
+
+  // Before any dismissal: closing is also remembered in memory.
+  it('ignores a time in the future', () => {
+    localStorage.setItem('bmx-signup-card-dismissed', String(now + 1000));
+
+    expect(isSignupDismissed(now)).toBe(false);
+  });
 
   it('stays closed within 30 days and returns after', () => {
     expect(isSignupDismissed(now)).toBe(false);
@@ -76,7 +88,23 @@ describe('closing the card', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
 
     expect(() => dismissSignup(now)).not.toThrow();
-    expect(isSignupDismissed(now)).toBe(false);
+    expect(isSignupDismissed(now)).toBe(true);
+  });
+});
+
+describe('closing the card in the list', () => {
+  it('removes it, keeps focus in the list and stays closed on the next render', async () => {
+    const first = render(EventList);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    await tick();
+
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    expect(document.activeElement).toBe(first.container.querySelector('.event-list'));
+    first.unmount();
+
+    render(EventList);
+    await screen.findByText('No events found');
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 });
 
@@ -91,6 +119,14 @@ describe('secondary filters', () => {
     await fireEvent.click(more()!);
 
     expect(secondary().classList).not.toContain('tucked');
+  });
+
+  it('are not tucked away while the sign-in state is loading', () => {
+    authStore.setLoading(true);
+    render(EventFilters);
+
+    expect(secondary().classList).not.toContain('tucked');
+    expect(more()).toBeNull();
   });
 
   it('are shown when one is active', async () => {

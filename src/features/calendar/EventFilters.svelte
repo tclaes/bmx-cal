@@ -17,7 +17,8 @@
 
   // From 1024px, signed-out visitors get the dates and past races behind "More filters".
   // An active one is never hidden, and stays open while it is being edited.
-  let signedOut = $derived($authStore.user === null);
+  // Not while the sign-in state loads, so members never see the filters tucked away.
+  let signedOut = $derived(!$authStore.loading && $authStore.user === null);
   let secondaryActive = $derived(!!($filtersStore.startDate || $filtersStore.endDate || $filtersStore.showPastEvents));
 
   $effect(() => {

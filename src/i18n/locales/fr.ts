@@ -277,7 +277,7 @@ export const fr: Translations = {
   },
   cta: {
     title: 'Votre calendrier BMX personnel',
-    description: 'Enregistrez des courses et ajoutez-les à votre téléphone.',
+    description: 'Enregistrez des courses et exportez-les vers l\'agenda de votre téléphone.',
     createAccount: 'Créer un compte gratuit',
     haveAccount: 'Déjà un compte ?',
     signIn: 'Se connecter',

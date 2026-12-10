@@ -43,7 +43,7 @@ Below 1024px the visitor SHALL be able to close the card. It SHALL then stay hid
 
 #### Scenario: Close
 - **WHEN** the visitor closes the card
-- **THEN** it disappears at once and is not shown on a later visit within 30 days
+- **THEN** it disappears at once and is not shown below 1024px on a later visit within 30 days
 
 #### Scenario: After 30 days
 - **WHEN** the visitor returns more than 30 days after closing the card

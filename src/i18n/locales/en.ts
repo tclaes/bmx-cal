@@ -277,7 +277,7 @@ export const en: Translations = {
   },
   cta: {
     title: 'Your personal BMX calendar',
-    description: 'Save races and export them to your phone.',
+    description: 'Save races and export them to your phone\'s calendar.',
     createAccount: 'Create free account',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
