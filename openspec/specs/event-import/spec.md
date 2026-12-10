@@ -150,7 +150,7 @@ Once the import has created a location, the system SHALL treat that location's t
 - **THEN** the location choice shows a match with the created location
 
 ### Requirement: Locations that differ only in case are one
-The review SHALL treat unknown location texts that differ only in case as one location with one choice, using the first spelling for the new location.
+The review SHALL treat unknown location texts that differ only in case as one location with one choice, using the first spelling in the file for the new location until the user types another spelling in the editor.
 
 #### Scenario: Same unknown location with different case
 - **WHEN** a file has one race at `Dessel` and one at `dessel`, both unknown
@@ -159,6 +159,10 @@ The review SHALL treat unknown location texts that differ only in case as one lo
 #### Scenario: Match not picked yet
 - **WHEN** "Match existing" is chosen for `Dessel` without a location
 - **THEN** the race at `dessel` is not counted as complete either
+
+#### Scenario: Capitals corrected in the editor
+- **WHEN** the user changes `dessel` to `Dessel` after choosing "Create new"
+- **THEN** the choice is kept and the new location is named `Dessel`
 
 ### Requirement: Edited locations are checked
 The review SHALL offer a choice for an unknown location text typed in the editor, keeping the choices already made, and SHALL NOT keep an event linked to the location of its earlier text.

@@ -63,6 +63,34 @@ describe('ImportSession', () => {
     expect(session.completedCount).toBe(0);
   });
 
+  it('takes over a spelling the user types, keeping the choice', async () => {
+    const session = await open([parsed('dessel'), parsed('dessel')]);
+    session.setResolutionAction('dessel', 'create');
+    session.updateCurrentEvent('location', 'Dessel');
+    expect(session.currentUnknownLocation).toBe('Dessel');
+    expect([...session.unknownLocations]).toEqual(['Dessel']);
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'create' });
+    expect(session.locationResolutions['dessel']).toBeUndefined();
+
+    await session.handleImport();
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual(['Dessel']);
+  });
+
+  it('keeps one choice when the spelling changes while its location is being created', async () => {
+    let session: ImportSession;
+    vi.mocked(EventsService.createLocation).mockImplementationOnce(async () => {
+      session.updateCurrentEvent('location', 'Dessel');
+      return { id: 'loc-new', name: 'dessel' } as Location;
+    });
+    vi.mocked(ImportService.importEvents).mockRejectedValueOnce(new Error('offline'));
+    session = await open([parsed('dessel')]);
+    session.setResolutionAction('dessel', 'create');
+
+    await session.handleImport();
+    expect(Object.keys(session.locationResolutions)).toEqual(['Dessel']);
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'match', locationId: 'loc-new' });
+  });
+
   it('blocks the confirm step until a match is picked', async () => {
     const session = await open([parsed('Dessel')]);
     session.setResolutionAction('Dessel', 'match');
