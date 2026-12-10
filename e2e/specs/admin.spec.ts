@@ -334,6 +334,20 @@ test.describe('importing events from a file', () => {
       expect(mock.writes.some((w) => w.table === 'locations')).toBe(false);
     });
 
+    test('offers the choice for a location typed in the editor', async ({ page, backend }) => {
+      await backend({ user: admin, tables });
+      await upload(page);
+      const location = page.getByLabel('Location', { exact: true });
+
+      await location.fill(genkLocation.name);
+      await expect(resolver(page)).toHaveCount(0);
+
+      await location.fill('');
+      await location.pressSequentially('Zolder');
+      await expect(location).toBeFocused();
+      await expect(resolver(page).getByRole('button', { name: 'Skip' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
     test('matches it to an existing location', async ({ page, backend }) => {
       const mock = await backend({ user: admin, tables });
       await upload(page);

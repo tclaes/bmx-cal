@@ -148,3 +148,18 @@ Once the import has created a location, the system SHALL treat that location's t
 #### Scenario: Import aborts after a location was created
 - **WHEN** a new location was created and the import then aborts with an error, which leaves the review open
 - **THEN** the location choice shows a match with the created location
+
+### Requirement: Edited locations are checked
+The review SHALL offer a choice for an unknown location text typed in the editor, keeping the choices already made, and SHALL NOT keep an event linked to the location of its earlier text.
+
+#### Scenario: Typing a new location
+- **WHEN** the user changes an event's location to a name that matches no known location
+- **THEN** the editor offers match / create / skip for that name, with skip selected
+
+#### Scenario: Typing a known location
+- **WHEN** the user changes an event's location to the name of a known location
+- **THEN** no choice is offered
+
+#### Scenario: Editing after an aborted import
+- **WHEN** an aborted import had linked an event to a location and the user then changes its location text
+- **THEN** the next import does not link the event to that earlier location
