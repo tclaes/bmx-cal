@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate, routeParams } from '../../router';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
@@ -10,23 +10,28 @@
   let loaded = $state<NewsArticle | null>(null);
   let article = $derived(loaded && localizeArticle(loaded, $locale));
   let loading = $state(true);
-  let error = $state('');
   let notFound = $state(false);
+  let failure = $state<{ cause: unknown } | null>(null);
+  // Derived, so a language switch also translates a message that is already shown.
+  let error = $derived(
+    notFound ? $t.news.notFound : failure ? toUserMessage(failure.cause, $t.news.articleFailed) : '',
+  );
 
-  async function loadArticle(slug: string) {
+  async function loadArticle(next: string) {
     loading = true;
-    error = '';
     notFound = false;
+    failure = null;
     try {
-      loaded = await NewsService.getArticleBySlug(slug);
-      if (!loaded) {
-        notFound = true;
-      }
+      const result = await NewsService.getArticleBySlug(next);
+      if (next !== slug) return;
+      loaded = result;
+      notFound = !result;
     } catch (err) {
-      error = toUserMessage(err, $t.news.articleFailed);
-    } finally {
-      loading = false;
+      if (next !== slug) return;
+      loaded = null;
+      failure = { cause: err };
     }
+    loading = false;
   }
 
   function escapeHtml(value: string): string {
@@ -57,15 +62,10 @@
 
   let slug = $derived($routeParams.slug);
 
-  onMount(() => {
-    if (slug) loadArticle(slug);
-  });
-
+  // The component is reused between articles, so load on every change of slug.
   $effect(() => {
-    if (slug && !loading && !article && !error && !notFound) {
-      const next = slug;
-      untrack(() => loadArticle(next));
-    }
+    const next = slug;
+    if (next) untrack(() => loadArticle(next));
   });
 </script>
 
@@ -73,8 +73,8 @@
   <div class="article-container">
     {#if loading}
       <div class="article-loading"><LoadingSpinner size="lg" /></div>
-    {:else if error || notFound}
-      <Alert type="danger" message={notFound ? $t.news.notFound : error} />
+    {:else if error}
+      <Alert type="danger" message={error} />
       <div class="article-back">
         <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>

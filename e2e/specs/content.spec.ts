@@ -77,6 +77,16 @@ test.describe('news', () => {
     await expect(page.getByText('Lees meer')).toBeVisible();
   });
 
+  test('loads another article after one that was not found', async ({ page, backend }) => {
+    await backend({ tables: { news: [first] } });
+    await page.goto('/news/missing');
+    await expect(page.getByText('Article not found.')).toBeVisible();
+
+    await page.evaluate(() => history.pushState({}, '', '/news/season-opener'));
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Season opener announced' })).toBeVisible();
+  });
+
   test('shows an empty state without articles', async ({ page, backend }) => {
     await backend();
     await page.goto('/news');

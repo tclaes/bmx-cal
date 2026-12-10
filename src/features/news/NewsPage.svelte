@@ -9,16 +9,17 @@
 
   let articles = $state<NewsArticle[]>([]);
   let loading = $state(true);
-  let error = $state('');
+  let failure = $state<{ cause: unknown } | null>(null);
+  let error = $derived(failure ? toUserMessage(failure.cause, $t.news.listFailed) : '');
   let localized = $derived(articles.map((article) => localizeArticle(article, $locale)));
 
   async function loadArticles() {
     loading = true;
-    error = '';
+    failure = null;
     try {
       articles = await NewsService.getPublishedArticles();
     } catch (err) {
-      error = toUserMessage(err, $t.news.listFailed);
+      failure = { cause: err };
     } finally {
       loading = false;
     }
