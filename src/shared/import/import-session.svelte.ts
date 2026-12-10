@@ -9,6 +9,7 @@ import {
   findUnknownLocations,
   isEventComplete,
   isMatchPending,
+  listedLocation,
   locationsInUse,
   type LocationResolution,
   type NewLocationField,
@@ -58,11 +59,12 @@ export class ImportSession {
 
   currentEvent = $derived.by(() => this.parsedEvents[this.currentEventIndex] ?? null);
 
-  currentLocationText = $derived.by(() => this.currentEvent?.location?.trim() ?? '');
-
-  currentLocationIsUnknown = $derived.by(
-    () => this.currentLocationText !== '' && this.unknownLocations.has(this.currentLocationText),
+  // The key of the current event's choice, or '' when its location needs none.
+  currentUnknownLocation = $derived.by(
+    () => listedLocation(this.unknownLocations, this.currentEvent?.location) ?? '',
   );
+
+  currentLocationIsUnknown = $derived.by(() => this.currentUnknownLocation !== '');
 
   completedCount = $derived.by(() => this.parsedEvents.filter((_, i) => this.isComplete(i)).length);
 

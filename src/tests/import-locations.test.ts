@@ -4,6 +4,7 @@ import {
   buildMapsUrl,
   findUnknownLocations,
   isEventComplete,
+  listedLocation,
   resolutionSummary,
 } from '@shared/import/locations';
 import type { Location, ParsedEvent } from '@types';
@@ -70,6 +71,19 @@ describe('isEventComplete', () => {
     expect(isEventComplete(at('Dessel'), unknown, { Dessel: { action: 'match', locationId: 'x' } })).toBe(true);
     expect(isEventComplete(at('Dessel'), unknown, { Dessel: { action: 'create' } })).toBe(true);
     expect(isEventComplete(at('Dessel'), unknown, { Dessel: { action: 'skip' } })).toBe(true);
+  });
+});
+
+describe('listedLocation', () => {
+  it('finds the listed spelling, ignoring case and surrounding spaces', () => {
+    const unknown = new Set(['Dessel']);
+    expect(listedLocation(unknown, ' dessel ')).toBe('Dessel');
+    expect(listedLocation(unknown, 'Genk')).toBeUndefined();
+    expect(listedLocation(unknown, undefined)).toBeUndefined();
+  });
+
+  it('makes a differently cased event wait for the same pending match', () => {
+    expect(isEventComplete(at('dessel'), new Set(['Dessel']), { Dessel: { action: 'match' } })).toBe(false);
   });
 });
 
