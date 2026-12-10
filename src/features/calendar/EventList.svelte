@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { onMount, untrack } from 'svelte';
   import { toUserMessage } from '@shared/utils';
   import { LoadingSpinner, Alert, Button } from '@ui';
@@ -8,6 +9,8 @@
   import { navigate } from '../../router';
   import CalendarHero from './CalendarHero.svelte';
   import CalendarRaceRow from './CalendarRaceRow.svelte';
+  import AccountCTA from './AccountCTA.svelte';
+  import { isSignupDismissed, dismissSignup } from './signup-dismiss';
   import { calendarSplit } from './visible-events';
 
   let { hero, upcoming, pastByYear } = $derived($calendarSplit);
@@ -19,6 +22,20 @@
 
   // Saving is for accounts only: signed-out visitors see no save star.
   let canSave = $derived($authStore.user !== null);
+
+  // The narrow layout's sign-up card; from 1024px the sidebar has it instead.
+  let signupClosed = $state(isSignupDismissed());
+  let showSignup = $derived(!$authStore.loading && $authStore.user === null && !signupClosed);
+
+  let list: HTMLDivElement;
+
+  async function closeSignup() {
+    signupClosed = true;
+    dismissSignup();
+    await tick();
+    // The close button is gone; keep keyboard users at the list instead of the page top.
+    (list.querySelector<HTMLElement>('.list-title') ?? list).focus({ preventScroll: true });
+  }
 
   let previousUserId: string | null | undefined = undefined;
   // A save the account rejects is shown above the list; the list itself stays visible.
@@ -92,7 +109,17 @@
   });
 </script>
 
-<div class="event-list">
+{#snippet signup()}
+  {#if showSignup}
+    <div class="list-signup"><AccountCTA onclose={closeSignup} /></div>
+  {/if}
+{/snippet}
+
+<div class="event-list" tabindex="-1" bind:this={list}>
+  {#if !$eventsStore.loading && ($eventsStore.error || !hero)}
+    {@render signup()}
+  {/if}
+
   {#if $eventsStore.loading}
     <div class="loading-container">
       <LoadingSpinner size="lg" />
@@ -117,11 +144,12 @@
         onsave={() => hero && save(hero.id)}
         onnavigate={navigate}
       />
+      {@render signup()}
     {/if}
 
     {#if upcoming.length > 0}
       <div class="list-head">
-        <h2 class="list-title">{$t.calendar.thenHeading}</h2>
+        <h2 class="list-title" tabindex="-1">{$t.calendar.thenHeading}</h2>
         <span class="count">{countLabel(upcoming.length)}</span>
       </div>
 
@@ -143,7 +171,7 @@
         <h2 class="list-title previous-title" id="previous-races-heading">{$t.calendar.previousHeading}</h2>
         {#each pastByYear as group (group.year)}
           <div class="list-head">
-            <h3 class="list-title">{group.year}</h3>
+            <h3 class="list-title" tabindex="-1">{group.year}</h3>
             <span class="count">{countLabel(group.events.length)}</span>
           </div>
           <div class="timeline">
@@ -167,6 +195,14 @@
 <style>
   .event-list {
     width: 100%;
+  }
+
+  .list-signup { margin-block: var(--spacing-md); }
+
+  .list-signup:first-child { margin-block-start: 0; }
+
+  @media (min-width: 1024px) {
+    .list-signup { display: none; }
   }
 
   .loading-container {

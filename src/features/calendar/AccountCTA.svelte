@@ -1,150 +1,115 @@
 <script lang="ts">
   import { navigate } from '../../router';
+  import { isPlainLeftClick } from '@shared/utils';
   import { t } from '../../i18n';
+
+  interface Props {
+    /** Shows a close button that calls this. */
+    onclose?: () => void;
+  }
+
+  let { onclose }: Props = $props();
+
+  function signIn(e: MouseEvent) {
+    // Modified clicks (new tab or window) are left to the browser.
+    if (!isPlainLeftClick(e)) return;
+    e.preventDefault();
+    navigate('/login');
+  }
 </script>
 
 <aside class="account-cta" aria-label={$t.cta.title}>
-  <div class="cta-badge">{$t.cta.badge}</div>
-  <h2 class="cta-title">{$t.cta.title}</h2>
-  <p class="cta-description">
-    {$t.cta.description}
-  </p>
-
-  <ul class="cta-benefits" aria-label="Account benefits">
-    <li>{$t.cta.benefit1}</li>
-    <li>{$t.cta.benefit2}</li>
-    <li>
-      <span class="benefit-text">{$t.cta.benefit3}</span>
-      <span class="benefit-badge">{$t.cta.benefit3Badge}</span>
-    </li>
-  </ul>
-
-  <div class="cta-actions">
-    <button
-      class="cta-btn cta-btn--primary"
-      onclick={() => navigate('/register')}
-    >
-      {$t.cta.createAccount}
-    </button>
-    <button
-      class="cta-btn cta-btn--ghost"
-      onclick={() => navigate('/login')}
-    >
-      {$t.cta.signIn}
-    </button>
+  <div class="cta-head">
+    <h2 class="cta-title">{$t.cta.title}</h2>
+    {#if onclose}
+      <button type="button" class="cta-close" aria-label={$t.cta.close} onclick={onclose}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    {/if}
   </div>
-
+  <p class="cta-description">{$t.cta.description}</p>
+  <button type="button" class="cta-create" onclick={() => navigate('/register')}>{$t.cta.createAccount}</button>
+  <p class="cta-sign-in">
+    {$t.cta.haveAccount}
+    <a href="/login" onclick={signIn}>{$t.cta.signIn}</a>
+  </p>
 </aside>
 
 <style>
   .account-cta {
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-lg);
-    padding: var(--spacing-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
-
-  .cta-badge,
-  .benefit-badge {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    background-color: var(--color-success-light);
-    color: var(--color-success);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: var(--spacing-xxs) var(--spacing-sm);
-    border-radius: var(--border-radius-full);
-    border: 1px solid var(--color-success);
-  }
-
-  .cta-title {
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-2xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0;
-    line-height: var(--line-height-tight);
-  }
-
-  .cta-description {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin: 0;
-    line-height: var(--line-height-normal);
-  }
-
-  .cta-benefits {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-  }
-
-  .cta-benefits li {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    padding-inline-start: var(--spacing-md);
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-  }
-
-  .cta-benefits li::before {
-    content: '✓';
-    position: absolute;
-    inset-inline-start: 0;
-    color: var(--color-success);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .cta-actions {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-bg-secondary);
   }
 
-  .cta-btn {
-    width: 100%;
+  .cta-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+  }
+
+  .cta-title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+  }
+
+  .cta-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--touch-target-min);
+    min-block-size: var(--touch-target-min);
+    margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .cta-close:hover { color: var(--color-text-primary); }
+
+  .cta-description,
+  .cta-sign-in {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .cta-create {
     min-block-size: var(--touch-target-min);
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--border-radius-md);
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all var(--transition-base);
+  }
+
+  .cta-create:hover { background-color: var(--color-accent-hover); }
+
+  .cta-sign-in {
     text-align: center;
   }
 
-  .cta-btn--primary {
-    background-color: var(--color-accent);
-    color: var(--color-text-on-accent);
-    border: 2px solid var(--color-accent);
-  }
-
-  .cta-btn--primary:hover {
-    background-color: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
-
-  .cta-btn--ghost {
-    background-color: transparent;
+  .cta-sign-in a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
-    border: 2px solid var(--color-primary);
-  }
-
-  .cta-btn--ghost:hover {
-    background-color: var(--color-primary-light);
+    text-decoration: underline;
   }
 </style>
