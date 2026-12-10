@@ -4,7 +4,7 @@ Unknown locations are listed once, ignoring case, but looked up with the exact t
 
 ## What Changes
 
-- Unknown locations and their choices are looked up ignoring case. The first spelling is shown and created.
+- Unknown locations and their choices are looked up ignoring case. The first spelling is shown and created, until the user types another one.
 
 ## Capabilities
 
