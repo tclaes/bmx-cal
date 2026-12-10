@@ -52,6 +52,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Supabase's ports lie in Linux's ephemeral range, so an outgoing connection
+      # (such as an image pull) can occupy one and stop its container from starting.
+      - name: Reserve the local Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: Start local Supabase and seed test users
         run: npm run test-env:start
 
