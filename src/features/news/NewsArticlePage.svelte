@@ -2,11 +2,13 @@
   import { onMount, untrack } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate, routeParams } from '../../router';
-  import { toUserMessage, formatLongDate } from '@shared/utils';
+  import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
+  import { locale } from '../../i18n';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let article = $state<NewsArticle | null>(null);
+  let loaded = $state<NewsArticle | null>(null);
+  let article = $derived(loaded && localizeArticle(loaded, $locale));
   let loading = $state(true);
   let error = $state('');
 
@@ -14,8 +16,8 @@
     loading = true;
     error = '';
     try {
-      article = await NewsService.getArticleBySlug(slug);
-      if (!article) {
+      loaded = await NewsService.getArticleBySlug(slug);
+      if (!loaded) {
         error = 'Article not found.';
       }
     } catch (err) {

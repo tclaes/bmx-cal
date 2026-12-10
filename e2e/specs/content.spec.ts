@@ -65,6 +65,16 @@ test.describe('news', () => {
     await expect(page.getByText('Unreleased draft')).toHaveCount(0);
   });
 
+  test('shows an article in the chosen language, falling back to English', async ({ page, backend }) => {
+    const translated = article({ translations: { nl: { title: 'Seizoensopener aangekondigd' } } });
+    await backend({ tables: { news: [translated] } });
+    await page.addInitScript(() => localStorage.setItem('bmx-locale', 'nl'));
+    await page.goto('/news');
+
+    await expect(page.getByRole('link', { name: 'Seizoensopener aangekondigd' })).toBeVisible();
+    await expect(page.getByText('The first race of the season is set.')).toBeVisible();
+  });
+
   test('shows an empty state without articles', async ({ page, backend }) => {
     await backend();
     await page.goto('/news');

@@ -14,3 +14,4 @@ export { getRaceView, formatLocation, isOngoing } from './race-view';
 export type { RaceView } from './race-view';
 export { shouldReloadAfterChunkError, clearChunkReload, importOrReload } from './chunk-reload';
 export { classifyParsedEvents, normalizeTitle, compareTitles, DOUBT_DAY_WINDOW } from './event-matching';
+export { localizeArticle } from './news';

@@ -2,13 +2,15 @@
   import { onMount } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate } from '../../router';
-  import { toUserMessage, formatLongDate, isPlainLeftClick } from '@shared/utils';
+  import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
+  import { locale } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
   let articles = $state<NewsArticle[]>([]);
   let loading = $state(true);
   let error = $state('');
+  let localized = $derived(articles.map((article) => localizeArticle(article, $locale)));
 
   async function loadArticles() {
     loading = true;
@@ -50,7 +52,7 @@
       <p class="news-empty">No news articles yet. Check back soon!</p>
     {:else}
       <div class="articles-list">
-        {#each articles as article (article.id)}
+        {#each localized as article (article.id)}
           <article class="article-card">
             <div class="article-card-body">
               <div class="article-meta">

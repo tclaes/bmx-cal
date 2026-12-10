@@ -166,12 +166,20 @@ export interface ImportResult {
   errors: Array<{ row: number; error: string }>;
 }
 
+export interface NewsTranslation {
+  title?: string;
+  excerpt?: string;
+  content?: string;
+}
+
 export interface NewsArticle {
   id: string;
   title: string;
   slug: string;
   excerpt: string | null;
   content: string;
+  /** Per language; a missing field falls back to the column of the same name. */
+  translations?: Partial<Record<'nl' | 'fr' | 'en', NewsTranslation>> | null;
   author: string;
   published: boolean;
   published_at: string | null;
