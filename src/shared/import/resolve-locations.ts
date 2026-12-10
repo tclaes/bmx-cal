@@ -12,7 +12,7 @@ export async function resolveLocations(
   events: () => ParsedEvent[],
   texts: string[],
   resolutions: Record<string, LocationResolution>,
-  oncreated: (location: Location) => void,
+  oncreated: (location: Location, text: string) => void,
 ): Promise<void> {
   try {
     const choices = texts.map((text) => [text, resolutions[text]] as const);
@@ -28,7 +28,7 @@ export async function resolveLocations(
         maps_url: resolution.mapsUrl || undefined,
       });
       assignLocationId(events(), text, location.id);
-      oncreated(location);
+      oncreated(location, text);
     }
   } catch (err) {
     throw new Error(toUserMessage(err, 'Failed to create location'));
