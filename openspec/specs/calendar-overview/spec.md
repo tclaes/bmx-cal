@@ -147,3 +147,15 @@ When past races are shown, the page SHALL list them in a separate section below 
 #### Scenario: Localised headings
 - **WHEN** the user switches the language
 - **THEN** the section heading and the year race counts are shown in that language
+
+### Requirement: Save star position in the hero
+The next race hero SHALL show the save star in its top-right corner at every width.
+
+#### Scenario: Wide hero
+- **WHEN** a signed-in user sees the hero on a wide screen
+- **THEN** the star is in the top-right corner, level with the hero label
+- **AND** the start-light does not overlap it
+
+#### Scenario: Narrow hero
+- **WHEN** a signed-in user sees the hero on a narrow screen
+- **THEN** the star is in the top-right corner
