@@ -15,8 +15,9 @@
   <div class="calendar-layout">
     <aside class="calendar-sidebar" aria-label={$t.calendar.sidebar}>
       <EventFilters />
-      <div class="export"><ExportButton /></div>
-      {#if !isAuthenticated}
+      {#if isAuthenticated}
+        <div class="export"><ExportButton /></div>
+      {:else}
         <AccountCTA />
       {/if}
     </aside>

@@ -2,21 +2,24 @@
   import { onMount } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate } from '../../router';
-  import { toUserMessage, formatLongDate, isPlainLeftClick } from '@shared/utils';
+  import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
+  import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
   let articles = $state<NewsArticle[]>([]);
   let loading = $state(true);
-  let error = $state('');
+  let failure = $state<{ cause: unknown } | null>(null);
+  let error = $derived(failure ? toUserMessage(failure.cause, $t.news.listFailed) : '');
+  let localized = $derived(articles.map((article) => localizeArticle(article, $locale)));
 
   async function loadArticles() {
     loading = true;
-    error = '';
+    failure = null;
     try {
       articles = await NewsService.getPublishedArticles();
     } catch (err) {
-      error = toUserMessage(err, 'Failed to load news');
+      failure = { cause: err };
     } finally {
       loading = false;
     }
@@ -37,9 +40,9 @@
 <div class="news-page">
   <div class="news-container">
     <header class="news-header">
-      <p class="news-eyebrow">Updates</p>
-      <h1 class="news-title">News & Updates</h1>
-      <p class="news-lead">Stay up to date with the latest features, improvements, and announcements from BMX Kalender.</p>
+      <p class="news-eyebrow">{$t.news.eyebrow}</p>
+      <h1 class="news-title">{$t.news.title}</h1>
+      <p class="news-lead">{$t.news.lead}</p>
     </header>
 
     {#if loading}
@@ -47,10 +50,10 @@
     {:else if error}
       <Alert type="danger" message={error} />
     {:else if articles.length === 0}
-      <p class="news-empty">No news articles yet. Check back soon!</p>
+      <p class="news-empty">{$t.news.empty}</p>
     {:else}
       <div class="articles-list">
-        {#each articles as article (article.id)}
+        {#each localized as article (article.id)}
           <article class="article-card">
             <div class="article-card-body">
               <div class="article-meta">
@@ -61,7 +64,7 @@
               {#if article.excerpt}
                 <p class="article-excerpt">{article.excerpt}</p>
               {/if}
-              <span class="article-readmore">Read more</span>
+              <span class="article-readmore">{$t.news.readMore}</span>
             </div>
           </article>
         {/each}

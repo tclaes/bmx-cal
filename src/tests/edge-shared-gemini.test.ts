@@ -137,3 +137,46 @@ describe('edge shared gemini: retry and fallback', () => {
     }
   });
 });
+
+describe('edge shared gemini: timeouts', () => {
+  it('aborts a hanging attempt, retries and succeeds', async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      calls++;
+      if (calls === 1) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        });
+      }
+      return ok();
+    }) as unknown as typeof fetch;
+    const result = await generateGeminiContent('k', {}, { fetchImpl, sleep: noSleep, attemptTimeoutMs: 20 });
+    expect(result.candidates).toHaveLength(1);
+    expect(calls).toBe(2);
+  });
+
+  it('reports "unavailable" when every attempt times out', async () => {
+    const fetchImpl = vi.fn(
+      (_url: unknown, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    ) as unknown as typeof fetch;
+    const error = await generateGeminiContent('k', {}, {
+      fetchImpl, sleep: noSleep, attemptTimeoutMs: 10, maxAttempts: 2, fallbackModel: 'other',
+    }).catch((e) => e);
+    expect(error).toBeInstanceOf(AiServiceError);
+    expect(error.status).toBe(503);
+    expect(error.message).toBe(AI_UNAVAILABLE_MESSAGE);
+    expect(error.detail).toContain('timed out');
+  });
+
+  it('stops starting attempts once the total budget is used up', async () => {
+    const fetchImpl = vi.fn(async () => fail(503)) as unknown as typeof fetch;
+    const error = await generateGeminiContent('k', {}, {
+      fetchImpl, sleep: noSleep, totalBudgetMs: 1, fallbackModel: 'other',
+    }).catch((e) => e);
+    expect(error).toBeInstanceOf(AiServiceError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

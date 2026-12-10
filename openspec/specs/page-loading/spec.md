@@ -32,8 +32,12 @@ Each page other than the calendar SHALL have its code downloaded when that page 
 - **THEN** the FAQ page's code is requested and the FAQ page is shown with its title and description set as before
 
 #### Scenario: Protected page falls back to sign-in
-- **WHEN** a signed-out visitor opens `/my-events`
+- **WHEN** a signed-out visitor opens `/profile`
 - **THEN** the sign-in page is shown as before
+
+#### Scenario: Public page with sign-in-only sections
+- **WHEN** a signed-out visitor opens `/my-events`
+- **THEN** the My calendar page itself is shown, and the sections that need a signed-in user stay hidden
 
 ### Requirement: Fonts load from the site itself
 The Barlow and Barlow Condensed fonts SHALL be served from the site's own origin, and the page SHALL NOT wait for a third-party font stylesheet before rendering. Text SHALL stay visible in a fallback font while the web fonts load.

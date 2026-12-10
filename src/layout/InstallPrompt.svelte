@@ -13,6 +13,21 @@
 
   let deferredPrompt: BeforeInstallPromptEvent | null = null;
   let dismissed = false;
+  let dialog = $state<HTMLDialogElement>();
+
+  // showModal() gives the backdrop, puts the prompt in the top layer, keeps focus inside it
+  // and closes it on Escape (a `cancel` event), so no hand-made overlay is needed.
+  $effect(() => {
+    if (!dialog) return;
+    if (showPrompt && !dialog.open) dialog.showModal();
+    if (!showPrompt && dialog.open) dialog.close();
+  });
+
+  // A click on the dialog element itself can only come from its backdrop: the panel fills
+  // the dialog, so clicks on the prompt's own content have a target inside the panel.
+  function handleBackdropClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) handleDismiss();
+  }
 
   onMount(() => {
     const hasSeenPrompt = localStorage.getItem('pwa-install-dismissed');
@@ -74,44 +89,65 @@
   }
 </script>
 
-{#if showPrompt}
-  <div class="install-prompt-overlay" onclick={handleDismiss} onkeydown={(e) => e.key === 'Escape' && handleDismiss()} role="presentation">
-    <div class="install-prompt" role="dialog" aria-labelledby="install-title">
-      <button class="close-button" onclick={handleDismiss} aria-label={$t.pwa.close} type="button">
-        &times;
-      </button>
+<dialog
+  bind:this={dialog}
+  class="install-prompt"
+  aria-labelledby="install-title"
+  oncancel={handleDismiss}
+  onclose={() => (showPrompt = false)}
+  onclick={handleBackdropClick}
+>
+  <!-- Always rendered (a closed dialog is hidden), so showModal() can focus its first button. -->
+  <div class="install-prompt__panel">
+    <button class="close-button" onclick={handleDismiss} aria-label={$t.pwa.close} type="button">
+      &times;
+    </button>
 
-      <div class="prompt-content">
-        <div class="app-icon">
-          <Logo wordmark={false} size={80} />
-        </div>
+    <div class="prompt-content">
+      <div class="app-icon">
+        <Logo wordmark={false} size={80} />
+      </div>
 
-        <h3 id="install-title">{$t.pwa.installTitle}</h3>
-        <p>{$t.pwa.installDescription}</p>
+      <h3 id="install-title">{$t.pwa.installTitle}</h3>
+      <p>{$t.pwa.installDescription}</p>
 
-        <div class="prompt-actions">
-          <Button variant="primary" onclick={handleInstall}>
-            {$t.pwa.install}
-          </Button>
-          <Button variant="secondary" onclick={handleDismiss}>
-            {$t.pwa.notNow}
-          </Button>
-        </div>
+      <div class="prompt-actions">
+        <Button variant="primary" onclick={handleInstall}>
+          {$t.pwa.install}
+        </Button>
+        <Button variant="secondary" onclick={handleDismiss}>
+          {$t.pwa.notNow}
+        </Button>
       </div>
     </div>
   </div>
-{/if}
+</dialog>
 
 <style>
-  .install-prompt-overlay {
-    position: fixed;
-    inset: 0;
+  /* A bottom sheet on small screens, centred from 769px. */
+  .install-prompt {
+    width: calc(100% - 2 * var(--spacing-md));
+    max-width: 500px;
+    margin: auto auto 0;
+    padding: 0;
+    border: none;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    box-shadow: 0 -4px 20px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+  }
+
+  .install-prompt[open] {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  .install-prompt::backdrop {
     background-color: var(--color-overlay);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 10000;
     animation: fade-in 0.2s ease-out;
+  }
+
+  .install-prompt__panel {
+    position: relative;
   }
 
   @keyframes fade-in {
@@ -122,17 +158,6 @@
     to {
       opacity: 1;
     }
-  }
-
-  .install-prompt {
-    position: relative;
-    width: 100%;
-    max-width: 500px;
-    background-color: var(--color-bg-primary);
-    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
-    box-shadow: 0 -4px 20px color-mix(in srgb, var(--color-shadow) 20%, transparent);
-    animation: slide-up 0.3s ease-out;
-    margin: 0 var(--spacing-md) 0 var(--spacing-md);
   }
 
   @keyframes slide-up {
@@ -212,20 +237,16 @@
   }
 
   @media (min-width: 769px) {
-    .install-prompt-overlay {
-      align-items: center;
-    }
-
     .install-prompt {
+      margin: auto;
       border-radius: var(--border-radius-lg);
-      margin: var(--spacing-md);
     }
   }
 
   @media (max-width: 768px) {
     .install-prompt {
+      width: 100%;
       max-width: 100%;
-      margin: 0;
     }
   }
 </style>

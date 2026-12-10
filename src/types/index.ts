@@ -13,6 +13,11 @@ export type {
   CreateEventInput,
   UpdateEventInput,
   ParsedEvent,
+  ExistingEventLite,
+  MatchStatus,
+  EventMatch,
+  ImportMatch,
   ImportResult,
   NewsArticle,
+  NewsTranslation,
 } from './database.types';

@@ -1,9 +1,9 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "De app laadt sneller: elke pagina laadt pas wanneer je ze opent. Je kiest je taal nu in een keuzelijst in het menu. Op een smal scherm staat het wedstrijdtype rechtsboven in elke rij. De ster om wedstrijden te bewaren zie je alleen als je aangemeld bent. Overal heet de app nu BMX Kalender.",
-    "fr": "L'application se charge plus vite : chaque page ne se charge qu'à son ouverture. Vous choisissez maintenant votre langue dans une liste du menu. Sur un écran étroit, le type de course s'affiche en haut à droite de chaque ligne. L'étoile d'enregistrement n'apparaît que si vous êtes connecté. L'application s'appelle désormais partout BMX Kalender.",
-    "en": "The app loads faster: each page only loads when you open it. You now pick your language from a list in the menu. On a narrow screen the race type sits at the top right of each row. The save star only shows when you are signed in. The app is now called BMX Kalender everywhere."
+    "nl": "De eerste weergave is sneller en advertenties laden pas nadat je ze aanvaardt. De volgende wedstrijd is overzichtelijker. Bij het importeren worden bestaande wedstrijden herkend. De exportknop zie je alleen als je aangemeld bent. Verder enkele kleine oplossingen.",
+    "fr": "Le premier affichage est plus rapide et les publicités ne se chargent qu'après votre accord. La prochaine course est plus lisible. L'importation reconnaît les courses existantes. Le bouton d'exportation n'apparaît que si vous êtes connecté. Et quelques petites corrections.",
+    "en": "The first view is faster and ads only load after you accept them. The next race is easier to read. Importing recognises races that already exist. The export button only shows when you are signed in. Plus a few small fixes."
   }
 }

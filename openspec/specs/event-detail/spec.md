@@ -6,7 +6,7 @@ The single race page at /events/:id: all details of one race, its registration s
 ## Requirements
 
 ### Requirement: Event detail page
-The application SHALL provide a page at `/events/:id` that shows one race with its title, type label, date or date range, start and end time, location (linking to a map), description, registration state with opening date, deadline and registration button, and the livestream link while the race is ongoing.
+The application SHALL provide a page at `/events/:id` that shows one race with its title, type label, date or date range, start and end time, location (linking to a map), description, registration state with opening date, deadline and registration button, and the livestream link while the race is ongoing. When the user opens several races in a row, the page SHALL show the race requested last, whatever order the requests finish in.
 
 #### Scenario: Open from the list
 - **WHEN** the user taps a race row or the hero title
@@ -19,6 +19,14 @@ The application SHALL provide a page at `/events/:id` that shows one race with i
 #### Scenario: Unknown race
 - **WHEN** no race exists for the id
 - **THEN** a not-found message with a link back to the calendar is shown
+
+#### Scenario: Older load finishes last
+- **WHEN** the user opens race A, then race B, and A's request finishes after B's
+- **THEN** race B stays shown
+
+#### Scenario: Same race requested again
+- **WHEN** the user opens race A, then B, then A again, and an earlier request finishes last
+- **THEN** the result of the latest request for A is shown
 
 ### Requirement: Registration on the detail page
 The detail page SHALL show the same registration state as the list, derived from the shared registration status, and SHALL show the registration button only when registration is open and the race has a registration url.
@@ -50,7 +58,7 @@ The detail page SHALL set the document title to the race title and SHALL be reac
 - **THEN** the document title contains the race title
 
 ### Requirement: Save from the detail page
-The detail page SHALL offer a save control to signed-in users only, adding or removing the race from their selection. Signed-out users SHALL see no save control, and it SHALL appear on sign-in and disappear on sign-out without a reload. If the account rejects the change, the control SHALL keep its previous state and a translated error SHALL be shown on the page, which stays visible. The error SHALL clear on a later successful save of the same race, when another race opens, and when the account changes.
+The detail page SHALL offer a save control to signed-in users only, adding or removing the race from their selection. Signed-out users SHALL see no save control, and it SHALL appear on sign-in and disappear on sign-out without a reload. If the account rejects the change, the control SHALL keep its previous state and a translated error SHALL be shown on the page, which stays visible. The error SHALL clear on a later successful save of the same race, when another race opens, and when the account changes. When saves of the same race overlap, only the latest one's result SHALL count.
 
 #### Scenario: Save
 - **WHEN** a signed-in user taps save on a race that is not saved
@@ -72,9 +80,29 @@ The detail page SHALL offer a save control to signed-in users only, adding or re
 - **WHEN** a save is still running and the user opens another race
 - **THEN** the result of that save is not shown on the other race's page
 
+#### Scenario: Later save succeeds
+- **WHEN** the save error is shown and a later save of the same race succeeds
+- **THEN** the error is cleared
+
+#### Scenario: Overlapping saves
+- **WHEN** the user taps the control again before an earlier save of the same race has finished
+- **THEN** only the latest save's result decides whether an error is shown; the earlier save's result is ignored
+
 #### Scenario: Account changes
 - **WHEN** the save error is shown and the user signs out or another account signs in
 - **THEN** the error is cleared, and a save result from the previous account that arrives later is not shown
+
+#### Scenario: Signed out and back in as the same user
+- **WHEN** a save is still running and the user signs out and signs back in with the same account
+- **THEN** the result of that save is not shown
+
+#### Scenario: Signing in shows the save control
+- **WHEN** a signed-out user on a race detail page signs in
+- **THEN** the save control appears without a reload
+
+#### Scenario: Signing out hides the save control
+- **WHEN** a signed-in user on a race detail page signs out
+- **THEN** the save control disappears without a reload
 
 #### Scenario: Signed-out user sees no save control
 - **WHEN** a signed-out user opens a race detail page

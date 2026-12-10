@@ -14,7 +14,7 @@ A Netlify-injected `stackbit-widget` script also blocked rendering for ~780 ms; 
 
 - Load the file parsers only when a file is imported, and load xlsx and papaparse only for the file types that need them.
 - Load each page's code when that page is opened. The calendar (`/`) stays in the main bundle so the first page does not wait for a second request.
-- Self-host the Barlow and Barlow Condensed fonts (only the weights in use) and remove the Google Fonts stylesheet and preconnects.
+- Self-host the Barlow and Barlow Condensed fonts (Barlow 400, 500 and 600, Barlow Condensed 600 and 700) and remove the Google Fonts stylesheet and preconnects. Barlow bold (700), used for body bold text, and the logo's 800 weight are not self-hosted, so the browser synthesizes them.
 - Record the before/after Lighthouse numbers in the change.
 - Not in this change (follow-ups under #81): deferring AdSense and Google Analytics, long-lived caching for `/assets/*`, the remaining CSS/audit fixes, and the Lighthouse CI budget.
 

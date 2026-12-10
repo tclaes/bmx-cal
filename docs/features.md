@@ -10,7 +10,7 @@
 - Multi-language support: English, Dutch, French (auto-detected, user-switchable)
 - PWA install prompt and update notifications
 - Cookie consent banner with granular settings
-- AdSense integration with route-level ad suppression on utility/auth screens
+- AdSense integration with route-level ad suppression on utility/auth screens. AdSense loads only after the visitor accepts ad cookies, and only once the page has loaded (`src/layout/third-party-scripts.ts`); visitors who reject or have not chosen see no ads
 
 ### Authenticated Users
 

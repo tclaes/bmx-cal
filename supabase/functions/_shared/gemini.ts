@@ -66,9 +66,20 @@ export interface GeminiCallOptions {
   maxAttempts?: number;
   /** Delay before the first retry; doubles on each further retry. */
   baseDelayMs?: number;
+  /** Longest a single attempt may take before it is aborted and counted as a retryable failure. */
+  attemptTimeoutMs?: number;
+  /** Total time for all attempts and backoffs; stays below the Supabase 150 s worker limit (546). */
+  totalBudgetMs?: number;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
 }
+
+/** One Gemini attempt is aborted after this long. */
+export const ATTEMPT_TIMEOUT_MS = 40_000;
+/** All attempts together must end before the 150 s worker limit, or the user gets a bare 546. */
+export const TOTAL_BUDGET_MS = 110_000;
+/** Not worth starting an attempt with less time than this left. */
+const MIN_ATTEMPT_MS = 5_000;
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -87,6 +98,8 @@ export async function generateGeminiContent(
     fallbackModel,
     maxAttempts = 3,
     baseDelayMs = 1000,
+    attemptTimeoutMs = ATTEMPT_TIMEOUT_MS,
+    totalBudgetMs = TOTAL_BUDGET_MS,
     fetchImpl = fetch,
     sleep = defaultSleep,
   } = options;
@@ -96,10 +109,17 @@ export async function generateGeminiContent(
 
   const failures: string[] = [];
   let primaryStatus = 0;
+  let timedOut = false;
+  const startedAt = Date.now();
+  const remaining = () => totalBudgetMs - (Date.now() - startedAt);
 
-  for (const [modelIndex, model] of models.entries()) {
+  models: for (const [modelIndex, model] of models.entries()) {
     const isPrimary = modelIndex === 0;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (remaining() < MIN_ATTEMPT_MS) {
+        failures.push(`${model} attempt ${attempt}: skipped, time budget of ${totalBudgetMs} ms used up`);
+        break models;
+      }
       let status = 0;
       let text: string;
       try {
@@ -107,13 +127,19 @@ export async function generateGeminiContent(
           method: "POST",
           headers: geminiHeaders(apiKey),
           body: JSON.stringify(body),
+          signal: AbortSignal.timeout(Math.min(attemptTimeoutMs, remaining())),
         });
         if (response.ok) return (await response.json()) as GeminiResponse;
         status = response.status;
         text = await response.text();
       } catch (error) {
-        // Network failure: retry like an overload.
-        text = error instanceof Error ? error.message : String(error);
+        // Network failure or timeout: retry like an overload.
+        if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+          timedOut = true;
+          text = `timed out after ${attemptTimeoutMs} ms`;
+        } else {
+          text = error instanceof Error ? error.message : String(error);
+        }
       }
 
       failures.push(`${model} attempt ${attempt}: ${status || "network error"} ${text}`);
@@ -124,9 +150,10 @@ export async function generateGeminiContent(
         if (isPrimary) throw geminiError(status, failures.join("\n"));
         break; // a broken fallback model: report the primary model's failure
       }
-      if (attempt < maxAttempts) await sleep(baseDelayMs * 2 ** (attempt - 1));
+      if (attempt < maxAttempts && remaining() > baseDelayMs * 2 ** (attempt - 1)) await sleep(baseDelayMs * 2 ** (attempt - 1));
     }
   }
 
-  throw geminiError(primaryStatus, failures.join("\n"));
+  // A model that only ever timed out is "unavailable", not an unknown failure.
+  throw geminiError(primaryStatus === 0 && timedOut ? 503 : primaryStatus, failures.join("\n"));
 }

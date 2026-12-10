@@ -15,7 +15,8 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === 'tests' ? [] : sourceFiles(path);
-    return /\.(ts|svelte)$/.test(entry.name) ? [path] : [];
+    // JSON too: src/config/release.json holds release notes shown in the app.
+    return /\.(ts|svelte|json)$/.test(entry.name) ? [path] : [];
   });
 
 describe('brand name', () => {
@@ -38,7 +39,7 @@ describe('brand name', () => {
     },
   );
 
-  it('no app source names the app "BMX Calendar" or "BMX Calendrier"', () => {
+  it('no app source (including JSON such as release notes) names the app "BMX Calendar" or "BMX Calendrier"', () => {
     const offenders = sourceFiles('src').filter((file) => otherBrand.test(readFileSync(file, 'utf8')));
     expect(offenders).toEqual([]);
   });

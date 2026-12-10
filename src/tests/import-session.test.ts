@@ -1,0 +1,278 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ImportSession } from '@shared/import/import-session.svelte';
+import { EventsService, ImportService } from '@core/services';
+import { importStore } from '@core/stores';
+import { parseFile } from '@shared/parsers/file-parser';
+import type { EventType, Location, ParsedEvent, Team } from '@types';
+
+vi.mock('@core/services', () => ({
+  EventsService: { getEventTypes: vi.fn(), getLocations: vi.fn(), createLocation: vi.fn() },
+  ImportService: { importEvents: vi.fn(), getExistingEvents: vi.fn() },
+}));
+vi.mock('@core/stores', async () => {
+  const { readable } = await import('svelte/store');
+  return { authStore: readable({ user: { id: 'u1' } }), importStore: { setUploading: vi.fn() } };
+});
+vi.mock('@shared/parsers/file-parser', () => ({ parseFile: vi.fn() }));
+
+const race = { id: 'race', name: 'Race', team_id: null } as EventType;
+const genk = { id: 'loc-genk', name: 'Genk' } as Location;
+const file = new File([''], 'events.csv');
+const parsed = (location: string): ParsedEvent => ({ title: 'Cup', date: '2090-01-01', location });
+
+async function open(events: ParsedEvent[], fixedTeamId: string | null = null, teams: Team[] = []) {
+  vi.mocked(parseFile).mockResolvedValue(events);
+  const session = new ImportSession(() => ({ fixedTeamId, teams }), () => true);
+  await session.selectFile(file);
+  return session;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(EventsService.getEventTypes).mockResolvedValue([race]);
+  vi.mocked(EventsService.getLocations).mockResolvedValue([genk]);
+  vi.mocked(EventsService.createLocation).mockResolvedValue({ id: 'loc-new', name: 'Dessel' } as Location);
+  vi.mocked(ImportService.getExistingEvents).mockResolvedValue([]);
+  vi.mocked(ImportService.importEvents).mockResolvedValue({ success: true, imported: 1, added: 1, updated: 0, errors: [] });
+});
+
+describe('ImportSession', () => {
+  it('rejects a file without events', async () => {
+    const session = await open([]);
+    expect(session.error).toBe('No events found in the file.');
+    expect(session.selectedFile).toBeNull();
+    expect(session.parsing).toBe(false);
+  });
+
+  it('assigns types and marks unknown locations as skipped', async () => {
+    const session = await open([parsed('Dessel'), parsed('Genk')]);
+    expect(session.parsedEvents.map((e) => e.event_type_id)).toEqual(['race', 'race']);
+    expect([...session.unknownLocations]).toEqual(['Dessel']);
+    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.completedCount).toBe(2);
+    expect(session.canProceedToConfirm).toBe(true);
+  });
+
+  it('blocks the confirm step until a match is picked', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'match');
+    expect(session.canProceedToConfirm).toBe(false);
+    expect(session.completedCount).toBe(0);
+
+    session.setMatchLocation('Dessel', genk.id);
+    expect(session.canProceedToConfirm).toBe(true);
+    expect(session.completedCount).toBe(1);
+  });
+
+  it('blocks the import until the Maps link is confirmed, and again after an edit', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'create');
+    session.proceedToConfirm();
+    expect(session.canImport).toBe(false);
+
+    session.confirmMapsUrl('Dessel');
+    expect(session.canImport).toBe(true);
+
+    session.setCreateLocationField('Dessel', 'city', 'Retie');
+    expect(session.canImport).toBe(false);
+  });
+
+  it('moves between events and stops at both ends', async () => {
+    const session = await open([parsed('Genk'), parsed('Genk')]);
+    session.prevEvent();
+    expect(session.currentEventIndex).toBe(0);
+    session.nextEvent();
+    session.nextEvent();
+    expect(session.currentEventIndex).toBe(1);
+
+    session.proceedToConfirm();
+    session.jumpToEvent(0);
+    expect([session.step, session.currentEventIndex]).toEqual(['edit', 0]);
+  });
+
+  it('creates new locations, imports for the team and resets', async () => {
+    const session = await open([parsed('Dessel')], 't1', [{ id: 't1', name: 'Team One' } as Team]);
+    expect(session.teamName).toBe('Team One');
+    session.setResolutionAction('Dessel', 'create');
+    await session.handleImport();
+
+    expect(EventsService.createLocation).toHaveBeenCalledWith(expect.objectContaining({ name: 'Dessel' }));
+    expect(ImportService.importEvents).toHaveBeenCalledWith(
+      [expect.objectContaining({ location_id: 'loc-new' })],
+      'events.csv',
+      'u1',
+      't1',
+    );
+    expect(session.success).toBe('Successfully imported events (1 added, 0 updated).');
+    expect(session.parsedEvents).toEqual([]);
+    expect(importStore.setUploading).toHaveBeenLastCalledWith(false);
+  });
+
+  it('keeps the events and shows the failure when the import throws', async () => {
+    vi.mocked(ImportService.importEvents).mockRejectedValue(new Error('boom'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const session = await open([parsed('Genk')]);
+    await session.handleImport();
+
+    expect(session.error).toBe('Failed to import events');
+    expect(session.parsedEvents).toHaveLength(1);
+    expect(session.importing).toBe(false);
+  });
+
+  it('does not create a location that no event uses any more', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'create');
+    session.updateCurrentEvent('location', 'Genk');
+    session.proceedToConfirm();
+    expect(session.canImport).toBe(true);
+
+    await session.handleImport();
+    expect(EventsService.createLocation).not.toHaveBeenCalled();
+  });
+
+  it('links a new location to the events as they are when it has been created', async () => {
+    let created = (_location: Location) => {};
+    vi.mocked(EventsService.createLocation).mockReturnValue(new Promise((resolve) => (created = resolve)));
+    const session = await open([parsed('Genk'), parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'create');
+    const importing = session.handleImport();
+
+    // The review stays usable while the location is being created.
+    session.dismissEvent(0);
+    session.updateCurrentEvent('title', 'Renamed Cup');
+    created({ id: 'loc-new', name: 'Zolder Track' } as Location);
+    await importing;
+
+    expect(vi.mocked(ImportService.importEvents).mock.calls[0][0]).toEqual([
+      expect.objectContaining({ title: 'Renamed Cup', location_id: 'loc-new' }),
+    ]);
+  });
+
+  it('reuses an already created location when a failed import is retried', async () => {
+    vi.mocked(EventsService.createLocation)
+      .mockResolvedValueOnce({ id: 'loc-dessel', name: 'Dessel' } as Location)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ id: 'loc-zolder', name: 'Zolder' } as Location);
+    const session = await open([parsed('Dessel'), parsed('Zolder')]);
+    session.setResolutionAction('Dessel', 'create');
+    session.setResolutionAction('Zolder', 'create');
+
+    await session.handleImport();
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'match', locationId: 'loc-dessel' });
+
+    await session.handleImport();
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual([
+      'Dessel',
+      'Zolder',
+      'Zolder',
+    ]);
+    expect(vi.mocked(ImportService.importEvents).mock.calls[0][0].map((e) => e.location_id)).toEqual([
+      'loc-dessel',
+      'loc-zolder',
+    ]);
+  });
+
+  it('offers a choice for a newly typed unknown location', async () => {
+    const session = await open([parsed('Genk')]);
+    for (const text of ['Z', 'Zo', 'Zolder']) session.updateCurrentEvent('location', text);
+    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.locationResolutions['Zolder']).toMatchObject({ action: 'skip' });
+
+    session.setResolutionAction('Zolder', 'create');
+    await session.handleImport();
+    // Only the finished text counts, not what was typed on the way.
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual(['Zolder']);
+  });
+
+  it('offers no choice for a typed location that is known', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.updateCurrentEvent('location', 'Genk');
+    expect(session.currentLocationIsUnknown).toBe(false);
+  });
+
+  it('keeps a choice when the text is changed and typed again', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setMatchLocation('Dessel', genk.id);
+    session.updateCurrentEvent('location', 'Dessel 2');
+    session.updateCurrentEvent('location', 'Dessel');
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'match', locationId: genk.id });
+  });
+
+  it('drops the link of a failed import when the location text changes', async () => {
+    vi.mocked(ImportService.importEvents).mockRejectedValueOnce(new Error('offline'));
+    const session = await open([parsed('Dessel')]);
+    session.setMatchLocation('Dessel', genk.id);
+    await session.handleImport();
+    session.updateCurrentEvent('location', 'Zolder');
+
+    await session.handleImport();
+    expect(vi.mocked(ImportService.importEvents).mock.calls[1][0][0].location_id).toBeUndefined();
+  });
+
+  it('lists row errors from a partial import', async () => {
+    vi.mocked(ImportService.importEvents).mockResolvedValue({
+      success: false,
+      imported: 0,
+      added: 0,
+      updated: 0,
+      errors: [{ row: 1, error: 'Title is required' }],
+    });
+    const session = await open([parsed('Genk')]);
+    await session.handleImport();
+
+    expect(session.success).toBe('Imported events with 1 errors (0 added, 0 updated).');
+    expect(session.error).toBe('Row 1: Title is required');
+  });
+
+  const existing = { id: 'old', title: 'Cup', date: '2090-01-02', end_date: null, location: 'Genk', location_id: null };
+
+  it('skips a certain duplicate and says so when nothing is left', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockResolvedValue([{ ...existing, date: '2090-01-01' }]);
+    const session = await open([parsed('Genk')]);
+
+    expect(session.skippedDuplicates).toHaveLength(1);
+    expect(session.info).toBe('The only event in this file already exists. There is nothing to import.');
+    expect(session.selectedFile).toBeNull();
+  });
+
+  it('asks for a choice on a doubtful match', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockResolvedValue([existing]);
+    const session = await open([parsed('Genk')]);
+    expect(session.canProceedToConfirm).toBe(false);
+
+    session.chooseUpdate('old');
+    expect(session.parsedEvents[0].match).toMatchObject({ decision: 'update', matchId: 'old' });
+    expect(session.canProceedToConfirm).toBe(true);
+
+    session.chooseAddAsNew();
+    expect(session.parsedEvents[0].match).toMatchObject({ decision: 'new', matchId: undefined });
+  });
+
+  it("dismisses and restores an event, and drops its location's requirements meanwhile", async () => {
+    const session = await open([parsed('Genk'), parsed('Dessel')]);
+    session.setResolutionAction('Dessel', 'match');
+    session.dismissEvent(1);
+    expect(session.canProceedToConfirm).toBe(true);
+
+    session.restoreEvent(0);
+    expect(session.parsedEvents).toHaveLength(2);
+    expect(session.currentEventIndex).toBe(1);
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
+  it('returns to the upload step when the last event is dismissed', async () => {
+    const session = await open([parsed('Genk')]);
+    session.dismissEvent(0);
+    expect(session.selectedFile).toBeNull();
+    expect(session.info).toBe('No events left to import.');
+  });
+
+  it('leaves no half-matched review behind when the check for existing events fails', async () => {
+    vi.mocked(ImportService.getExistingEvents).mockRejectedValue(new Error('boom'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const session = await open([parsed('Genk')]);
+
+    expect(session.parsedEvents).toEqual([]);
+    expect(session.error).not.toBe('');
+  });
+});

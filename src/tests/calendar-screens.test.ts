@@ -16,6 +16,7 @@ vi.mock('@core/services', async (orig) => {
 import CalendarHero from '../features/calendar/CalendarHero.svelte';
 import EventFilters from '../features/calendar/EventFilters.svelte';
 import EventList from '../features/calendar/EventList.svelte';
+import CalendarView from '../features/calendar/CalendarView.svelte';
 import Navigation from '../layout/Navigation.svelte';
 import { eventsStore, filtersStore, authStore } from '@core/stores';
 import { selectionService } from '@core/services';
@@ -246,6 +247,29 @@ describe('EventList', () => {
     render(EventList);
     expect(await screen.findByText('Geen evenementen gevonden')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filters resetten' })).toBeInTheDocument();
+  });
+});
+
+describe('CalendarView', () => {
+  it('shows the export button only while a user is signed in', async () => {
+    loaded.events = [base('1')];
+    const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: null } } as any);
+    const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
+    try {
+      render(CalendarView);
+      // The sidebar hides the export button below 1024px with CSS, so look for its text, not its role.
+      expect(screen.queryByText('Kalender exporteren')).not.toBeInTheDocument();
+
+      authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+      await waitFor(() => expect(screen.getByText('Kalender exporteren')).toBeInTheDocument());
+
+      authStore.setUser(null);
+      await waitFor(() => expect(screen.queryByText('Kalender exporteren')).not.toBeInTheDocument());
+    } finally {
+      getUser.mockRestore();
+      getRemote.mockRestore();
+      authStore.setUser(null);
+    }
   });
 });
 

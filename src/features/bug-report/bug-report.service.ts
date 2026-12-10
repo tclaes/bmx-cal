@@ -121,11 +121,12 @@ async function updateGithubIssueState(githubIssueUrl: string, state: 'open' | 'c
 
     if (!headers) return;
 
-    await fetch(`${supabaseUrl}/functions/v1/reopen-github-issue`, {
+    const response = await fetch(`${supabaseUrl}/functions/v1/reopen-github-issue`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ github_issue_url: githubIssueUrl, state }),
     });
+    if (!response.ok) throw new Error(`reopen-github-issue answered ${response.status}`);
   } catch (error) {
     // Non-fatal: the report's own status is already saved.
     console.warn('[bug-report] Could not update the GitHub issue state.', error);

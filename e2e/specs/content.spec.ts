@@ -65,6 +65,28 @@ test.describe('news', () => {
     await expect(page.getByText('Unreleased draft')).toHaveCount(0);
   });
 
+  test('shows an article in the chosen language, falling back to English', async ({ page, backend }) => {
+    const translated = article({ translations: { nl: { title: 'Seizoensopener aangekondigd' } } });
+    await backend({ tables: { news: [translated] } });
+    await page.addInitScript(() => localStorage.setItem('bmx-locale', 'nl'));
+    await page.goto('/news');
+
+    await expect(page.getByRole('link', { name: 'Seizoensopener aangekondigd' })).toBeVisible();
+    await expect(page.getByText('The first race of the season is set.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Nieuws & updates' })).toBeVisible();
+    await expect(page.getByText('Lees meer')).toBeVisible();
+  });
+
+  test('loads another article after one that was not found', async ({ page, backend }) => {
+    await backend({ tables: { news: [first] } });
+    await page.goto('/news/missing');
+    await expect(page.getByText('Article not found.')).toBeVisible();
+
+    await page.evaluate(() => history.pushState({}, '', '/news/season-opener'));
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Season opener announced' })).toBeVisible();
+  });
+
   test('shows an empty state without articles', async ({ page, backend }) => {
     await backend();
     await page.goto('/news');

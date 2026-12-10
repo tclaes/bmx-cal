@@ -1,28 +1,37 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import { NewsService } from '@core/services';
   import { navigate, routeParams } from '../../router';
-  import { toUserMessage, formatLongDate } from '@shared/utils';
+  import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
+  import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert, Button } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let article = $state<NewsArticle | null>(null);
+  let loaded = $state<NewsArticle | null>(null);
+  let article = $derived(loaded && localizeArticle(loaded, $locale));
   let loading = $state(true);
-  let error = $state('');
+  let notFound = $state(false);
+  let failure = $state<{ cause: unknown } | null>(null);
+  // Derived, so a language switch also translates a message that is already shown.
+  let error = $derived(
+    notFound ? $t.news.notFound : failure ? toUserMessage(failure.cause, $t.news.articleFailed) : '',
+  );
 
-  async function loadArticle(slug: string) {
+  async function loadArticle(next: string) {
     loading = true;
-    error = '';
+    notFound = false;
+    failure = null;
     try {
-      article = await NewsService.getArticleBySlug(slug);
-      if (!article) {
-        error = 'Article not found.';
-      }
+      const result = await NewsService.getArticleBySlug(next);
+      if (next !== slug) return;
+      loaded = result;
+      notFound = !result;
     } catch (err) {
-      error = toUserMessage(err, 'Failed to load article');
-    } finally {
-      loading = false;
+      if (next !== slug) return;
+      loaded = null;
+      failure = { cause: err };
     }
+    loading = false;
   }
 
   function escapeHtml(value: string): string {
@@ -53,15 +62,10 @@
 
   let slug = $derived($routeParams.slug);
 
-  onMount(() => {
-    if (slug) loadArticle(slug);
-  });
-
+  // The component is reused between articles, so load on every change of slug.
   $effect(() => {
-    if (slug && !loading && !article && !error) {
-      const next = slug;
-      untrack(() => loadArticle(next));
-    }
+    const next = slug;
+    if (next) untrack(() => loadArticle(next));
   });
 </script>
 
@@ -72,11 +76,11 @@
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
     {:else if article}
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
 
       <header class="article-header">
@@ -95,7 +99,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>Back to news</Button>
+        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
       </div>
     {/if}
   </div>

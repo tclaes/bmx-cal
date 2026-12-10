@@ -118,7 +118,7 @@
 
   /* Badge variants: white text on a solid background */
   --badge-fg: var(--palette-white);
-  --badge-default-bg: var(--palette-blue-500);
+  --badge-default-bg: var(--palette-blue-700);
   --badge-success-bg: var(--palette-green-700);
   --badge-warning-bg: var(--palette-amber-700);
   --badge-error-bg: var(--palette-red-800);

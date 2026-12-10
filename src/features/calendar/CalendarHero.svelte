@@ -58,18 +58,22 @@
       <h2 id="hero-title" class="title">
         <a href={view.href} onclick={handleClick}>{event.title}</a>
       </h2>
-      <p class="where">
+      <div class="where">
         {#if view.locationLabel}
-          <svg class="pin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
-          </svg>
-          <a class="map" href={mapsUrl()} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{view.locationLabel}</a>
+          <p class="where-row">
+            <svg class="pin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+            </svg>
+            <a class="map" href={mapsUrl()} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{view.locationLabel}</a>
+          </p>
         {/if}
         {#if event.event_type}
-          <TypeLabel type={event.event_type.name} />
-          <span class="type-name">{event.event_type.name}</span>
+          <p class="where-row">
+            <TypeLabel type={event.event_type.name} />
+            <span class="type-name">{event.event_type.name}</span>
+          </p>
         {/if}
-      </p>
+      </div>
     </div>
   </div>
 
@@ -154,7 +158,7 @@
   .main {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-lg);
   }
 
   .date {
@@ -213,12 +217,19 @@
 
   .where {
     display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-block-start: var(--spacing-sm);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .where-row {
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-sm);
-    margin: var(--spacing-sm) 0 0;
-    font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
+    margin: 0;
   }
 
   .pin { color: var(--color-primary); }
@@ -312,7 +323,7 @@
     .main {
       flex-direction: row;
       align-items: flex-end;
-      gap: var(--spacing-xl);
+      gap: var(--spacing-2xl);
     }
     .day { font-size: 128px; }
     .title { font-size: 48px; }

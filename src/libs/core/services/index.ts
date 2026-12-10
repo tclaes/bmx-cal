@@ -11,5 +11,5 @@ export { notificationPreferenceService } from './notification-preference.service
 export type { NotificationPreference } from './notification-preference.service';
 export { NewsService } from './news.service';
 export { ReleaseService } from './release.service';
-export type { RawReleaseOverride } from './release.service';
+export type { RawReleaseOverride, OverrideResult } from './release.service';
 export { FeatureFlagService } from './feature-flag.service';

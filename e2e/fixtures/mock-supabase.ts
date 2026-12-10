@@ -88,6 +88,7 @@ const authError = (route: Route, status: number, code: string, msg: string) =>
 /** Matches rows against PostgREST `col=eq.value` and `col=in.(a,b)` filters. */
 function rowMatcher(params: URLSearchParams) {
   const filters = [...params.entries()].flatMap(([column, raw]) => {
+    if (raw === 'is.null') return [(row: Record<string, unknown>) => row[column] == null];
     if (raw.startsWith('eq.')) return [(row: Record<string, unknown>) => String(row[column]) === raw.slice(3)];
     if (raw.startsWith('in.(')) {
       const values = raw.slice(4, -1).split(',');

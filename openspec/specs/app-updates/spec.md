@@ -32,7 +32,7 @@ The running app SHALL compare its own version with the published release informa
 - **THEN** the mandatory update stays shown
 
 ### Requirement: Effective minimum version
-The effective minimum version SHALL be the highest of the minimum in the published release information and the admin override, if one is set and not higher than the deployed version. If the override cannot be read or is higher than the deployed version, the published minimum SHALL apply on its own.
+The effective minimum version SHALL be the highest of the minimum in the published release information and the admin override, if one is set and not higher than the deployed version. If the override is higher than the deployed version, or cannot be read and was never read successfully since the app started, the published minimum SHALL apply on its own. When a later read fails, the last override that was read successfully SHALL keep applying, so a transient failure cannot end a mandatory update the override caused.
 
 #### Scenario: Override raises the minimum
 - **WHEN** the published minimum is 1.2.0, version 1.4.0 is deployed and an admin sets the override to 1.4.0
@@ -41,6 +41,10 @@ The effective minimum version SHALL be the highest of the minimum in the publish
 #### Scenario: Override lower than published minimum
 - **WHEN** the published minimum is 1.4.0 and the override is 1.2.0
 - **THEN** the effective minimum is 1.4.0
+
+#### Scenario: Override cannot be read during a mandatory update
+- **WHEN** the override of 1.4.0 caused a mandatory update and a later check cannot read the override
+- **THEN** the override of 1.4.0 keeps applying and the mandatory update stays shown
 
 ### Requirement: Admin override of the minimum version
 Admins SHALL be able to set or clear a minimum required version, with an optional message in nl/fr/en, without a new deployment. Anyone SHALL be able to read the override. Only admins SHALL be able to change it.

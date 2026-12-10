@@ -1,5 +1,6 @@
 import type { ParsedEvent } from '@types';
 import { PARSER_BY_EXTENSION, isSupportedExtension, type ParserKind } from './file-types';
+import { importOrReload } from '@shared/utils';
 
 type Parse = (file: File) => Promise<ParsedEvent[]>;
 
@@ -13,9 +14,15 @@ const loaders: Record<ParserKind, () => Promise<Parse>> = {
   image: async () => (await import('./image-parser')).parseImage,
 };
 
-export async function parseFile(file: File): Promise<ParsedEvent[]> {
+/**
+ * A parser chunk that fails to load (an open tab after a deploy) reloads the page once, like
+ * pages do, but only while the upload that asked for it is still shown (`isActive`).
+ */
+const loadParser = (kind: ParserKind, isActive: () => boolean) => importOrReload(`parser:${kind}`, loaders[kind], isActive);
+
+export async function parseFile(file: File, isActive: () => boolean = () => true): Promise<ParsedEvent[]> {
   const extension = file.name.split('.').pop()?.toLowerCase();
   if (!isSupportedExtension(extension)) throw new Error(`Unsupported file type: ${extension}`);
-  const parse = await loaders[PARSER_BY_EXTENSION[extension]]();
+  const parse = await loadParser(PARSER_BY_EXTENSION[extension], isActive);
   return parse(file);
 }
