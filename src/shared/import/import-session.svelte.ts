@@ -147,8 +147,15 @@ export class ImportSession {
   }
 
   updateCurrentEvent(field: keyof ParsedEvent, value: string): void {
-    if (!this.currentEvent) return;
-    this.parsedEvents[this.currentEventIndex] = { ...this.currentEvent, [field]: value };
+    const event = this.currentEvent;
+    if (!event) return;
+    const updated = { ...event, [field]: value };
+    // A link made for the old text, by an import that failed, must not outlive it.
+    if (field === 'location' && value.trim().toLowerCase() !== event.location?.trim().toLowerCase()) {
+      delete updated.location_id;
+    }
+    this.parsedEvents[this.currentEventIndex] = updated;
+    if (field === 'location') this.#addUnknownLocations([updated]);
   }
 
   goToEvent(index: number): void {
@@ -324,8 +331,18 @@ export class ImportSession {
 
   async #detectUnknownLocations(): Promise<void> {
     this.allLocations = await EventsService.getLocations();
-    const unknown = findUnknownLocations(this.parsedEvents, this.allLocations);
-    for (const text of unknown) this.locationResolutions[text] = { action: 'skip', mapsConfirmed: false };
-    this.unknownLocations = new Set(unknown);
+    this.#addUnknownLocations(this.parsedEvents);
+  }
+
+  /**
+   * Gives each new unknown location text of these events a choice, skipped until the user picks another.
+   * Texts are only added, so a choice survives its text being edited away and back.
+   */
+  #addUnknownLocations(events: ParsedEvent[]): void {
+    const listed = new Set([...this.unknownLocations].map((text) => text.toLowerCase()));
+    const added = findUnknownLocations(events, this.allLocations).filter((text) => !listed.has(text.toLowerCase()));
+    if (added.length === 0) return;
+    for (const text of added) this.locationResolutions[text] = { action: 'skip', mapsConfirmed: false };
+    this.unknownLocations = new Set([...this.unknownLocations, ...added]);
   }
 }

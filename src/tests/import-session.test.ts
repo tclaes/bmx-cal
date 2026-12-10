@@ -172,6 +172,43 @@ describe('ImportSession', () => {
     ]);
   });
 
+  it('offers a choice for a newly typed unknown location', async () => {
+    const session = await open([parsed('Genk')]);
+    for (const text of ['Z', 'Zo', 'Zolder']) session.updateCurrentEvent('location', text);
+    expect(session.currentLocationIsUnknown).toBe(true);
+    expect(session.locationResolutions['Zolder']).toMatchObject({ action: 'skip' });
+
+    session.setResolutionAction('Zolder', 'create');
+    await session.handleImport();
+    // Only the finished text counts, not what was typed on the way.
+    expect(vi.mocked(EventsService.createLocation).mock.calls.map(([location]) => location.name)).toEqual(['Zolder']);
+  });
+
+  it('offers no choice for a typed location that is known', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.updateCurrentEvent('location', 'Genk');
+    expect(session.currentLocationIsUnknown).toBe(false);
+  });
+
+  it('keeps a choice when the text is changed and typed again', async () => {
+    const session = await open([parsed('Dessel')]);
+    session.setMatchLocation('Dessel', genk.id);
+    session.updateCurrentEvent('location', 'Dessel 2');
+    session.updateCurrentEvent('location', 'Dessel');
+    expect(session.locationResolutions['Dessel']).toMatchObject({ action: 'match', locationId: genk.id });
+  });
+
+  it('drops the link of a failed import when the location text changes', async () => {
+    vi.mocked(ImportService.importEvents).mockRejectedValueOnce(new Error('offline'));
+    const session = await open([parsed('Dessel')]);
+    session.setMatchLocation('Dessel', genk.id);
+    await session.handleImport();
+    session.updateCurrentEvent('location', 'Zolder');
+
+    await session.handleImport();
+    expect(vi.mocked(ImportService.importEvents).mock.calls[1][0][0].location_id).toBeUndefined();
+  });
+
   it('lists row errors from a partial import', async () => {
     vi.mocked(ImportService.importEvents).mockResolvedValue({
       success: false,
