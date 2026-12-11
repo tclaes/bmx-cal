@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Type label follows the database
+The type label SHALL use the color and short code stored on the event type, with text that stays readable on any chosen color.
+
+#### Scenario: New type on the calendar
+- **WHEN** an event has a type added by an admin
+- **THEN** its label uses that type's color and short code, not the grey "unknown" style
+
+#### Scenario: Built-in type not edited
+- **WHEN** a built-in type has not had its color changed by an admin
+- **THEN** its label keeps today's design-token look
+
+#### Scenario: Light chosen color
+- **WHEN** an admin picks a light color
+- **THEN** the label text is dark and has contrast of at least 4.5:1

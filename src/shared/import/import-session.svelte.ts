@@ -1,9 +1,9 @@
 import { get } from 'svelte/store';
 import { toUserMessage, importOrReload, classifyParsedEvents } from '@shared/utils';
-import { importStore, authStore } from '@core/stores';
-import { ImportService, EventsService } from '@core/services';
+import { importStore, authStore, isAdmin } from '@core/stores';
+import { ImportService, EventsService, EventTypeNameTakenError } from '@core/services';
 import type { ParsedEvent, Location, EventType, Team } from '@types';
-import { applyTrainingTitles, assignDefaultEventTypes, eventTypesForTeam } from './event-types';
+import { applyTrainingTitles, assignDefaultEventTypes, eventTypeName, eventTypesForTeam } from './event-types';
 import {
   buildMapsUrl,
   findUnknownLocations,
@@ -16,6 +16,18 @@ import {
 } from './locations';
 import { nothingNewMessage, restoreDismissed, resultMessage, splitDuplicates, updateTargets } from './review';
 import { resolveLocations } from './resolve-locations';
+import {
+  assignTypeId,
+  defaultNewType,
+  findUnknownTypes,
+  isNewTypeId,
+  isTypePending,
+  newTypeId,
+  typesInUse,
+  validateNewType,
+  type NewTypeField,
+  type TypeResolution,
+} from './type-resolution';
 import type { DismissedEvent, SkippedDuplicate } from './ImportReviewLists.svelte';
 
 interface SessionProps {
@@ -41,6 +53,8 @@ export class ImportSession {
   allEventTypes = $state<EventType[]>([]);
   unknownLocations = $state<ReadonlySet<string>>(new Set());
   locationResolutions = $state<Record<string, LocationResolution>>({});
+  unknownTypes = $state<ReadonlySet<string>>(new Set());
+  typeResolutions = $state<Record<string, TypeResolution>>({});
   selectedTeamId = $state('');
 
   // A getter, so derived values follow the component's props.
@@ -72,6 +86,30 @@ export class ImportSession {
 
   activeUnknownLocations = $derived.by(() => locationsInUse(this.unknownLocations, this.parsedEvents));
 
+  activeUnknownTypes = $derived.by(() => typesInUse(this.unknownTypes, this.parsedEvents));
+
+  /** The current event's type text, spelled as the unknown type it belongs to, so rows differing in case share one choice. */
+  currentTypeText = $derived.by(() => {
+    const text = this.currentEvent?.event_type?.trim() ?? '';
+    return [...this.unknownTypes].find((t) => t.toLowerCase() === text.toLowerCase()) ?? text;
+  });
+
+  currentTypeIsUnknown = $derived.by(
+    () => this.currentTypeText !== '' && this.activeUnknownTypes.includes(this.currentTypeText),
+  );
+
+  /** Only admins may create event types; everyone else maps to an existing one. */
+  canCreateTypes = $derived.by(() => get(isAdmin));
+
+  /** The first reason an unknown type cannot be created, or ''. */
+  typeProblem = $derived.by(() => {
+    for (const text of this.activeUnknownTypes) {
+      const problem = validateNewType(this.typeResolutions[text] ?? { action: 'map' }, this.availableEventTypes);
+      if (problem) return `${text}: ${problem}`;
+    }
+    return '';
+  });
+
   hasUnconfirmedMaps = $derived.by(() =>
     this.activeUnknownLocations.some((text) => {
       const resolution = this.locationResolutions[text];
@@ -86,11 +124,18 @@ export class ImportSession {
       !this.importing &&
       !this.parsing &&
       this.parsedEvents.every((e) => e.event_type_id) &&
-      this.undecidedMatches === 0,
+      this.undecidedMatches === 0 &&
+      !this.typeProblem &&
+      !this.activeUnknownTypes.some((text) => isTypePending(this.typeResolutions[text])),
   );
 
   canImport = $derived.by(
-    () => this.step === 'confirm' && !this.hasUnconfirmedMaps && !this.importing && this.undecidedMatches === 0,
+    () =>
+      this.step === 'confirm' &&
+      !this.hasUnconfirmedMaps &&
+      !this.importing &&
+      this.undecidedMatches === 0 &&
+      !this.typeProblem,
   );
 
   /** `isActive` is false once the upload is no longer shown, so a failing parser chunk reloads nothing. */
@@ -116,13 +161,18 @@ export class ImportSession {
       this.allEventTypes = await EventsService.getEventTypes();
       // Loaded on demand so pages without an import never download the parsers.
       const { parseFile } = await importOrReload('parser', () => import('../parsers/file-parser'), this.#isActive);
-      this.parsedEvents = await parseFile(file, this.#isActive);
+      this.parsedEvents = await parseFile(
+        file,
+        this.#isActive,
+        this.availableEventTypes.map((t) => t.name),
+      );
       if (this.parsedEvents.length === 0) {
         this.error = 'No events found in the file.';
         this.selectedFile = null;
         return;
       }
       assignDefaultEventTypes(this.parsedEvents, this.availableEventTypes);
+      this.#detectUnknownTypes();
       applyTrainingTitles(this.parsedEvents, this.allEventTypes);
       await this.#matchExistingEvents();
       if (this.parsedEvents.length === 0) {
@@ -217,6 +267,43 @@ export class ImportSession {
     if (action === 'create') this.generateMapsUrl(locationText);
   }
 
+  setTypeAction(text: string, action: 'map' | 'create'): void {
+    if (action === 'create' && !this.canCreateTypes) return;
+    if (action === 'create') {
+      this.typeResolutions[text] = defaultNewType(text);
+      assignTypeId(this.parsedEvents, text, newTypeId(text));
+      return;
+    }
+    // Back to choosing: events waiting for the new type wait for a choice again.
+    this.typeResolutions[text] = { action: 'map' };
+    for (const event of this.parsedEvents) {
+      if (isNewTypeId(event.event_type_id) && event.event_type?.trim().toLowerCase() === text.toLowerCase()) {
+        event.event_type_id = '';
+      }
+    }
+  }
+
+  setTypeMatch(text: string, typeId: string): void {
+    this.typeResolutions[text] = { action: 'map', typeId };
+    assignTypeId(this.parsedEvents, text, typeId);
+  }
+
+  setTypeField(text: string, field: NewTypeField, value: string): void {
+    const resolution = this.typeResolutions[text];
+    if (resolution?.action !== 'create') return;
+    this.typeResolutions[text] = { ...resolution, [field]: value };
+  }
+
+  /** The name to show for an event's type, also for one that is still to be created. */
+  typeNameFor(event: ParsedEvent): string {
+    if (isNewTypeId(event.event_type_id)) {
+      const text = [...this.unknownTypes].find((t) => newTypeId(t) === event.event_type_id);
+      const resolution = text ? this.typeResolutions[text] : undefined;
+      return resolution?.action === 'create' ? `New: ${resolution.name.trim()}` : 'New type';
+    }
+    return eventTypeName(this.allEventTypes, event.event_type_id);
+  }
+
   setMatchLocation(locationText: string, locationId: string): void {
     this.locationResolutions[locationText] = { ...this.locationResolutions[locationText], action: 'match', locationId };
   }
@@ -271,6 +358,8 @@ export class ImportSession {
       this.success = '';
       this.info = '';
 
+      await this.#createNewTypes();
+
       await resolveLocations(
         () => this.parsedEvents,
         this.activeUnknownLocations,
@@ -313,6 +402,8 @@ export class ImportSession {
     this.info = '';
     this.unknownLocations = new Set();
     this.locationResolutions = {};
+    this.unknownTypes = new Set();
+    this.typeResolutions = {};
     this.currentEventIndex = 0;
     this.step = 'edit';
   }
@@ -327,6 +418,32 @@ export class ImportSession {
     const { review, skipped } = splitDuplicates(this.parsedEvents, classifyParsedEvents(this.parsedEvents, existing));
     this.skippedDuplicates = skipped;
     this.parsedEvents = review;
+  }
+
+  #detectUnknownTypes(): void {
+    const texts = findUnknownTypes(this.parsedEvents, this.availableEventTypes);
+    this.unknownTypes = new Set(texts);
+    this.typeResolutions = Object.fromEntries(texts.map((text) => [text, { action: 'map' } as TypeResolution]));
+  }
+
+  /** Creates the types chosen "create new" once, and gives their events the new id. A retry creates nothing twice. */
+  async #createNewTypes(): Promise<void> {
+    for (const text of this.activeUnknownTypes) {
+      const resolution = this.typeResolutions[text];
+      if (resolution?.action !== 'create') continue;
+      const created = await EventsService.createEventType({
+        name: resolution.name,
+        short_code: resolution.short_code,
+        color_code: resolution.color_code,
+        team_id: this.teamId || null,
+      }).catch((err) => {
+        if (err instanceof EventTypeNameTakenError) throw new Error(`A type named "${resolution.name}" already exists`);
+        throw err;
+      });
+      this.allEventTypes = [...this.allEventTypes, created];
+      this.typeResolutions[text] = { action: 'map', typeId: created.id };
+      assignTypeId(this.parsedEvents, text, created.id);
+    }
   }
 
   async #detectUnknownLocations(): Promise<void> {

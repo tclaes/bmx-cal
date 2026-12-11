@@ -22,13 +22,14 @@
 ### Team Managers
 
 - Team manager dashboard
-- Create and manage team-specific events and event types
+- Create and manage team-specific events. A team can have several event types; the manager picks one per event
 - Manage team members
 
 ### Admins
 
 - Admin dashboard with event management, document upload, bug reports panel, and team member manager
-- Event editor with full CRUD on events, locations, and event types
+- Event editor with full CRUD on events and locations
+- Event types panel in the dashboard: add types and change their name, color and short code, for public types and team types (a team may have several). Names are unique per team, ignoring case. The type label on the calendar uses the stored color and code; the six built-in types (CV, TC, CW, 3NC, EC, WC) keep their design-token look until an admin changes their color or code (`custom_color`). Label text is black or white, whichever contrasts more. Deleting or merging types is not possible
 - Bulk import events from CSV, Excel, iCal, or PDF files
 - View import history and sync logs
 - Bug report triage with GitHub issue integration

@@ -28,14 +28,17 @@ export function matchEventType(rawType: string, eventTypes: EventType[]): string
   return wordMatch?.id;
 }
 
-/** Gives every event an available type id, falling back to the first one. Changes the events in place. */
+/**
+ * Gives every event an available type id. An event whose file text matches no type stays unset, so the
+ * review asks what to do with it; an event without any type text takes the first type. Changes the events in place.
+ */
 export function assignDefaultEventTypes(events: ParsedEvent[], available: EventType[]): void {
   for (const event of events) {
-    const matched = event.event_type ? matchEventType(event.event_type, available) : undefined;
+    const text = event.event_type?.trim();
+    const matched = text ? matchEventType(text, available) : undefined;
     if (matched) event.event_type_id = matched;
-    if (!event.event_type_id || !available.some((et) => et.id === event.event_type_id)) {
-      event.event_type_id = available[0]?.id ?? '';
-    }
+    if (event.event_type_id && available.some((et) => et.id === event.event_type_id)) continue;
+    event.event_type_id = text ? '' : (available[0]?.id ?? '');
   }
 }
 

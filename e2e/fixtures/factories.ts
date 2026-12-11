@@ -14,6 +14,8 @@ export function makeEventType(overrides: Partial<EventType> = {}): EventType {
     id: nextId('type'),
     name: 'Race',
     color_code: '#d33',
+    short_code: 'RAC',
+    custom_color: true,
     team_id: null,
     created_at: '2025-01-01T00:00:00Z',
     ...overrides,

@@ -14,7 +14,7 @@
 {#if event.event_type || ongoing}
   <header class="head">
     {#if event.event_type}
-      <TypeLabel type={event.event_type.name} />
+      <TypeLabel eventType={event.event_type} />
       <span class="type-name">{event.event_type.name}</span>
     {/if}
     {#if ongoing}<span class="ongoing">{$t.calendar.ongoing}</span>{/if}

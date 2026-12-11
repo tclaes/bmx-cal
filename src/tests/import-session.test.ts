@@ -5,13 +5,20 @@ import { importStore } from '@core/stores';
 import { parseFile } from '@shared/parsers/file-parser';
 import type { EventType, Location, ParsedEvent, Team } from '@types';
 
+const adminRef = vi.hoisted(() => ({ value: true }));
+
 vi.mock('@core/services', () => ({
-  EventsService: { getEventTypes: vi.fn(), getLocations: vi.fn(), createLocation: vi.fn() },
+  EventsService: { getEventTypes: vi.fn(), getLocations: vi.fn(), createLocation: vi.fn(), createEventType: vi.fn() },
   ImportService: { importEvents: vi.fn(), getExistingEvents: vi.fn() },
+  EventTypeNameTakenError: class extends Error {},
 }));
 vi.mock('@core/stores', async () => {
   const { readable } = await import('svelte/store');
-  return { authStore: readable({ user: { id: 'u1' } }), importStore: { setUploading: vi.fn() } };
+  return {
+    authStore: readable({ user: { id: 'u1' } }),
+    isAdmin: { subscribe: (run: (v: boolean) => void) => { run(adminRef.value); return () => {}; } },
+    importStore: { setUploading: vi.fn() },
+  };
 });
 vi.mock('@shared/parsers/file-parser', () => ({ parseFile: vi.fn() }));
 
@@ -29,6 +36,7 @@ async function open(events: ParsedEvent[], fixedTeamId: string | null = null, te
 
 beforeEach(() => {
   vi.clearAllMocks();
+  adminRef.value = true;
   vi.mocked(EventsService.getEventTypes).mockResolvedValue([race]);
   vi.mocked(EventsService.getLocations).mockResolvedValue([genk]);
   vi.mocked(EventsService.createLocation).mockResolvedValue({ id: 'loc-new', name: 'Dessel' } as Location);
@@ -274,5 +282,76 @@ describe('ImportSession', () => {
 
     expect(session.parsedEvents).toEqual([]);
     expect(session.error).not.toBe('');
+  });
+});
+
+describe('ImportSession unknown event types', () => {
+  const withType = (event_type: string, location = 'Genk'): ParsedEvent => ({ ...parsed(location), event_type });
+
+  it('leaves an unknown type unset and blocks the confirm step instead of using the first type', async () => {
+    const session = await open([withType('Freestyle'), withType('Race')]);
+    expect([...session.unknownTypes]).toEqual(['Freestyle']);
+    expect(session.parsedEvents.map((e) => e.event_type_id)).toEqual(['', 'race']);
+    expect(session.currentTypeIsUnknown).toBe(true);
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
+  it('shows rows that differ only in case the same choice', async () => {
+    const session = await open([withType('Freestyle'), withType('freestyle')]);
+    session.setTypeAction('Freestyle', 'create');
+    session.goToEvent(1);
+    expect(session.currentTypeText).toBe('Freestyle');
+    expect(session.typeResolutions[session.currentTypeText]?.action).toBe('create');
+  });
+
+  it('maps an unknown type to an existing one without creating anything', async () => {
+    const session = await open([withType('Freestyle'), withType('freestyle')]);
+    session.setTypeMatch('Freestyle', 'race');
+    expect(session.parsedEvents.map((e) => e.event_type_id)).toEqual(['race', 'race']);
+    expect(session.canProceedToConfirm).toBe(true);
+    session.proceedToConfirm();
+    await session.handleImport();
+    expect(EventsService.createEventType).not.toHaveBeenCalled();
+  });
+
+  it('creates the type once and gives all its rows the new id', async () => {
+    vi.mocked(EventsService.createEventType).mockResolvedValue({ id: 'ft', name: 'Freestyle' } as EventType);
+    const session = await open([withType('Freestyle'), withType('freestyle')]);
+    session.setTypeAction('Freestyle', 'create');
+    session.setTypeField('Freestyle', 'color_code', '#ce4589');
+    expect(session.canProceedToConfirm).toBe(true);
+    expect(session.typeNameFor(session.parsedEvents[0]!)).toBe('New: Freestyle');
+    session.proceedToConfirm();
+    await session.handleImport();
+    expect(EventsService.createEventType).toHaveBeenCalledTimes(1);
+    expect(EventsService.createEventType).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Freestyle', team_id: null }),
+    );
+    const imported = vi.mocked(ImportService.importEvents).mock.calls[0]![0];
+    expect(imported.map((e) => e.event_type_id)).toEqual(['ft', 'ft']);
+  });
+
+  it('lets a non-admin map but not create', async () => {
+    adminRef.value = false;
+    const session = await open([withType('Freestyle')]);
+    expect(session.canCreateTypes).toBe(false);
+    session.setTypeAction('Freestyle', 'create');
+    expect(session.typeResolutions['Freestyle']).toEqual({ action: 'map' });
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
+  it('blocks the import while the new type has no valid name or code', async () => {
+    const session = await open([withType('Freestyle')]);
+    session.setTypeAction('Freestyle', 'create');
+    session.setTypeField('Freestyle', 'short_code', 'TOOLONG');
+    expect(session.typeProblem).toContain('short code');
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
+  it('needs no choice when every row of the type was set by hand', async () => {
+    const session = await open([withType('Freestyle')]);
+    session.parsedEvents[0]!.event_type_id = 'race';
+    expect(session.activeUnknownTypes).toEqual([]);
+    expect(session.canProceedToConfirm).toBe(true);
   });
 });

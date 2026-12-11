@@ -13,7 +13,11 @@
   let allEvents = $state<EventWithDetails[]>([]);
   let locations = $state<Location[]>([]);
   let globalEventTypes = $state<EventType[]>([]);
-  let teamEventType = $state<EventType | null>(null);
+  let teamEventTypes = $state<EventType[]>([]);
+  let selectedEventTypeId = $state('');
+  let teamEventType = $derived(
+    teamEventTypes.find((t) => t.id === selectedEventTypeId) ?? teamEventTypes[0] ?? null,
+  );
   let allTeams = $state<Team[]>([]);
   let selectedTeamId = $state('');
   let loading = $state(false);
@@ -87,7 +91,7 @@
       allEvents = evts.filter(e => e.team_id !== null);
 
       if (!isAdmin && selectedTeamId) {
-        teamEventType = await EventsService.getTeamEventType(selectedTeamId);
+        teamEventTypes = await EventsService.getTeamEventTypes(selectedTeamId);
         await loadMembersForTeam(selectedTeamId);
       } else if (isAdmin) {
         for (const team of allTeams) {
@@ -155,7 +159,8 @@
 
   async function openCreateForm(teamId: string) {
     selectedTeamId = teamId;
-    teamEventType = await EventsService.getTeamEventType(teamId);
+    teamEventTypes = await EventsService.getTeamEventTypes(teamId);
+    selectedEventTypeId = teamEventTypes[0]?.id ?? '';
     editingEvent = null;
     resetForm();
     showForm = true;
@@ -163,7 +168,8 @@
 
   async function openEditForm(event: EventWithDetails) {
     selectedTeamId = event.team_id ?? '';
-    teamEventType = selectedTeamId ? await EventsService.getTeamEventType(selectedTeamId) : null;
+    teamEventTypes = selectedTeamId ? await EventsService.getTeamEventTypes(selectedTeamId) : [];
+    selectedEventTypeId = event.event_type_id ?? '';
     editingEvent = event;
     formData = {
       title: event.title,
@@ -478,7 +484,7 @@
               <span class="team-badge">{selectedTeam.name}</span>
             {/if}
           </div>
-          {#if teamEventType}
+          {#if teamEventType && teamEventTypes.length === 1}
             <EventTypeBadge name={teamEventType.name} color={teamEventType.color_code} />
           {/if}
         </div>
@@ -510,6 +516,16 @@
               onlocationsupdated={handleLocationsUpdated}
             />
           </div>
+
+          {#if teamEventTypes.length > 1}
+            <div class="form-row">
+              <Select
+                label="Event type"
+                bind:value={selectedEventTypeId}
+                options={teamEventTypes.map(t => ({ value: t.id, label: t.name }))}
+              />
+            </div>
+          {/if}
 
           <div class="form-row form-row--cols">
             <Select

@@ -1,7 +1,7 @@
 <script lang="ts">
   import TypeLabel from './TypeLabel.svelte';
   import StartLight from './StartLight.svelte';
-  import { getRaceTypeKey, canRegister as canRegisterFor, REGISTRATION_STATE } from '@shared/utils';
+  import { getTypeStyle, canRegister as canRegisterFor, REGISTRATION_STATE } from '@shared/utils';
   import type { RaceView } from '@shared/utils';
   import type { EventWithDetails } from '@types';
 
@@ -34,20 +34,21 @@
     onsave
   }: Props = $props();
 
-  let key = $derived(getRaceTypeKey(event.event_type?.name));
+  let typeStyle = $derived(getTypeStyle(event.event_type));
+  let key = $derived(typeStyle.key);
   let status = $derived(view.status);
   let canRegister = $derived(canRegisterFor(event, status));
   let soon = $derived(status?.state === REGISTRATION_STATE.soon);
   let livestreamUrl = $derived(view.ongoing ? event.livestream_url : null);
 </script>
 
-<article class="race-row race-{key}" class:has-save={!!saveLabel}>
+<article class="race-row race-{key}" class:has-save={!!saveLabel} style:--type-color={typeStyle.color}>
   <div class="inner">
   <div class="when">
     {#if view.day}<span class="day">{view.day}</span>{/if}
     {#if view.month}<span class="month">{view.month}</span>{/if}
   </div>
-  <span class="type"><TypeLabel type={event.event_type?.name} /></span>
+  <span class="type"><TypeLabel eventType={event.event_type} /></span>
 
   <div class="rail" aria-hidden="true"><span class="dot"></span></div>
 
@@ -198,6 +199,7 @@
     background-color: var(--color-bg-primary);
   }
 
+  .race-custom .dot { border-color: var(--type-color); }
   .race-cv .dot { border-color: var(--race-cv-ring); }
   .race-tc .dot { border-color: var(--race-tc-ring); }
   .race-cw .dot { border-color: var(--race-cw-ring); }

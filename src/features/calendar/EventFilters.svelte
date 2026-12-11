@@ -55,6 +55,7 @@
         {#each eventTypes as type (type.id)}
           <TypeChip
             type={type.name}
+            eventType={type}
             state={selected.includes(type.id) ? 'on' : 'off'}
             onclick={() => filtersStore.toggleEventType(type.id)}
           />

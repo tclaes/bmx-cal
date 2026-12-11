@@ -13,6 +13,8 @@ const type = (id: string, name: string, team_id: string | null = null): EventTyp
   name,
   team_id,
   color_code: '',
+  short_code: '',
+  custom_color: true,
   created_at: '',
 });
 
@@ -59,7 +61,7 @@ describe('matchEventType', () => {
 });
 
 describe('assignDefaultEventTypes', () => {
-  it('uses the matched type, else keeps an available id, else takes the first', () => {
+  it('uses the matched type, else keeps an available id, leaves unmatched text unset, else takes the first', () => {
     const events = [
       event({ event_type: 'Training' }),
       event({ event_type_id: 'tr' }),
@@ -67,7 +69,7 @@ describe('assignDefaultEventTypes', () => {
       event({ event_type_id: 'ot' }),
     ];
     assignDefaultEventTypes(events, [cup, training]);
-    expect(events.map((e) => e.event_type_id)).toEqual(['tr', 'tr', 'cv', 'cv']);
+    expect(events.map((e) => e.event_type_id)).toEqual(['tr', 'tr', '', 'cv']);
   });
 
   it('leaves the type empty when none is available', () => {

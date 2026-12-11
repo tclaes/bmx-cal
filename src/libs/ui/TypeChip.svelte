@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { getRaceTypeKey, getRaceTypeCode } from '@shared/utils';
+  import { getTypeStyle, type TypeStyleSource } from '@shared/utils';
 
   interface Props {
     /** Event type name ("European Cup") or code ("EC"). */
     type?: string | null | undefined;
+    /** The event type with its database color and code; wins over `type` for look and code. */
+    eventType?: TypeStyleSource | null | undefined;
     /** Overrides the text (e.g. "ALL"); a label without a type renders no dot. */
     label?: string;
     count?: number | null;
@@ -15,6 +17,7 @@
 
   let {
     type = '',
+    eventType = undefined,
     label = '',
     count = null,
     state = 'off',
@@ -22,9 +25,10 @@
     onclick
   }: Props = $props();
 
-  let key = $derived(getRaceTypeKey(type));
-  let hasType = $derived(!!(type ?? '').trim());
-  let text = $derived(label || (key === 'unknown' ? (type ?? '').trim() : getRaceTypeCode(type)));
+  let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
+  let key = $derived(style.key);
+  let hasType = $derived(!!(eventType?.name ?? type ?? '').trim());
+  let text = $derived(label || (key === 'unknown' ? (eventType?.name ?? type ?? '').trim() : style.code));
   let pressed = $derived((state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false');
 </script>
 
@@ -35,10 +39,10 @@
   class:partial={state === 'partial'}
   class:plain={!hasType}
   aria-pressed={pressed}
-  title={title ?? (type || undefined)}
+  title={title ?? (eventType?.name || type || undefined)}
   {onclick}
 >
-  {#if hasType}<span class="dot dot-{key}" aria-hidden="true"></span>{/if}
+  {#if hasType}<span class="dot dot-{key}" style:--type-color={style.color} aria-hidden="true"></span>{/if}
   <span class="text">{text}</span>
   {#if count !== null}<span class="count">{count}</span>{/if}
   {#if state === 'on'}
@@ -91,6 +95,7 @@
     background-color: var(--race-unknown-ring);
   }
 
+  .dot-custom { background-color: var(--type-color); }
   .dot-cv { background-color: var(--race-cv-ring); }
   .dot-tc { background-color: var(--race-tc-ring); }
   .dot-cw { background-color: var(--race-cw-ring); }
