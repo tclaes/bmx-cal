@@ -26,11 +26,12 @@
   }
 </script>
 
-<Disclosure label={$t.subscribe.title}>
-  {#snippet icon()}
+<Disclosure variant="centered">
+  {#snippet summary()}
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M2 6h12M5 1.5v3M11 1.5v3M3 3h10a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM8 8v4M6 10h4" />
     </svg>
+    {$t.subscribe.title}
   {/snippet}
 
   <div class="panel">
