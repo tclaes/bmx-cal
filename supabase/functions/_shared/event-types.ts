@@ -10,7 +10,7 @@ export function readEventTypeNames(formData: FormData): string[] {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((n): n is string => typeof n === "string")
-      .map((n) => n.trim().replace(/\s+/g, " ").slice(0, MAX_NAME_LENGTH))
+      .map((n) => n.trim().slice(0, MAX_NAME_LENGTH))
       .filter((n) => n.length > 0)
       .slice(0, MAX_TYPES);
   } catch {

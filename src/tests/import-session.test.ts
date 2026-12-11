@@ -415,6 +415,15 @@ describe('ImportSession unknown event types', () => {
     expect(session.canProceedToConfirm).toBe(false);
   });
 
+  it('gives a restored row the type choice made while it was dismissed', async () => {
+    const session = await open([withType('Freestyle'), withType('freestyle')]);
+    session.setTypeAction('Freestyle', 'create');
+    session.dismissEvent(1);
+    session.setTypeMatch('Freestyle', 'race');
+    session.restoreEvent(0);
+    expect(session.parsedEvents.map((e) => e.event_type_id)).toEqual(['race', 'race']);
+  });
+
   it('rejects two unknown types given the same new name', async () => {
     const session = await open([withType('Freestyle'), withType('Free style')]);
     session.setTypeAction('Freestyle', 'create');

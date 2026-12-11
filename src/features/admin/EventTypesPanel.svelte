@@ -93,10 +93,11 @@
     formError = validate();
     if (formError) return;
     saving = true;
+    const savedName = name.trim();
     try {
       if (editing) {
         await EventsService.updateEventType(editing, { name, color_code: color, short_code: shortCode });
-        success = `Saved ${name.trim()}`;
+        success = `Saved ${savedName}`;
       } else {
         await EventsService.createEventType({
           name,
@@ -104,7 +105,7 @@
           short_code: shortCode,
           team_id: scope || null,
         });
-        success = `Added ${name.trim()}`;
+        success = `Added ${savedName}`;
       }
       showForm = false;
       await load();
@@ -164,7 +165,7 @@
       </div>
     </form>
   {:else}
-    <div class="toolbar"><Button variant="primary" onclick={openNew}>Add event type</Button></div>
+    <div class="toolbar"><Button variant="primary" disabled={saving} onclick={openNew}>Add event type</Button></div>
   {/if}
 
   {#if loading}
@@ -178,7 +179,7 @@
             <span class="type-name">{type.name}</span>
             <span class="scope">{teamName(type.team_id)}</span>
           </span>
-          <Button variant="secondary" size="sm" onclick={() => openEdit(type)}>Edit</Button>
+          <Button variant="secondary" size="sm" disabled={saving} onclick={() => openEdit(type)}>Edit</Button>
         </li>
       {/each}
     </ul>

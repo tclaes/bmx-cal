@@ -15,6 +15,8 @@
   let globalEventTypes = $state<EventType[]>([]);
   let teamEventTypes = $state<EventType[]>([]);
   let selectedEventTypeId = $state('');
+  // The event's current type when it is not one of the team's (a public type, say), so it stays selectable.
+  let outsideType = $state<{ id: string; name: string } | null>(null);
   // An empty choice means the first type; a chosen id that is not a type of this team (an event's old
   // public type, say) gives none, so saving leaves the event's type alone.
   let teamEventType = $derived(
@@ -165,6 +167,7 @@
     selectedTeamId = teamId;
     teamEventTypes = await EventsService.getTeamEventTypes(teamId);
     selectedEventTypeId = teamEventTypes[0]?.id ?? '';
+    outsideType = null;
     editingEvent = null;
     resetForm();
     showForm = true;
@@ -174,6 +177,10 @@
     selectedTeamId = event.team_id ?? '';
     teamEventTypes = selectedTeamId ? await EventsService.getTeamEventTypes(selectedTeamId) : [];
     selectedEventTypeId = event.event_type_id ?? '';
+    outsideType =
+      event.event_type_id && !teamEventTypes.some((t) => t.id === event.event_type_id)
+        ? { id: event.event_type_id, name: event.event_type?.name ?? 'Current type' }
+        : null;
     editingEvent = event;
     formData = {
       title: event.title,
@@ -521,12 +528,15 @@
             />
           </div>
 
-          {#if teamEventTypes.length > 1}
+          {#if teamEventTypes.length > 1 || (outsideType && teamEventTypes.length > 0)}
             <div class="form-row">
               <Select
                 label="Event type"
                 bind:value={selectedEventTypeId}
-                options={teamEventTypes.map(t => ({ value: t.id, label: t.name }))}
+                options={[
+                  ...(outsideType ? [{ value: outsideType.id, label: `${outsideType.name} (current)` }] : []),
+                  ...teamEventTypes.map(t => ({ value: t.id, label: t.name })),
+                ]}
               />
             </div>
           {/if}

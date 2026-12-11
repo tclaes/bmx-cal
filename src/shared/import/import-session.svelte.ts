@@ -268,6 +268,7 @@ export class ImportSession {
     if (!item || this.importing) return;
     const { events, at } = restoreDismissed(this.parsedEvents, item);
     this.parsedEvents = events;
+    this.#syncRestoredType(at);
     this.dismissedEvents = this.dismissedEvents.filter((_, i) => i !== dismissedIndex);
     this.currentEventIndex = at;
     this.step = 'edit';
@@ -400,7 +401,7 @@ export class ImportSession {
 
       this.#reset();
     } catch (err) {
-      this.error = toUserMessage(err, 'Failed to import events');
+      this.error = err instanceof EventTypeNameTakenError ? err.message : toUserMessage(err, 'Failed to import events');
     } finally {
       this.importing = false;
       importStore.setUploading(false);
@@ -434,6 +435,18 @@ export class ImportSession {
     this.parsedEvents = review;
   }
 
+  /** A restored row has the type state of the time it was dismissed; give it the choice made since. */
+  #syncRestoredType(index: number): void {
+    const event = this.parsedEvents[index];
+    if (!event || (event.event_type_id && !isNewTypeId(event.event_type_id))) return;
+    const text = [...this.unknownTypes].find((t) => t.toLowerCase() === (event.event_type ?? '').trim().toLowerCase());
+    const resolution = text ? this.typeResolutions[text] : undefined;
+    if (!text || !resolution) return;
+    const id =
+      resolution.action === 'map' ? (resolution.typeId ?? '') : isNewTypeId(event.event_type_id) || !event.event_type_id ? newTypeId(text) : '';
+    this.parsedEvents[index] = { ...event, event_type_id: id };
+  }
+
   #detectUnknownTypes(): void {
     const texts = findUnknownTypes(this.parsedEvents, matchOrder(this.availableEventTypes, this.teamId));
     this.unknownTypes = new Set(texts);
@@ -451,7 +464,7 @@ export class ImportSession {
         color_code: resolution.color_code,
         team_id: this.teamId || null,
       }).catch((err) => {
-        if (err instanceof EventTypeNameTakenError) throw new Error(`A type named "${resolution.name}" already exists`);
+        if (err instanceof EventTypeNameTakenError) throw new EventTypeNameTakenError(resolution.name);
         throw err;
       });
       this.allEventTypes = [...this.allEventTypes, created];

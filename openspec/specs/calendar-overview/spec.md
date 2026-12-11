@@ -153,7 +153,7 @@ When past races are shown, the page SHALL list them in a separate section below 
 - **THEN** the section heading and the year race counts are shown in that language
 
 ### Requirement: Type label follows the database
-The type label SHALL use the color and short code stored on the event type, with text that stays readable on any chosen color.
+The type label SHALL use the color and short code stored on the event type, except for a built-in type that has had neither its color nor its short code changed, which keeps its design tokens. Text SHALL stay readable on any chosen color.
 
 #### Scenario: New type on the calendar
 - **WHEN** an event has a type added by an admin
