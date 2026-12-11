@@ -2,6 +2,7 @@
   import EventFilters from './EventFilters.svelte';
   import EventList from './EventList.svelte';
   import ExportButton from './ExportButton.svelte';
+  import SubscribeCalendar from './SubscribeCalendar.svelte';
   import AccountCTA from './AccountCTA.svelte';
   import { authStore } from '@core/stores';
   import { t } from '../../i18n';
@@ -23,10 +24,12 @@
       {#if isAuthenticated}
         <div class="export"><ExportButton /></div>
       {/if}
+      <div class="subscribe-sidebar"><SubscribeCalendar /></div>
     </aside>
 
     <div class="calendar-main">
       <EventList />
+      <div class="subscribe-below"><SubscribeCalendar /></div>
     </div>
   </div>
 </div>
@@ -64,7 +67,10 @@
 
   /* Below 1024px the list shows the sign-up card, under the next race. */
   .export,
-  .sidebar-signup { display: none; }
+  .sidebar-signup,
+  .subscribe-sidebar { display: none; }
+
+  .subscribe-below { margin-block-start: var(--spacing-lg); }
 
   .calendar-main { min-width: 0; }
 
@@ -92,6 +98,9 @@
     }
 
     .export,
-    .sidebar-signup { display: block; }
+    .sidebar-signup,
+    .subscribe-sidebar { display: block; }
+
+    .subscribe-below { display: none; }
   }
 </style>

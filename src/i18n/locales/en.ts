@@ -83,6 +83,18 @@ export const en: Translations = {
     registrationHeading: 'Registration',
     ongoing: 'Ongoing',
   },
+  subscribe: {
+    title: 'Subscribe to the calendar',
+    intro: 'Add every race to your own calendar. It updates by itself.',
+    google: 'Google Calendar',
+    apple: 'Apple Calendar',
+    copy: 'Copy link',
+    copied: 'Link copied.',
+    copyFailed: 'Copying did not work. Select the link below.',
+    linkLabel: 'Calendar link',
+    howTo: 'Button not working? Copy the link, open Google Calendar in a browser and choose "From URL" under "Other calendars".',
+    delay: 'Your calendar app can take up to a day to show changes.',
+  },
   filters: {
     title: 'Filters',
     searchLocation: 'Search Location',

@@ -83,6 +83,18 @@ export const nl: Translations = {
     registrationHeading: 'Inschrijving',
     ongoing: 'Bezig',
   },
+  subscribe: {
+    title: 'Abonneer op de kalender',
+    intro: 'Zet alle wedstrijden in je eigen agenda. Die wordt vanzelf bijgewerkt.',
+    google: 'Google Agenda',
+    apple: 'Apple Agenda',
+    copy: 'Link kopiëren',
+    copied: 'Link gekopieerd.',
+    copyFailed: 'Kopiëren lukte niet. Selecteer de link hieronder.',
+    linkLabel: 'Kalenderlink',
+    howTo: 'Werkt de knop niet? Kopieer de link, open Google Agenda in een browser en kies bij "Andere agenda’s" voor "Via URL".',
+    delay: 'Het kan tot een dag duren voor je agenda-app wijzigingen toont.',
+  },
   filters: {
     title: 'Filters',
     searchLocation: 'Locatie zoeken',

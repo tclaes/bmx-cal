@@ -27,3 +27,6 @@ verify_jwt = false
 
 [functions.send-push-notifications]
 verify_jwt = false
+
+[functions.calendar-feed]
+verify_jwt = false

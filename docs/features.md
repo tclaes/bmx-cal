@@ -3,6 +3,7 @@
 ### Public
 
 - Browse and filter BMX events by type, date range, team, and search
+- Subscribe to the full public calendar in Google or Apple Calendar, or copy the link `https://bmxkalender.be/calendar.ics` (no account needed). The feed holds the public events (races, training and so on) from 1 January of the previous year, with Dutch added text; cancelled races get "AFGELAST:" before the title and team events are never included. Calendar apps can take up to a day to show changes. The control is in the desktop sidebar and below the race list on narrower screens
 - Event cards with registration status, deadlines, location maps, and livestream links
 - Beginner-friendly guide pages: racing guide, FAQ, race-day checklist, track directory
 - About and get-in-touch pages

@@ -4,6 +4,10 @@ The frontend is a static Vite build (`dist/`) served by Netlify. Supabase (datab
 
 Build settings are in `netlify.toml`. Response headers are in `public/_headers` and the SPA fallback in `public/_redirects`. Both use Netlify's own file formats and are copied into `dist/` by the build.
 
+### Calendar feed
+
+`/calendar.ics` is a proxy line in `public/_redirects`, above the SPA fallback, to the `calendar-feed` edge function of the production Supabase project. People subscribe to `https://bmxkalender.be/calendar.ics` in their calendar app, so that address must keep working: if the backend moves, change the target of the line, never the path. Deploy previews proxy to the same production function, which only reads public data. The Vite dev server ignores `_redirects`.
+
 ### Current setup (bolt.new)
 
 Today the site is published from bolt.new. Bolt runs the Netlify site itself:
