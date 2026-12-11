@@ -1,5 +1,26 @@
 import { supabase } from '@data';
+import { EventTypeNameTakenError } from './event-type-error';
 import type { Event, EventWithDetails, CreateEventInput, EventType, Location } from '@types';
+
+export interface EventTypeInput {
+  name: string;
+  color_code: string;
+  short_code: string;
+  team_id: string | null;
+}
+
+function toRow(input: EventTypeInput) {
+  return {
+    name: input.name.trim(),
+    color_code: input.color_code,
+    short_code: input.short_code.trim(),
+    team_id: input.team_id,
+  };
+}
+
+function mapTypeError(error: { code?: string }): unknown {
+  return error.code === '23505' ? new EventTypeNameTakenError() : error;
+}
 
 const EVENT_SELECT = `
   *,
@@ -96,13 +117,45 @@ export class EventsService {
     return data;
   }
 
-  static async getTeamEventType(teamId: string): Promise<EventType | null> {
+  static async getTeamEventTypes(teamId: string): Promise<EventType[]> {
     const { data, error } = await supabase
       .from('event_types')
       .select('*')
       .eq('team_id', teamId)
-      .maybeSingle();
+      .order('name', { ascending: true });
     if (error) throw error;
+    return data;
+  }
+
+  /** Adds an event type. Throws `EventTypeNameTakenError` when the name is already used in the same scope. */
+  static async createEventType(input: EventTypeInput): Promise<EventType> {
+    const { data, error } = await supabase
+      .from('event_types')
+      .insert(toRow(input))
+      .select('*')
+      .single();
+    if (error) throw mapTypeError(error);
+    return data;
+  }
+
+  /**
+   * Changes the name, color and short code of an event type. Changing the color or short code of a
+   * built-in type switches it from its design-token look to the stored color.
+   */
+  static async updateEventType(previous: EventType, input: Omit<EventTypeInput, 'team_id'>): Promise<EventType> {
+    const color = input.color_code;
+    const code = input.short_code.trim().toUpperCase();
+    const customColor =
+      previous.custom_color ||
+      color.toLowerCase() !== previous.color_code.toLowerCase() ||
+      code !== previous.short_code.toUpperCase();
+    const { data, error } = await supabase
+      .from('event_types')
+      .update({ name: input.name.trim(), color_code: color, short_code: code, custom_color: customColor })
+      .eq('id', previous.id)
+      .select('*')
+      .single();
+    if (error) throw mapTypeError(error);
     return data;
   }
 

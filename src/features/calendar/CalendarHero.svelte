@@ -69,7 +69,7 @@
         {/if}
         {#if event.event_type}
           <p class="where-row">
-            <TypeLabel type={event.event_type.name} />
+            <TypeLabel eventType={event.event_type} />
             <span class="type-name">{event.event_type.name}</span>
           </p>
         {/if}

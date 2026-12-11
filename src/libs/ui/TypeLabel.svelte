@@ -1,18 +1,27 @@
 <script lang="ts">
-  import { getRaceTypeKey, getRaceTypeCode } from '@shared/utils';
+  import { getTypeStyle, type TypeStyleSource } from '@shared/utils';
 
   interface Props {
-    /** Event type name ("European Cup") or code ("EC"). */
+    /** The event type; its color and short code come from the database. */
+    eventType?: TypeStyleSource | null | undefined;
+    /** Event type name ("European Cup") or code ("EC"), for callers that only have text. */
     type?: string | null | undefined;
   }
 
-  let { type = '' }: Props = $props();
+  let { eventType = undefined, type = '' }: Props = $props();
 
-  let key = $derived(getRaceTypeKey(type));
-  let code = $derived(getRaceTypeCode(type));
+  let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
+  let key = $derived(style.key);
+  let code = $derived(style.code);
+  let title = $derived(eventType?.name ?? type ?? '');
 </script>
 
-<span class="type-label type-{key}" title={type ?? ''}>
+<span
+  class="type-label type-{key}"
+  class:on-dark={style.text === 'dark'}
+  style:--type-color={style.color}
+  {title}
+>
   <span class="code">{code}</span>
   <span class="stripe" aria-hidden="true"></span>
 </span>
@@ -43,6 +52,13 @@
     block-size: 3px;
     background: var(--race-unknown-stripe);
   }
+
+  .type-custom {
+    background-color: var(--type-color);
+    color: var(--type-fg-light);
+  }
+  .type-custom.on-dark { color: var(--type-fg-dark); }
+  .type-custom .stripe { background: color-mix(in srgb, currentcolor 45%, var(--type-color)); }
 
   .type-cv {
     background-color: var(--race-cv-bg);

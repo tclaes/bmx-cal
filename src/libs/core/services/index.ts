@@ -1,4 +1,5 @@
 export { EventsService } from './events.service';
+export { EventTypeNameTakenError } from './event-type-error';
 export { AuthService } from './auth.service';
 export { ImportService } from './import.service';
 export { selectionService } from './selection.service';

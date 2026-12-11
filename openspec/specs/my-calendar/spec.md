@@ -6,15 +6,15 @@ The personal calendar pages where a visitor picks races, previews or saves a per
 ## Requirements
 
 ### Requirement: Race type presentation
-Every race type shown on the personal calendar pages SHALL be presented with the Startlicht race type label or its token colour, so that a type looks the same here as on the public calendar. The colour stored with the event type in the database SHALL NOT be used for display. Types without a design token SHALL use the neutral style.
+Every race type shown on the personal calendar pages SHALL be presented with the Startlicht race type label or its token colour, so that a type looks the same here as on the public calendar. A built-in type that an admin has not customised SHALL keep its token look; any other type SHALL be drawn from the colour and short code stored with it, as on the public calendar.
 
 #### Scenario: Same type, same look
-- **WHEN** a European Cup race appears on the public calendar and on the personal calendar
+- **WHEN** a European Cup race, whose type an admin has not customised, appears on the public calendar and on the personal calendar
 - **THEN** both show the same blue EC label with the white stripe
 
-#### Scenario: Unknown type
+#### Scenario: Type added by an admin
 - **WHEN** a race has a type without a design token (for example Training)
-- **THEN** it is shown with the neutral label and remains selectable
+- **THEN** it is shown with the colour and short code stored with that type and remains selectable
 
 ### Requirement: Select by type
 The page SHALL offer one chip per race type with the number of races of that type. A chip SHALL show whether all, some or none of its races are selected, and tapping it SHALL select all races of that type, or deselect them when all are already selected.

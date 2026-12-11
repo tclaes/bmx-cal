@@ -21,9 +21,10 @@ interface PDFAnalysisResponse {
   error?: string;
 }
 
-export async function parsePDF(file: File): Promise<ParsedEvent[]> {
+export async function parsePDF(file: File, eventTypes: string[] = []): Promise<ParsedEvent[]> {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('event_types', JSON.stringify(eventTypes));
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -76,6 +77,6 @@ export async function parsePDF(file: File): Promise<ParsedEvent[]> {
     end_time: event.end_time || null,
     location: event.location || '',
     description: event.description || '',
-    event_type: event.event_type || 'race',
+    event_type: event.event_type || undefined,
   })) as ParsedEvent[];
 }

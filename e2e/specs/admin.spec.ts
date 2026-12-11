@@ -42,6 +42,26 @@ test.describe('dashboard', () => {
   });
 });
 
+test.describe('event types panel', () => {
+  test('adds a type and rejects a duplicate name', async ({ page, backend }) => {
+    const mock = await backend({ user: admin, tables: { events: [], event_types: [race] } });
+    await page.goto('/admin');
+
+    await page.getByText('Event types', { exact: true }).click();
+    await page.getByRole('button', { name: 'Add event type' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('race');
+    await page.getByLabel('Short code (max 4)').fill('RC');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('A type with this name already exists here')).toBeVisible();
+
+    await page.getByLabel('Name', { exact: true }).fill('Freestyle');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Added Freestyle')).toBeVisible();
+    const insert = mock.writes.find((w) => w.table === 'event_types' && w.method === 'POST');
+    expect(insert?.body).toEqual(expect.objectContaining({ name: 'Freestyle', short_code: 'RC', team_id: null }));
+  });
+});
+
 test.describe('deleting an event', () => {
   test('asks for confirmation, then deletes it', async ({ page, backend }) => {
     const mock = await backend({ user: admin, tables: { events: [genk, zolder], event_types: [race] } });
@@ -105,6 +125,55 @@ test.describe('importing events from a file', () => {
       expect.objectContaining({ title: 'New Cup', date, location_id: genkLocation.id, event_type_id: race.id }),
     ]);
     expect(mock.writes.some((w) => w.table === 'import_logs')).toBe(true);
+  });
+
+  test('asks what to do with an unknown type and creates it once for all its rows', async ({ page, backend }) => {
+    const date = futureDate(30);
+    const mock = await backend({
+      user: admin,
+      tables: { events: [], event_types: [race], locations: [genkLocation] },
+    });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`First,${date},Genk,Freestyle`, `Second,${date},Genk,freestyle`]));
+    await expect(page.getByText('does not exist')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Create new type' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByText('Event 2 of 2')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create new type' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await expect(page.getByText('New: Freestyle').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Import Events' }).click();
+
+    await expect(page.getByText('Successfully imported events (2 added, 0 updated).')).toBeVisible();
+    const created = mock.writes.filter((w) => w.table === 'event_types' && w.method === 'POST');
+    expect(created).toHaveLength(1);
+    expect(created[0]?.body).toEqual(expect.objectContaining({ name: 'Freestyle', short_code: 'FRE' }));
+    const events = mock.writes.find((w) => w.table === 'events' && w.method === 'POST')?.body as { event_type_id: string }[];
+    expect(events).toHaveLength(2);
+    expect(events[0]!.event_type_id).toBeTruthy();
+    expect(events[1]!.event_type_id).toBe(events[0]!.event_type_id);
+    expect(events[0]!.event_type_id).not.toBe(race.id);
+  });
+
+  test('maps an unknown type to an existing one without creating a type', async ({ page, backend }) => {
+    const date = futureDate(30);
+    const mock = await backend({
+      user: admin,
+      tables: { events: [], event_types: [race], locations: [genkLocation] },
+    });
+    await page.goto('/admin');
+
+    await uploadCsv(page, csv([`First,${date},Genk,Freestyle`]));
+    await page.getByLabel('Event type').first().selectOption(race.id);
+    await page.getByRole('button', { name: 'Review & Confirm' }).click();
+    await page.getByRole('button', { name: 'Import Events' }).click();
+
+    await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
+    expect(mock.writes.some((w) => w.table === 'event_types')).toBe(false);
+    const events = mock.writes.find((w) => w.table === 'events' && w.method === 'POST')?.body;
+    expect(events).toEqual([expect.objectContaining({ event_type_id: race.id })]);
   });
 
   test.describe('existing events', () => {

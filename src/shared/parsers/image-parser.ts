@@ -50,13 +50,14 @@ async function downscale(file: File): Promise<File> {
   }
 }
 
-export async function parseImage(original: File): Promise<ParsedEvent[]> {
+export async function parseImage(original: File, eventTypes: string[] = []): Promise<ParsedEvent[]> {
   const file = await downscale(original);
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error('Image is too large (max 8 MB). Use a smaller photo or a screenshot.');
   }
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('event_types', JSON.stringify(eventTypes));
 
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -113,6 +114,6 @@ export async function parseImage(original: File): Promise<ParsedEvent[]> {
     end_time: event.end_time || null,
     location: event.location || '',
     description: event.description || '',
-    event_type: event.event_type || 'race',
+    event_type: event.event_type || undefined,
   })) as ParsedEvent[];
 }

@@ -68,12 +68,14 @@ beforeEach(() => {
 });
 
 describe('MyEventsPage', () => {
-  it('shows token labels instead of the stored colour, neutral for unknown types', async () => {
+  it('keeps token labels for built-in types and draws other types from the stored colour', async () => {
     const { container } = render(MyEventsPage);
     await screen.findByText('Race 1');
     expect(container.querySelector('.type-ec')).not.toBeNull();
-    expect(container.querySelector('.type-unknown')).not.toBeNull();
-    expect(container.innerHTML).not.toContain('#ff0000');
+    const custom = container.querySelector('.type-custom') as HTMLElement | null;
+    expect(custom).not.toBeNull();
+    expect(custom!.style.getPropertyValue('--type-color')).toBe('#ff0000');
+    expect(container.querySelector('.type-unknown')).toBeNull();
   });
 
   it('star toggles selection without navigating; the title links to the detail page', async () => {
