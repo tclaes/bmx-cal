@@ -278,6 +278,7 @@
   }
 
   .required::after {
+    content: ' *';
     content: ' *' / '';
     color: var(--color-danger);
   }

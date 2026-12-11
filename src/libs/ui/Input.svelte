@@ -89,6 +89,7 @@
 
   /* Generated, so the asterisk is neither part of the label text nor read out; the field is already announced as required. */
   .label.required::after {
+    content: ' *';
     content: ' *' / '';
     color: var(--color-danger);
   }
