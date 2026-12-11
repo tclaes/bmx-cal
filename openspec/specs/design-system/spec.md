@@ -170,4 +170,4 @@ Each type filter chip SHALL show the race type plate, matching the label used in
 
 #### Scenario: Selection and accessibility
 - **WHEN** a chip is selected
-- **THEN** the selected state stays clearly visible, the chip keeps an accessible name with the type, and the touch target stays at least 44px
+- **THEN** the selected state stays clearly visible, the chip keeps an accessible name (the code for a type with its own plate, such as "WC", with the full name in its tooltip; the full name for other types), and the touch target stays at least 44px
