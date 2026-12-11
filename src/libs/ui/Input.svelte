@@ -54,7 +54,7 @@
 
 <div class="input-wrapper">
   {#if label}
-    <label for={inputId} class="label">{label}{#if required} <span class="required" aria-hidden="true">*</span>{/if}</label>
+    <label for={inputId} class="label" class:required>{label}</label>
   {/if}
   {#if type === 'text'}
     <input type="text" {...inputProps} bind:value {oninput} {onchange} {onblur} />
@@ -87,7 +87,9 @@
     color: var(--color-text-primary);
   }
 
-  .required {
+  /* Generated, so the asterisk is neither part of the label text nor read out; the field is already announced as required. */
+  .label.required::after {
+    content: ' *' / '';
     color: var(--color-danger);
   }
 

@@ -110,7 +110,7 @@
           />
 
           <div class="field">
-            <label for="message">{$t.getInTouch.messageLabelRequired} <span class="required" aria-hidden="true">*</span></label>
+            <label for="message" class="required">{$t.getInTouch.messageLabelRequired}</label>
             <textarea
               id="message"
               bind:value={message}
@@ -277,7 +277,8 @@
     color: var(--color-text-primary);
   }
 
-  .required {
+  .required::after {
+    content: ' *' / '';
     color: var(--color-danger);
   }
 
