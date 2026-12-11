@@ -1,6 +1,6 @@
 <script lang="ts">
   import { filtersStore, eventsStore, authStore } from '@core/stores';
-  import { TypeChip } from '@ui';
+  import { Input, TypeChip } from '@ui';
   import { t } from '../../i18n';
 
   let expanded = $state(false);
@@ -44,11 +44,11 @@
 
   <div id="calendar-filters" class="filters" class:collapsed={!expanded}>
     <div class="group">
-      <label class="group-label" for="filter-search">{$t.filters.search}</label>
-      <input
+      <Input
         id="filter-search"
-        class="field"
         type="search"
+        label={$t.filters.search}
+        labelStyle="caps"
         placeholder={$t.filters.searchPlaceholder}
         value={$filtersStore.searchQuery}
         oninput={(e) => filtersStore.setSearchQuery(e.currentTarget.value)}
@@ -81,14 +81,24 @@
 
     <div id="secondary-filters" class="secondary" class:tucked={signedOut && !showMore && !secondaryActive}>
       <div class="group dates">
-        <label class="date">
-          <span class="group-label">{$t.filters.startDate}</span>
-          <input class="field" type="date" value={$filtersStore.startDate ?? ''} onchange={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')} />
-        </label>
-        <label class="date">
-          <span class="group-label">{$t.filters.endDate}</span>
-          <input class="field" type="date" value={$filtersStore.endDate ?? ''} onchange={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)} />
-        </label>
+        <div class="date">
+          <Input
+            type="date"
+            label={$t.filters.startDate}
+            labelStyle="caps"
+            value={$filtersStore.startDate ?? ''}
+            onchange={(e) => setDates(e.currentTarget.value, $filtersStore.endDate ?? '')}
+          />
+        </div>
+        <div class="date">
+          <Input
+            type="date"
+            label={$t.filters.endDate}
+            labelStyle="caps"
+            value={$filtersStore.endDate ?? ''}
+            onchange={(e) => setDates($filtersStore.startDate ?? '', e.currentTarget.value)}
+          />
+        </div>
       </div>
 
       <label class="check">
@@ -160,22 +170,6 @@
     color: var(--color-text-muted);
   }
 
-  .field {
-    inline-size: 100%;
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-md);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
-    font: inherit;
-  }
-
-  .field:focus-visible {
-    outline: 2px solid var(--color-primary-hover);
-    outline-offset: 1px;
-  }
-
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -188,9 +182,6 @@
   }
 
   .date {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
     flex: 1;
     min-inline-size: 0;
   }
