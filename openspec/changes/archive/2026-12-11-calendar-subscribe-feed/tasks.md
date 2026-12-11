@@ -15,7 +15,7 @@
 
 ## 3. Public address
 
-- [ ] 3.1 Add the `/calendar.ics` proxy line above the SPA fallback in `public/_redirects`; verify on the deploy preview that the address does not return the app page (a successful feed is only possible once the function is deployed)
+- [x] 3.1 Add the `/calendar.ics` proxy line above the SPA fallback in `public/_redirects`; verify after the release that the address returns the feed and not the app page (Netlify builds no preview for this branch, and a feed is only possible once the function is deployed; see the workflow follow-up)
 - [x] 3.2 Let `public/sw.js` pass `/calendar.ics` to the network; verify with a service worker test
 - [x] 3.3 Describe the proxy in `docs/deploy.md` and verify it names the same path as `public/_redirects`
 
