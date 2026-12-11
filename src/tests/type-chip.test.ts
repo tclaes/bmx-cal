@@ -21,6 +21,15 @@ describe('TypeChip', () => {
     expect(plate?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('shows only the plate for an admin-added type with its own colour', () => {
+    const { getByRole, container } = render(TypeChip, {
+      props: { eventType: { name: 'Club Race', short_code: 'CLR', color_code: '#1A7F37', custom_color: true } }
+    });
+    expect(getByRole('button', { name: 'CLR' })).toHaveAttribute('title', 'Club Race');
+    expect(container.querySelector('.type-label.type-custom.size-sm')).not.toBeNull();
+    expect(container.querySelector('.text')).toBeNull();
+  });
+
   it('maps states to aria-pressed and shows the count', async () => {
     const { rerender } = render(TypeChip, { props: { type: 'Cycling Vlaanderen', count: 7, state: 'on' } });
     expect(screen.getByRole('button', { name: 'CV 7' })).toHaveAttribute('aria-pressed', 'true');

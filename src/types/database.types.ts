@@ -2,6 +2,10 @@ export interface EventType {
   id: string;
   name: string;
   color_code: string;
+  /** Up to 4 characters shown on the type label. */
+  short_code: string;
+  /** False for a built-in type that still uses its design-token colors; true when drawn from `color_code`. */
+  custom_color: boolean;
   team_id: string | null;
   created_at: string;
 }

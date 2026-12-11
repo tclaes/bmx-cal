@@ -1,6 +1,7 @@
 <script lang="ts">
   import { navigate } from '../../router';
   import { toUserMessage } from '@shared/utils';
+  import { Input } from '@ui';
   import { t, interpolate } from '../../i18n';
 
   let name = $state('');
@@ -84,40 +85,32 @@
             <div class="alert-error">{error}</div>
           {/if}
 
-          <div class="field">
-            <label for="name">{$t.getInTouch.nameLabelRequired} <span class="required">*</span></label>
-            <input
-              id="name"
-              type="text"
-              bind:value={name}
-              placeholder={$t.getInTouch.namePlaceholder}
-              required
-            />
-          </div>
+          <Input
+            id="name"
+            label={$t.getInTouch.nameLabelRequired}
+            bind:value={name}
+            placeholder={$t.getInTouch.namePlaceholder}
+            required
+          />
+
+          <Input
+            id="email"
+            type="email"
+            label={$t.getInTouch.emailLabelRequired}
+            bind:value={email}
+            placeholder={$t.getInTouch.emailPlaceholder}
+            required
+          />
+
+          <Input
+            id="clubName"
+            label={$t.getInTouch.clubLabel}
+            bind:value={clubName}
+            placeholder={$t.getInTouch.clubPlaceholder}
+          />
 
           <div class="field">
-            <label for="email">{$t.getInTouch.emailLabelRequired} <span class="required">*</span></label>
-            <input
-              id="email"
-              type="email"
-              bind:value={email}
-              placeholder={$t.getInTouch.emailPlaceholder}
-              required
-            />
-          </div>
-
-          <div class="field">
-            <label for="clubName">{$t.getInTouch.clubLabel}</label>
-            <input
-              id="clubName"
-              type="text"
-              bind:value={clubName}
-              placeholder={$t.getInTouch.clubPlaceholder}
-            />
-          </div>
-
-          <div class="field">
-            <label for="message">{$t.getInTouch.messageLabelRequired} <span class="required">*</span></label>
+            <label for="message" class="required">{$t.getInTouch.messageLabelRequired}</label>
             <textarea
               id="message"
               bind:value={message}
@@ -284,35 +277,37 @@
     color: var(--color-text-primary);
   }
 
-  .required {
+  .required::after {
+    content: ' *';
+    content: ' *' / '';
     color: var(--color-danger);
   }
 
-  input,
   textarea {
     padding: var(--spacing-sm) var(--spacing-md);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-base);
     color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--transition-base);
     font-family: inherit;
     width: 100%;
     box-sizing: border-box;
-  }
-
-  input:focus,
-  textarea:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
-  }
-
-  textarea {
     resize: vertical;
     min-height: 120px;
     line-height: var(--line-height-relaxed);
+  }
+
+  /* Same focus look as Input. */
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .btn-submit {

@@ -28,6 +28,17 @@ describe('TypeLabel', () => {
     expect(screen.getByText('3NC')).toHaveClass('code', 'long');
   });
 
+  it('draws an admin-added type on a plate in its own colour and code', () => {
+    const { container } = render(TypeLabel, {
+      props: { eventType: { name: 'Club Race', short_code: 'clr', color_code: '#1A7F37', custom_color: true } }
+    });
+    const plate = container.querySelector('.type-label') as HTMLElement;
+    expect(plate).toHaveClass('type-custom');
+    expect(plate.style.getPropertyValue('--type-color')).toBe('#1A7F37');
+    expect(plate).toHaveAttribute('title', 'Club Race');
+    expect(container.querySelector('.rim .face .code')).toHaveTextContent('CLR');
+  });
+
   it('does not break without a type', () => {
     const { container } = render(TypeLabel, { props: { type: null } });
     expect(container.querySelector('.type-unknown')).toBeInTheDocument();

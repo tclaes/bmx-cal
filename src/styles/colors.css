@@ -99,6 +99,10 @@
     );
   --race-wc-ring: var(--palette-sky-500);
 
+  /* Text on an admin-chosen type color: whichever of these contrasts more (see getTypeStyle) */
+  --type-fg-light: var(--palette-white);
+  --type-fg-dark: var(--palette-black);
+
   /* Next race hero */
   --hero-bg: var(--color-bg-secondary);
 

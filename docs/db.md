@@ -5,7 +5,7 @@
 | Table | Purpose |
 |-------|---------|
 | `events` | BMX events (title, date, location, registration, livestream, team, status) |
-| `event_types` | Event categories (Race, Freestyle, etc.) with color codes, optionally team-scoped |
+| `event_types` | Event categories (Race, Freestyle, etc.) with a color (`color_code`) and a short label code (`short_code`, max 4 characters, filled by a trigger from the name when empty), optionally team-scoped. A team may have several. Names are unique per team (public types share one scope), ignoring case. Admins manage them in the dashboard |
 | `locations` | Physical locations with address, city, postal code, and maps URL |
 | `teams` | BMX teams/clubs |
 | `team_managers` | Links users to teams they manage |

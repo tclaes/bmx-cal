@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { getRaceTypeKey, getRaceTypeCode } from '@shared/utils';
+  import { getTypeStyle, type TypeStyleSource } from '@shared/utils';
 
   interface Props {
-    /** Event type name ("European Cup") or code ("EC"). */
+    /** The event type; its color and short code come from the database. */
+    eventType?: TypeStyleSource | null | undefined;
+    /** Event type name ("European Cup") or code ("EC"), for callers that only have text. */
     type?: string | null | undefined;
     /** sm in filter chips, md (default) in the race row, hero and detail header. */
     size?: 'sm' | 'md';
@@ -10,18 +12,24 @@
     title?: string | null;
   }
 
-  let { type = '', size = 'md', title = undefined }: Props = $props();
+  let { eventType = undefined, type = '', size = 'md', title = undefined }: Props = $props();
 
-  let key = $derived(getRaceTypeKey(type));
-  let code = $derived(getRaceTypeCode(type));
-  let tooltip = $derived(title === null ? undefined : (title ?? type ?? ''));
+  let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
+  let key = $derived(style.key);
+  let code = $derived(style.code);
+  let tooltip = $derived(title === null ? undefined : (title ?? eventType?.name ?? type ?? ''));
 </script>
 
 <!--
   A BMX side plate: the outer lip in the label colour, the rim in the stripe colour,
   the face with the code. All three share one outline mask, so the shape scales with the box.
 -->
-<span class="type-label type-{key} size-{size}" title={tooltip}>
+<span
+  class="type-label type-{key} size-{size}"
+  class:on-dark={style.text === 'dark'}
+  style:--type-color={style.color}
+  title={tooltip}
+>
   <span class="rim">
     <span class="face"><span class="code" class:long={code.length > 2}>{code}</span></span>
   </span>
@@ -84,6 +92,15 @@
   }
 
   .code.long { font-size: 1.1em; }
+
+  /* An admin-added type: its own colour, readable text, a rim mixed from the two. */
+  .type-custom {
+    --plate-bg: var(--type-color);
+    --plate-fg: var(--type-fg-light);
+    --plate-rim: color-mix(in srgb, var(--plate-fg) 45%, var(--type-color));
+  }
+
+  .type-custom.on-dark { --plate-fg: var(--type-fg-dark); }
 
   .type-cv {
     --plate-bg: var(--race-cv-bg);

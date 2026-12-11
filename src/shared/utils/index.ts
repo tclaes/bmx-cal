@@ -4,7 +4,18 @@ export { canEditEvent, getInitialTeamExpandedState } from './permissions';
 export { toUserMessage } from './error-message';
 export { formatDate, formatDateTime, formatLongDate, formatDayNumber, formatMonthShort, formatMonthLong, formatWeekday, formatDayMonth, yearOf } from './date-format';
 export { compareVersions, isValidVersion, isValidManifest, resolveUpdateState, isOverrideActive, shouldShowReleaseNotes, toLocalizedText, pickLocalized, type UpdateState, type LocalizedText, type ReleaseManifest, type ReleaseOverride } from './version-checker';
-export { getRaceTypeKey, getRaceTypeCode, type RaceTypeKey } from './race-type';
+export {
+  getRaceTypeKey,
+  getRaceTypeCode,
+  getTypeStyle,
+  defaultTypeColor,
+  MAX_EVENT_TYPE_NAME,
+  readableText,
+  relativeLuminance,
+  type RaceTypeKey,
+  type TypeStyle,
+  type TypeStyleSource,
+} from './race-type';
 export { REGISTRATION_STATE } from './registration-state';
 export { isPlainLeftClick } from './plain-click';
 export type { RegistrationState } from './registration-state';

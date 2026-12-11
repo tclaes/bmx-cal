@@ -307,6 +307,7 @@
             {@const partial = isTypePartiallySelected(ids, $selectedEventIds)}
             <TypeChip
               type={type.name}
+              eventType={type}
               count={ids.length}
               state={fully ? 'on' : partial ? 'partial' : 'off'}
               title="{fully ? $t.myEvents.deselectAll : $t.myEvents.selectAll} {type.name} ({ids.length})"

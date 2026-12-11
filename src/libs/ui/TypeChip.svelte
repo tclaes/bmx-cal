@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { getRaceTypeKey } from '@shared/utils';
+  import { getTypeStyle, type TypeStyleSource } from '@shared/utils';
   import TypeLabel from './TypeLabel.svelte';
 
   interface Props {
     /** Event type name ("European Cup") or code ("EC"). */
     type?: string | null | undefined;
+    /** The event type with its database color and code; wins over `type` for look and code. */
+    eventType?: TypeStyleSource | null | undefined;
     /** Overrides the text (e.g. "ALL"); a label without a type renders no plate. */
     label?: string;
     count?: number | null;
@@ -16,6 +18,7 @@
 
   let {
     type = '',
+    eventType = undefined,
     label = '',
     count = null,
     state = 'off',
@@ -23,11 +26,12 @@
     onclick
   }: Props = $props();
 
-  let key = $derived(getRaceTypeKey(type));
-  let hasType = $derived(!!(type ?? '').trim());
-  /* Known types show only the plate (its code is the chip's name); other types add the full name. */
-  let known = $derived(hasType && !label && key !== 'unknown');
-  let text = $derived(label || (known ? '' : (type ?? '').trim()));
+  let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
+  let name = $derived((eventType?.name ?? type ?? '').trim());
+  let hasType = $derived(!!name);
+  /* Types with a plate of their own show only the plate (its code is the chip's name); others add the full name. */
+  let known = $derived(hasType && !label && style.key !== 'unknown');
+  let text = $derived(label || (known ? '' : name));
   let pressed = $derived((state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false');
 </script>
 
@@ -38,13 +42,13 @@
   class:partial={state === 'partial'}
   class:plain={!hasType}
   aria-pressed={pressed}
-  title={title ?? (type || undefined)}
+  title={title ?? (eventType?.name || type || undefined)}
   {onclick}
 >
   {#if hasType && known}
-    <TypeLabel {type} size="sm" title={null} />
+    <TypeLabel {eventType} {type} size="sm" title={null} />
   {:else if hasType}
-    <span class="plate" aria-hidden="true"><TypeLabel {type} size="sm" title={null} /></span>
+    <span class="plate" aria-hidden="true"><TypeLabel {eventType} {type} size="sm" title={null} /></span>
   {/if}
   {#if text}<span class="text">{text}</span>{/if}
   {#if count !== null}<span class="count">{count}</span>{/if}
