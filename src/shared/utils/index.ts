@@ -9,6 +9,7 @@ export {
   getRaceTypeCode,
   getTypeStyle,
   defaultTypeColor,
+  MAX_EVENT_TYPE_NAME,
   readableText,
   relativeLuminance,
   type RaceTypeKey,

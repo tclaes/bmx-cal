@@ -15,8 +15,12 @@
   let globalEventTypes = $state<EventType[]>([]);
   let teamEventTypes = $state<EventType[]>([]);
   let selectedEventTypeId = $state('');
+  // An empty choice means the first type; a chosen id that is not a type of this team (an event's old
+  // public type, say) gives none, so saving leaves the event's type alone.
   let teamEventType = $derived(
-    teamEventTypes.find((t) => t.id === selectedEventTypeId) ?? teamEventTypes[0] ?? null,
+    selectedEventTypeId
+      ? (teamEventTypes.find((t) => t.id === selectedEventTypeId) ?? null)
+      : (teamEventTypes[0] ?? null),
   );
   let allTeams = $state<Team[]>([]);
   let selectedTeamId = $state('');

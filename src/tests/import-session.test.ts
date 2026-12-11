@@ -415,6 +415,17 @@ describe('ImportSession unknown event types', () => {
     expect(session.canProceedToConfirm).toBe(false);
   });
 
+  it('rejects two unknown types given the same new name', async () => {
+    const session = await open([withType('Freestyle'), withType('Free style')]);
+    session.setTypeAction('Freestyle', 'create');
+    session.setTypeAction('Free style', 'create');
+    session.setTypeField('Freestyle', 'color_code', '#ce4589');
+    session.setTypeField('Free style', 'color_code', '#ce4589');
+    session.setTypeField('Free style', 'name', 'freestyle');
+    expect(session.typeProblem).toContain('Another new type');
+    expect(session.canProceedToConfirm).toBe(false);
+  });
+
   it('needs no choice when every row of the type was set by hand', async () => {
     const session = await open([withType('Freestyle')]);
     session.parsedEvents[0]!.event_type_id = 'race';

@@ -19,7 +19,7 @@ Standard iCalendar format with VEVENT entries.
 
 ### PDF
 
-Event data extracted via the `analyze-pdf` edge function. Images use `analyze-image`. Both receive the names of the types available for the import (`event_types` form field, JSON array) and may return another name, which goes through the unknown-type choice above.
+Event data extracted via the `analyze-pdf` edge function. Images use `analyze-image`. Both receive the names of the types available for the import (`event_types` form field, JSON array) and may return another name, which goes through the unknown-type choice below (see Validation Rules).
 
 ### Column Mapping
 

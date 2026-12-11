@@ -70,6 +70,7 @@
     </p>
   {:else}
     <Select
+      label="Existing event type"
       value={resolution?.action === 'map' ? (resolution.typeId ?? '') : ''}
       options={typeOptions}
       placeholder="Select a type"

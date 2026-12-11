@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { EventsService, TeamService, EventTypeNameTakenError } from '@core/services';
   import { Alert, Button, Input, Select, TypeLabel } from '@ui';
-  import { defaultTypeColor, toUserMessage } from '@shared/utils';
+  import { defaultTypeColor, MAX_EVENT_TYPE_NAME, toUserMessage } from '@shared/utils';
   import type { EventType, Team } from '@types';
 
   const PUBLIC_SCOPE = '';
@@ -72,6 +72,7 @@
   function validate(): string {
     const trimmed = name.trim();
     if (!trimmed) return 'Enter a name';
+    if (trimmed.length > MAX_EVENT_TYPE_NAME) return `The name can have at most ${MAX_EVENT_TYPE_NAME} characters`;
     const code = shortCode.trim();
     if (!code) return 'Enter a short code of 1 to 4 characters';
     if (!color) return 'Pick a color';
@@ -148,8 +149,7 @@
         <Select
           label="Belongs to"
           bind:value={scope}
-          placeholder="Public (everyone)"
-          options={teams.map((t) => ({ value: t.id, label: t.name }))}
+          options={[{ value: PUBLIC_SCOPE, label: 'Public (everyone)' }, ...teams.map((t) => ({ value: t.id, label: t.name }))]}
         />
       {/if}
 

@@ -150,6 +150,11 @@ test.describe('importing events from a file', () => {
     const created = mock.writes.filter((w) => w.table === 'event_types' && w.method === 'POST');
     expect(created).toHaveLength(1);
     expect(created[0]?.body).toEqual(expect.objectContaining({ name: 'Freestyle', short_code: 'FRE' }));
+    const events = mock.writes.find((w) => w.table === 'events' && w.method === 'POST')?.body as { event_type_id: string }[];
+    expect(events).toHaveLength(2);
+    expect(events[0]!.event_type_id).toBeTruthy();
+    expect(events[1]!.event_type_id).toBe(events[0]!.event_type_id);
+    expect(events[0]!.event_type_id).not.toBe(race.id);
   });
 
   test('maps an unknown type to an existing one without creating a type', async ({ page, backend }) => {
@@ -167,6 +172,8 @@ test.describe('importing events from a file', () => {
 
     await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
     expect(mock.writes.some((w) => w.table === 'event_types')).toBe(false);
+    const events = mock.writes.find((w) => w.table === 'events' && w.method === 'POST')?.body;
+    expect(events).toEqual([expect.objectContaining({ event_type_id: race.id })]);
   });
 
   test.describe('existing events', () => {

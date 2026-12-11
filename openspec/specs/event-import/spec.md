@@ -199,7 +199,7 @@ The system SHALL ask what to do with an event type from a file that matches no a
 - **THEN** the import cannot be confirmed
 
 ### Requirement: PDF and image analysis knows the current types
-The analysis SHALL receive the types available for the import and MAY return a type name that is not among them, which then goes through the unknown-type review.
+The analysis SHALL receive the types available for the import and MAY return a type name that is not among them, which then goes through the unknown-type review. When the caller sends no types (a page opened before this release), the analysis falls back to its built-in guidance.
 
 #### Scenario: Type added by an admin
 - **WHEN** an admin has added a type and a PDF mentions it

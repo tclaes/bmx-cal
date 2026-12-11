@@ -25,6 +25,9 @@ export function getRaceTypeCode(type: string | null | undefined): string {
   return (type ?? '').trim().substring(0, 3).toUpperCase();
 }
 
+/** Longest event type name. The AI prompt and the admin form share it so names stay distinguishable. */
+export const MAX_EVENT_TYPE_NAME = 80;
+
 /** The fields of an event type that decide how its label looks. */
 export interface TypeStyleSource {
   name: string;

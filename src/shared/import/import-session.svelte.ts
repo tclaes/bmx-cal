@@ -3,7 +3,7 @@ import { toUserMessage, importOrReload, classifyParsedEvents } from '@shared/uti
 import { importStore, authStore, isAdmin } from '@core/stores';
 import { ImportService, EventsService, EventTypeNameTakenError } from '@core/services';
 import type { ParsedEvent, Location, EventType, Team } from '@types';
-import { applyTrainingTitles, assignDefaultEventTypes, eventTypeName, eventTypesForTeam } from './event-types';
+import { applyTrainingTitles, assignDefaultEventTypes, eventTypeName, eventTypesForTeam, matchOrder } from './event-types';
 import {
   buildMapsUrl,
   findUnknownLocations,
@@ -105,9 +105,16 @@ export class ImportSession {
 
   /** The first reason an unknown type cannot be created, or ''. */
   typeProblem = $derived.by(() => {
+    const names = new Set<string>();
     for (const text of this.activeUnknownTypes) {
-      const problem = validateNewType(this.typeResolutions[text] ?? { action: 'map' }, this.availableEventTypes);
+      const resolution = this.typeResolutions[text] ?? { action: 'map' as const };
+      const problem = validateNewType(resolution, this.allEventTypes, this.teamId);
       if (problem) return `${text}: ${problem}`;
+      if (resolution.action === 'create') {
+        const key = resolution.name.trim().toLowerCase();
+        if (names.has(key)) return `${text}: Another new type already uses this name`;
+        names.add(key);
+      }
     }
     return '';
   });
@@ -166,14 +173,14 @@ export class ImportSession {
       this.parsedEvents = await parseFile(
         file,
         this.#isActive,
-        this.availableEventTypes.map((t) => t.name),
+        [...new Set(this.availableEventTypes.map((t) => t.name))],
       );
       if (this.parsedEvents.length === 0) {
         this.error = 'No events found in the file.';
         this.selectedFile = null;
         return;
       }
-      assignDefaultEventTypes(this.parsedEvents, this.availableEventTypes);
+      assignDefaultEventTypes(this.parsedEvents, matchOrder(this.availableEventTypes, this.teamId));
       this.#detectUnknownTypes();
       applyTrainingTitles(this.parsedEvents, this.allEventTypes);
       await this.#matchExistingEvents();
@@ -428,7 +435,7 @@ export class ImportSession {
   }
 
   #detectUnknownTypes(): void {
-    const texts = findUnknownTypes(this.parsedEvents, this.availableEventTypes);
+    const texts = findUnknownTypes(this.parsedEvents, matchOrder(this.availableEventTypes, this.teamId));
     this.unknownTypes = new Set(texts);
     this.typeResolutions = Object.fromEntries(texts.map((text) => [text, { action: 'map' } as TypeResolution]));
   }

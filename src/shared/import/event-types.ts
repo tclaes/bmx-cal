@@ -6,6 +6,11 @@ export function eventTypesForTeam(eventTypes: EventType[], teamId: string): Even
   return eventTypes.filter((et) => et.team_id === teamId || et.team_id === null);
 }
 
+/** The types in the order a file's text is matched against them: the team's own first, so a team type wins over a public type with the same name. */
+export function matchOrder(eventTypes: EventType[], teamId: string): EventType[] {
+  return [...eventTypes.filter((et) => teamId && et.team_id === teamId), ...eventTypes.filter((et) => et.team_id !== teamId || !teamId)];
+}
+
 /** Finds the type a file's free text means: by full name, then by containment, then by a shared word. */
 export function matchEventType(rawType: string, eventTypes: EventType[]): string | undefined {
   const trimmed = rawType.toLowerCase().trim();

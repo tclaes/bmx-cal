@@ -18,11 +18,28 @@ export function readEventTypeNames(formData: FormData): string[] {
   }
 }
 
+// Used only when the caller sends no names (a browser tab opened before this release).
+const LEGACY_TYPE_GUIDE = `  * "Training" for: training sessions, MTB training, coaching, practice, skills sessions, team training
+  * "Race" for: races, racing, competition, championship, regional, national, provincial, grand prix
+  * "European Cup" for: European Cup events, UEC events, European championship rounds
+  * "World Cup" for: World Cup events, UCI World Cup, world championship rounds
+  * "3 Nations Cup" for: 3 Nations Cup events
+  * "Belgian Cycling" for: Belgian Cycling events, BK events, Belgian championship
+  * "Cycling Vlaanderen" for: Cycling Vlaanderen events, Vlaanderen events
+  * "Wallonie Cycling" for: Wallonie Cycling events, Walloon events
+  * "Dare2Race" for: Dare2Race events, D2R events
+  * "Freestyle" for: freestyle competitions, tricks, stunts
+  * "Park" for: park events, skateparks, park competitions
+  * "Street" for: street events, street competitions
+  * "Dirt" for: dirt jumping, dirt events
+  * "Flatland" for: flatland competitions`;
+
 /** The prompt lines that tell the model which event types exist. The names are data, quoted as JSON strings. */
 export function eventTypePromptLines(names: string[]): string {
-  const list = names.length > 0
-    ? `Known event types, as a JSON array: ${JSON.stringify(names)}\n  Use one of these exactly as written when it fits the event.`
-    : "No list of known event types is available.";
+  if (names.length === 0) {
+    return `- event_type: Choose the most appropriate from these options:\n${LEGACY_TYPE_GUIDE}`;
+  }
+  const list = `Known event types, as a JSON array: ${JSON.stringify(names)}\n  Use one of these exactly as written when it fits the event.`;
   return `- event_type: The kind of event.
   ${list}
   If none fits, give the event's own short type name as written in the source (for example "Freestyle"). Never invent a name that is not in the source.

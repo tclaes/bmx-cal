@@ -1,5 +1,5 @@
 import type { ParsedEvent, EventType } from '@types';
-import { defaultTypeColor } from '@shared/utils';
+import { defaultTypeColor, MAX_EVENT_TYPE_NAME } from '@shared/utils';
 import { matchEventType } from './event-types';
 
 /** What to do with an event type from the file that matches no available type. */
@@ -62,12 +62,18 @@ export function isTypePending(resolution: TypeResolution | undefined): boolean {
 }
 
 /** The fields of a type to create, or the reason it cannot be created. */
-export function validateNewType(resolution: TypeResolution, available: EventType[]): string {
+/**
+ * The reason a type cannot be created in this scope, or ''. Only types of the same scope count as taken:
+ * a team may reuse the name of a public type.
+ */
+export function validateNewType(resolution: TypeResolution, available: EventType[], teamId = ''): string {
   if (resolution.action !== 'create') return '';
   if (!resolution.name.trim()) return 'Enter a name';
+  if (resolution.name.trim().length > MAX_EVENT_TYPE_NAME) return `The name can have at most ${MAX_EVENT_TYPE_NAME} characters`;
   const code = resolution.short_code.trim();
   if (!code || code.length > 4) return 'The short code needs 1 to 4 characters';
   if (!resolution.color_code) return 'Pick a color';
-  const taken = available.some((t) => t.name.trim().toLowerCase() === resolution.name.trim().toLowerCase());
+  const scope = teamId || null;
+  const taken = available.some((t) => (t.team_id ?? null) === scope && t.name.trim().toLowerCase() === resolution.name.trim().toLowerCase());
   return taken ? 'A type with this name already exists' : '';
 }
