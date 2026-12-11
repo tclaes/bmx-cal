@@ -21,6 +21,10 @@ Standard iCalendar format with VEVENT entries.
 
 Event data extracted via the `analyze-pdf` edge function. Images use `analyze-image`. Both receive the names of the types available for the import (`event_types` form field, JSON array) and may return another name, which goes through the unknown-type choice below (see Validation Rules).
 
+### Images
+
+JPG, JPEG, PNG and WebP photos or screenshots of a calendar, analysed by the `analyze-image` edge function (admins and team managers, max 8 MB; the browser shrinks large photos first).
+
 ### Column Mapping
 
 The parser accepts flexible column names:

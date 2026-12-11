@@ -160,7 +160,7 @@ The type label SHALL use the color and short code stored on the event type, with
 - **THEN** its label uses that type's color and short code, not the grey "unknown" style
 
 #### Scenario: Built-in type not edited
-- **WHEN** a built-in type has not had its color changed by an admin
+- **WHEN** a built-in type has had neither its color nor its short code changed by an admin
 - **THEN** its label keeps today's design-token look
 
 #### Scenario: Light chosen color

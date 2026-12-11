@@ -87,9 +87,9 @@ export function getTypeStyle(type: TypeStyleSource | null | undefined): TypeStyl
   return { key: 'unknown', code, color: null, text: 'light' };
 }
 
-/** Starting color for a new event type: the primary palette color, read from the design tokens. */
+/** Starting color for a new event type: the primary color role token. */
 export function defaultTypeColor(): string {
   if (typeof document === 'undefined') return '';
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--palette-cyan-500').trim();
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
   return HEX.test(value) ? value : '';
 }

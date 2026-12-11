@@ -30,7 +30,12 @@
     name: name || 'Preview',
     short_code: shortCode,
     color_code: color,
-    custom_color: true,
+    // Same rule as EventsService.updateEventType: an untouched built-in type keeps its token look.
+    custom_color:
+      !editing ||
+      editing.custom_color ||
+      color.toLowerCase() !== editing.color_code.toLowerCase() ||
+      shortCode.trim().toUpperCase() !== editing.short_code.toUpperCase(),
   });
 
   async function load() {

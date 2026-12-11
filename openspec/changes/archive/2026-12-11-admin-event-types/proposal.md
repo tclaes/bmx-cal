@@ -9,7 +9,7 @@ Admins cannot add or change event types without a database migration. During a f
 - New admin dashboard panel to add types and to change name, color and short code, for public types and team types.
 - A team may have several team types. `getTeamEventType` (one row) becomes a list lookup and its callers in the team manager dashboard are adapted.
 - `event_types` gets a `short_code` column (migration), filled for the existing types, with a unique name per team (case-insensitive).
-- The type label takes color and code from the database. One stored color per type; built-in types keep their design tokens until an admin changes the color. Text color is computed so it stays readable.
+- The type label takes color and code from the database. One stored color per type; built-in types keep their design tokens until an admin changes the color or the short code. Text color is computed so it stays readable.
 - The import review shows an unknown event type and lets an admin create it or any importer map it to an existing type, instead of falling back to the first type.
 - `analyze-pdf` receives the current types, may return a type that is not in its hardcoded list, and the hardcoded list is removed.
 
