@@ -10,7 +10,7 @@
     children?: Snippet;
     /** Whether it is open. Bindable, so a parent can open it or read its state. */
     open?: boolean;
-    /** Detailss with the same name form an accordion: opening one closes the others. */
+    /** Details with the same name form an accordion: opening one closes the others. */
     name?: string;
     /** `default`: a row with a plus/minus marker (FAQ style). `centered`: a centred summary without marker. */
     variant?: 'default' | 'centered';
