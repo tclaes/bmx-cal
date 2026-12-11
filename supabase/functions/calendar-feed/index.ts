@@ -1,4 +1,4 @@
-// Public iCal feed of the race calendar, served on bmxkalender.be/calendar.ics (public/_redirects).
+// Public iCal feed of the public events (races, training and so on), served on bmxkalender.be/calendar.ics (public/_redirects).
 // Calendar apps send no credentials, so it reads with the anon key and RLS decides what is public.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,6 +24,8 @@ function textResponse(body: string | null, status: number, headers: Record<strin
 
 // PostgREST answers at most 1000 rows per request and does not say when it cut the result off,
 // so read page by page: a feed with the newest races missing would still look complete.
+// Each page starts after the last (date, id) of the previous one (keyset paging), so a race
+// that changes between two pages can neither shift the next page nor be repeated or skipped.
 const PAGE_SIZE = 1000;
 
 async function readPublicEvents(): Promise<ICalEvent[]> {
@@ -34,21 +36,27 @@ async function readPublicEvents(): Promise<ICalEvent[]> {
   const supabase = createClient(url, anonKey);
   const startDate = feedStartDate(new Date());
   const events: ICalEvent[] = [];
+  let last: ICalEvent | undefined;
 
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await supabase
+  while (true) {
+    let query = supabase
       .from("events")
       .select(EVENT_SELECT)
       // RLS already hides team events from anon; this keeps them out if a policy ever slips.
       .is("team_id", null)
-      .gte("date", startDate)
-      // The id makes the order total, so a page boundary never repeats or skips a race.
+      .gte("date", startDate);
+    if (last) query = query.or(`date.gt.${last.date},and(date.eq.${last.date},id.gt.${last.id})`);
+
+    // The id makes the order total, so equal dates keep a fixed order.
+    const { data, error } = await query
       .order("date", { ascending: true })
       .order("id", { ascending: true })
-      .range(from, from + PAGE_SIZE - 1);
+      .limit(PAGE_SIZE);
     if (error) throw error;
+
     events.push(...(data as ICalEvent[]));
     if (data.length < PAGE_SIZE) return events;
+    last = data[data.length - 1] as ICalEvent;
   }
 }
 

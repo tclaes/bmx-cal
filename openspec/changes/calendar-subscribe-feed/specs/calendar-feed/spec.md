@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Offers the full public race calendar as a subscribable iCal feed, so calendar apps stay up to date without a manual export or an account.
+Offers the full public calendar as a subscribable iCal feed, so calendar apps stay up to date without a manual export or an account.
 
 ## ADDED Requirements
 
@@ -15,7 +15,7 @@ The system SHALL serve an iCal calendar named "BMX Kalender" at `https://bmxkale
 - **AND** the response is not the web app page
 
 ### Requirement: Feed content
-The feed SHALL contain every public race dated on or after 1 January of the previous year, including all later races, with Dutch added text.
+The feed SHALL contain every public event (race, training and so on, as long as it belongs to no team) dated on or after 1 January of the previous year, including all later races, with Dutch added text.
 
 #### Scenario: Period
 - **WHEN** the feed is requested in 2027
@@ -51,8 +51,12 @@ The feed SHALL contain every race in its period, however many there are, and MUS
 The feed SHALL be valid iCalendar text: every line ends with CRLF, lines are at most 75 octets, and an entry's end is only given when it is later than its start.
 
 #### Scenario: Timed race without an end time
-- **WHEN** a race has a start time and no end time
+- **WHEN** a single-day race has a start time and no end time
 - **THEN** its entry has a start and no end
+
+#### Scenario: Multi-day timed race without an end time
+- **WHEN** a race has a start time, no end time and a later last day
+- **THEN** its entry ends on the last day at the start time
 
 ### Requirement: Team events stay private
 The feed MUST NOT contain events that belong to a team.

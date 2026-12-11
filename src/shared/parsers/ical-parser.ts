@@ -24,7 +24,8 @@ export async function parseICalendar(file: File): Promise<ParsedEvent[]> {
 
 function parseICalText(text: string): ParsedEvent[] {
   const events: ParsedEvent[] = [];
-  const lines = text.split(/\r?\n/);
+  // A long line is folded: CRLF plus one space or tab continues it (RFC 5545 3.1).
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
 
   let currentEvent: Partial<ParsedEvent> | null = null;
 

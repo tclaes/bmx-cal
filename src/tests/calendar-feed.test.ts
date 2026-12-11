@@ -9,8 +9,9 @@ const { createClient, query } = vi.hoisted(() => {
     select: vi.fn(),
     is: vi.fn(),
     gte: vi.fn(),
+    or: vi.fn(),
     order: vi.fn(),
-    range: vi.fn(),
+    limit: vi.fn(),
   };
   return { query, createClient: vi.fn(() => query) };
 });
@@ -47,8 +48,8 @@ const get = async (method = 'GET') => (await loadHandler())(new Request(FUNCTION
 const race = { id: 'race-1', title: 'Race', date: '2027-05-01', status: 'upcoming' };
 
 beforeEach(() => {
-  for (const step of [query.from, query.select, query.is, query.gte, query.order]) step.mockReset().mockReturnValue(query);
-  query.range.mockReset().mockResolvedValue({ data: [race], error: null });
+  for (const step of [query.from, query.select, query.is, query.gte, query.or, query.order]) step.mockReset().mockReturnValue(query);
+  query.limit.mockReset().mockResolvedValue({ data: [race], error: null });
   createClient.mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -90,31 +91,41 @@ describe('calendar-feed', () => {
 
   it('reads every page, so a long calendar is never cut off', async () => {
     const full = Array.from({ length: 1000 }, (_, i) => ({ ...race, id: `a-${i}`, title: `First ${i}` }));
-    query.range
+    query.limit
       .mockResolvedValueOnce({ data: full, error: null })
       .mockResolvedValueOnce({ data: [{ ...race, id: 'last', title: 'Newest race' }], error: null });
     const body = await (await get()).text();
-    expect(query.range).toHaveBeenNthCalledWith(1, 0, 999);
-    expect(query.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+    expect(query.limit).toHaveBeenCalledTimes(2);
+    expect(query.limit).toHaveBeenCalledWith(1000);
+    // Only the second page continues after the last race of the first one.
+    expect(query.or).toHaveBeenCalledTimes(1);
+    expect(query.or).toHaveBeenCalledWith('date.gt.2027-05-01,and(date.eq.2027-05-01,id.gt.a-999)');
     expect(body).toContain('SUMMARY:First 999');
     expect(body).toContain('SUMMARY:Newest race');
   });
 
+  it('orders by date and then id, so equal dates keep a fixed order', async () => {
+    await get();
+    expect(query.order).toHaveBeenNthCalledWith(1, 'date', { ascending: true });
+    expect(query.order).toHaveBeenNthCalledWith(2, 'id', { ascending: true });
+    expect(query.or).not.toHaveBeenCalled();
+  });
+
   it('answers a server error when a later page fails', async () => {
     const full = Array.from({ length: 1000 }, (_, i) => ({ ...race, id: `a-${i}` }));
-    query.range
+    query.limit
       .mockResolvedValueOnce({ data: full, error: null })
       .mockResolvedValueOnce({ data: null, error: { message: 'down' } });
     expect((await get()).status).toBe(503);
   });
 
   it('marks a cancelled race in its title', async () => {
-    query.range.mockResolvedValue({ data: [{ ...race, status: 'cancelled' }], error: null });
+    query.limit.mockResolvedValue({ data: [{ ...race, status: 'cancelled' }], error: null });
     expect(await (await get()).text()).toContain('SUMMARY:AFGELAST: Race');
   });
 
   it('answers a server error, not an empty calendar, when the query fails', async () => {
-    query.range.mockResolvedValue({ data: null, error: { message: 'down' } });
+    query.limit.mockResolvedValue({ data: null, error: { message: 'down' } });
     const res = await get();
     expect(res.status).toBe(503);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
