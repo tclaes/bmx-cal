@@ -3,16 +3,22 @@ import { render, screen, fireEvent } from '@testing-library/svelte';
 import TypeChip from '@ui/TypeChip.svelte';
 
 describe('TypeChip', () => {
-  it('shows the code for a known type with a token dot', () => {
+  it('shows only the type plate for a known type', () => {
     const { container } = render(TypeChip, { props: { type: 'European Cup' } });
     expect(screen.getByRole('button', { name: 'EC' })).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('.dot-ec')).not.toBeNull();
+    expect(container.querySelector('.type-label.type-ec.size-sm')).not.toBeNull();
+    expect(container.querySelector('.text')).toBeNull();
+    expect(container.querySelector('.dot')).toBeNull();
+    // One tooltip: the chip's, not a second one on the plate inside it.
+    expect(container.querySelectorAll('[title="European Cup"]')).toHaveLength(1);
   });
 
-  it('shows the full name with a neutral dot for unknown types', () => {
+  it('shows the neutral plate, hidden from assistive technology, and the full name for other types', () => {
     const { container } = render(TypeChip, { props: { type: 'Training' } });
     expect(screen.getByRole('button', { name: 'Training' })).toBeInTheDocument();
-    expect(container.querySelector('.dot-unknown')).not.toBeNull();
+    const plate = container.querySelector('.type-label.type-unknown');
+    expect(plate).not.toBeNull();
+    expect(plate?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('maps states to aria-pressed and shows the count', async () => {
@@ -22,10 +28,10 @@ describe('TypeChip', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'mixed');
   });
 
-  it('renders a plain label chip without a dot and forwards clicks', async () => {
+  it('renders a plain label chip without a plate and forwards clicks', async () => {
     let clicks = 0;
     const { container } = render(TypeChip, { props: { label: 'ALLE', state: 'on', onclick: () => clicks++ } });
-    expect(container.querySelector('.dot')).toBeNull();
+    expect(container.querySelector('.type-label')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'ALLE' }));
     expect(clicks).toBe(1);
   });
