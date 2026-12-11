@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { Button, Disclosure, Input } from '@ui';
+  import { Button, Details, Input } from '@ui';
   import { t } from '../../i18n';
 
   // The production address in every environment: only it keeps working in someone's calendar app.
@@ -26,7 +26,7 @@
   }
 </script>
 
-<Disclosure variant="centered">
+<Details variant="centered">
   {#snippet summary()}
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M2 6h12M5 1.5v3M11 1.5v3M3 3h10a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM8 8v4M6 10h4" />
@@ -52,7 +52,7 @@
     <p>{$t.subscribe.howTo}</p>
     <p>{$t.subscribe.delay}</p>
   </div>
-</Disclosure>
+</Details>
 
 <style>
   .panel {

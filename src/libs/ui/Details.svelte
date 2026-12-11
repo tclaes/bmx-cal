@@ -10,7 +10,7 @@
     children?: Snippet;
     /** Whether it is open. Bindable, so a parent can open it or read its state. */
     open?: boolean;
-    /** Disclosures with the same name form an accordion: opening one closes the others. */
+    /** Detailss with the same name form an accordion: opening one closes the others. */
     name?: string;
     /** `default`: a row with a plus/minus marker (FAQ style). `centered`: a centred summary without marker. */
     variant?: 'default' | 'centered';
@@ -21,7 +21,7 @@
 </script>
 
 <!-- Native <details>: it brings keyboard handling, find-in-page and name grouping with it. -->
-<details class="disclosure {variant}" bind:open {name} ontoggle={(event) => ontoggle?.(event.currentTarget.open)}>
+<details class="details {variant}" bind:open {name} ontoggle={(event) => ontoggle?.(event.currentTarget.open)}>
   <summary>
     {#if summary}
       {@render summary()}
@@ -37,7 +37,7 @@
 <style>
   /* interpolate-size lets the content height animate to and from auto where supported. */
 
-  .disclosure {
+  .details {
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
@@ -45,7 +45,7 @@
     interpolate-size: allow-keywords;
   }
 
-  .disclosure[open] {
+  .details[open] {
     border-color: var(--color-primary-light);
   }
 
@@ -118,7 +118,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .disclosure::details-content {
+    .details::details-content {
       block-size: 0;
       overflow: clip;
       transition:
@@ -126,7 +126,7 @@
         content-visibility var(--transition-base) allow-discrete;
     }
 
-    .disclosure[open]::details-content {
+    .details[open]::details-content {
       block-size: auto;
     }
   }

@@ -1,16 +1,16 @@
 import { describe, it, expect, vi } from 'vitest';
 import { mount, unmount, flushSync, createRawSnippet } from 'svelte';
-import Disclosure from '../libs/ui/Disclosure.svelte';
+import Details from '../libs/ui/Details.svelte';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<span>${value}</span>` }));
 
 function render(props: Record<string, unknown>) {
   const target = document.body.appendChild(document.createElement('div'));
-  const component = mount(Disclosure, { target, props });
+  const component = mount(Details, { target, props });
   return { target, destroy: () => { unmount(component); target.remove(); } };
 }
 
-describe('Disclosure', () => {
+describe('Details', () => {
   it('shows the label and the content in a native details element', () => {
     const { target, destroy } = render({ label: 'Question', children: text('Answer') });
     const details = target.querySelector('details')!;

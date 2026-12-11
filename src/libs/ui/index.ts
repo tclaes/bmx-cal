@@ -1,7 +1,7 @@
 export { default as Button } from './Button.svelte';
 export { default as Input } from './Input.svelte';
 export { default as Select } from './Select.svelte';
-export { default as Disclosure } from './Disclosure.svelte';
+export { default as Details } from './Details.svelte';
 export { default as Card } from './Card.svelte';
 export { default as Modal } from './Modal.svelte';
 export { default as LoadingSpinner } from './LoadingSpinner.svelte';
