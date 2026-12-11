@@ -54,7 +54,7 @@
 
 <div class="input-wrapper">
   {#if label}
-    <label for={inputId} class="label">{label}</label>
+    <label for={inputId} class="label">{label}{#if required} <span class="required" aria-hidden="true">*</span>{/if}</label>
   {/if}
   {#if type === 'text'}
     <input type="text" {...inputProps} bind:value {oninput} {onchange} {onblur} />
@@ -85,6 +85,10 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
+  }
+
+  .required {
+    color: var(--color-danger);
   }
 
   .input {
