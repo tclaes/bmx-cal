@@ -73,11 +73,11 @@ describe('EventFilters', () => {
 
   it('renders chips with a neutral chip for unknown types and selects a type', async () => {
     render(EventFilters);
-    expect(screen.getByRole('button', { name: 'CV' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cycling Vlaanderen' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Dare2Race' })).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('button', { name: 'CV' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Cycling Vlaanderen' }));
     expect(get(filtersStore).selectedEventTypes).toEqual(['cv']);
-    expect(screen.getByRole('button', { name: 'CV' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Cycling Vlaanderen' })).toHaveAttribute('aria-pressed', 'true');
     await fireEvent.click(screen.getByRole('button', { name: 'ALLE' }));
     expect(get(filtersStore).selectedEventTypes).toEqual([]);
   });

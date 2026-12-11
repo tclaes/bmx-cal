@@ -29,7 +29,7 @@
   let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
   let name = $derived((eventType?.name ?? type ?? '').trim());
   let hasType = $derived(!!name);
-  /* Types with a plate of their own show only the plate (its code is the chip's name); others add the full name. */
+  /* Types with a plate of their own show only the plate, labelled with the full name; others add the name as text. */
   let known = $derived(hasType && !label && style.key !== 'unknown');
   let text = $derived(label || (known ? '' : name));
   let pressed = $derived((state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false');
@@ -46,7 +46,7 @@
   {onclick}
 >
   {#if hasType && known}
-    <TypeLabel {eventType} {type} size="sm" title={null} />
+    <span class="plate" role="img" aria-label={name}><TypeLabel {eventType} {type} size="sm" title={null} /></span>
   {:else if hasType}
     <span class="plate" aria-hidden="true"><TypeLabel {eventType} {type} size="sm" title={null} /></span>
   {/if}

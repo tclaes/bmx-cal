@@ -19,7 +19,7 @@ The narrow race row reserves `--row-type-width` for the label so a long title wr
 
 ## Chip
 
-A chip for a known type shows the plate only; its accessible name stays the code (the plate's text). A chip for another type hides the plate from assistive technology and shows the full name, so the name is "Training", not "TRA Training". Inside a chip the plate drops its own tooltip (`title={null}`), so the chip's tooltip is the only one. Selected and partly selected states keep the border, fill and check or dash mark. The chip keeps `min-block-size: var(--touch-target-min)`.
+A chip for a known type shows the plate only; the plate is `role="img"` with the full type name as `aria-label`, so the chip is announced as "World Cup", not "WC" (the count follows, as in "World Cup 4"). A chip for another type hides the plate from assistive technology and shows the full name, so the name is "Training", not "TRA Training". Inside a chip the plate drops its own tooltip (`title={null}`), so the chip's tooltip is the only one. Selected and partly selected states keep the border, fill and check or dash mark. The chip keeps `min-block-size: var(--touch-target-min)`.
 
 ## Colours
 

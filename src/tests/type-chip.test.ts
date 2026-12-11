@@ -5,10 +5,12 @@ import TypeChip from '@ui/TypeChip.svelte';
 describe('TypeChip', () => {
   it('shows only the type plate for a known type', () => {
     const { container } = render(TypeChip, { props: { type: 'European Cup' } });
-    expect(screen.getByRole('button', { name: 'EC' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'European Cup' })).toHaveAttribute('aria-pressed', 'false');
     expect(container.querySelector('.type-label.type-ec.size-sm')).not.toBeNull();
     expect(container.querySelector('.text')).toBeNull();
     expect(container.querySelector('.dot')).toBeNull();
+    // The plate carries the full name, so screen readers hear "European Cup", not "EC".
+    expect(screen.getByRole('img', { name: 'European Cup' })).toHaveTextContent('EC');
     // One tooltip: the chip's, not a second one on the plate inside it.
     expect(container.querySelectorAll('[title="European Cup"]')).toHaveLength(1);
   });
@@ -25,14 +27,14 @@ describe('TypeChip', () => {
     const { getByRole, container } = render(TypeChip, {
       props: { eventType: { name: 'Club Race', short_code: 'CLR', color_code: '#1A7F37', custom_color: true } }
     });
-    expect(getByRole('button', { name: 'CLR' })).toHaveAttribute('title', 'Club Race');
+    expect(getByRole('button', { name: 'Club Race' })).toHaveAttribute('title', 'Club Race');
     expect(container.querySelector('.type-label.type-custom.size-sm')).not.toBeNull();
     expect(container.querySelector('.text')).toBeNull();
   });
 
   it('maps states to aria-pressed and shows the count', async () => {
     const { rerender } = render(TypeChip, { props: { type: 'Cycling Vlaanderen', count: 7, state: 'on' } });
-    expect(screen.getByRole('button', { name: 'CV 7' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Cycling Vlaanderen 7' })).toHaveAttribute('aria-pressed', 'true');
     await rerender({ state: 'partial' });
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'mixed');
   });
