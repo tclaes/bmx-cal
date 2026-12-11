@@ -81,6 +81,18 @@ export interface Translations {
     registrationHeading: string;
     ongoing: string;
   };
+  subscribe: {
+    title: string;
+    intro: string;
+    google: string;
+    apple: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    linkLabel: string;
+    howTo: string;
+    delay: string;
+  };
   filters: {
     title: string;
     searchLocation: string;

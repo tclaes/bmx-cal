@@ -12,6 +12,7 @@ Functions run on Supabase, not in the frontend build: a deploy takes effect for 
 |----------|---------|--------------|-----------------|-------------------------------|
 | `analyze-image` | Extracts event data from an uploaded image (Gemini) | true | Admin or team manager | 401 |
 | `analyze-pdf` | Extracts event data from an uploaded PDF (Gemini) | true | Admin | 401 |
+| `calendar-feed` | Public iCal feed of the race calendar (`GET`/`HEAD`) | false | Anyone (calendar apps send no credentials) | none: nothing to reject; 405 for other methods |
 | `create-github-issue` | Creates a GitHub issue from a bug report | true | Admin | 401 without a session, 403 for a non-admin |
 | `reopen-github-issue` | Reopens a GitHub issue linked to a bug report | true | Admin | 401 without a session, 403 for a non-admin |
 | `get-github-issue-statuses` | Fetches status of GitHub issues linked to bug reports | true | Admin | 401 |
@@ -23,13 +24,15 @@ Functions run on Supabase, not in the frontend build: a deploy takes effect for 
 
 Each Gemini attempt is aborted after 40 s and all attempts together get 110 s (`ATTEMPT_TIMEOUT_MS`, `TOTAL_BUDGET_MS`), so the function answers before Supabase's 150 s worker limit kills it with a bare 546. A timeout counts as a retryable failure and ends as the "temporarily unavailable" message. `analyze-image` rejects images over 8 MB (413); the browser shrinks photos to 2000 px before upload and logs size, event count and duration of each call.
 
+`calendar-feed` serves `https://bmxkalender.be/calendar.ics` (a proxy, see [deploy.md](deploy.md)). It reads with the anon key and filters out team events, so it only ever publishes what an anonymous visitor can see. It holds the public races from 1 January of the previous year, answers 503 rather than an empty calendar when the query fails (an empty one would remove every race from subscribers' calendars) and may be cached for an hour. The iCal text comes from `_shared/ical.ts`, which the app's file export uses too.
+
 The Gemini model for `analyze-image` and `analyze-pdf` is set once in `supabase/functions/_shared/gemini.ts` (`GEMINI_MODEL`). Update it there when Google retires a model. Each model gets three attempts in total: calls that fail with 429, 500, 503 or a network error are tried again after 1 s and then 2 s. Any other failure of the primary model is returned at once. Once the primary model's attempts are used up, the fallback model `GEMINI_FALLBACK_MODEL` in the same file (`gemini-3.5-flash-lite`, on the free tier) gets the same three attempts. The optional `GEMINI_FALLBACK_MODEL` secret overrides that name without a code change. When everything fails, the user sees the error mapped from the primary model's last failure: 402, 429 and 503 show "AI analysis is temporarily unavailable", anything else (500, a network error) shows the generic "could not process this file" message. A wrong fallback name is harmless: its 404 only shows in the logs.
 
 The scheduler authenticates with the service-role key or a per-function token stored in `cron_auth_tokens` (see [cron.md](cron.md)).
 
 ### Smoke test
 
-`scripts/smoke-edge-functions.mjs` checks every function with requests that cannot cause side effects: a browser-style CORS preflight (origin, `POST`, `Content-Type` and `Authorization` must be allowed), an unauthenticated call (expects 401) and, for `send-contact-email`, an empty payload (expects 400). `send-password-reset` is only probed with the preflight, because it rate-limits before validating and a POST would use up one of the caller's reset slots. Requests send no credentials and time out after 10 seconds, so the script is safe to run against production:
+`scripts/smoke-edge-functions.mjs` checks every function with requests that cannot cause side effects: a browser-style CORS preflight (origin, `POST`, `Content-Type` and `Authorization` must be allowed), an unauthenticated call (expects 401) and, for `send-contact-email`, an empty payload (expects 400). `calendar-feed` is public and read-only: it gets one `GET`, which must return `text/calendar`. `send-password-reset` is only probed with the preflight, because it rate-limits before validating and a POST would use up one of the caller's reset slots. Requests send no credentials and time out after 10 seconds, so the script is safe to run against production:
 
 ```bash
 node scripts/smoke-edge-functions.mjs https://<project-ref>.supabase.co/functions/v1

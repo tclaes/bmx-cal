@@ -83,6 +83,18 @@ export const fr: Translations = {
     registrationHeading: 'Inscription',
     ongoing: 'En cours',
   },
+  subscribe: {
+    title: 'S\'abonner au calendrier',
+    intro: 'Ajoutez toutes les courses à votre agenda. Il se met à jour automatiquement.',
+    google: 'Google Agenda',
+    apple: 'Calendrier Apple',
+    copy: 'Copier le lien',
+    copied: 'Lien copié.',
+    copyFailed: 'La copie a échoué. Sélectionnez le lien ci-dessous.',
+    linkLabel: 'Lien du calendrier',
+    howTo: 'Le bouton ne fonctionne pas ? Copiez le lien, ouvrez Google Agenda dans un navigateur et choisissez « À partir de l’URL » sous « Autres agendas ».',
+    delay: 'Votre application d\'agenda peut mettre jusqu\'à un jour à afficher les changements.',
+  },
   filters: {
     title: 'Filtres',
     searchLocation: 'Rechercher un lieu',
