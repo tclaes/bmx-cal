@@ -21,7 +21,7 @@
 
 - [x] 4.1 Detect unknown types per group in the import session; remove the first-type fallback for rows with type text
 - [x] 4.2 Review UI to create (admin only) or map; block confirm while unresolved; create once on confirm
-- [x] 4.3 `analyze-pdf` and `analyze-image`: accept the available type names, drop the hardcoded list; pass them from `import.service.ts`; deploy both after the release reaches `master`
+- [x] 4.3 `analyze-pdf` and `analyze-image`: accept the available type names, drop the hardcoded list from prompts that name types (kept only as the fallback for callers that send no names); pass them from `import.service.ts`; deploy both after the release reaches `master`
 - [x] 4.4 Unit tests for matching, grouping and resolution; e2e for the admin panel and unknown type import
 
 ## 5. Wrap-up
