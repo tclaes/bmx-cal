@@ -6,6 +6,8 @@ describe('Input', () => {
   it('marks the label of a required field for the asterisk, without changing its text', () => {
     const { container } = render(Input, { label: 'Name', required: true });
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeRequired();
+    // The asterisk is drawn by CSS, so it never becomes part of the label text.
+    expect(container.querySelector('label')!.textContent).toBe('Name');
     expect(container.querySelector('label')).toHaveClass('required');
   });
 

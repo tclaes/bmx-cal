@@ -84,6 +84,7 @@
 
   .default summary {
     justify-content: space-between;
+    padding-block: var(--spacing-md);
   }
 
   .default summary::after {
@@ -100,8 +101,15 @@
   }
 
   .default .content {
-    padding-block-start: var(--spacing-md);
+    padding-block: var(--spacing-md) var(--spacing-lg);
     border-block-start: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 640px) {
+    .default summary,
+    .default .content {
+      padding-inline: var(--spacing-md);
+    }
   }
 
   /* Centered variant: a button-like summary, as in the sidebar. */

@@ -285,11 +285,11 @@
   textarea {
     padding: var(--spacing-sm) var(--spacing-md);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-base);
     color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--transition-base);
     font-family: inherit;
     width: 100%;
     box-sizing: border-box;
@@ -298,10 +298,15 @@
     line-height: var(--line-height-relaxed);
   }
 
+  /* Same focus look as Input. */
   textarea:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .btn-submit {
