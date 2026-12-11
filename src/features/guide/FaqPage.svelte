@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { navigate } from '../../router';
   import { t } from '../../i18n';
+  import { Details } from '@ui';
 
   onMount(() => {
     document.title = $t.faq.docTitle;
@@ -19,136 +20,85 @@
     <section class="faq-section">
       <h2 class="section-title">{$t.faq.sectionGettingStarted}</h2>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q1Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q1Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q1Summary}>
+        <p class="faq-answer">{$t.faq.q1Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q2Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q2Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q2Summary}>
+        <p class="faq-answer">{$t.faq.q2Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q3Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q3Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q3Summary}>
+        <p class="faq-answer">{$t.faq.q3Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q4Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q4Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q4Summary}>
+        <p class="faq-answer">{$t.faq.q4Answer}</p>
+      </Details>
     </section>
 
     <section class="faq-section">
       <h2 class="section-title">{$t.faq.sectionRaceDay}</h2>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q5Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q5Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q5Summary}>
+        <p class="faq-answer">{$t.faq.q5Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q6Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q6Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q6Summary}>
+        <p class="faq-answer">{$t.faq.q6Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q7Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q7Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q7Summary}>
+        <p class="faq-answer">{$t.faq.q7Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q8Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q8Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q8Summary}>
+        <p class="faq-answer">{$t.faq.q8Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q9Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q9Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q9Summary}>
+        <p class="faq-answer">{$t.faq.q9Answer}</p>
+      </Details>
     </section>
 
     <section class="faq-section">
       <h2 class="section-title">{$t.faq.sectionLicensing}</h2>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q10Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q10Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q10Summary}>
+        <p class="faq-answer">{$t.faq.q10Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q11Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q11Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q11Summary}>
+        <p class="faq-answer">{$t.faq.q11Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q12Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q12Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q12Summary}>
+        <p class="faq-answer">{$t.faq.q12Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q13Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q13Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q13Summary}>
+        <p class="faq-answer">{$t.faq.q13Answer}</p>
+      </Details>
     </section>
 
     <section class="faq-section">
       <h2 class="section-title">{$t.faq.sectionRankings}</h2>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q14Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q14Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q14Summary}>
+        <p class="faq-answer">{$t.faq.q14Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q15Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q15Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q15Summary}>
+        <p class="faq-answer">{$t.faq.q15Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q16Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q16Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q16Summary}>
+        <p class="faq-answer">{$t.faq.q16Answer}</p>
+      </Details>
 
-      <details class="faq-item">
-        <summary>{$t.faq.q17Summary}</summary>
-        <div class="faq-answer">
-          <p>{$t.faq.q17Answer}</p>
-        </div>
-      </details>
+      <Details label={$t.faq.q17Summary}>
+        <p class="faq-answer">{$t.faq.q17Answer}</p>
+      </Details>
     </section>
 
     <section class="cta-section">
@@ -229,67 +179,10 @@
     border-block-end: 2px solid var(--color-primary-light);
   }
 
-  .faq-item {
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    transition: border-color var(--transition-fast);
-  }
-
-  .faq-item[open] {
-    border-color: var(--color-primary-light);
-  }
-
-  .faq-item summary {
-    padding-block: var(--spacing-md);
-    padding-inline: var(--spacing-lg);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    line-height: var(--line-height-tight);
-    transition: color var(--transition-fast);
-  }
-
-  .faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-item summary::after {
-    content: '+';
-    flex-shrink: 0;
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-muted);
-    transition: transform var(--transition-fast), color var(--transition-fast);
-  }
-
-  .faq-item[open] summary::after {
-    content: '\2212';
-    color: var(--color-primary);
-  }
-
-  .faq-item summary:hover {
-    color: var(--color-primary);
-  }
-
   .faq-answer {
-    padding-block: 0 var(--spacing-lg);
-    padding-inline: var(--spacing-lg);
-    border-block-start: 1px solid var(--color-border);
-    margin-block-start: 0;
-  }
-
-  .faq-answer p {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     line-height: var(--line-height-relaxed);
-    padding-block-start: var(--spacing-md);
     margin: 0;
   }
 
@@ -358,14 +251,6 @@
   @media (max-width: 640px) {
     .faq-header h1 {
       font-size: var(--font-size-3xl);
-    }
-
-    .faq-item summary {
-      padding-inline: var(--spacing-md);
-    }
-
-    .faq-answer {
-      padding-inline: var(--spacing-md);
     }
 
     .cta-actions {
