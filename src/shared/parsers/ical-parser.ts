@@ -24,7 +24,8 @@ export async function parseICalendar(file: File): Promise<ParsedEvent[]> {
 
 function parseICalText(text: string): ParsedEvent[] {
   const events: ParsedEvent[] = [];
-  const lines = text.split(/\r?\n/);
+  // A long line is folded: CRLF plus one space or tab continues it (RFC 5545 3.1).
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
 
   let currentEvent: Partial<ParsedEvent> | null = null;
 
@@ -46,9 +47,9 @@ function parseICalText(text: string): ParsedEvent[] {
       const value = line.substring(colonIndex + 1);
 
       if (key.startsWith('SUMMARY')) {
-        currentEvent.title = value;
+        currentEvent.title = unescapeText(value);
       } else if (key.startsWith('DESCRIPTION')) {
-        currentEvent.description = value;
+        currentEvent.description = unescapeText(value);
       } else if (key.startsWith('DTSTART')) {
         const dateTime = parseDateTimeValue(value);
         currentEvent.date = dateTime.date;
@@ -56,7 +57,7 @@ function parseICalText(text: string): ParsedEvent[] {
       } else if (key.startsWith('DTEND')) {
         currentEvent.end_time = parseDateTimeValue(value).time;
       } else if (key.startsWith('LOCATION')) {
-        currentEvent.location = value;
+        currentEvent.location = unescapeText(value);
       } else if (key.startsWith('CATEGORIES')) {
         currentEvent.event_type = value.split(',')[0];
       }
@@ -64,6 +65,11 @@ function parseICalText(text: string): ParsedEvent[] {
   }
 
   return events;
+}
+
+/** Undoes the TEXT escapes of RFC 5545 3.3.11: \\ \; \, and \n. */
+function unescapeText(value: string): string {
+  return value.replace(/\\([\\;,nN])/g, (_, char: string) => (char === 'n' || char === 'N' ? '\n' : char));
 }
 
 function parseDateTimeValue(value: string): { date: string; time?: string } {

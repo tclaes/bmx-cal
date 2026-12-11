@@ -36,6 +36,8 @@ export const sheriffConfig = {
     'src/config': tag('config'),
     'src/router': tag('router'),
     'src/i18n': tag('i18n'),
+    // Pure code the app shares with the edge functions, such as the iCal generator.
+    'supabase/functions/_shared': tag('edge-shared'),
   },
   depRules: {
     // src/main.ts is the app entry: it wires up the update check and stores.
@@ -53,7 +55,7 @@ export const sheriffConfig = {
     profile: [...featureDeps, 'config'],
     'team-manager': featureDeps,
     // shared/DocumentUpload and its parsers talk to supabase.
-    shared: ['shared', 'ui', 'stores', 'services', 'data', 'types', 'i18n', 'config'],
+    shared: ['shared', 'ui', 'stores', 'services', 'data', 'types', 'i18n', 'config', 'edge-shared'],
     layout: ['shared', 'ui', 'services', 'stores', 'types', 'config', 'router', 'i18n'],
     ui: ['types', 'shared'],
     services: ['data', 'types'],
@@ -65,5 +67,6 @@ export const sheriffConfig = {
     // The router lazy-loads the feature pages.
     router: ['shared', 'i18n', 'stores', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
     i18n: noDependencies,
+    'edge-shared': noDependencies,
   },
 };

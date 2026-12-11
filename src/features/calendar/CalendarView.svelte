@@ -2,11 +2,14 @@
   import EventFilters from './EventFilters.svelte';
   import EventList from './EventList.svelte';
   import ExportButton from './ExportButton.svelte';
+  import SubscribeCalendar from './SubscribeCalendar.svelte';
   import AccountCTA from './AccountCTA.svelte';
   import { authStore } from '@core/stores';
   import { t } from '../../i18n';
 
   let isAuthenticated = $derived($authStore.user !== null);
+  // Not while the sign-in state is still loading, so members never see the card flash by.
+  let isSignedOut = $derived(!$authStore.loading && !isAuthenticated);
 </script>
 
 <div class="calendar-view">
@@ -14,16 +17,19 @@
 
   <div class="calendar-layout">
     <aside class="calendar-sidebar" aria-label={$t.calendar.sidebar}>
+      {#if isSignedOut}
+        <div class="sidebar-signup"><AccountCTA /></div>
+      {/if}
       <EventFilters />
       {#if isAuthenticated}
         <div class="export"><ExportButton /></div>
-      {:else}
-        <AccountCTA />
       {/if}
+      <div class="subscribe-sidebar"><SubscribeCalendar /></div>
     </aside>
 
     <div class="calendar-main">
       <EventList />
+      <div class="subscribe-below"><SubscribeCalendar /></div>
     </div>
   </div>
 </div>
@@ -59,7 +65,12 @@
     gap: var(--spacing-md);
   }
 
-  .export { display: none; }
+  /* Below 1024px the list shows the sign-up card, under the next race. */
+  .export,
+  .sidebar-signup,
+  .subscribe-sidebar { display: none; }
+
+  .subscribe-below { margin-block-start: var(--spacing-lg); }
 
   .calendar-main { min-width: 0; }
 
@@ -85,10 +96,11 @@
       grid-column: 1;
       grid-row: 1;
     }
-    .export { display: block; }
-  }
 
-  @media (max-width: 1023px) {
-    .calendar-sidebar :global(.account-cta) { display: none; }
+    .export,
+    .sidebar-signup,
+    .subscribe-sidebar { display: block; }
+
+    .subscribe-below { display: none; }
   }
 </style>

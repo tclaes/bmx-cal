@@ -246,6 +246,13 @@ describe('Service worker caching (public/sw.js)', () => {
     expect(event.respondWith).not.toHaveBeenCalled();
   });
 
+  it('never intercepts the calendar feed', () => {
+    const { handlers } = loadWorker({ fetchImpl: async () => ({}) });
+    const event = fetchEvent('/calendar.ics');
+    handlers.fetch(event);
+    expect(event.respondWith).not.toHaveBeenCalled();
+  });
+
   it('serves hashed assets from the cache first', async () => {
     const asset = { cached: true };
     const fetchImpl = vi.fn();

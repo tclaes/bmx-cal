@@ -9,6 +9,7 @@ import {
   findUnknownLocations,
   isEventComplete,
   isMatchPending,
+  listedLocation,
   locationsInUse,
   type LocationResolution,
   type NewLocationField,
@@ -72,11 +73,12 @@ export class ImportSession {
 
   currentEvent = $derived.by(() => this.parsedEvents[this.currentEventIndex] ?? null);
 
-  currentLocationText = $derived.by(() => this.currentEvent?.location?.trim() ?? '');
-
-  currentLocationIsUnknown = $derived.by(
-    () => this.currentLocationText !== '' && this.unknownLocations.has(this.currentLocationText),
+  // The key of the current event's choice, or '' when its location needs none.
+  currentUnknownLocation = $derived.by(
+    () => listedLocation(this.unknownLocations, this.currentEvent?.location) ?? '',
   );
+
+  currentLocationIsUnknown = $derived.by(() => this.currentUnknownLocation !== '');
 
   completedCount = $derived.by(() => this.parsedEvents.filter((_, i) => this.isComplete(i)).length);
 
@@ -200,12 +202,16 @@ export class ImportSession {
     const event = this.currentEvent;
     if (!event) return;
     const updated = { ...event, [field]: value };
-    // A link made for the old text, by an import that failed, must not outlive it.
+    // A link or skip made for the old text, by an import that failed, must not outlive it.
     if (field === 'location' && value.trim().toLowerCase() !== event.location?.trim().toLowerCase()) {
       delete updated.location_id;
+      delete updated.location_skipped;
     }
     this.parsedEvents[this.currentEventIndex] = updated;
-    if (field === 'location') this.#addUnknownLocations([updated]);
+    if (field === 'location') {
+      this.#respellUnknownLocation(value.trim());
+      this.#addUnknownLocations([updated]);
+    }
   }
 
   goToEvent(index: number): void {
@@ -367,7 +373,8 @@ export class ImportSession {
         (location, text) => {
           this.allLocations = [...this.allLocations, location];
           // A retry after a later failure must not create it again: location names are unique.
-          this.setMatchLocation(text, location.id);
+          // The user may have changed its capitals while it was being created.
+          this.setMatchLocation(listedLocation(this.unknownLocations, text) ?? text, location.id);
         },
       );
 
@@ -449,6 +456,15 @@ export class ImportSession {
   async #detectUnknownLocations(): Promise<void> {
     this.allLocations = await EventsService.getLocations();
     this.#addUnknownLocations(this.parsedEvents);
+  }
+
+  /** A spelling the user types replaces the listed one, and takes its choice along. */
+  #respellUnknownLocation(spelling: string): void {
+    const listed = listedLocation(this.unknownLocations, spelling);
+    if (!listed || listed === spelling) return;
+    this.locationResolutions[spelling] = this.locationResolutions[listed];
+    delete this.locationResolutions[listed];
+    this.unknownLocations = new Set([...this.unknownLocations].map((text) => (text === listed ? spelling : text)));
   }
 
   /**

@@ -5,6 +5,7 @@
 // functions answer 401 before doing any work, send-contact-email receives an empty payload
 // and answers 400 before sending anything, and send-password-reset is only sent a CORS
 // preflight (it rate-limits before validating, so a POST would use up a reset slot).
+// calendar-feed is public and read-only, so it gets a plain GET.
 // Positive paths (admin, team manager, scheduler) must only be tested against a local
 // Supabase, never production.
 //
@@ -14,13 +15,15 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-/** @typedef {{ name: string, kind: 'protected' | 'public', probePost?: boolean }} FunctionSpec */
-/** @typedef {{ label: string, fn: string, method: string, body?: string, headers?: Record<string, string>, expectStatus: number, expectCors: boolean, preflight?: boolean }} SmokeCase */
+/** @typedef {{ name: string, kind: 'protected' | 'public' | 'feed', probePost?: boolean }} FunctionSpec */
+/** @typedef {{ label: string, fn: string, method: string, body?: string, headers?: Record<string, string>, expectStatus: number, expectCors: boolean, preflight?: boolean, expectType?: string }} SmokeCase */
 
 /** @type {FunctionSpec[]} */
 export const FUNCTIONS = [
   { name: 'analyze-image', kind: 'protected' },
   { name: 'analyze-pdf', kind: 'protected' },
+  // Read by calendar apps with a plain GET, so there is no browser preflight to check.
+  { name: 'calendar-feed', kind: 'feed' },
   { name: 'create-github-issue', kind: 'protected' },
   { name: 'delete-account', kind: 'protected' },
   { name: 'get-github-issue-statuses', kind: 'protected' },
@@ -38,6 +41,17 @@ export function buildCases(functions = FUNCTIONS) {
   /** @type {SmokeCase[]} */
   const cases = [];
   for (const { name, kind, probePost } of functions) {
+    if (kind === 'feed') {
+      cases.push({
+        label: `${name}: serves a calendar without credentials`,
+        fn: name,
+        method: 'GET',
+        expectStatus: 200,
+        expectCors: true,
+        expectType: 'text/calendar',
+      });
+      continue;
+    }
     cases.push({
       label: `${name}: CORS preflight`,
       fn: name,
@@ -117,10 +131,12 @@ export async function runSmoke(baseUrl, fetchImpl = fetch, cases = buildCases(),
     let cors = false;
     let preflightProblem = '';
     let error = '';
+    let type = '';
     try {
       const res = await fetchImpl(`${base}/${c.fn}`, init);
       status = res.status;
       cors = res.headers.get('Access-Control-Allow-Origin') !== null;
+      type = res.headers.get('Content-Type') ?? '';
       if (c.preflight) preflightProblem = checkPreflight(res.headers);
       await res.text();
     } catch (e) {
@@ -128,12 +144,13 @@ export async function runSmoke(baseUrl, fetchImpl = fetch, cases = buildCases(),
     }
     const statusOk = status === c.expectStatus;
     const corsOk = (!c.expectCors || cors) && !preflightProblem;
+    const typeProblem = c.expectType && !type.startsWith(c.expectType) ? `, type "${type}" (want ${c.expectType})` : '';
     results.push({
       label: c.label,
-      ok: !error && statusOk && corsOk,
+      ok: !error && statusOk && corsOk && !typeProblem,
       detail: error
         ? `request failed: ${error}`
-        : `status ${status} (want ${c.expectStatus})${c.expectCors ? `, CORS ${cors ? 'present' : 'MISSING'}` : ''}${preflightProblem ? `, ${preflightProblem}` : ''}`,
+        : `status ${status} (want ${c.expectStatus})${c.expectCors ? `, CORS ${cors ? 'present' : 'MISSING'}` : ''}${preflightProblem ? `, ${preflightProblem}` : ''}${typeProblem}`,
     });
   }
   return results;

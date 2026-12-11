@@ -116,6 +116,8 @@ export default defineConfig({
       '@data': path.resolve(import.meta.dirname, './src/data'),
       '@types': path.resolve(import.meta.dirname, './src/types'),
       '@config': path.resolve(import.meta.dirname, './src/config'),
+      // Pure code the app shares with the edge functions.
+      '@edge-shared': path.resolve(import.meta.dirname, './supabase/functions/_shared'),
     },
   },
   test: {

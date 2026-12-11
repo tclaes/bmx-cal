@@ -81,6 +81,18 @@ export interface Translations {
     registrationHeading: string;
     ongoing: string;
   };
+  subscribe: {
+    title: string;
+    intro: string;
+    google: string;
+    apple: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    linkLabel: string;
+    howTo: string;
+    delay: string;
+  };
   filters: {
     title: string;
     searchLocation: string;
@@ -90,6 +102,8 @@ export interface Translations {
     startDate: string;
     endDate: string;
     showPastEvents: string;
+    moreFilters: string;
+    fewerFilters: string;
     resetFilters: string;
     toggleMenu: string;
     typeFilter: string;
@@ -272,15 +286,12 @@ export interface Translations {
     fillRequired: string;
   };
   cta: {
-    badge: string;
     title: string;
     description: string;
-    benefit1: string;
-    benefit2: string;
-    benefit3: string;
-    benefit3Badge: string;
     createAccount: string;
+    haveAccount: string;
     signIn: string;
+    close: string;
   };
   pwa: {
     installTitle: string;

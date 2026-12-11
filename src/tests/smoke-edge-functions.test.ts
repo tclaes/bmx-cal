@@ -4,6 +4,7 @@ import { buildCases, checkPreflight, runSmoke, FUNCTIONS } from '../../scripts/s
 const DOCUMENTED_FUNCTIONS = [
   'analyze-image',
   'analyze-pdf',
+  'calendar-feed',
   'create-github-issue',
   'delete-account',
   'get-github-issue-statuses',
@@ -30,6 +31,9 @@ const fakeFetch =
   };
 
 const wellBehaved = (url: string, init: RequestInit): Reply => {
+  if (url.endsWith('calendar-feed')) {
+    return { status: 200, headers: { ...PREFLIGHT_OK, 'Content-Type': 'text/calendar; charset=utf-8' } };
+  }
   if (init.method === 'OPTIONS') return { status: 200, headers: PREFLIGHT_OK };
   return url.endsWith('send-contact-email')
     ? { status: 400, headers: PREFLIGHT_OK }
@@ -37,10 +41,21 @@ const wellBehaved = (url: string, init: RequestInit): Reply => {
 };
 
 describe('edge function smoke script', () => {
-  it('covers exactly the documented functions, each with a preflight', () => {
+  it('covers exactly the documented functions, each but the feed with a preflight', () => {
     expect(FUNCTIONS.map(f => f.name).sort()).toEqual(DOCUMENTED_FUNCTIONS);
     const preflighted = buildCases().filter(c => c.method === 'OPTIONS').map(c => c.fn).sort();
-    expect(preflighted).toEqual(DOCUMENTED_FUNCTIONS);
+    expect(preflighted).toEqual(DOCUMENTED_FUNCTIONS.filter(name => name !== 'calendar-feed'));
+  });
+
+  it('GETs the calendar feed and fails when it does not answer with a calendar', async () => {
+    const cases = buildCases().filter(c => c.fn === 'calendar-feed');
+    expect(cases.map(c => c.method)).toEqual(['GET']);
+    const html = await runSmoke('http://x', fakeFetch(() => ({
+      status: 200,
+      headers: { ...PREFLIGHT_OK, 'Content-Type': 'text/html' },
+    })) as typeof fetch, cases);
+    expect(html[0].ok).toBe(false);
+    expect(html[0].detail).toContain('want text/calendar');
   });
 
   it('only probes POST on send-contact-email among the public functions (the reset function rate-limits before validating)', () => {

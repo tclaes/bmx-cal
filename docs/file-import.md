@@ -43,6 +43,10 @@ The parser accepts flexible column names:
 - Event type is optional. A file without a type takes the first available type; a type that matches no available type (by name, containment or shared word) is never replaced silently: the review asks what to do with it. An admin can create it (for the chosen team, or public without one) or anyone can map it to an existing type. All rows with that text, ignoring case, share the choice, and the type is created once when the import starts. The import cannot proceed while a choice is open
 - Times are optional (HH:MM format)
 
+### Location matching
+
+A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip). A skipped location is saved without a link.
+
 ### Existing events
 
 After a file is parsed (any format), each event is compared with the events that already exist for the same team (public events when no team is chosen). The matcher lives in `src/shared/utils/event-matching.ts`.

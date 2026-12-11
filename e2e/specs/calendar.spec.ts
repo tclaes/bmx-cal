@@ -48,6 +48,20 @@ test.describe('save controls', () => {
     await expect(stars(page)).toHaveCount(0);
   });
 
+  test('the hero star sits in the top-right corner of a wide hero', async ({ page, backend }) => {
+    await backend({ tables, user: { id: 'u1', email: 'rider@example.test', role: 'user' } });
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.goto('/');
+
+    const hero = page.locator('section.hero');
+    const card = (await hero.boundingBox())!;
+    const star = (await hero.locator('.save').boundingBox())!;
+    const label = (await hero.locator('.label').boundingBox())!;
+
+    expect(card.x + card.width - (star.x + star.width)).toBeLessThanOrEqual(32);
+    expect(Math.abs(star.y + star.height / 2 - (label.y + label.height / 2))).toBeLessThanOrEqual(1);
+  });
+
   test('signed-in users get the star on the hero, each row and the detail page', async ({ page, backend }) => {
     await backend({ tables, user: { id: 'u1', email: 'rider@example.test', role: 'user' } });
     await page.goto('/');
