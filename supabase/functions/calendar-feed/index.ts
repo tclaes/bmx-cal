@@ -22,20 +22,34 @@ function textResponse(body: string | null, status: number, headers: Record<strin
   });
 }
 
+// PostgREST answers at most 1000 rows per request and does not say when it cut the result off,
+// so read page by page: a feed with the newest races missing would still look complete.
+const PAGE_SIZE = 1000;
+
 async function readPublicEvents(): Promise<ICalEvent[]> {
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!url || !anonKey) throw new Error("SUPABASE_URL or SUPABASE_ANON_KEY is not set");
 
-  const { data, error } = await createClient(url, anonKey)
-    .from("events")
-    .select(EVENT_SELECT)
-    // RLS already hides team events from anon; this keeps them out if a policy ever slips.
-    .is("team_id", null)
-    .gte("date", feedStartDate(new Date()))
-    .order("date", { ascending: true });
-  if (error) throw error;
-  return data as ICalEvent[];
+  const supabase = createClient(url, anonKey);
+  const startDate = feedStartDate(new Date());
+  const events: ICalEvent[] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_SELECT)
+      // RLS already hides team events from anon; this keeps them out if a policy ever slips.
+      .is("team_id", null)
+      .gte("date", startDate)
+      // The id makes the order total, so a page boundary never repeats or skips a race.
+      .order("date", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    events.push(...(data as ICalEvent[]));
+    if (data.length < PAGE_SIZE) return events;
+  }
 }
 
 Deno.serve(async (req: Request) => {

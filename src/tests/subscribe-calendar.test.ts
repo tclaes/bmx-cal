@@ -27,9 +27,10 @@ describe('SubscribeCalendar', () => {
       `https://calendar.google.com/calendar/r?cid=${encodeURIComponent('webcal://bmxkalender.be/calendar.ics')}`,
     );
     expect(google.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(screen.getByText(en.subscribe.apple).closest('a')!.getAttribute('href')).toBe(
-      'webcal://bmxkalender.be/calendar.ics',
-    );
+    const apple = screen.getByText(en.subscribe.apple).closest('a')!;
+    expect(apple.getAttribute('href')).toBe('webcal://bmxkalender.be/calendar.ics');
+    // On bmxkalender.be this link has the page's own host: only a target keeps the router off it.
+    expect(apple.getAttribute('target')).toBe('_blank');
     expect(screen.getByText(en.subscribe.delay)).toBeTruthy();
   });
 
@@ -41,6 +42,24 @@ describe('SubscribeCalendar', () => {
     expect(writeText).toHaveBeenCalledWith(FEED_URL);
     expect(await screen.findByText(en.subscribe.copied)).toBeTruthy();
     expect(screen.queryByLabelText(en.subscribe.linkLabel)).toBeNull();
+  });
+
+  it('confirms a second copy again', async () => {
+    setClipboard(vi.fn().mockResolvedValue(undefined));
+    open();
+    const status = screen.getByRole('status');
+    await fireEvent.click(screen.getByText(en.subscribe.copy));
+    expect(await screen.findByText(en.subscribe.copied)).toBeTruthy();
+
+    const seen: string[] = [];
+    new MutationObserver(() => seen.push(status.textContent?.trim() ?? '')).observe(status, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    await fireEvent.click(screen.getByText(en.subscribe.copy));
+    await vi.waitFor(() => expect(seen).toContain(''));
+    await vi.waitFor(() => expect(status.textContent?.trim()).toBe(en.subscribe.copied));
   });
 
   it('shows the link as selectable text when the clipboard is unavailable', async () => {

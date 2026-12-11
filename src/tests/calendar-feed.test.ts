@@ -10,6 +10,7 @@ const { createClient, query } = vi.hoisted(() => {
     is: vi.fn(),
     gte: vi.fn(),
     order: vi.fn(),
+    range: vi.fn(),
   };
   return { query, createClient: vi.fn(() => query) };
 });
@@ -46,8 +47,8 @@ const get = async (method = 'GET') => (await loadHandler())(new Request(FUNCTION
 const race = { id: 'race-1', title: 'Race', date: '2027-05-01', status: 'upcoming' };
 
 beforeEach(() => {
-  for (const step of [query.from, query.select, query.is, query.gte]) step.mockReset().mockReturnValue(query);
-  query.order.mockReset().mockResolvedValue({ data: [race], error: null });
+  for (const step of [query.from, query.select, query.is, query.gte, query.order]) step.mockReset().mockReturnValue(query);
+  query.range.mockReset().mockResolvedValue({ data: [race], error: null });
   createClient.mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -87,13 +88,33 @@ describe('calendar-feed', () => {
     expect(query.gte).toHaveBeenCalledWith('date', from);
   });
 
+  it('reads every page, so a long calendar is never cut off', async () => {
+    const full = Array.from({ length: 1000 }, (_, i) => ({ ...race, id: `a-${i}`, title: `First ${i}` }));
+    query.range
+      .mockResolvedValueOnce({ data: full, error: null })
+      .mockResolvedValueOnce({ data: [{ ...race, id: 'last', title: 'Newest race' }], error: null });
+    const body = await (await get()).text();
+    expect(query.range).toHaveBeenNthCalledWith(1, 0, 999);
+    expect(query.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+    expect(body).toContain('SUMMARY:First 999');
+    expect(body).toContain('SUMMARY:Newest race');
+  });
+
+  it('answers a server error when a later page fails', async () => {
+    const full = Array.from({ length: 1000 }, (_, i) => ({ ...race, id: `a-${i}` }));
+    query.range
+      .mockResolvedValueOnce({ data: full, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: 'down' } });
+    expect((await get()).status).toBe(503);
+  });
+
   it('marks a cancelled race in its title', async () => {
-    query.order.mockResolvedValue({ data: [{ ...race, status: 'cancelled' }], error: null });
+    query.range.mockResolvedValue({ data: [{ ...race, status: 'cancelled' }], error: null });
     expect(await (await get()).text()).toContain('SUMMARY:AFGELAST: Race');
   });
 
   it('answers a server error, not an empty calendar, when the query fails', async () => {
-    query.order.mockResolvedValue({ data: null, error: { message: 'down' } });
+    query.range.mockResolvedValue({ data: null, error: { message: 'down' } });
     const res = await get();
     expect(res.status).toBe(503);
     expect(res.headers.get('Cache-Control')).toBe('no-store');

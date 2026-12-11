@@ -33,6 +33,27 @@ The feed SHALL contain every public race dated on or after 1 January of the prev
 - **WHEN** a race has no start time
 - **THEN** its entry is an all-day event that covers the first through the last day of the race
 
+### Requirement: Stable entries
+Each race SHALL keep the same calendar entry identity in the feed for as long as the race exists, so a calendar app updates the entry instead of adding a second one.
+
+#### Scenario: Race changes
+- **WHEN** a race's title, date or location changes
+- **THEN** the feed identifies it with the same entry identity as before
+
+### Requirement: Complete feed
+The feed SHALL contain every race in its period, however many there are, and MUST NOT be cut off silently.
+
+#### Scenario: More races than one database page
+- **WHEN** the period holds more than 1000 races
+- **THEN** all of them are in the feed
+
+### Requirement: Valid calendar text
+The feed SHALL be valid iCalendar text: every line ends with CRLF, lines are at most 75 octets, and an entry's end is only given when it is later than its start.
+
+#### Scenario: Timed race without an end time
+- **WHEN** a race has a start time and no end time
+- **THEN** its entry has a start and no end
+
 ### Requirement: Team events stay private
 The feed MUST NOT contain events that belong to a team.
 

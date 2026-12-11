@@ -42,6 +42,22 @@ describe('iCal generator', () => {
     expect(lines(generateICalContent(events))).toContain('SUMMARY:Race');
   });
 
+  it('ends the calendar with CRLF', () => {
+    expect(generateICalContent([race()]).endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('leaves the end out unless it is later than the start', () => {
+    const noEnd = lines(generateICalContent([race({ start_time: '09:30:00' })]));
+    expect(noEnd).toContain('DTSTART;TZID=Europe/Brussels:20270501T093000');
+    expect(noEnd.some((line) => line.startsWith('DTEND'))).toBe(false);
+
+    const withEnd = lines(generateICalContent([race({ start_time: '09:30:00', end_time: '17:00:00' })]));
+    expect(withEnd).toContain('DTEND;TZID=Europe/Brussels:20270501T170000');
+
+    const nextDay = lines(generateICalContent([race({ start_time: '09:30:00', end_date: '2027-05-02' })]));
+    expect(nextDay).toContain('DTEND;TZID=Europe/Brussels:20270502T093000');
+  });
+
   it('makes a race without a start time an all-day event through its last day', () => {
     const content = lines(generateICalContent([race({ end_date: '2027-05-02' })]));
     expect(content).toContain('DTSTART;VALUE=DATE:20270501');

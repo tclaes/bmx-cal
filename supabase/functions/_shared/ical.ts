@@ -29,7 +29,6 @@ export interface ICalOptions {
 }
 
 const MAX_LINE_OCTETS = 75;
-const encoder = new TextEncoder();
 
 export function generateICalContent(events: ICalEvent[], options: ICalOptions = {}): string {
   const {
@@ -90,10 +89,11 @@ export function generateICalContent(events: ICalEvent[], options: ICalOptions = 
 
   lines.push('END:VCALENDAR');
 
-  return lines.filter(Boolean).map(foldLine).join('\r\n');
+  // Every content line ends with CRLF, the last one too (RFC 5545 3.1).
+  return lines.filter(Boolean).map(foldLine).join('\r\n') + '\r\n';
 }
 
-function buildTimeLines(event: ICalEvent): [string, string] {
+function buildTimeLines(event: ICalEvent): string[] {
   if (!event.start_time) {
     return [
       `DTSTART;VALUE=DATE:${formatICalDateStr(event.date)}`,
@@ -101,12 +101,11 @@ function buildTimeLines(event: ICalEvent): [string, string] {
     ];
   }
 
-  const endDate = event.end_date || event.date;
-  const endTime = event.end_time || event.start_time;
-  return [
-    `DTSTART;TZID=Europe/Brussels:${formatICalDateTime(event.date, event.start_time)}`,
-    `DTEND;TZID=Europe/Brussels:${formatICalDateTime(endDate, endTime)}`,
-  ];
+  const start = formatICalDateTime(event.date, event.start_time);
+  const end = formatICalDateTime(event.end_date || event.date, event.end_time || event.start_time);
+  const dtstart = `DTSTART;TZID=Europe/Brussels:${start}`;
+  // DTEND must be later than DTSTART (RFC 5545 3.8.2.2): with no known end, leave it out.
+  return end > start ? [dtstart, `DTEND;TZID=Europe/Brussels:${end}`] : [dtstart];
 }
 
 function buildLocationString(event: ICalEvent): string {
@@ -124,7 +123,7 @@ function foldLine(line: string): string {
   let octets = 0;
   // Per code point, so a multi-byte character is never cut in two.
   for (const char of line) {
-    const size = encoder.encode(char).length;
+    const size = utf8Size(char.codePointAt(0)!);
     if (octets + size > MAX_LINE_OCTETS) {
       parts.push(part);
       part = ' ';
@@ -135,6 +134,13 @@ function foldLine(line: string): string {
   }
   parts.push(part);
   return parts.join('\r\n');
+}
+
+function utf8Size(codePoint: number): number {
+  if (codePoint < 0x80) return 1;
+  if (codePoint < 0x800) return 2;
+  if (codePoint < 0x10000) return 3;
+  return 4;
 }
 
 function formatICalDate(date: Date): string {

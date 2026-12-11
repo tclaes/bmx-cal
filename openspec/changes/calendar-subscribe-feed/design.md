@@ -74,13 +74,15 @@ The addresses are the production address in every environment. The control shows
 
 - [Google refreshes subscriptions only about every 12 to 24 hours] → Say so in the control, so nobody relies on it for same-day changes.
 - [The Google `cid` link is not documented and behaves differently on phones] → Test it on a real phone before release; "copy link" with a short instruction is the fallback.
-- [The merge to `master` publishes the button before the function is deployed] → Deploy the function immediately after the merge and check the address.
+- [The merge to `master` publishes the button before the function is deployed] → Follow "Release order" in `docs/deploy.md` (option 2, hold the frontend publish): lock Netlify auto publishing before the release PR merges, deploy the function, run the smoke script, then publish and unlock.
 - [Many calendar apps poll the function] → The response is small and cacheable.
 
 ## Migration Plan
 
-1. Merge to `development`, then release to `master`.
-2. Deploy `calendar-feed` and run the smoke script.
-3. Check `https://bmxkalender.be/calendar.ics` and subscribe once in Google and Apple Calendar.
+1. Merge to `development`.
+2. Before the release PR merges to `master`, lock Netlify auto publishing (**Deploys → Lock to stop auto publishing**).
+3. Merge the release PR, deploy `calendar-feed` and run the smoke script against production.
+4. Publish the held Netlify deploy and unlock auto publishing.
+5. Check `https://bmxkalender.be/calendar.ics` and subscribe once in Google and Apple Calendar.
 
-Rollback: restore the previous frontend deploy to remove the button. Keep the function deployed once people have subscribed.
+The change cannot be split into a backend-first release: the feed address and the control belong together, and the function only deploys from `master`. Rollback: restore the previous frontend deploy to remove the button. Keep the function deployed once people have subscribed.

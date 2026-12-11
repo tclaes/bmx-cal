@@ -29,5 +29,5 @@
 ## Workflow follow-up
 
 - Archive the change in the implementing PR, before merging into `development`.
-- After the release to `master`: deploy `calendar-feed`, run the smoke script, and check `https://bmxkalender.be/calendar.ics`.
+- Before the release PR merges to `master`: lock Netlify auto publishing ("Release order" in `docs/deploy.md`). After it merges: deploy `calendar-feed`, run the smoke script, publish the held deploy, unlock, and check `https://bmxkalender.be/calendar.ics`.
 - Subscribe once through Google Calendar and Apple Calendar on a phone.

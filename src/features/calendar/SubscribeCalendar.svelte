@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import Button from '@ui/Button.svelte';
   import { t } from '../../i18n';
 
@@ -11,6 +12,9 @@
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
 
   async function copyLink() {
+    // Back to idle first, so a second copy changes the status text again and is announced again.
+    copyState = 'idle';
+    await tick();
     try {
       await navigator.clipboard.writeText(FEED_URL);
       copyState = 'copied';
@@ -33,7 +37,8 @@
   <div class="panel">
     <p>{$t.subscribe.intro}</p>
     <Button variant="ghost" href={GOOGLE_URL} external fullWidth>{$t.subscribe.google}</Button>
-    <Button variant="ghost" href={WEBCAL_URL} fullWidth>{$t.subscribe.apple}</Button>
+    <!-- external: the router would otherwise take this same-host link as a page of the app. -->
+    <Button variant="ghost" href={WEBCAL_URL} external fullWidth>{$t.subscribe.apple}</Button>
     <Button variant="ghost" fullWidth onclick={copyLink}>{$t.subscribe.copy}</Button>
 
     <p role="status" class="status">
