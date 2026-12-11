@@ -17,4 +17,16 @@ describe('iCal export and import', () => {
     expect(event.description).toBe(description);
     expect(event.date).toBe('2027-05-01');
   });
+
+  it('brings commas, semicolons, backslashes and line breaks back unchanged', async () => {
+    const title = 'Cup; round 3, Oostende \\ Belgium';
+    const description = 'First line, with a comma\n\nType: CV; second part';
+    const location = 'Track, 8400 Oostende';
+    const content = generateICalContent([{ id: 'race-2', title, description, location, date: '2027-05-01' }]);
+
+    const [event] = await parseICalendar(new File([content], 'bmx-events.ics'));
+    expect(event.title).toBe(title);
+    expect(event.description).toBe(description);
+    expect(event.location).toBe(location);
+  });
 });
