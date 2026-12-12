@@ -11,6 +11,10 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
   --spacing-3xl: 64px;
+  /* App shell: header, calendar, footer and cookie banner share one width and
+     side gutter, so the logo lines up with the race list at every screen size. */
+  --layout-max-width: 1440px;
+  --layout-gutter: var(--spacing-md);
   --font-family: 'Barlow', 'Arial Narrow', arial, sans-serif;
   --font-family-heading: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
   --font-size-xs: 12px;

@@ -70,7 +70,7 @@
   }
 
   .footer-inner {
-    max-width: 1280px;
+    max-width: var(--layout-max-width);
     margin: 0 auto;
     display: flex;
     align-items: center;

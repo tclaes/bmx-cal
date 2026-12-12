@@ -100,7 +100,7 @@
   }
 
   .banner-inner {
-    max-width: 1200px;
+    max-width: var(--layout-max-width);
     margin-inline: auto;
     display: grid;
     grid-template-columns: 1fr auto;

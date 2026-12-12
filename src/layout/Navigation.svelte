@@ -115,9 +115,9 @@
   }
 
   .nav-container {
-    max-width: 1200px;
+    max-width: var(--layout-max-width);
     margin: 0 auto;
-    padding: var(--spacing-md) var(--spacing-md) 0;
+    padding: var(--spacing-md) var(--layout-gutter) 0;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
