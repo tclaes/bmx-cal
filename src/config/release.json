@@ -1,9 +1,9 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "De eerste weergave is sneller en advertenties laden pas nadat je ze aanvaardt. De volgende wedstrijd is overzichtelijker. Bij het importeren worden bestaande wedstrijden herkend. De exportknop zie je alleen als je aangemeld bent. Verder enkele kleine oplossingen.",
-    "fr": "Le premier affichage est plus rapide et les publicités ne se chargent qu'après votre accord. La prochaine course est plus lisible. L'importation reconnaît les courses existantes. Le bouton d'exportation n'apparaît que si vous êtes connecté. Et quelques petites corrections.",
-    "en": "The first view is faster and ads only load after you accept them. The next race is easier to read. Importing recognises races that already exist. The export button only shows when you are signed in. Plus a few small fixes."
+    "nl": "Je kunt de kalender nu volgen in je eigen agenda-app via een iCal-link. Wedstrijdtypes verschijnen als BMX-nummerplaten. Admins kunnen wedstrijdtypes toevoegen en aanpassen, ook tijdens het importeren. Het importeren herkent locaties beter. Verder enkele kleine verbeteringen.",
+    "fr": "Vous pouvez maintenant suivre le calendrier dans votre propre agenda grâce à un lien iCal. Les types de course apparaissent comme des plaques BMX. Les administrateurs peuvent ajouter et modifier les types de course, aussi pendant l'importation. L'importation reconnaît mieux les lieux. Et quelques petites améliorations.",
+    "en": "You can now follow the calendar in your own calendar app through an iCal link. Race types appear as BMX number plates. Admins can add and edit race types, also while importing. Importing recognises locations better. Plus a few small improvements."
   }
 }
