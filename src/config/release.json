@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.3.0",
   "minVersion": "1.0.0",
   "notes": {
     "nl": "Je kunt de kalender nu volgen in je eigen agenda-app via een iCal-link. Wedstrijdtypes verschijnen als BMX-nummerplaten. Admins kunnen wedstrijdtypes toevoegen en aanpassen, ook tijdens het importeren. Het importeren herkent locaties beter. Verder enkele kleine verbeteringen.",
