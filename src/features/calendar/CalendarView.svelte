@@ -75,7 +75,7 @@
   .calendar-main { min-width: 0; }
 
   @media (min-width: 1024px) {
-    .calendar-view { padding: var(--spacing-xl) var(--spacing-md); }
+    .calendar-view { padding: var(--spacing-xl) var(--layout-gutter); }
 
     .calendar-layout {
       display: grid;

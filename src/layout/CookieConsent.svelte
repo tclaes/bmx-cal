@@ -82,7 +82,6 @@
     border-block-start: 1px solid var(--color-border);
     box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-shadow) 8%, transparent);
     padding-block: var(--spacing-md);
-    padding-inline: var(--spacing-lg);
     z-index: 9999;
     animation: slide-up 0.25s ease;
   }
@@ -102,6 +101,7 @@
   .banner-inner {
     max-width: var(--layout-max-width);
     margin-inline: auto;
+    padding-inline: var(--layout-gutter);
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;

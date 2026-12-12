@@ -65,13 +65,14 @@
   .footer {
     border-top: 1px solid var(--color-border);
     background-color: var(--color-bg-secondary);
-    padding: var(--spacing-md) var(--spacing-lg);
+    padding-block: var(--spacing-md);
     margin-top: auto;
   }
 
   .footer-inner {
     max-width: var(--layout-max-width);
     margin: 0 auto;
+    padding-inline: var(--layout-gutter);
     display: flex;
     align-items: center;
     justify-content: center;
