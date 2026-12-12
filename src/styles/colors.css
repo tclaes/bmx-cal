@@ -50,7 +50,7 @@
   --color-primary-700: var(--color-primary-hover);
   --color-border-light: var(--palette-ink-750);
 
-  /* Race types: label background / label text / stripe / dot ring */
+  /* Race types: plate background / plate text / plate rim (stripe) / dot ring */
   --race-cv-bg: var(--palette-yellow-300);
   --race-cv-fg: var(--palette-near-black);
   --race-cv-stripe: var(--palette-near-black);
@@ -71,7 +71,15 @@
   --race-cw-ring: var(--palette-red-400);
   --race-3nc-bg: var(--palette-white);
   --race-3nc-fg: var(--palette-near-black);
-  --race-3nc-stripe: var(--palette-near-black);
+  --race-3nc-stripe:
+    linear-gradient(
+      to right,
+      var(--palette-near-black) 0 30%,
+      var(--palette-white) 30% 36%,
+      var(--palette-near-black) 36% 64%,
+      var(--palette-white) 64% 70%,
+      var(--palette-near-black) 70%
+    );
   --race-3nc-ring: var(--palette-white);
   --race-ec-bg: var(--palette-blue-600);
   --race-ec-fg: var(--palette-white);

@@ -90,7 +90,7 @@ describe('MyEventsPage', () => {
   it('chips select all, show partial and deselect all', async () => {
     render(MyEventsPage);
     await screen.findByText('Race 1');
-    const cv = () => screen.getByRole('button', { name: /^CV/ });
+    const cv = () => screen.getByRole('button', { name: /^Cycling Vlaanderen/ });
     expect(cv()).toHaveAttribute('aria-pressed', 'false');
     await fireEvent.click(cv());
     await waitFor(() => expect(cv()).toHaveAttribute('aria-pressed', 'true'));
@@ -379,7 +379,7 @@ describe('MyEventsPage selection write failures', () => {
     vi.mocked(selectEventsByType).mockRejectedValueOnce(new Error('denied'));
     render(MyEventsPage);
     await screen.findByText('Race 1');
-    await fireEvent.click(screen.getByRole('button', { name: /^CV/ }));
+    await fireEvent.click(screen.getByRole('button', { name: /^Cycling Vlaanderen/ }));
     expect(await screen.findByText('Je selectie bijwerken mislukt. Probeer opnieuw.')).toBeInTheDocument();
     // The message sits above the list; the races stay visible so the user can retry.
     expect(screen.getByText('Race 1')).toBeInTheDocument();

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { getTypeStyle, type TypeStyleSource } from '@shared/utils';
+  import TypeLabel from './TypeLabel.svelte';
 
   interface Props {
     /** Event type name ("European Cup") or code ("EC"). */
     type?: string | null | undefined;
     /** The event type with its database color and code; wins over `type` for look and code. */
     eventType?: TypeStyleSource | null | undefined;
-    /** Overrides the text (e.g. "ALL"); a label without a type renders no dot. */
+    /** Overrides the text (e.g. "ALL"); a label without a type renders no plate. */
     label?: string;
     count?: number | null;
     /** off = not selected, on = selected, partial = some of its items selected. */
@@ -26,9 +27,11 @@
   }: Props = $props();
 
   let style = $derived(getTypeStyle(eventType ?? { name: type ?? '' }));
-  let key = $derived(style.key);
-  let hasType = $derived(!!(eventType?.name ?? type ?? '').trim());
-  let text = $derived(label || (key === 'unknown' ? (eventType?.name ?? type ?? '').trim() : style.code));
+  let name = $derived((eventType?.name ?? type ?? '').trim());
+  let hasType = $derived(!!name);
+  /* Types with a plate of their own show only the plate, labelled with the full name; others add the name as text. */
+  let known = $derived(hasType && !label && style.key !== 'unknown');
+  let text = $derived(label || (known ? '' : name));
   let pressed = $derived((state === 'on' ? 'true' : state === 'partial' ? 'mixed' : 'false') as 'true' | 'mixed' | 'false');
 </script>
 
@@ -42,8 +45,12 @@
   title={title ?? (eventType?.name || type || undefined)}
   {onclick}
 >
-  {#if hasType}<span class="dot dot-{key}" style:--type-color={style.color} aria-hidden="true"></span>{/if}
-  <span class="text">{text}</span>
+  {#if hasType && known}
+    <span class="plate" role="img" aria-label={name}><TypeLabel {eventType} {type} size="sm" title={null} /></span>
+  {:else if hasType}
+    <span class="plate" aria-hidden="true"><TypeLabel {eventType} {type} size="sm" title={null} /></span>
+  {/if}
+  {#if text}<span class="text">{text}</span>{/if}
   {#if count !== null}<span class="count">{count}</span>{/if}
   {#if state === 'on'}
     <svg class="mark" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -88,20 +95,7 @@
     color: var(--color-text-on-accent);
   }
 
-  .dot {
-    inline-size: 12px;
-    block-size: 12px;
-    border-radius: var(--border-radius-full);
-    background-color: var(--race-unknown-ring);
-  }
-
-  .dot-custom { background-color: var(--type-color); }
-  .dot-cv { background-color: var(--race-cv-ring); }
-  .dot-tc { background-color: var(--race-tc-ring); }
-  .dot-cw { background-color: var(--race-cw-ring); }
-  .dot-3nc { background-color: var(--race-3nc-ring); }
-  .dot-ec { background-color: var(--race-ec-ring); }
-  .dot-wc { background-color: var(--race-wc-ring); }
+  .plate { display: inline-flex; }
 
   .count {
     padding-inline: var(--spacing-xs);

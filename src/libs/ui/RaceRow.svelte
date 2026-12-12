@@ -106,10 +106,10 @@
     container-type: inline-size;
     padding-block: var(--spacing-md);
 
-    /* Narrow row: room the title leaves for the type label (widest: a three-letter code,
-       see getRaceTypeCode) and for the save star, a touch target pulled spacing-sm outward.
-       The label width follows its text, not a design token, like the wide row's type column. */
-    --row-type-width: 2.75rem;
+    /* Narrow row: room the title leaves for the type plate and for the save star, a touch
+       target pulled spacing-sm outward. The plate is 3.7em wide at 0.875rem (TypeLabel md),
+       a size of the plate's shape, not a design token, like the wide row's type column. */
+    --row-type-width: 3.25rem;
     --row-star-space: calc(var(--touch-target-min) - var(--spacing-sm));
   }
 
