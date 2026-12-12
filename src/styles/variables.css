@@ -11,6 +11,7 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
   --spacing-3xl: 64px;
+
   /* App shell: header, calendar, footer and cookie banner share one width and
      side gutter, so the logo lines up with the race list at every screen size. */
   --layout-max-width: 1440px;
