@@ -2,8 +2,8 @@
   "version": "1.3.0",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "Je kunt de kalender nu volgen in je eigen agenda-app via een iCal-link. Wedstrijdtypes verschijnen als BMX-nummerplaten. Admins kunnen wedstrijdtypes toevoegen en aanpassen, ook tijdens het importeren. Het importeren herkent locaties beter. Verder enkele kleine verbeteringen.",
-    "fr": "Vous pouvez maintenant suivre le calendrier dans votre propre agenda grâce à un lien iCal. Les types de course apparaissent comme des plaques BMX. Les administrateurs peuvent ajouter et modifier les types de course, aussi pendant l'importation. L'importation reconnaît mieux les lieux. Et quelques petites améliorations.",
-    "en": "You can now follow the calendar in your own calendar app through an iCal link. Race types appear as BMX number plates. Admins can add and edit race types, also while importing. Importing recognises locations better. Plus a few small improvements."
+    "nl": "Je kunt de openbare wedstrijdkalender nu volgen in je eigen agenda-app via een iCal-link (zonder ploegwedstrijden). Wedstrijdtypes verschijnen als BMX-nummerplaten. Admins kunnen wedstrijdtypes toevoegen en aanpassen in het beheer; bij het importeren kies je een bestaand type of maak je een nieuw aan. Het importeren herkent locaties beter. Verder enkele kleine verbeteringen.",
+    "fr": "Vous pouvez maintenant suivre le calendrier public des courses dans votre propre agenda grâce à un lien iCal (sans les courses d'équipe). Les types de course apparaissent comme des plaques BMX. Les administrateurs peuvent ajouter et modifier les types de course dans l'administration ; lors de l'importation, vous choisissez un type existant ou en créez un nouveau. L'importation reconnaît mieux les lieux. Et quelques petites améliorations.",
+    "en": "You can now follow the public race calendar in your own calendar app through an iCal link (team races are not included). Race types appear as BMX number plates. Admins can add and edit race types in the admin area; while importing you pick an existing type or create a new one. Importing recognises locations better. Plus a few small improvements."
   }
 }
