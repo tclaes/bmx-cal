@@ -64,8 +64,10 @@ const trailingCode = (token: string | undefined): string | null =>
 
 const ROUND = /^(?:rounds?\s*)?#?\s*(\d{1,2})(?:\s*(?:\/|-|&)\s*(\d{1,2}))?\b\s*/i;
 const PROVINCE = /\s*\((PK\s+[^)]+)\)/i;
-const BRACKET_COUNTRY = /\s*\(([A-Z]{3})\)/;
+const BRACKET_COUNTRY = /\s*\(([A-Z]{2,3})\)/;
 const TRAILING_DATES = /\s+\d{1,2}(?:\s*-\s*\d{1,2})?$/;
+// Only a range counts as a date in free text: a lone trailing number may be part of the name.
+const TRAILING_DATE_RANGE = /\s+\d{1,2}\s*-\s*\d{1,2}$/;
 
 const plainKey = (text: string): string =>
   text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -83,7 +85,7 @@ const tidyPlace = (place: string): string => fixCaps(collapse(place.replace(/\s*
 
 function countryOf(text: string): string | null {
   const bracket = text.match(BRACKET_COUNTRY);
-  if (bracket) return COUNTRY_CODES[bracket[1]] ?? null;
+  if (bracket) return trailingCode(bracket[1]);
   const trailing = trailingCode(text.match(/\s([A-Z]{2,3})$/)?.[1]);
   if (trailing) return trailing;
   return COUNTRY_NAMES[plainKey(text)] ?? null;
@@ -99,10 +101,10 @@ function parsePlace(text: string | null | undefined): Place {
   if (COUNTRY_NAMES[plainKey(raw)]) return { place: '', country };
   const bareCode = trailingCode(raw.match(/^[A-Z]{2,3}$/)?.[0]);
   if (bareCode) return { place: '', country: bareCode };
-  let place = raw.replace(BRACKET_COUNTRY, '');
+  let place = raw.replace(BRACKET_COUNTRY, (match, code: string) => (trailingCode(code) ? '' : match));
   const trailing = place.match(/\s([A-Z]{2,3})$/);
   if (trailing && trailingCode(trailing[1])) place = place.slice(0, -trailing[0].length);
-  place = place.split(',')[0];
+  place = place.split(',')[0].replace(TRAILING_DATE_RANGE, '');
   return { place: tidyPlace(place), country };
 }
 
@@ -142,7 +144,7 @@ function normalizeRegional(raw: string, location: Place): string {
 }
 
 function normalizeOther(raw: string, location: Place): string {
-  const title = fixCaps(collapse(raw));
+  const title = fixCaps(collapse(raw.replace(TRAILING_DATE_RANGE, '')));
   if (!location.place || plainKey(title).includes(plainKey(location.place))) return title;
   return join(title, location.place);
 }

@@ -92,6 +92,12 @@ const CASES: [raw: string, location: string | null, expected: string | null][] =
   ['Kampioenschap van Vlaanderen', 'Ranst', 'Kampioenschap van Vlaanderen Ranst'],
   ['Belgian Pump Track Championship', 'TBD', 'Belgian Pump Track Championship'],
 
+  // Edge cases found in review (not in the live data)
+  ['EC 1 Kampen (NL)', 'Kampen (NL)', 'European Cup Round 1 Kampen NL'],
+  ['WK/CM Haute Savoie 22 - 27 (FRA)', null, 'UCI World Championship Haute Savoie FR'],
+  ['Regionale wedstrijd Wilrijk 12 - 13', 'Wilrijk', 'Regionale wedstrijd Wilrijk'],
+  ['Kampioenschap van Vlaanderen 12 - 13', 'Ranst', 'Kampioenschap van Vlaanderen Ranst'],
+
   // Placeholders are not events
   ['Reservedatum TC', 'TBD', null],
 ];
