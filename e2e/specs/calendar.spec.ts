@@ -71,3 +71,33 @@ test.describe('save controls', () => {
     await expect(stars(page)).toHaveCount(1);
   });
 });
+
+test('the next race title does not move with the date width on a wide hero', async ({ page, backend }) => {
+  // A short date (5 March, a Thursday) and a long one (23 September, a Wednesday).
+  const races = (date: string) => ({
+    tables: { events: [makeEvent({ title: 'Genk Cup', date, event_type: race, event_type_id: race.id })], event_types: [race] },
+  });
+  const infoOffset = async () => {
+    const hero = page.locator('section.hero');
+    await expect(hero.locator('.title')).toHaveText('Genk Cup');
+    const heroBox = (await hero.boundingBox())!;
+    const info = (await hero.locator('.info').boundingBox())!;
+    return info.x - heroBox.x;
+  };
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+  for (const lang of ['en', 'nl', 'fr']) {
+    await backend(races('2099-03-05'));
+    await page.goto('/');
+    await page.evaluate((l) => localStorage.setItem('bmx-locale', l), lang);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const short = await infoOffset();
+
+    // A later mock takes precedence over the earlier one.
+    await backend(races('2099-09-23'));
+    await page.reload();
+    await expect(page.locator('section.hero .month').first()).toHaveText(/sep/i);
+    expect(await infoOffset(), `title offset in ${lang}`).toBeCloseTo(short, 0);
+  }
+});
