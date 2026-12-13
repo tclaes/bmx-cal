@@ -1,15 +1,8 @@
 <script lang="ts">
   import { TypeLabel, StartLight } from '@ui';
   import type { EventWithDetails } from '@types';
-  import { t, locale } from '../../i18n';
-  import {
-    getRaceView,
-    canRegister as canRegisterFor,
-    isPlainLeftClick,
-    allMonthsLong,
-    allWeekdays,
-    REGISTRATION_STATE,
-  } from '@shared/utils';
+  import { t } from '../../i18n';
+  import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE } from '@shared/utils';
 
   interface Props {
     event: EventWithDetails;
@@ -26,13 +19,6 @@
   let view = $derived(getRaceView(event, $t));
   let canRegister = $derived(canRegisterFor(event, view.status));
   let showOpens = $derived(!canRegister && view.status?.state === REGISTRATION_STATE.soon && !!view.opensLabel);
-
-  // Every month and weekday name in the current locale, rendered invisibly so the date
-  // block is always as wide as the widest date and the title next to it never moves.
-  let sizerNames = $derived.by(() => {
-    void $locale;
-    return { months: allMonthsLong(), weekdays: allWeekdays() };
-  });
 
   function mapsUrl(): string {
     return (
@@ -61,19 +47,10 @@
 
   <div class="main">
     <div class="date">
-      <span class="day">
-        <span class="slot">{view.day}</span>
-        <span class="slot sizer" aria-hidden="true">00</span>
-      </span>
+      <span class="day">{view.day}</span>
       <span class="date-text">
         <span class="month">{view.monthLong}</span>
         <span class="weekday">{view.weekday}</span>
-        {#each sizerNames.months as name (name)}
-          <span class="month sizer" aria-hidden="true">{name}</span>
-        {/each}
-        {#each sizerNames.weekdays as name (name)}
-          <span class="weekday sizer" aria-hidden="true">{name}</span>
-        {/each}
       </span>
     </div>
 
@@ -196,35 +173,23 @@
   }
 
   .day {
-    display: grid;
     font-size: 88px;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
   }
 
   .date-text {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    flex-direction: column;
     padding-block-end: var(--spacing-xs);
   }
 
-  /* Day, month and weekday each share one grid cell with their sizers */
-  .slot { grid-area: 1 / 1; }
-
-  /* Only the wide layout needs a fixed date width (see the container query) */
-  .sizer {
-    display: none;
-    visibility: hidden;
-  }
-
   .month {
-    grid-area: 1 / 1;
     font-size: var(--font-size-3xl);
     color: var(--color-accent);
   }
 
   .weekday {
-    grid-area: 2 / 1;
     font-family: var(--font-family);
     font-style: normal;
     font-size: var(--font-size-lg);
@@ -366,8 +331,11 @@
       align-items: flex-end;
       gap: var(--spacing-2xl);
     }
-    .date { flex: 0 0 auto; }
-    .sizer { display: block; }
+
+    /* A fixed width that fits the widest date in nl/fr/en (two-digit day, longest month and
+       weekday, e.g. "28 septembre / dimanche"), so the title never moves. The date stays packed
+       to the start; e2e/specs/calendar.spec.ts checks every date fits. */
+    .date { flex: 0 0 300px; }
     .day { font-size: 128px; }
     .title { font-size: 48px; }
   }

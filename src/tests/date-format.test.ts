@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { yearOf, allMonthsLong, allWeekdays } from '@shared/utils';
-import { locale } from '../i18n';
+import { yearOf } from '@shared/utils';
 
 describe('yearOf', () => {
   const originalTz = process.env.TZ;
@@ -50,27 +49,5 @@ describe('yearOf', () => {
 
   it('accepts a leap day', () => {
     expect(yearOf('2028-02-29')).toBe(2028);
-  });
-});
-
-describe('allMonthsLong and allWeekdays', () => {
-  afterEach(() => locale.setLocale('en'));
-
-  it('lists every month and weekday in the current locale', () => {
-    locale.setLocale('en');
-    expect(allMonthsLong()).toEqual([
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ]);
-    expect(allWeekdays()).toEqual(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
-  });
-
-  it('follows the locale', () => {
-    locale.setLocale('fr');
-    expect(allMonthsLong()).toContain('février');
-    expect(allWeekdays()).toContain('mercredi');
-    locale.setLocale('nl');
-    expect(allMonthsLong()).toContain('september');
-    expect(allWeekdays()).toContain('woensdag');
   });
 });
