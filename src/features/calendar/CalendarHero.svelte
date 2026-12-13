@@ -60,21 +60,28 @@
   </header>
 
   <div class="main">
+    <!-- The visible date and an invisible copy holding the widest one (two digits, every month
+         and weekday name) share one grid cell, so the block always has the widest date's width
+         while the visible date stays packed to the start (no gap between day and month). -->
     <div class="date">
-      <span class="day">
-        <span class="slot">{view.day}</span>
-        <span class="slot sizer" aria-hidden="true">00</span>
-      </span>
-      <span class="date-text">
-        <span class="month">{view.monthLong}</span>
-        <span class="weekday">{view.weekday}</span>
-        {#each sizerNames.months as name (name)}
-          <span class="month sizer" aria-hidden="true">{name}</span>
-        {/each}
-        {#each sizerNames.weekdays as name (name)}
-          <span class="weekday sizer" aria-hidden="true">{name}</span>
-        {/each}
-      </span>
+      <div class="date-row">
+        <span class="day">{view.day}</span>
+        <span class="date-text">
+          <span class="month">{view.monthLong}</span>
+          <span class="weekday">{view.weekday}</span>
+        </span>
+      </div>
+      <div class="date-row sizer" aria-hidden="true">
+        <span class="day">00</span>
+        <span class="date-text">
+          {#each sizerNames.months as name (name)}
+            <span class="month">{name}</span>
+          {/each}
+          {#each sizerNames.weekdays as name (name)}
+            <span class="weekday">{name}</span>
+          {/each}
+        </span>
+      </div>
     </div>
 
     <div class="info">
@@ -185,9 +192,7 @@
   }
 
   .date {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--spacing-md);
+    display: grid;
     font-family: var(--font-family-heading);
     font-style: italic;
     font-weight: var(--font-weight-bold);
@@ -195,8 +200,14 @@
     line-height: 0.9;
   }
 
+  .date-row {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-md);
+  }
+
   .day {
-    display: grid;
     font-size: 88px;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
@@ -207,9 +218,6 @@
     justify-items: start;
     padding-block-end: var(--spacing-xs);
   }
-
-  /* Day, month and weekday each share one grid cell with their sizers */
-  .slot { grid-area: 1 / 1; }
 
   /* Only the wide layout needs a fixed date width (see the container query) */
   .sizer {
@@ -367,7 +375,7 @@
       gap: var(--spacing-2xl);
     }
     .date { flex: 0 0 auto; }
-    .sizer { display: block; }
+    .sizer { display: flex; }
     .day { font-size: 128px; }
     .title { font-size: 48px; }
   }
