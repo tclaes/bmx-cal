@@ -1,5 +1,5 @@
 /**
- * Display-title normalization for imported events (issue #160).
+ * Display-title normalization for imported events (see GitHub issue 160).
  *
  * Rules, as confirmed by the owner:
  * 1. Format: series, round (if any), place, country code. No ALL CAPS.
