@@ -37,9 +37,9 @@
 <style>
   .calendar-view {
     width: 100%;
-    max-width: 1440px;
+    max-width: var(--layout-max-width);
     margin: 0 auto;
-    padding: var(--spacing-md);
+    padding: var(--spacing-md) var(--layout-gutter);
   }
 
   .visually-hidden {
@@ -75,7 +75,7 @@
   .calendar-main { min-width: 0; }
 
   @media (min-width: 1024px) {
-    .calendar-view { padding: var(--spacing-xl) var(--spacing-md); }
+    .calendar-view { padding: var(--spacing-xl) var(--layout-gutter); }
 
     .calendar-layout {
       display: grid;
