@@ -43,8 +43,10 @@ const rows: Row[] = readFileSync(snapshotPath, 'utf8')
     return { id, date, type, title, location };
   });
 
+// Postgres literal (standard_conforming_strings is on, so only quotes need doubling).
 const sqlText = (text: string): string => `'${text.replace(/'/g, "''")}'`;
-const cell = (text: string): string => text.replace(/\|/g, '\\|');
+// Escapes backslashes and pipes for a Markdown table cell.
+const cell = (text: string): string => text.replace(/[\\|]/g, '\\$&');
 
 const changes: { row: Row; title: string }[] = [];
 const skipped: { row: Row; reason: string }[] = [];
