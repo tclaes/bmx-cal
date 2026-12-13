@@ -51,6 +51,10 @@ The parser accepts flexible column names:
 
 A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip). A skipped location is saved without a link.
 
+### Title normalization
+
+After matching against existing events, an import without a team rewrites race titles to the house style with `normalizeEventTitle` (`src/shared/utils/event-title.ts`): series, round (European Cup and UCI World Cup only), place, and a 2-letter country code for international series, for example `EC 9 - 10 Besançon (FRA)` → `European Cup Round 9/10 Besançon FR` and `Toyo Tires Topcompetitie BMX TC #1` at Ranst → `TC Ranst`. Team imports and training or coaching types keep their titles. The rules are listed at the top of that file; each one is backed by evals in `src/tests/event-title.test.ts`. Add a row there for every new title pattern an import brings in.
+
 ### Existing events
 
 After a file is parsed (any format), each event is compared with the events that already exist for the same team (public events when no team is chosen). The matcher lives in `src/shared/utils/event-matching.ts`.

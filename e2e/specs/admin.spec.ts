@@ -122,7 +122,7 @@ test.describe('importing events from a file', () => {
     await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
     const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
     expect(insert?.body).toEqual([
-      expect.objectContaining({ title: 'New Cup', date, location_id: genkLocation.id, event_type_id: race.id }),
+      expect.objectContaining({ title: 'New Cup Genk', date, location_id: genkLocation.id, event_type_id: race.id }),
     ]);
     expect(mock.writes.some((w) => w.table === 'import_logs')).toBe(true);
   });
@@ -269,7 +269,7 @@ test.describe('importing events from a file', () => {
 
       await expect(page.getByText('Successfully imported events (1 added, 0 updated).')).toBeVisible();
       const insert = mock.writes.find((w) => w.table === 'events' && w.method === 'POST');
-      expect(insert?.body).toEqual([expect.objectContaining({ title: 'Existing Cup', date: futureDate(32) })]);
+      expect(insert?.body).toEqual([expect.objectContaining({ title: 'Existing Cup Genk', date: futureDate(32) })]);
       expect(mock.writes.filter((w) => w.table === 'events' && w.method === 'PATCH')).toEqual([]);
     });
 
@@ -343,7 +343,7 @@ test.describe('importing events from a file', () => {
     await page.getByRole('button', { name: 'Next Event' }).click();
     await page.getByRole('button', { name: 'Next Event' }).click();
     await page.getByRole('button', { name: 'Review & Confirm' }).click();
-    await expect(page.locator('.confirm-event-title')).toHaveText(['A Cup', 'B Cup', 'C Cup']);
+    await expect(page.locator('.confirm-event-title')).toHaveText(['A Cup Genk', 'B Cup Genk', 'C Cup Genk']);
   });
 
   test('dismissing the last event returns to the upload step', async ({ page, backend }) => {
