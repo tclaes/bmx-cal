@@ -55,16 +55,6 @@ export function formatWeekday(iso: string): string {
   return localDate(iso).toLocaleDateString(currentLocale(), { weekday: 'long' });
 }
 
-/** All twelve long month names in the current locale, January first. */
-export function allMonthsLong(): string[] {
-  return Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(currentLocale(), { month: 'long' }));
-}
-
-/** All seven long weekday names in the current locale. 2 January 2000 was a Sunday. */
-export function allWeekdays(): string[] {
-  return Array.from({ length: 7 }, (_, i) => new Date(2000, 0, 2 + i).toLocaleDateString(currentLocale(), { weekday: 'long' }));
-}
-
 export function formatDayMonth(iso: string): string {
   return localDate(iso).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' }).replace('.', '');
 }
