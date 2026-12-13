@@ -3,7 +3,7 @@ import { toUserMessage, importOrReload, classifyParsedEvents } from '@shared/uti
 import { importStore, authStore, isAdmin } from '@core/stores';
 import { ImportService, EventsService, EventTypeNameTakenError } from '@core/services';
 import type { ParsedEvent, Location, EventType, Team } from '@types';
-import { applyTrainingTitles, assignDefaultEventTypes, eventTypeName, eventTypesForTeam, matchOrder } from './event-types';
+import { applyNormalizedTitles, applyTrainingTitles, assignDefaultEventTypes, eventTypeName, eventTypesForTeam, matchOrder } from './event-types';
 import {
   buildMapsUrl,
   findUnknownLocations,
@@ -189,6 +189,9 @@ export class ImportSession {
         this.selectedFile = null;
         return;
       }
+      // Public race calendars only; team imports keep their own titles. After matching, so
+      // existing events are still found by the title the source used.
+      if (!this.teamId) applyNormalizedTitles(this.parsedEvents, this.allEventTypes);
       await this.#detectUnknownLocations();
     } catch (err) {
       this.error = toUserMessage(err, 'Failed to parse file');

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  applyNormalizedTitles,
   applyTrainingTitles,
   assignDefaultEventTypes,
   eventTypeName,
@@ -114,5 +115,29 @@ describe('eventTypeName', () => {
     expect(eventTypeName(all, 'cv')).toBe('Cup Vlaanderen');
     expect(eventTypeName(all, undefined)).toBe('Not set');
     expect(eventTypeName(all, 'gone')).toBe('Unknown');
+  });
+});
+
+describe('applyNormalizedTitles', () => {
+  const normalized = (overrides: Partial<ParsedEvent>) => {
+    const events = [event(overrides)];
+    applyNormalizedTitles(events, all);
+    return events[0].title;
+  };
+
+  it('puts a race title in the house style, using its location', () => {
+    expect(normalized({ event_type_id: 'cv', title: 'EC 1/2 Verona (ITA)', location: 'Verona (ITA)' })).toBe(
+      'European Cup Round 1/2 Verona IT',
+    );
+    expect(normalized({ event_type_id: 'cv', title: 'TC 2 PEER', location: 'Peer' })).toBe('TC Peer');
+  });
+
+  it('leaves trainings and coaching alone', () => {
+    expect(normalized({ event_type_id: 'tr', title: 'Training - Genk', location: 'Genk' })).toBe('Training - Genk');
+    expect(normalized({ event_type_id: 'co', title: 'TC 2 PEER', location: 'Peer' })).toBe('TC 2 PEER');
+  });
+
+  it('keeps a placeholder title as it is, for the review to dismiss', () => {
+    expect(normalized({ event_type_id: 'cv', title: 'Reservedatum TC', location: 'TBD' })).toBe('Reservedatum TC');
   });
 });

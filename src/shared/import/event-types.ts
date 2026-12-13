@@ -1,4 +1,5 @@
 import type { EventType, ParsedEvent } from '@types';
+import { normalizeEventTitle } from '@shared/utils';
 
 /** The types an import for this team may use: its own plus the public ones. Without a team, only public ones. */
 export function eventTypesForTeam(eventTypes: EventType[], teamId: string): EventType[] {
@@ -47,13 +48,16 @@ export function assignDefaultEventTypes(events: ParsedEvent[], available: EventT
   }
 }
 
+const isTrainingType = (eventType: EventType | undefined): boolean => {
+  const typeName = eventType?.name.toLowerCase() ?? '';
+  return typeName.includes('training') || typeName.includes('coaching');
+};
+
 /** Titles trainings and coaching sessions after their type and location. Changes the events in place. */
 export function applyTrainingTitles(events: ParsedEvent[], eventTypes: EventType[]): void {
   for (const event of events) {
     const eventType = eventTypes.find((et) => et.id === event.event_type_id);
-    if (!eventType) continue;
-    const typeName = eventType.name.toLowerCase();
-    if (!typeName.includes('training') && !typeName.includes('coaching')) continue;
+    if (!eventType || !isTrainingType(eventType)) continue;
 
     const locText = event.location?.trim();
     if (!locText) {
@@ -65,6 +69,20 @@ export function applyTrainingTitles(events: ParsedEvent[], eventTypes: EventType
     const alreadyCombined =
       title.toLowerCase().includes(locText.toLowerCase()) || locText.toLowerCase().includes(title.toLowerCase());
     if (!title || !alreadyCombined) event.title = `${eventType.name} - ${locText}`;
+  }
+}
+
+/**
+ * Puts race titles in the house style (see normalizeEventTitle). Trainings and coaching keep
+ * the title applyTrainingTitles gave them, and a title the normalizer rejects (a placeholder
+ * such as "Reservedatum TC") stays as it is, so the user can dismiss it in the review.
+ * Changes the events in place.
+ */
+export function applyNormalizedTitles(events: ParsedEvent[], eventTypes: EventType[]): void {
+  for (const event of events) {
+    if (isTrainingType(eventTypes.find((et) => et.id === event.event_type_id))) continue;
+    const title = normalizeEventTitle(event.title ?? '', event.location);
+    if (title) event.title = title;
   }
 }
 
