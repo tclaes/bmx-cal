@@ -28,7 +28,7 @@ If `/version.json` cannot be fetched or is not valid JSON (offline, or the SPA f
 - `minVersion`: users below this version get the blocking screen. It must be ≤ `version`.
 - `notes`: shown once after the update. Leave a language out (or the whole object empty) to show nothing.
 
-The build (`vite.config.ts`, plugin `release-manifest`) writes `dist/version.json` and stamps the version into `dist/sw.js`. The service worker cache is therefore renamed on every release and old caches are deleted.
+The build (`vite.config.ts`, plugin `release-manifest`) writes `dist/version.json` and stamps the version into `dist/sw.js`. The service worker cache is therefore renamed on every release and old caches are deleted. On the dev server `sw.js` stays unstamped; the app does not register it there, and an unstamped worker removes itself (see `src/shared/utils/service-worker.ts`).
 
 ### Release PR
 

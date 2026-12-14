@@ -156,16 +156,17 @@ describe('Service worker caching (public/sw.js)', () => {
 
   type Handler = (event: any) => void;
 
-  function loadWorker(opts: { fetchImpl: (req: any) => Promise<any>; cached?: Record<string, any>; cacheNames?: string[] }) {
+  function loadWorker(opts: { fetchImpl: (req: any) => Promise<any>; cached?: Record<string, any>; cacheNames?: string[]; unstamped?: boolean }) {
     const handlers: Record<string, Handler> = {};
     const deleted: string[] = [];
     const postMessage = vi.fn();
+    const navigate = vi.fn().mockResolvedValue(undefined);
     const cache = { addAll: vi.fn().mockResolvedValue(undefined), put: vi.fn().mockResolvedValue(undefined) };
     const selfMock = {
       addEventListener: (type: string, handler: Handler) => { handlers[type] = handler; },
       skipWaiting: vi.fn(),
-      clients: { claim: vi.fn().mockResolvedValue(undefined), matchAll: vi.fn().mockResolvedValue([{ postMessage }]) },
-      registration: { showNotification: vi.fn() },
+      clients: { claim: vi.fn().mockResolvedValue(undefined), matchAll: vi.fn().mockResolvedValue([{ postMessage, url: 'http://localhost:5173/kalender', navigate }]) },
+      registration: { showNotification: vi.fn(), unregister: vi.fn().mockResolvedValue(true) },
     };
     const cachesMock = {
       open: vi.fn().mockResolvedValue(cache),
@@ -173,9 +174,9 @@ describe('Service worker caching (public/sw.js)', () => {
       keys: vi.fn().mockResolvedValue(opts.cacheNames ?? []),
       delete: vi.fn(async (name: string) => { deleted.push(name); return true; }),
     };
-    const run = new Function('self', 'caches', 'fetch', 'location', 'Response', source.replaceAll('__APP_VERSION__', '9.9.9'));
+    const run = new Function('self', 'caches', 'fetch', 'location', 'Response', opts.unstamped ? source : source.replaceAll('__APP_VERSION__', '9.9.9'));
     run(selfMock, cachesMock, vi.fn(opts.fetchImpl), { origin: 'https://bmxkalender.be' }, { error: () => ({ type: 'error' }) });
-    return { handlers, deleted, postMessage, cachesMock, cache };
+    return { handlers, deleted, postMessage, navigate, cachesMock, cache, selfMock };
   }
 
   function fetchEvent(path: string, mode = 'no-cors') {
@@ -185,6 +186,39 @@ describe('Service worker caching (public/sw.js)', () => {
 
   it('keeps the version placeholder for the build to replace', () => {
     expect(source).toContain("'bmx-calendar-__APP_VERSION__'");
+  });
+
+  it('removes itself on the dev server, where sw.js is served unstamped', async () => {
+    const { handlers, deleted, navigate, cache, selfMock } = loadWorker({
+      fetchImpl: async () => ({}),
+      unstamped: true,
+      cacheNames: ['bmx-calendar-__APP_VERSION__', 'other-app'],
+    });
+
+    const install = { waitUntil: vi.fn() };
+    handlers.install(install);
+    expect(install.waitUntil).not.toHaveBeenCalled();
+    expect(cache.addAll).not.toHaveBeenCalled();
+
+    const fetch = fetchEvent('/src/App.svelte');
+    handlers.fetch(fetch);
+    expect(fetch.respondWith).not.toHaveBeenCalled();
+
+    const activate = { waitUntil: vi.fn() };
+    handlers.activate(activate);
+    await activate.waitUntil.mock.calls[0][0];
+    expect(deleted).toEqual(['bmx-calendar-__APP_VERSION__']);
+    expect(selfMock.registration.unregister).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('http://localhost:5173/kalender');
+    expect(selfMock.clients.claim).not.toHaveBeenCalled();
+  });
+
+  it('keeps caching when the build stamped the version', () => {
+    const { handlers, selfMock } = loadWorker({ fetchImpl: async () => ({}) });
+    const fetch = fetchEvent('/assets/index-abc.js');
+    handlers.fetch(fetch);
+    expect(fetch.respondWith).toHaveBeenCalled();
+    expect(selfMock.registration.unregister).not.toHaveBeenCalled();
   });
 
   it('loads pages from the network first', async () => {

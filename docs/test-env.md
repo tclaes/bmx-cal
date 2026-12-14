@@ -48,6 +48,7 @@ Sessions expire after about an hour; re-run `test-env:login` to refresh.
 
 - Edge functions (account deletion, push, bug reports, contact mail) are not served locally, so those flows fail.
 - Password-reset mails land in Mailpit at `http://127.0.0.1:54324`.
+- No service worker on the dev server (`npm run dev`, `dev:remote`): its cache is not versioned there and would keep serving old code. The app removes a worker left by an earlier dev session on its own. To try offline support or push, use `npm run preview:build`.
 
 ### CI
 

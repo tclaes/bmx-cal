@@ -1,6 +1,10 @@
 // __APP_VERSION__ is replaced with the release version at build time (vite.config.ts),
 // so every release ships a byte-different sw.js and gets its own cache.
 const CACHE_NAME = 'bmx-calendar-__APP_VERSION__';
+// The Vite dev server serves this file unstamped. A worker there would keep serving Vite's
+// unhashed modules from a cache that never changes, so it removes itself instead. The
+// placeholder is split so the build does not replace it here.
+const IS_UNSTAMPED_DEV_WORKER = CACHE_NAME === 'bmx-calendar-' + '__APP_' + 'VERSION__';
 const APP_SHELL = '/index.html';
 const urlsToCache = [
   APP_SHELL,
@@ -9,6 +13,10 @@ const urlsToCache = [
 ];
 
 self.addEventListener('install', event => {
+  if (IS_UNSTAMPED_DEV_WORKER) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(urlsToCache))
@@ -57,6 +65,9 @@ function cacheFirst(event) {
 }
 
 self.addEventListener('fetch', event => {
+  // Local dev: everything comes from the dev server.
+  if (IS_UNSTAMPED_DEV_WORKER) return;
+
   const request = event.request;
   const url = new URL(request.url);
 
@@ -140,7 +151,26 @@ self.addEventListener('notificationclick', event => {
   );
 });
 
+// Local dev: drop every cache of this app, unregister and reload open tabs so they load
+// the current code from the dev server.
+function removeDevWorker() {
+  return caches.keys()
+    .then(cacheNames => Promise.all(
+      cacheNames
+        .filter(cacheName => cacheName.startsWith('bmx-calendar-'))
+        .map(cacheName => caches.delete(cacheName))
+    ))
+    .then(() => self.registration.unregister())
+    .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+    .then(clientList => Promise.all(clientList.map(client => client.navigate(client.url))))
+    .catch(err => console.warn('Removing the dev service worker failed:', err));
+}
+
 self.addEventListener('activate', event => {
+  if (IS_UNSTAMPED_DEV_WORKER) {
+    event.waitUntil(removeDevWorker());
+    return;
+  }
   event.waitUntil(
     caches.keys()
       .then(cacheNames => Promise.all(

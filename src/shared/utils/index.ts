@@ -27,3 +27,4 @@ export { shouldReloadAfterChunkError, clearChunkReload, importOrReload } from '.
 export { classifyParsedEvents, normalizeTitle, compareTitles, DOUBT_DAY_WINDOW } from './event-matching';
 export { localizeArticle } from './news';
 export { normalizeEventTitle } from './event-title';
+export { setupServiceWorker } from './service-worker';
