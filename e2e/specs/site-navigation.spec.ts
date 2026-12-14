@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/test';
 import { makeEvent, makeEventType, futureDate } from '../fixtures/factories';
+import type { SessionUser } from '../fixtures/mock-supabase';
 
 // Desktop: the header stays pinned while scrolling and nothing hides under it.
 
@@ -65,3 +66,28 @@ test('an in-page link brings its section to rest below the header', async ({ pag
     .poll(async () => (await heading.boundingBox())!.y)
     .toBeGreaterThanOrEqual(banner!.y + banner!.height);
 });
+
+// A signed-in admin has the most links, so the bar is at its fullest.
+const admin: SessionUser = { id: 'a1', email: 'admin@example.test', role: 'admin' };
+
+for (const width of [1024, 1280]) {
+  test(`the language switcher is the rightmost item in the bar, outside the links, at ${width}px`, async ({ page, backend }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await backend({ user: admin });
+    await page.goto('/');
+
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    const language = nav.getByRole('combobox', { name: 'Language' });
+    await expect(language).toBeInViewport({ ratio: 1 });
+    await expect(nav.getByRole('list').getByRole('combobox')).toHaveCount(0);
+
+    const select = (await language.boundingBox())!;
+    const signOut = (await nav.getByRole('link', { name: 'Sign out' }).boundingBox())!;
+    expect(select.x).toBeGreaterThan(signOut.x + signOut.width);
+    expect(select.x + select.width).toBeLessThanOrEqual(width);
+    await expect(page.getByRole('button', { name: 'Toggle menu' })).toBeHidden();
+
+    await language.selectOption('nl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  });
+}

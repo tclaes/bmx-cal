@@ -87,9 +87,10 @@
           </NavLink>
         </li>
       {/if}
-
-      <li class="nav-language"><LanguageSwitcher variant="nav" /></li>
     </ul>
+
+    <!-- A site-wide setting, not a page link: its own slot at the right edge, at every width. -->
+    <div class="nav-language"><LanguageSwitcher /></div>
 
     <div class="menu-toggle">
       <MenuButton bind:open={menuOpen} controls="mobile-menu" label={$t.nav.toggleMenu} />
@@ -132,7 +133,7 @@
     align-items: flex-end;
     gap: var(--spacing-md);
     list-style: none;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0 0 var(--spacing-sm);
   }
 
@@ -140,10 +141,27 @@
     display: none;
   }
 
-  /* .nav-links aligns its items to the bottom; the language select is centred instead. */
+  /* The links align to the bottom of the bar; the language select is centred instead,
+     set apart from them by a thin divider. */
   .nav-language {
     align-self: center;
-    margin-inline-start: var(--spacing-xs);
+    margin-inline-start: var(--spacing-lg);
+    padding-inline-start: var(--spacing-lg);
+    border-inline-start: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  /* A signed-in admin has the most links: tighten the spacing on narrow desktops so
+     the switcher stays inside the bar. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .nav-links {
+      gap: 0;
+    }
+
+    .nav-language {
+      margin-inline-start: var(--spacing-sm);
+      padding-inline-start: var(--spacing-sm);
+    }
   }
 
   @media (max-width: 1023px) {
@@ -153,6 +171,13 @@
 
     .nav-links {
       display: none;
+    }
+
+    /* Next to the menu button: no divider, the logo keeps the left edge. */
+    .nav-language {
+      margin-inline: auto var(--spacing-sm);
+      padding-inline-start: 0;
+      border-inline-start: none;
     }
 
     .menu-toggle {
