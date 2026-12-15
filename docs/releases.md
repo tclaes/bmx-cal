@@ -65,8 +65,8 @@ If the hotfix took the version an open release branch was going to use (for exam
 
 ### Branch rules
 
-- `master`: PRs only, required checks `Test`, `E2E (mocked Supabase)` and `Release check` (branch protection).
-- `development`: PRs only, no force push or deletion (ruleset `Default`). Linear history is **not** required, so release and hotfix back-merges can use a merge commit.
+- `master`: PRs only, required checks `Test`, `E2E (mocked Supabase)` and `Release check` (branch protection). Ruleset `Master merge commits` allows only merge commits, so a release or hotfix cannot be squashed.
+- `development`: PRs only, no force push or deletion (ruleset `Default`). Linear history is **not** required, so release and hotfix back-merges can use a merge commit. Feature PRs are still squashed there, so GitHub cannot force the merge method for a back-merge: choose **Create a merge commit** in the merge dropdown yourself. GitHub remembers the last method used, so check it every time.
 - `release/**`: PRs only, `Test` and `E2E (mocked Supabase)` required, no force push or deletion (ruleset `Release branches`). Creating a release branch by push is allowed.
 
 ### What `Release check` protects, and what it doesn't
