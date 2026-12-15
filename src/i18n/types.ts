@@ -521,4 +521,15 @@ export interface Translations {
     listFailed: string;
     articleFailed: string;
   };
+  /** Words in normalized event titles (see event-title.ts) shown in the visitor's language. */
+  eventTitles: {
+    europeanCup: string;
+    europeanChampionship: string;
+    worldCup: string;
+    worldChampionship: string;
+    threeNationsCup: string;
+    round: string;
+    regionalRace: string;
+    regionalRaceIndoor: string;
+  };
 }

@@ -4,6 +4,8 @@ import type { FiltersState } from '@core/stores';
 import type { EventWithDetails } from '@types';
 import { searchEvents } from './event-search';
 import { yearOf } from '@shared/utils';
+import type { EventTitleLabels } from '@shared/utils';
+import { t } from '../../i18n';
 
 export function todayIso(now: Date = new Date()): string {
   const y = now.getFullYear();
@@ -20,7 +22,8 @@ function isPast(event: EventWithDetails, today: string): boolean {
 export function filterEvents(
   events: EventWithDetails[],
   filters: FiltersState,
-  today: string = todayIso()
+  today: string = todayIso(),
+  titleLabels?: EventTitleLabels
 ): EventWithDetails[] {
   let result = events;
 
@@ -43,7 +46,7 @@ export function filterEvents(
   }
 
   if (filters.searchQuery) {
-    result = searchEvents(result, filters.searchQuery);
+    result = searchEvents(result, filters.searchQuery, titleLabels);
   }
 
   return [...result].sort((a, b) => a.date.localeCompare(b.date));
@@ -84,8 +87,8 @@ export function splitHero(events: EventWithDetails[], today: string = todayIso()
 }
 
 export const visibleEvents = derived(
-  [eventsStore, filtersStore],
-  ([$events, $filters]) => filterEvents($events.events, $filters)
+  [eventsStore, filtersStore, t],
+  ([$events, $filters, $t]) => filterEvents($events.events, $filters, todayIso(), $t.eventTitles)
 );
 
 export const calendarSplit = derived(visibleEvents, $visible => splitHero($visible));
