@@ -2,6 +2,7 @@
   import { Input, Select } from '@ui';
   import type { ParsedEvent } from '@types';
   import LocationResolver from './LocationResolver.svelte';
+  import TypeResolver from './TypeResolver.svelte';
   import type { ImportSession } from './import-session.svelte';
 
   let { session, event }: { session: ImportSession; event: ParsedEvent } = $props();
@@ -41,6 +42,10 @@
         onchange={(e) => update('event_type_id', e)}
       />
     </div>
+
+    {#if session.currentTypeIsUnknown}
+      <TypeResolver {session} />
+    {/if}
 
     <div class="field-group">
       <label class="field-label" for="event-location-input">Location</label>

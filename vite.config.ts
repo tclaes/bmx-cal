@@ -48,6 +48,24 @@ function releaseManifest(): Plugin {
   }
 }
 
+/**
+ * In development, /sw.js is a worker that removes itself and its caches, so a browser that
+ * installed the real one on localhost stops showing old code. The build ships public/sw.js.
+ */
+function devServiceWorker(): Plugin {
+  const file = path.resolve(import.meta.dirname, './scripts/dev-service-worker.js')
+  return {
+    name: 'dev-service-worker',
+    configureServer(server) {
+      server.middlewares.use('/sw.js', (_req, res) => {
+        res.setHeader('Content-Type', 'text/javascript')
+        res.setHeader('Cache-Control', 'no-cache')
+        res.end(fs.readFileSync(file, 'utf-8'))
+      })
+    },
+  }
+}
+
 const GA_BLOCK = /[ \t]*<!-- ga:start[\s\S]*?<!-- ga:end -->\n?/
 
 /**
@@ -102,7 +120,7 @@ function supabasePreconnect(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [svelte(), releaseManifest(), analyticsTag(), supabasePreconnect()],
+  plugins: [svelte(), releaseManifest(), devServiceWorker(), analyticsTag(), supabasePreconnect()],
   resolve: {
     // Since Vite 6 this list replaces Vite's defaults instead of adding to them. Keep the
     // client defaults, which include `browser`: without it Svelte resolves to its server
@@ -116,6 +134,8 @@ export default defineConfig({
       '@data': path.resolve(import.meta.dirname, './src/data'),
       '@types': path.resolve(import.meta.dirname, './src/types'),
       '@config': path.resolve(import.meta.dirname, './src/config'),
+      // Pure code the app shares with the edge functions.
+      '@edge-shared': path.resolve(import.meta.dirname, './supabase/functions/_shared'),
     },
   },
   test: {

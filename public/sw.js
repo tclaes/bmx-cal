@@ -64,8 +64,8 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Release information must always come from the network.
-  if (url.pathname === '/version.json') {
+  // Release information and the calendar feed must always come from the network.
+  if (url.pathname === '/version.json' || url.pathname === '/calendar.ics') {
     return;
   }
 

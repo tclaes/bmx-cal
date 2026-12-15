@@ -54,6 +54,9 @@
       ],
       "@config/*": [
         "src/config/*"
+      ],
+      "@edge-shared/*": [
+        "supabase/functions/_shared/*"
       ]
     },
     "noEmit": true

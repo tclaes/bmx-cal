@@ -49,12 +49,13 @@ The notes below apply to the mocked suite.
 
 ## Branches and pull requests
 
-Work flows **issue → branch → PR into `development` → release PR → `master`**.
+Work flows **issue → branch → PR into `development` → `release/<x.y.z>` branch → release PR → `master`**.
 
 - `development` is the default branch. Branch from it and open every feature or fix PR against it: `gh pr create --base development`. Feature PRs are squash-merged.
-- `master` is production: Netlify publishes every merge into it. It only accepts PRs from `development` (a release) or from `hotfix/<name>` (an urgent fix), and each one must raise the version. The `Release check` workflow (`.github/workflows/release-check.yml`, `scripts/release-check.mjs`) enforces both, and `master` cannot merge without it.
-- Release, hotfix and hotfix back-merge PRs use a **merge commit**, not a squash, so `development` and `master` keep the same history. See "Release PR" and "Hotfix" in `docs/releases.md`.
-- Both branches are protected: changes go through a PR, and `Test` and `E2E (mocked Supabase)` must pass.
+- A release is cut as a branch `release/<x.y.z>` from `development`. Fixes for that release go in through PRs into the release branch (`--base release/<x.y.z>`), squash-merged. Release branches are kept after the release.
+- `master` is production: every merge into it deploys automatically (see `docs/deploy.md`) and is tagged `v<x.y.z>`. It only accepts PRs from `release/<x.y.z>` (a release) or from `hotfix/<name>` (an urgent fix), and each one must raise the version; a release branch must carry the version in its name. The `Release check` workflow (`.github/workflows/release-check.yml`, `scripts/release-check.mjs`) enforces this, and `master` cannot merge without it. A PR from `development` straight into `master` fails.
+- Release, hotfix and back-merge (`master` → `development`) PRs use a **merge commit**, not a squash, so `development` and `master` keep the same history. See "Release branches" and "Hotfix" in `docs/releases.md`.
+- `development`, `master` and `release/**` are protected: changes go through a PR, and `Test` and `E2E (mocked Supabase)` must pass.
 
 ## OpenSpec changes
 

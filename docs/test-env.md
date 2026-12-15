@@ -47,8 +47,9 @@ Sessions expire after about an hour; re-run `test-env:login` to refresh.
 ### Not available
 
 - Edge functions (account deletion, push, bug reports, contact mail) are not served locally, so those flows fail.
+- The service worker only runs in a build (`npm run preview:build`), so offline support and push notifications are off in `npm run dev`. The dev server serves `scripts/dev-service-worker.js` as `/sw.js`; it removes a worker and cache left over from before, which kept showing old code.
 - Password-reset mails land in Mailpit at `http://127.0.0.1:54324`.
 
 ### CI
 
-`.github/workflows/e2e.yml` runs the same commands on pull requests into `development` and `master` and uploads the Playwright report on failure. It uses no repository secrets. Pull requests into `development` that change only docs skip it (see "CI" in `docs/contribute.md`).
+`.github/workflows/e2e.yml` runs the same commands on pull requests into `development`, `master` and `release/**` and uploads the Playwright report on failure. It uses no repository secrets. Pull requests into `development` that change only docs skip it (see "CI" in `docs/contribute.md`).

@@ -69,7 +69,7 @@
         {/if}
         {#if event.event_type}
           <p class="where-row">
-            <TypeLabel type={event.event_type.name} />
+            <TypeLabel eventType={event.event_type} />
             <span class="type-name">{event.event_type.name}</span>
           </p>
         {/if}
@@ -128,7 +128,7 @@
     min-block-size: var(--touch-target-min);
   }
 
-  /* Narrow hero: the save star sits in the top-right corner, keep the light clear of it */
+  /* The save star sits in the top-right corner, keep the light clear of it */
   .has-save .top {
     padding-inline-end: calc(var(--touch-target-min) + var(--spacing-sm));
   }
@@ -174,6 +174,7 @@
 
   .day {
     font-size: 88px;
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-primary);
   }
 
@@ -248,7 +249,7 @@
     align-items: stretch;
   }
 
-  /* Narrow hero: the star alone sits in the card's corner (absolute), so the row would be
+  /* The star sits in the card's corner (absolute), so with the star alone the row would be
      empty but still add the card's gap. Drop its box; the star then positions against the card. */
   .actions.star-only {
     display: contents;
@@ -288,7 +289,7 @@
     align-items: center;
     justify-content: center;
 
-    /* Narrow hero: top-right corner of the card */
+    /* Top-right corner of the card, level with the label */
     position: absolute;
     inset-block-start: var(--spacing-lg);
     inset-inline-end: var(--spacing-lg);
@@ -314,6 +315,11 @@
 
   @media (min-width: 768px) {
     .hero { padding: var(--spacing-xl); }
+
+    .save {
+      inset-block-start: var(--spacing-xl);
+      inset-inline-end: var(--spacing-xl);
+    }
     .light-text { display: inline; }
   }
 
@@ -325,6 +331,11 @@
       align-items: flex-end;
       gap: var(--spacing-2xl);
     }
+
+    /* A fixed width that fits the widest date in nl/fr/en (two-digit day, longest month and
+       weekday, e.g. "28 septembre / dimanche"), so the title never moves. The date stays packed
+       to the start; e2e/specs/calendar.spec.ts checks every date fits. */
+    .date { flex: 0 0 300px; }
     .day { font-size: 128px; }
     .title { font-size: 48px; }
   }
@@ -333,17 +344,6 @@
     .register, .opens {
       flex: 0 0 auto;
       padding-inline: var(--spacing-xl);
-    }
-
-    /* Wide hero: the star sits next to the register button as in the desktop design */
-    .has-save .top { padding-inline-end: 0; }
-
-    .actions.star-only { display: flex; }
-
-    .save {
-      position: static;
-      min-inline-size: calc(var(--touch-target-min) + 8px);
-      min-block-size: calc(var(--touch-target-min) + 8px);
     }
   }
 </style>

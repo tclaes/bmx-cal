@@ -50,7 +50,7 @@ references `docs/contribute.md`
 
 ## Branches and pull requests
 
-Feature and fix pull requests target `development` (`gh pr create --base development`), the default branch. Only release PRs (from `development`) and hotfix PRs (from `hotfix/<name>`) target `master`, and they must bump the version. See "Branches and pull requests" in `docs/contribute.md` and "Release PR" in `docs/releases.md`.
+Feature and fix pull requests target `development` (`gh pr create --base development`), the default branch. Only release PRs (from `release/<x.y.z>`, cut from `development`) and hotfix PRs (from `hotfix/<name>`) target `master`, and they must bump the version. Fixes for an open release target its release branch. See "Branches and pull requests" in `docs/contribute.md` and "Release branches" in `docs/releases.md`.
 
 ## OpenSpec
 

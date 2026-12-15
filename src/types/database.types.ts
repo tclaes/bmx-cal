@@ -2,6 +2,10 @@ export interface EventType {
   id: string;
   name: string;
   color_code: string;
+  /** Up to 4 characters shown on the type label. */
+  short_code: string;
+  /** False for a built-in type that still uses its design-token colors; true when drawn from `color_code`. */
+  custom_color: boolean;
   team_id: string | null;
   created_at: string;
 }
@@ -149,6 +153,8 @@ export interface ParsedEvent {
   end_time?: string;
   location?: string;
   location_id?: string;
+  /** Set at import time when the review chose "Skip": the event gets no location link. */
+  location_skipped?: boolean;
   event_type?: string;
   event_type_id?: string;
   /** Set by the import review when existing events look like this one. */

@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { handlePreflight, jsonResponse } from "../_shared/cors.ts";
 import { getAuthHeader, isAdmin } from "../_shared/auth.ts";
+import { eventTypePromptLines, readEventTypeNames } from "../_shared/event-types.ts";
 import { AiServiceError, GEMINI_FALLBACK_MODEL, generateGeminiContent } from "../_shared/gemini.ts";
 
 interface ExtractedEvent {
@@ -47,7 +48,7 @@ async function extractTextFromPDF(pdfBuffer: ArrayBuffer): Promise<string> {
   }
 }
 
-async function analyzeTextWithAI(text: string): Promise<ExtractedEvent[]> {
+async function analyzeTextWithAI(text: string, eventTypes: string[]): Promise<ExtractedEvent[]> {
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
 
   if (!geminiApiKey) {
@@ -67,21 +68,7 @@ For each event, provide:
 - end_time: End time in HH:MM 24-hour format if mentioned (e.g., "16:00")
 - location: Venue/track name and location if mentioned
 - description: Event description if available
-- event_type: Choose the most appropriate from these options:
-  * "Training" for: training sessions, MTB training, coaching, practice, skills sessions, team training
-  * "Race" for: races, racing, competition, championship, regional, national, provincial, grand prix
-  * "European Cup" for: European Cup events, UEC events, European championship rounds
-  * "World Cup" for: World Cup events, UCI World Cup, world championship rounds
-  * "3 Nations Cup" for: 3 Nations Cup events
-  * "Belgian Cycling" for: Belgian Cycling events, BK events, Belgian championship
-  * "Cycling Vlaanderen" for: Cycling Vlaanderen events, Vlaanderen events
-  * "Wallonie Cycling" for: Wallonie Cycling events, Walloon events
-  * "Dare2Race" for: Dare2Race events, D2R events
-  * "Freestyle" for: freestyle competitions, tricks, stunts
-  * "Park" for: park events, skateparks, park competitions
-  * "Street" for: street events, street competitions
-  * "Dirt" for: dirt jumping, dirt events
-  * "Flatland" for: flatland competitions
+${eventTypePromptLines(eventTypes)}
 - class_categories: Array of racing classes if applicable (e.g., ["Novice", "Intermediate", "Expert"])
 - age_groups: Array of age groups if applicable (e.g., ["5-6", "7-8", "9-10"])
 - registration_url: URL for registration if available
@@ -160,7 +147,7 @@ Deno.serve(async (req: Request) => {
 
     const extractedText = await extractTextFromPDF(pdfBuffer);
 
-    const events = await analyzeTextWithAI(extractedText);
+    const events = await analyzeTextWithAI(extractedText, readEventTypeNames(formData));
 
     return jsonResponse({
         success: true,

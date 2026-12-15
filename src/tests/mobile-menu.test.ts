@@ -40,9 +40,9 @@ describe('MobileMenu', () => {
     expect(list.getByRole('link', { name: 'Events' })).not.toHaveAttribute('aria-current');
   });
 
-  it('includes the language switcher', () => {
+  it('leaves the language switcher to the header bar', () => {
     setup();
-    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('offers sign out instead of sign in when signed in', () => {

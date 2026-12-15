@@ -1,3 +1,4 @@
+import { matchesLocationName } from '@core/services';
 import type { Location, ParsedEvent } from '@types';
 
 export type ResolutionAction = 'match' | 'create' | 'skip';
@@ -17,9 +18,8 @@ export interface LocationResolution {
   mapsConfirmed?: boolean;
 }
 
-/** The location texts in the file that match no known location, by name or containment. */
+/** The location texts in the file that match no known location. */
 export function findUnknownLocations(events: ParsedEvent[], locations: Location[]): string[] {
-  const names = locations.map((loc) => loc.name.toLowerCase().trim());
   const seen = new Set<string>();
   const unknown: string[] = [];
 
@@ -28,8 +28,7 @@ export function findUnknownLocations(events: ParsedEvent[], locations: Location[
     if (!text || seen.has(text.toLowerCase())) continue;
     seen.add(text.toLowerCase());
 
-    const lower = text.toLowerCase();
-    if (names.some((name) => lower.includes(name) || name.includes(lower))) continue;
+    if (locations.some((loc) => matchesLocationName(text, loc.name))) continue;
     unknown.push(text);
   }
 
@@ -70,6 +69,12 @@ export function locationsInUse(unknown: ReadonlySet<string>, events: ParsedEvent
   return [...unknown].filter((text) => used.has(text.toLowerCase()));
 }
 
+/** The spelling under which this location text is listed as unknown: case makes no other location. */
+export function listedLocation(unknown: ReadonlySet<string>, text: string | undefined): string | undefined {
+  const wanted = text?.trim().toLowerCase();
+  return [...unknown].find((listed) => listed.toLowerCase() === wanted);
+}
+
 /** An event is complete when it has a type, and neither a duplicate nor its location is waiting for a choice. */
 export function isEventComplete(
   event: ParsedEvent | undefined,
@@ -78,14 +83,27 @@ export function isEventComplete(
 ): boolean {
   if (!event?.event_type_id) return false;
   if (event.match && !event.match.decision) return false;
-  const text = event.location?.trim();
-  if (!text || !unknown.has(text)) return true;
+  const text = listedLocation(unknown, event.location);
+  if (!text) return true;
   return !isMatchPending(resolutions[text]);
+}
+
+function eventsAt(events: ParsedEvent[], locationText: string): ParsedEvent[] {
+  return events.filter((event) => event.location?.trim().toLowerCase() === locationText.toLowerCase());
 }
 
 /** Links every event with this location text, ignoring case, to the location. Changes the events in place. */
 export function assignLocationId(events: ParsedEvent[], locationText: string, locationId: string): void {
-  for (const event of events) {
-    if (event.location?.trim().toLowerCase() === locationText.toLowerCase()) event.location_id = locationId;
+  for (const event of eventsAt(events, locationText)) {
+    event.location_id = locationId;
+    delete event.location_skipped;
+  }
+}
+
+/** Keeps those events unlinked, also after an earlier import attempt had linked them. Changes them in place. */
+export function skipLocation(events: ParsedEvent[], locationText: string): void {
+  for (const event of eventsAt(events, locationText)) {
+    delete event.location_id;
+    event.location_skipped = true;
   }
 }

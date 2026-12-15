@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Release check for pull requests into master (see docs/releases.md).
 //
-// A PR into master must come from `development` (a release) or `hotfix/<name>` (a hotfix),
+// A PR into master must come from `release/<x.y.z>` (a release) or `hotfix/<name>` (a hotfix),
 // and must raise `version` in src/config/release.json above the version on master.
+// A release branch must also carry the version its name promises.
 //
 // Usage (CI passes these as environment variables, never interpolated into the shell):
-//   HEAD_REF=development HEAD_REPO=owner/repo BASE_REPO=owner/repo \
+//   HEAD_REF=release/1.1.0 HEAD_REPO=owner/repo BASE_REPO=owner/repo \
 //   BASE_VERSION=1.0.0 HEAD_VERSION=1.1.0 node scripts/release-check.mjs
 
 import { fileURLToPath } from 'node:url';
@@ -41,7 +42,17 @@ export function compareVersions(a, b) {
  */
 export function isAllowedSource(headRef, headRepo, baseRepo) {
   if (headRepo !== undefined && headRepo !== baseRepo) return false;
-  return headRef === 'development' || /^hotfix\/.+/.test(headRef ?? '');
+  return releaseBranchVersion(headRef) !== undefined || /^hotfix\/.+/.test(headRef ?? '');
+}
+
+/**
+ * The version a release branch names, or undefined when headRef is not `release/<x.y.z>`.
+ * @param {string} headRef
+ * @returns {string | undefined}
+ */
+export function releaseBranchVersion(headRef) {
+  const match = /^release\/(\d{1,9}\.\d{1,9}\.\d{1,9})$/.exec(headRef ?? '');
+  return match?.[1];
 }
 
 /**
@@ -53,16 +64,27 @@ export function checkRelease({ headRef, baseVersion, headVersion, headRepo, base
 
   if (headRepo !== undefined && headRepo !== baseRepo) {
     problems.push(`Pull requests into master must come from a branch in ${baseRepo}, not from ${headRepo}.`);
+  } else if (headRef === 'development') {
+    problems.push(
+      'Pull requests into master must not come from "development" directly. Cut a "release/<x.y.z>" branch from development and open the release PR from it.',
+    );
   } else if (!isAllowedSource(headRef)) {
     problems.push(
-      `Pull requests into master must come from "development" or a "hotfix/<name>" branch, not "${headRef}". Target "development" instead.`,
+      `Pull requests into master must come from a "release/<x.y.z>" or "hotfix/<name>" branch, not "${headRef}". Target "development" instead.`,
+    );
+  }
+
+  const branchVersion = releaseBranchVersion(headRef);
+  if (branchVersion !== undefined && branchVersion !== headVersion) {
+    problems.push(
+      `Branch ${headRef} must release version ${branchVersion}, but src/config/release.json has ${headVersion}. Bump it (and package.json) through a PR into the release branch, or rename the branch.`,
     );
   }
 
   try {
     if (compareVersions(headVersion, baseVersion) <= 0) {
       problems.push(
-        `src/config/release.json version must be higher than master's: master has ${baseVersion}, this PR has ${headVersion}. Bump it (and package.json): for a release through a chore/release-<version> PR into development, for a hotfix on the hotfix branch.`,
+        `src/config/release.json version must be higher than master's: master has ${baseVersion}, this PR has ${headVersion}. Bump it (and package.json): for a release through a chore/release-<version> PR into the release branch, for a hotfix on the hotfix branch.`,
       );
     }
   } catch (error) {

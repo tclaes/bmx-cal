@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Alert, Button } from '@ui';
-  import { eventTypeName } from './event-types';
-  import { resolutionSummary } from './locations';
+  import { listedLocation, resolutionSummary } from './locations';
   import { matchSummary } from './review';
   import type { ImportSession } from './import-session.svelte';
 
@@ -31,18 +30,18 @@
 
   <div class="confirm-events">
     {#each session.parsedEvents as event, i}
-      {@const locationText = event.location?.trim() ?? ''}
+      {@const unknownLocation = listedLocation(session.unknownLocations, event.location)}
       <div class="confirm-event-item">
         <button class="confirm-event-row" onclick={() => session.jumpToEvent(i)}>
           <span class="confirm-event-main">
             <strong class="confirm-event-title">{event.title}</strong>
             <span class="confirm-event-date">{event.date}{#if event.end_date} – {event.end_date}{/if}</span>
             <span class="confirm-event-details">
-              <span class="confirm-detail-label">Type:</span> {eventTypeName(session.allEventTypes, event.event_type_id)}
+              <span class="confirm-detail-label">Type:</span> {session.typeNameFor(event)}
               <span class="confirm-detail-sep" aria-hidden="true">·</span>
               <span class="confirm-detail-label">Location:</span> {event.location || 'TBD'}
-              {#if session.unknownLocations.has(locationText)}
-                ({resolutionSummary(locationText, session.locationResolutions[locationText], session.allLocations)})
+              {#if unknownLocation}
+                ({resolutionSummary(unknownLocation, session.locationResolutions[unknownLocation], session.allLocations)})
               {/if}
             </span>
             {#if event.match}

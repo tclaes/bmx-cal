@@ -11,7 +11,7 @@
     { action: 'skip', label: 'Skip' },
   ];
 
-  let text = $derived(session.currentLocationText);
+  let text = $derived(session.currentUnknownLocation);
   let resolution = $derived(session.locationResolutions[text]);
   let locationOptions = $derived(session.allLocations.map((loc) => ({ value: loc.id, label: loc.name })));
 

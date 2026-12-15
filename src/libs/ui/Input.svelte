@@ -6,10 +6,12 @@
   type InputEvent = Event & { currentTarget: EventTarget & HTMLInputElement };
 
   interface Props {
-    type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'url';
+    type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'url' | 'search';
     value?: string;
     placeholder?: string;
     label?: string;
+    /** `caps`: the small uppercase heading label of a filter panel. */
+    labelStyle?: 'default' | 'caps';
     error?: string;
     disabled?: boolean;
     required?: boolean;
@@ -25,6 +27,7 @@
     value = $bindable(''),
     placeholder = '',
     label = '',
+    labelStyle = 'default',
     error = '',
     disabled = false,
     required = false,
@@ -54,7 +57,7 @@
 
 <div class="input-wrapper">
   {#if label}
-    <label for={inputId} class="label">{label}</label>
+    <label for={inputId} class="label" class:caps={labelStyle === 'caps'} class:required>{label}</label>
   {/if}
   {#if type === 'text'}
     <input type="text" {...inputProps} bind:value {oninput} {onchange} {onblur} />
@@ -64,6 +67,8 @@
     <input type="password" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'date'}
     <input type="date" {...inputProps} bind:value {oninput} {onchange} {onblur} />
+  {:else if type === 'search'}
+    <input type="search" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else if type === 'time'}
     <input type="time" {...inputProps} bind:value {oninput} {onchange} {onblur} />
   {:else}
@@ -87,8 +92,24 @@
     color: var(--color-text-primary);
   }
 
+  /* Generated, so the asterisk is neither part of the label text nor read out; the field is already announced as required. */
+  .label.required::after {
+    content: ' *';
+    content: ' *' / '';
+    color: var(--color-danger);
+  }
+
+  .label.caps {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
   .input {
     width: 100%;
+    min-block-size: var(--touch-target-min);
     padding: var(--spacing-sm) var(--spacing-md);
     font-size: var(--font-size-base);
     border: 1px solid var(--color-border);

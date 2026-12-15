@@ -149,6 +149,21 @@ Once the import has created a location, the system SHALL treat that location's t
 - **WHEN** a new location was created and the import then aborts with an error, which leaves the review open
 - **THEN** the location choice shows a match with the created location
 
+### Requirement: Locations that differ only in case are one
+The review SHALL treat unknown location texts that differ only in case as one location with one choice, using the first spelling among the events in the review for the new location until the user types another spelling in the editor.
+
+#### Scenario: Same unknown location with different case
+- **WHEN** a file has one race at `Dessel` and one at `dessel`, both unknown
+- **THEN** both show the same choice in the editor and the same summary in Confirm Import
+
+#### Scenario: Match not picked yet
+- **WHEN** "Match existing" is chosen for `Dessel` without a location
+- **THEN** the race at `dessel` is not counted as complete either
+
+#### Scenario: Capitals corrected in the editor
+- **WHEN** the user changes `dessel` to `Dessel` after choosing "Create new"
+- **THEN** the choice is kept and the new location is named `Dessel`
+
 ### Requirement: Edited locations are checked
 The review SHALL offer a choice for an unknown location text typed in the editor, keeping the choices already made, and SHALL NOT keep an event linked to the location of its earlier text.
 
@@ -163,3 +178,82 @@ The review SHALL offer a choice for an unknown location text typed in the editor
 #### Scenario: Editing after an aborted import
 - **WHEN** an aborted import had linked an event to a location and the user then changes its location text
 - **THEN** the next import does not link the event to that earlier location
+
+### Requirement: Unknown types in a file import
+The system SHALL ask what to do with an event type from a file that matches no available type, instead of using the first type.
+
+#### Scenario: Create the type
+- **WHEN** an admin chooses to create the unknown type and confirms the import
+- **THEN** the type is created once and all rows with that type use it
+
+#### Scenario: Map to an existing type
+- **WHEN** the importer maps the unknown type to an existing one
+- **THEN** the rows use the existing type and no type is created
+
+#### Scenario: Import by a non-admin
+- **WHEN** a team manager imports a file with an unknown type
+- **THEN** they can pick an existing type but cannot create one
+
+#### Scenario: Unresolved type
+- **WHEN** an unknown type has not been resolved
+- **THEN** the import cannot be confirmed
+
+### Requirement: PDF and image analysis knows the current types
+The analysis SHALL receive the types available for the import and MAY return a type name that is not among them, which then goes through the unknown-type review. When the caller sends no types (a page opened before this release), the analysis falls back to its built-in guidance.
+
+#### Scenario: Type added by an admin
+- **WHEN** an admin has added a type and a PDF mentions it
+- **THEN** the analysis can return it and the review matches it to the new type
+
+### Requirement: Short names do not match by containment
+The import SHALL link a location text to a location with an equal name, ignoring case, whatever its length. It SHALL link a text to a location with a different name only when both have at least four characters and one contains the other. The review and the import SHALL use the same rule.
+
+#### Scenario: Very short location name
+- **WHEN** a location named `E` exists and a file has an event at `Dessel`
+- **THEN** `Dessel` is offered as an unknown location and is not linked to `E`
+
+#### Scenario: Short name in a longer text
+- **WHEN** a location named `Mol` exists and a file has an event at `BMX Mol`
+- **THEN** `BMX Mol` is offered as an unknown location
+
+#### Scenario: Short name in full
+- **WHEN** a location named `Mol` exists and a file has an event at `mol`
+- **THEN** the event is linked to `Mol` and no choice is offered
+
+#### Scenario: Long enough part
+- **WHEN** a location named `Zolder` exists and a file has an event at `BMX Zolder`
+- **THEN** the event is linked to `Zolder`
+
+### Requirement: Skipped locations stay unlinked
+The import SHALL NOT link an event to any location when the choice for its unknown location text is "Skip", also after an earlier import attempt had linked it.
+
+#### Scenario: Skipped text contained in a new location
+- **WHEN** the user skips `BMX Mol`, creates `BMX Mol Park` and imports
+- **THEN** the event at `BMX Mol` is not linked to `BMX Mol Park`
+
+#### Scenario: Skip after a failed attempt
+- **WHEN** an import linked an event and then failed, and the user changes its choice to "Skip" and imports again
+- **THEN** the event is saved without a location link
+
+### Requirement: Imported race titles follow the house style
+After matching against existing events, an import without a team SHALL rewrite each parsed title, except for training and coaching types, to the house style: series, round (European Cup and UCI World Cup only), place, and a 2-letter country code for international series. Belgian series keep their short name (TC, FC, CW, KVC, BK), international series are written out, the place comes from the event location when the title has none, dates are dropped, and a title from no known series keeps its own wording with the place added. The user can still edit the title in the review. The rules and their evals live in `src/shared/utils/event-title.ts` and `src/tests/event-title.test.ts`.
+
+#### Scenario: Federation abbreviation
+- **WHEN** a public import has an event `EC 9 - 10 Besançon (FRA)` at `Besançon (FRA)`
+- **THEN** the review shows the title `European Cup Round 9/10 Besançon FR`
+
+#### Scenario: Place from the location
+- **WHEN** a public import has an event `Toyo Tires Topcompetitie BMX TC #1` at `Ranst`
+- **THEN** the review shows the title `TC Ranst`
+
+#### Scenario: Matching uses the source title
+- **WHEN** a parsed title equals an existing event title on the same date before normalization
+- **THEN** it is still detected as a duplicate
+
+#### Scenario: Team imports and trainings keep their titles
+- **WHEN** a file is imported for a team, or an event has a training or coaching type
+- **THEN** its title is not rewritten
+
+#### Scenario: Placeholder
+- **WHEN** a title is a placeholder such as `Reservedatum TC`
+- **THEN** it is left as it is, so the user can dismiss it in the review

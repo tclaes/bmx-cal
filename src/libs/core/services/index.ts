@@ -1,4 +1,5 @@
 export { EventsService } from './events.service';
+export { EventTypeNameTakenError } from './event-type-error';
 export { AuthService } from './auth.service';
 export { ImportService } from './import.service';
 export { selectionService } from './selection.service';
@@ -13,3 +14,4 @@ export { NewsService } from './news.service';
 export { ReleaseService } from './release.service';
 export type { RawReleaseOverride, OverrideResult } from './release.service';
 export { FeatureFlagService } from './feature-flag.service';
+export { matchesLocationName } from './location-match';

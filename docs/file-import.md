@@ -19,7 +19,11 @@ Standard iCalendar format with VEVENT entries.
 
 ### PDF
 
-Event data extracted via the `analyze-pdf` edge function.
+Event data extracted via the `analyze-pdf` edge function. Images use `analyze-image`. Both receive the names of the types available for the import (`event_types` form field, JSON array) and may return another name, which goes through the unknown-type choice below (see Validation Rules).
+
+### Images
+
+JPG, JPEG, PNG and WebP photos or screenshots of a calendar, analysed by the `analyze-image` edge function (admins and team managers, max 8 MB; the browser shrinks large photos first).
 
 ### Column Mapping
 
@@ -40,8 +44,16 @@ The parser accepts flexible column names:
 - Title is required
 - Date is required (YYYY-MM-DD format)
 - Location is required
-- Event type is optional (mapped to existing types if provided)
+- Event type is optional. A file without a type takes the first available type; a type that matches no available type (by name, containment or shared word) is never replaced silently: the review asks what to do with it. An admin can create it (for the chosen team, or public without one) or anyone can map it to an existing type. All rows with that text, ignoring case, share the choice, and the type is created once when the import starts. The import cannot proceed while a choice is open
 - Times are optional (HH:MM format)
+
+### Location matching
+
+A location text from the file is linked to a known location when the names are equal, ignoring case, or when one contains the other and both have at least four characters. Any other text is offered as an unknown location (match, create or skip). A skipped location is saved without a link.
+
+### Title normalization
+
+After matching against existing events, an import without a team rewrites race titles to the house style with `normalizeEventTitle` (`src/shared/utils/event-title.ts`): series, round (European Cup and UCI World Cup only), place, and a 2-letter country code for international series, for example `EC 9 - 10 Besançon (FRA)` → `European Cup Round 9/10 Besançon FR` and `Toyo Tires Topcompetitie BMX TC #1` at Ranst → `TC Ranst`. Team imports and training or coaching types keep their titles. The rules are listed at the top of that file; each one is backed by evals in `src/tests/event-title.test.ts`. Add a row there for every new title pattern an import brings in.
 
 ### Existing events
 

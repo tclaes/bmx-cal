@@ -9,11 +9,27 @@ export function futureDate(daysAhead: number): string {
   return d.toISOString().split('T')[0];
 }
 
+// The six built-in types keep their token look and short code, as in the database.
+const BUILT_IN_CODES: Record<string, string> = {
+  'Cycling Vlaanderen': 'CV',
+  'Belgian Cycling': 'TC',
+  'Wallonie Cycling': 'CW',
+  '3 Nations Cup': '3NC',
+  'European Cup': 'EC',
+  'World Cup': 'WC',
+};
+
+function builtIn(name: string): { short_code: string; custom_color: boolean } {
+  const code = BUILT_IN_CODES[name];
+  return code ? { short_code: code, custom_color: false } : { short_code: name.slice(0, 3).toUpperCase(), custom_color: true };
+}
+
 export function makeEventType(overrides: Partial<EventType> = {}): EventType {
   return {
     id: nextId('type'),
     name: 'Race',
     color_code: '#d33',
+    ...builtIn(overrides.name ?? 'Race'),
     team_id: null,
     created_at: '2025-01-01T00:00:00Z',
     ...overrides,
