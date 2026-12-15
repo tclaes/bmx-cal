@@ -32,15 +32,20 @@ Hotfixes keep their current flow (`hotfix/<name>` from `master`, then back-merge
 - For `release/<x.y.z>`, the version in the branch name must equal `version` in `release.json`, so a branch cannot release a different version than its name says.
 - The error message for any other branch tells the contributor to target `development`, or to cut a release branch.
 
-## Open questions for Tom
+## Decisions (answered by Tom, 2026-12-15)
 
-Each has a recommendation; answering "defaults" accepts them all.
+1. **Branch name and first version:** `release/<x.y.z>`; the first is `release/1.3.0`, cut from `development` now (`development` already carries the 1.3.0 bump and notes).
+2. **`development` straight into `master`:** no longer allowed. Only `release/*` and `hotfix/*`.
+3. **Protecting `release/*`:** PRs required with `Test` and `E2E (mocked Supabase)`, no force push, no deletion. `e2e.yml` also runs on PRs into `release/**`.
+4. **Version bump:** through a `chore/release-<x.y.z>` PR into the release branch, not into `development`. It reaches `development` with the back-merge.
+5. **Back-merge:** "require linear history" is dropped from the `Default` ruleset on `development`; `master` is merged back with a merge-commit PR.
+6. **Tags:** a `Release tag` workflow tags `v<x.y.z>` and creates a GitHub Release with the English notes on every push to `master`, skipping versions already tagged.
+7. **Deploy:** production deploys automatically when a release merges into `master` (Netlify, production branch `master`). `docs/deploy.md` says so; the release steps point to it.
+8. **Release branch lifetime:** release branches are kept after the release, next to their tag. The ruleset blocks deleting them.
 
-1. **Branch name and first version.** `release/<x.y.z>`, starting with `release/1.3.0` cut from `development` now? *Recommended: yes.*
-2. **Drop `development` as a direct source for `master`?** Or keep it allowed next to `release/*` for a while? *Recommended: drop it, so every release goes through a release branch.*
-3. **Protect `release/*`.** A ruleset that blocks force pushes and deletion, and requires PRs (with `Test` and `E2E (mocked Supabase)`) into release branches? Or allow direct pushes for small fixes? *Recommended: block force push and deletion, require PRs. Deletion after the release would then be done by an admin (bypass) or the rule left out for deletion.*
-4. **Where the version bump happens.** As the first commit on the release branch, or keep the `chore/release-<version>` PR into `development` before cutting? *Recommended: on the release branch, which removes a PR per release.*
-5. **Back-merge and linear history.** The `Default` ruleset requires linear history on `development`, which blocks a merge-commit PR from `master`. Options: (a) drop "require linear history" on `development` and back-merge with a merge commit; (b) keep it and squash a sync PR each time, which makes the histories diverge. *Recommended: (a).*
-6. **Tags and GitHub Releases.** Add a workflow that tags `v<x.y.z>` and creates a GitHub Release (English notes from `release.json`) on every merge into `master`? *Recommended: yes.*
-7. **Deploy.** Production is still published by hand from bolt.new. Should the release docs say "publish from bolt after the release PR merges" until the Netlify move, or leave deploy out of the flow? *Recommended: one line in the release steps, pointing to `docs/deploy.md`.*
-8. **Release branch lifetime.** Delete the release branch after the back-merge, or keep it for reference? *Recommended: delete it; the tag marks the release.*
+## GitHub settings
+
+Rulesets cannot be changed from CI or from this PR; they are set in the repository settings:
+
+- New ruleset `Release branches`: target `release/**`; rules: restrict deletions, block force pushes, require a pull request (0 approvals, merge or squash), require status checks `Test` and `E2E (mocked Supabase)`; bypass: repository admin.
+- Ruleset `Default` (`development`): turn off "Require linear history".

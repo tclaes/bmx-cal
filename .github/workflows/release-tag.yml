@@ -1,0 +1,46 @@
+name: Release tag
+
+# Every merge into master is a release or hotfix (see docs/releases.md). Tag it v<version>
+# from src/config/release.json and publish a GitHub Release with the English notes.
+# A version that is already tagged is skipped, so re-runs and back-merges do nothing.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          VERSION=$(node -p 'require("./src/config/release.json").version')
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists, nothing to do."
+            exit 0
+          fi
+          node -e 'const n=require("./src/config/release.json").notes??{};console.log(n.en||"No release notes.")' > notes.md
+          gh release create "$TAG" --target "$SHA" --title "$VERSION" --notes-file notes.md
+          echo "Created $TAG at $SHA."

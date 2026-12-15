@@ -33,8 +33,37 @@ A release branch SHALL be cut from `development` and named `release/<x.y.z>`, wh
 - **THEN** the release check fails and names both versions
 
 ### Requirement: Releases return to development
-After a release branch is merged into `master`, `master` SHALL be merged into `development`, so fixes made on the release branch and the released version are not lost.
+After a release branch is merged into `master`, `master` SHALL be merged into `development` with a merge commit, so fixes made on the release branch and the released version are not lost.
 
 #### Scenario: Fix made on the release branch
 - **WHEN** a fix was merged into `release/1.3.0` and the release merged into `master`
 - **THEN** the back-merge brings that fix into `development`
+
+### Requirement: Release branches are protected and kept
+A `release/<x.y.z>` branch SHALL accept changes only through pull requests that pass `Test` and `E2E (mocked Supabase)`, SHALL NOT be force-pushed or deleted, and SHALL be kept after its release.
+
+#### Scenario: Fix during a release
+- **WHEN** a bug is found while testing `release/1.3.0`
+- **THEN** the fix goes in through a pull request into `release/1.3.0`, and the checks run on it
+
+#### Scenario: After the release
+- **WHEN** `release/1.3.0` has been merged into `master` and back into `development`
+- **THEN** the branch stays on GitHub
+
+### Requirement: Releases are tagged
+Every push to `master` SHALL create a tag `v<x.y.z>` and a GitHub Release for the version in `src/config/release.json`, unless that tag already exists.
+
+#### Scenario: Release merged
+- **WHEN** `release/1.3.0` is merged into `master`
+- **THEN** tag `v1.3.0` points at the merge commit and a GitHub Release `1.3.0` shows the English notes
+
+#### Scenario: Version already tagged
+- **WHEN** something is pushed to `master` whose version already has a tag
+- **THEN** no tag or release is created and the workflow passes
+
+### Requirement: Merging into master deploys production
+A merge into `master` SHALL deploy production automatically, with no manual publish step.
+
+#### Scenario: Release merged
+- **WHEN** a release or hotfix PR is merged into `master`
+- **THEN** production at bmxkalender.be is built from that commit and published
