@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mockSubscribe = vi.fn();
 const mockUnsubscribe = vi.fn();
@@ -55,9 +55,19 @@ import { PushService } from '@core/services/push.service';
 describe('PushService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('DEV', false);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe('isSupported', () => {
+    it('returns false in development, where no service worker is registered', () => {
+      vi.stubEnv('DEV', true);
+      expect(PushService.isSupported()).toBe(false);
+    });
+
     it('returns true when serviceWorker and PushManager are available', () => {
       expect(PushService.isSupported()).toBe(true);
     });

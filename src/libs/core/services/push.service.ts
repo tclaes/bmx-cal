@@ -16,7 +16,8 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
 
 export class PushService {
   static isSupported(): boolean {
-    return 'serviceWorker' in navigator && 'PushManager' in window;
+    // Development registers no service worker, so `serviceWorker.ready` would never resolve.
+    return !import.meta.env.DEV && 'serviceWorker' in navigator && 'PushManager' in window;
   }
 
   static getVapidKey(): string {

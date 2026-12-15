@@ -21,7 +21,9 @@ window.addEventListener('load', () => {
   // Version detection compares the bundle with /version.json; it does not depend on the service worker.
   startUpdateChecks();
 
-  if ('serviceWorker' in navigator) {
+  // Not in development: the worker is cache-first and would keep serving old source files.
+  // The dev server's /sw.js removes a worker that is still installed (see vite.config.ts).
+  if (!import.meta.env.DEV && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch((error) => {
       // The app works without it; only offline support and push are missing.
       console.warn('[pwa] Could not register the service worker.', error);
