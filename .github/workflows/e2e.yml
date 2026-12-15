@@ -2,7 +2,8 @@ name: E2E
 
 on:
   pull_request:
-    branches: [master, development]
+    # release/** so fixes into a release branch get the same checks as development.
+    branches: [master, development, 'release/**']
   workflow_dispatch:
 
 permissions:

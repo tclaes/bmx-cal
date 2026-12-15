@@ -8,28 +8,24 @@ Build settings are in `netlify.toml`. Response headers are in `public/_headers` 
 
 `/calendar.ics` is a proxy line in `public/_redirects`, above the SPA fallback, to the `calendar-feed` edge function of the production Supabase project. People subscribe to `https://bmxkalender.be/calendar.ics` in their calendar app, so that address must keep working: if the backend moves, change the target of the line, never the path. Deploy previews proxy to the same production function, which only reads public data. The Vite dev server ignores `_redirects`.
 
-### Current setup (bolt.new)
+### Production deploys
 
-Today the site is published from bolt.new. Bolt runs the Netlify site itself:
+Production deploys automatically when a release (or hotfix) is merged into `master`. There is no manual publish step.
 
-- `bmxkalender.be` has an A record to `75.2.60.5` (Netlify's load balancer).
-- `www.bmxkalender.be` is a CNAME to `site-dns.bolt.host` and redirects to the apex.
-- DNS is hosted at zxcs (`ns.zxcs.nl`, `ns.zxcs.be`, `ns.zxcs.eu`).
+- The Netlify site is connected to the GitHub repository `tclaes/bmx-cal` with `master` as its production branch. Every merge into `master` builds the site with `netlify.toml` and publishes it to `bmxkalender.be`.
+- Merges into `development` and `release/*` branches do not reach production. Pull requests get a deploy preview.
+- Only release PRs (`release/<x.y.z>`) and hotfix PRs (`hotfix/<name>`) can merge into `master` (see "Release branches" in `docs/releases.md`), and the `Release tag` workflow tags each one. Netlify deploys independently of that workflow: if it fails, production is still live but untagged. Check the **Actions** tab after a release, fix the cause and re-run `Release tag` on `master` (**Run workflow**, branch `master`); it skips versions that are already tagged.
+- Rollback: publish an earlier deploy in Netlify (see "Rollback" in `docs/releases.md`).
+- Every deploy has a build log in Netlify. After a release, check `/version.json` (see "Checking a deploy" in `docs/releases.md`).
+- To hold a deploy, for example while a migration goes out first, lock auto publishing in Netlify before merging (see "Release order" below).
 
-Publishing from bolt is a manual step and is not tied to a commit on `master`.
+Do not publish from bolt.new. The site used to be published by hand from bolt, which is not tied to a commit on `master`; a bolt publish would bypass the release flow.
 
-### Target setup (own Netlify site)
+DNS is hosted at zxcs (`ns.zxcs.nl`, `ns.zxcs.be`, `ns.zxcs.eu`). `bmxkalender.be` has an A record to `75.2.60.5` (Netlify's load balancer) and `www.bmxkalender.be` redirects to the apex.
 
-A Netlify site in our own account, connected to the GitHub repository:
+### Setup checklist (moving the site from bolt.new)
 
-- Production deploys only from `master`.
-- A deploy preview for every pull request.
-- One-click rollback to any earlier deploy (see "Rollback" in `docs/releases.md`).
-- Build logs for every deploy.
-
-Use one place to deploy from. Once the domain has moved, stop publishing from bolt: a bolt publish goes to the old site, not to `bmxkalender.be`.
-
-### Migration checklist
+The steps used to move production from bolt.new to the Netlify site that deploys from `master`, kept for reference. They describe that one-time move only: setting up a different Netlify site later also means moving the domains away from the current Netlify site first, which these steps do not cover.
 
 #### 1. Collect what bolt has
 

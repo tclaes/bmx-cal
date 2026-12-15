@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { checkRelease, compareVersions, isAllowedSource } from '../../scripts/release-check.mjs';
+import { checkRelease, compareVersions, isAllowedSource, releaseBranchVersion } from '../../scripts/release-check.mjs';
 
 const release = (headRef: string, baseVersion: string, headVersion: string) =>
   checkRelease({ headRef, baseVersion, headVersion });
@@ -30,12 +30,35 @@ describe('compareVersions', () => {
 });
 
 describe('isAllowedSource', () => {
-  it.each(['development', 'hotfix/login', 'hotfix/fix-1.2'])('allows %s', (ref) => {
+  it.each(['release/1.3.0', 'release/10.0.12', 'hotfix/login', 'hotfix/fix-1.2'])('allows %s', (ref) => {
     expect(isAllowedSource(ref)).toBe(true);
   });
 
-  it.each(['feat/x', 'fix/y', 'master', 'hotfix/', 'hotfix', 'development-old', 'claude/abc'])('rejects %s', (ref) => {
+  it.each([
+    'development',
+    'feat/x',
+    'fix/y',
+    'master',
+    'hotfix/',
+    'hotfix',
+    'development-old',
+    'claude/abc',
+    'release/',
+    'release/1.3',
+    'release/v1.3.0',
+    'release/1.3.0-rc1',
+  ])('rejects %s', (ref) => {
     expect(isAllowedSource(ref)).toBe(false);
+  });
+});
+
+describe('releaseBranchVersion', () => {
+  it('reads the version from a release branch', () => {
+    expect(releaseBranchVersion('release/1.3.0')).toBe('1.3.0');
+  });
+
+  it.each(['hotfix/x', 'release/1.3', 'development'])('returns undefined for %s', (ref) => {
+    expect(releaseBranchVersion(ref)).toBeUndefined();
   });
 });
 
@@ -44,8 +67,21 @@ describe('checkRelease', () => {
     ['patch', '1.0.0', '1.0.1'],
     ['minor', '1.0.0', '1.1.0'],
     ['major', '1.4.2', '2.0.0'],
-  ])('passes a %s bump from development', (_, base, head) => {
-    expect(release('development', base, head)).toEqual([]);
+  ])('passes a %s bump from a release branch', (_, base, head) => {
+    expect(release(`release/${head}`, base, head)).toEqual([]);
+  });
+
+  it('fails development and says to cut a release branch', () => {
+    const problems = release('development', '1.0.0', '1.1.0');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('Cut a "release/<x.y.z>" branch');
+  });
+
+  it('fails a release branch whose name and version differ, naming both', () => {
+    const problems = release('release/1.3.0', '1.2.1', '1.3.1');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('must release version 1.3.0');
+    expect(problems[0]).toContain('release.json has 1.3.1');
   });
 
   it('passes a bumped hotfix', () => {
@@ -53,13 +89,13 @@ describe('checkRelease', () => {
   });
 
   it('fails an unchanged version and names both versions', () => {
-    const [problem] = release('development', '1.1.0', '1.1.0');
+    const [problem] = release('release/1.1.0', '1.1.0', '1.1.0');
     expect(problem).toContain('master has 1.1.0');
     expect(problem).toContain('this PR has 1.1.0');
   });
 
   it('fails a lowered version', () => {
-    expect(release('development', '1.2.0', '1.1.9')).toHaveLength(1);
+    expect(release('release/1.1.9', '1.2.0', '1.1.9')).toHaveLength(1);
   });
 
   it('fails a feature branch and says to target development', () => {
@@ -74,13 +110,13 @@ describe('checkRelease', () => {
 
   it('passes a branch from this repository', () => {
     expect(
-      checkRelease({ headRef: 'development', headRepo: 'tclaes/bmx-cal', baseRepo: 'tclaes/bmx-cal', baseVersion: '1.0.0', headVersion: '1.1.0' }),
+      checkRelease({ headRef: 'release/1.1.0', headRepo: 'tclaes/bmx-cal', baseRepo: 'tclaes/bmx-cal', baseVersion: '1.0.0', headVersion: '1.1.0' }),
     ).toEqual([]);
   });
 
-  it('rejects a fork branch named development', () => {
+  it('rejects a fork branch named like a release branch', () => {
     const problems = checkRelease({
-      headRef: 'development',
+      headRef: 'release/1.1.0',
       headRepo: 'someone/bmx-cal',
       baseRepo: 'tclaes/bmx-cal',
       baseVersion: '1.0.0',
@@ -91,14 +127,14 @@ describe('checkRelease', () => {
   });
 
   it('reports an invalid version instead of throwing', () => {
-    expect(release('development', '1.0.0', 'next')).toEqual(['"next" is not a plain x.y.z version']);
+    expect(release('hotfix/x', '1.0.0', 'next')).toEqual(['"next" is not a plain x.y.z version']);
   });
 });
 
 describe('release-check CLI', () => {
   const run = (env: Record<string, string>) =>
     spawnSync(process.execPath, ['scripts/release-check.mjs'], {
-      env: { PATH: process.env.PATH ?? '', HEAD_REF: 'development', BASE_VERSION: '1.0.0', HEAD_VERSION: '1.1.0', ...env },
+      env: { PATH: process.env.PATH ?? '', HEAD_REF: 'release/1.1.0', BASE_VERSION: '1.0.0', HEAD_VERSION: '1.1.0', ...env },
       encoding: 'utf8',
     });
 

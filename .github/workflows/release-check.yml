@@ -1,6 +1,6 @@
 name: Release check
 
-# Pull requests into master are releases (from development) or hotfixes (from hotfix/*),
+# Pull requests into master are releases (from release/<x.y.z>) or hotfixes (from hotfix/*),
 # and must raise the version in src/config/release.json. See docs/releases.md.
 
 on:
