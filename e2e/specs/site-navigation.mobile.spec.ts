@@ -25,7 +25,7 @@ test('the header and menu toggle stay pinned while scrolling', async ({ page, ba
 });
 
 test('the open menu scrolls on a short screen so its last item is reachable', async ({ page, backend }) => {
-  await page.setViewportSize({ width: 375, height: 480 });
+  await page.setViewportSize({ width: 375, height: 400 });
   await backend({ user: admin, tables: { events, event_types: [race] } });
   await page.goto('/');
   await expect(page.getByText('Race 40')).toBeAttached();
@@ -43,7 +43,7 @@ test('the open menu scrolls on a short screen so its last item is reachable', as
     bottom: el.getBoundingClientRect().bottom,
   }));
   expect(scrollHeight).toBeGreaterThan(clientHeight);
-  expect(bottom).toBeLessThanOrEqual(480);
+  expect(bottom).toBeLessThanOrEqual(400);
 
   // Scroll the menu itself with the wheel, as a user would: the menu scrolls, the page behind it does not.
   const pageScrollBefore = await page.evaluate(() => window.scrollY);
@@ -53,10 +53,30 @@ test('the open menu scrolls on a short screen so its last item is reachable', as
   await expect.poll(() => menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBefore);
 
-  // The language select is the menu's last item: reachable after scrolling the menu.
-  const language = menu.getByRole('combobox', { name: 'Language' });
-  await expect(language).toBeInViewport();
-  await language.selectOption('fr');
+  // The last item is reachable after scrolling the menu.
+  await expect(menu.getByRole('link', { name: 'Sign out' })).toBeInViewport();
+});
 
+test('the language switcher sits in the bar next to the menu button', async ({ page, backend }) => {
+  await backend({ tables: { events, event_types: [race] } });
+  await page.goto('/');
+
+  const banner = page.getByRole('banner');
+  const language = banner.getByRole('combobox', { name: 'Language' });
+  const toggle = page.getByRole('button', { name: 'Toggle menu' });
+  await expect(language).toBeInViewport({ ratio: 1 });
+
+  const select = (await language.boundingBox())!;
+  const button = (await toggle.boundingBox())!;
+  expect(select.x + select.width).toBeLessThanOrEqual(button.x);
+  expect(select.height).toBeGreaterThanOrEqual(44);
+
+  // The menu no longer repeats it, and it works without opening the menu.
+  await toggle.click();
+  await expect(page.locator('#mobile-menu')).toBeVisible();
+  await expect(page.locator('#mobile-menu').getByRole('combobox')).toHaveCount(0);
+  await toggle.click();
+
+  await language.selectOption('fr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
 });

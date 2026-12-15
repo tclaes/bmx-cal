@@ -16,13 +16,13 @@ describe('LanguageSwitcher', () => {
     ['fr', 'Langue'],
   ] as const)('is named in the current language (%s)', (code, name) => {
     locale.setLocale(code);
-    const { getByRole } = render(LanguageSwitcher, { variant: 'nav' });
+    const { getByRole } = render(LanguageSwitcher);
     expect(getByRole('combobox', { name })).toBeInTheDocument();
   });
 
   it('offers every supported locale, with the current one selected', () => {
     locale.setLocale('nl');
-    const { getByRole } = render(LanguageSwitcher, { variant: 'nav' });
+    const { getByRole } = render(LanguageSwitcher);
     const select = getByRole('combobox', { name: 'Taal' }) as HTMLSelectElement;
 
     expect(Array.from(select.options).map((o) => o.value)).toEqual(['en', 'nl', 'fr']);
@@ -30,7 +30,7 @@ describe('LanguageSwitcher', () => {
   });
 
   it('switches and persists the locale on change', async () => {
-    const { getByRole } = render(LanguageSwitcher, { variant: 'nav' });
+    const { getByRole } = render(LanguageSwitcher);
     const select = getByRole('combobox', { name: 'Language' }) as HTMLSelectElement;
 
     select.value = 'fr';
@@ -41,20 +41,11 @@ describe('LanguageSwitcher', () => {
     expect(select.value).toBe('fr');
   });
 
-  it('shows codes in the bar, with the full name as a tooltip', () => {
-    const { getByRole } = render(LanguageSwitcher, { variant: 'nav' });
+  it('shows language codes, with the full name as a tooltip', () => {
+    const { getByRole } = render(LanguageSwitcher);
     const options = Array.from((getByRole('combobox') as HTMLSelectElement).options);
 
     expect(options.map((o) => o.textContent?.trim())).toEqual(['EN', 'NL', 'FR']);
     expect(options.map((o) => o.title)).toEqual(['English', 'Nederlands', 'Français']);
-  });
-
-  it('shows full names with a visible label in the menu', () => {
-    locale.setLocale('fr');
-    const { getByRole, getByText } = render(LanguageSwitcher, { variant: 'menu' });
-    const select = getByRole('combobox', { name: 'Langue' }) as HTMLSelectElement;
-
-    expect(getByText('Langue').tagName).toBe('LABEL');
-    expect(Array.from(select.options).map((o) => o.textContent?.trim())).toEqual(['English', 'Nederlands', 'Français']);
   });
 });

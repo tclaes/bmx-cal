@@ -21,7 +21,7 @@ When the mobile menu is open, it SHALL fit in the viewport space below the navig
 
 #### Scenario: Opening the menu on a short screen
 - **WHEN** a user opens the mobile menu on a viewport too short to show all menu items, after scrolling down the page
-- **THEN** the user can scroll within the menu to reach and activate its last item, including the language switcher
+- **THEN** the user can scroll within the menu to reach and activate its last item
 
 #### Scenario: Menu fits without scrolling
 - **WHEN** a user opens the mobile menu on a viewport tall enough to show all menu items

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { t } from '../i18n';
   import { isPlainLeftClick } from '@shared/utils';
-  import LanguageSwitcher from './LanguageSwitcher.svelte';
   import NavLink from './NavLink.svelte';
   import { isNavItemActive, type NavItem } from './nav-items';
 
@@ -70,8 +69,6 @@
         </NavLink>
       </li>
     {/if}
-
-    <li class="mobile-language"><LanguageSwitcher variant="menu" /></li>
   </ul>
 {/if}
 
@@ -112,12 +109,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .mobile-language {
-    padding: var(--spacing-md) var(--spacing-sm) var(--spacing-sm);
-    border-top: 1px solid var(--color-border);
-    margin-top: var(--spacing-sm);
   }
 
   @media (min-width: 1024px) {
