@@ -25,7 +25,7 @@ const props = (o: Props = {}) => ({
     livestream_url: o.livestreamUrl ?? null, event_type: { name: o.type ?? 'European Cup' },
   } as unknown as EventWithDetails,
   view: {
-    day: '13', month: 'mrt', monthLong: 'maart', weekday: 'Vrijdag', meta: 'Vrijdag · Zolder', locationLabel: 'Zolder',
+    title, day: '13', month: 'mrt', monthLong: 'maart', weekday: 'Vrijdag', meta: 'Vrijdag · Zolder', locationLabel: 'Zolder',
     status: o.status ?? null, opensLabel: 'Opent 1 mrt', deadlineLabel: o.deadlineLabel ?? '',
     ongoing: o.ongoing ?? false, href: '/events/1',
   } satisfies RaceView,

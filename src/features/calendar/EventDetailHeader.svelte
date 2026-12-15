@@ -2,6 +2,7 @@
   import { TypeLabel } from '@ui';
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
+  import { localizeEventTitle } from '@shared/utils';
 
   interface Props {
     event: EventWithDetails;
@@ -21,7 +22,7 @@
   </header>
 {/if}
 
-<h1 class="title">{event.title}</h1>
+<h1 class="title">{localizeEventTitle(event.title, $t.eventTitles)}</h1>
 
 <style>
   .head {

@@ -614,4 +614,14 @@ export const nl: Translations = {
     listFailed: 'Het nieuws kon niet geladen worden',
     articleFailed: 'Het bericht kon niet geladen worden',
   },
+  eventTitles: {
+    europeanCup: 'Europese Beker',
+    europeanChampionship: 'Europees Kampioenschap',
+    worldCup: 'UCI Wereldbeker',
+    worldChampionship: 'UCI Wereldkampioenschap',
+    threeNationsCup: '3 Nations Cup',
+    round: 'Ronde',
+    regionalRace: 'Regionale wedstrijd',
+    regionalRaceIndoor: 'Regionale wedstrijd Indoor',
+  },
 };

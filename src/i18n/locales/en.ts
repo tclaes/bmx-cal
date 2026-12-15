@@ -614,4 +614,14 @@ export const en: Translations = {
     listFailed: 'Failed to load news',
     articleFailed: 'Failed to load article',
   },
+  eventTitles: {
+    europeanCup: 'European Cup',
+    europeanChampionship: 'European Championship',
+    worldCup: 'UCI World Cup',
+    worldChampionship: 'UCI World Championship',
+    threeNationsCup: '3 Nations Cup',
+    round: 'Round',
+    regionalRace: 'Regional race',
+    regionalRaceIndoor: 'Indoor regional race',
+  },
 };

@@ -53,7 +53,7 @@
   <div class="rail" aria-hidden="true"><span class="dot"></span></div>
 
   <div class="content">
-    <svelte:element this={`h${headingLevel}`} class="title"><a class="row-link" href={view.href} {onclick}>{event.title}</a></svelte:element>
+    <svelte:element this={`h${headingLevel}`} class="title"><a class="row-link" href={view.href} {onclick}>{view.title}</a></svelte:element>
     {#if view.meta}
       <p class="meta">{view.meta}</p>
     {/if}
