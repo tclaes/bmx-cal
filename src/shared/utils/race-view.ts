@@ -11,6 +11,7 @@ import {
 import { REGISTRATION_STATE } from './registration-state';
 import type { RegistrationState } from './registration-state';
 import { getRegistrationStatus } from './registration-status';
+import { localizeEventTitle } from './event-title';
 
 const LABEL_KEYS = {
   'Registration Open': 'open',
@@ -20,6 +21,8 @@ const LABEL_KEYS = {
 } as const;
 
 export interface RaceView {
+  /** The event title in the visitor's language (see localizeEventTitle). */
+  title: string;
   day: string;
   month: string;
   monthLong: string;
@@ -65,6 +68,7 @@ export function getRaceView(event: EventWithDetails, tr: Translations): RaceView
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   return {
+    title: localizeEventTitle(event.title, tr.eventTitles),
     day: formatDayNumber(event.date),
     month: formatMonthShort(event.date),
     monthLong: formatMonthLong(event.date),

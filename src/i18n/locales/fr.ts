@@ -616,4 +616,14 @@ export const fr: Translations = {
     listFailed: 'Impossible de charger les actualités',
     articleFailed: 'Impossible de charger l’article',
   },
+  eventTitles: {
+    europeanCup: 'Coupe d’Europe',
+    europeanChampionship: 'Championnat d’Europe',
+    worldCup: 'Coupe du Monde UCI',
+    worldChampionship: 'Championnat du Monde UCI',
+    threeNationsCup: 'Coupe des 3 Nations',
+    round: 'Manche',
+    regionalRace: 'Course régionale',
+    regionalRaceIndoor: 'Course régionale indoor',
+  },
 };

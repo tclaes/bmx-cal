@@ -56,7 +56,7 @@
 
     <div class="info">
       <h2 id="hero-title" class="title">
-        <a href={view.href} onclick={handleClick}>{event.title}</a>
+        <a href={view.href} onclick={handleClick}>{view.title}</a>
       </h2>
       <div class="where">
         {#if view.locationLabel}
