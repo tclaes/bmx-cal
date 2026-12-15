@@ -26,3 +26,16 @@ export function trackEvent(category: string, action: string, label?: string, val
     value,
   });
 }
+
+/** How a visitor created their account; the only method today is email and password. */
+export type SignUpMethod = 'email';
+
+/**
+ * Send GA4's recommended `sign_up` event after an account was created, so new signups can be
+ * counted in Google Analytics (mark `sign_up` as a key event there). No user id or email is sent.
+ */
+export function trackSignUp(method: SignUpMethod): void {
+  if (!isAnalyticsAvailable()) return;
+
+  window.gtag('event', 'sign_up', { method });
+}
