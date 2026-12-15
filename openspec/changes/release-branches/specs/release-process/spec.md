@@ -1,0 +1,40 @@
+## MODIFIED Requirements
+
+### Requirement: Master accepts only releases and hotfixes
+A pull request into `master` SHALL come from a branch named `release/<x.y.z>` or `hotfix/<name>` in this repository.
+
+#### Scenario: Release PR
+- **WHEN** a pull request into `master` comes from `release/1.3.0`
+- **THEN** the source-branch part of the release check passes
+
+#### Scenario: Hotfix PR
+- **WHEN** a pull request into `master` comes from `hotfix/fix-login`
+- **THEN** the source-branch part of the release check passes
+
+#### Scenario: Development aimed at master
+- **WHEN** a pull request into `master` comes from `development`
+- **THEN** the release check fails and its message says to cut a `release/<x.y.z>` branch
+
+#### Scenario: Feature PR aimed at master
+- **WHEN** a pull request into `master` comes from any other branch
+- **THEN** the release check fails and its message says to target `development`
+
+## ADDED Requirements
+
+### Requirement: A release branch names its version
+A release branch SHALL be cut from `development` and named `release/<x.y.z>`, where `x.y.z` equals `version` in `src/config/release.json` on that branch.
+
+#### Scenario: Name and version match
+- **WHEN** a pull request into `master` comes from `release/1.3.0` and `release.json` has version `1.3.0`
+- **THEN** the branch-name part of the release check passes
+
+#### Scenario: Name and version differ
+- **WHEN** a pull request into `master` comes from `release/1.3.0` and `release.json` has version `1.3.1`
+- **THEN** the release check fails and names both versions
+
+### Requirement: Releases return to development
+After a release branch is merged into `master`, `master` SHALL be merged into `development`, so fixes made on the release branch and the released version are not lost.
+
+#### Scenario: Fix made on the release branch
+- **WHEN** a fix was merged into `release/1.3.0` and the release merged into `master`
+- **THEN** the back-merge brings that fix into `development`
