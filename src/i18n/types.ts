@@ -301,8 +301,6 @@ export interface Translations {
     close: string;
     updateRequiredTitle: string;
     updateRequiredBody: string;
-    whatsNewTitle: string;
-    whatsNewVersion: string;
     newVersion: string;
     updateNow: string;
     reload: string;

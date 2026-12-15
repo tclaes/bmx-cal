@@ -53,7 +53,7 @@ src/
 │
 ├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
 │                            # LanguageSwitcher, Footer, CookieConsent, InstallPrompt,
-│                            # UpdatePrompt, UpdateRequired, WhatsNew, nav-items.ts
+│                            # UpdatePrompt, UpdateRequired, nav-items.ts
 │
 ├── libs/                    # Reusable libraries
 │   ├── ui/                 # Dumb/presentational components (Button, Input, Modal, MenuButton, RaceRow, etc.)

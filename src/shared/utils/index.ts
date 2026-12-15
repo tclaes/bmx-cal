@@ -3,7 +3,7 @@ export { generateICalContent, downloadICalFile } from './ical-exporter';
 export { canEditEvent, getInitialTeamExpandedState } from './permissions';
 export { toUserMessage } from './error-message';
 export { formatDate, formatDateTime, formatLongDate, formatDayNumber, formatMonthShort, formatMonthLong, formatWeekday, formatDayMonth, yearOf } from './date-format';
-export { compareVersions, isValidVersion, isValidManifest, resolveUpdateState, isOverrideActive, shouldShowReleaseNotes, toLocalizedText, pickLocalized, type UpdateState, type LocalizedText, type ReleaseManifest, type ReleaseOverride } from './version-checker';
+export { compareVersions, isValidVersion, isValidManifest, resolveUpdateState, isOverrideActive, toLocalizedText, pickLocalized, type UpdateState, type LocalizedText, type ReleaseManifest, type ReleaseOverride } from './version-checker';
 export {
   getRaceTypeKey,
   getRaceTypeCode,

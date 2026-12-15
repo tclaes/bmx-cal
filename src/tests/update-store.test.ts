@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 
-vi.mock('@config', () => ({ APP_VERSION: '1.3.0', MIN_VERSION: '1.0.0', RELEASE_NOTES: {} }));
+vi.mock('@config', () => ({ APP_VERSION: '1.3.0', MIN_VERSION: '1.0.0' }));
 
 const fetchManifest = vi.fn();
 const fetchOverride = vi.fn();
