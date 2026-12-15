@@ -2,7 +2,8 @@ name: Release tag
 
 # Every merge into master is a release or hotfix (see docs/releases.md). Tag it v<version>
 # from src/config/release.json and publish a GitHub Release with the English notes.
-# A version that is already tagged is skipped, so re-runs and back-merges do nothing.
+# A version that is already tagged is skipped, so re-runs do nothing. A manual run only
+# works on master, so a tag can never point at a release branch commit.
 
 on:
   push:
@@ -12,14 +13,11 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: release-tag
-  cancel-in-progress: false
-
 jobs:
   tag:
     name: Tag release
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
 
     steps:
       - name: Checkout

@@ -43,7 +43,7 @@ master ────────────────────────�
 ```
 
 1. **Cut the branch** from an up-to-date `development` and push it: `git switch -c release/1.4.0 origin/development && git push -u origin release/1.4.0`.
-2. **Bump the version and write the notes** (see "Feature release" and "Crucial bug fix" below) on a branch `chore/release-1.4.0` from the release branch, and open it against the release branch: `gh pr create --base release/1.4.0`. Squash-merge it. Release branches only accept changes through a PR, like `development`. The version must equal the one in the branch name.
+2. **Bump the version and write the notes** (see "Feature release" and "Crucial bug fix" below) on a branch `chore/release-1.4.0` from the release branch, and open it against the release branch: `gh pr create --base release/1.4.0`. Squash-merge it. Release branches only accept changes through a PR, like `development`. The version must equal the one in the branch name. Skip this step when the release branch already has that version and its notes (as `release/1.3.0` did, because the bump was made on `development` before release branches existed).
 3. **Open the release PR**: `gh pr create --base master --head release/1.4.0 --title "Release 1.4.0"`. `Release check`, `Test` and both E2E suites run on it.
 4. **Fix what testing finds** through PRs into the release branch (`--base release/1.4.0`), squash-merged. Only fixes go in; new features wait for the next release on `development`.
 5. **Backend first**: if the release needs migrations or edge functions, get them live before the frontend goes out, following "Release order" in `docs/deploy.md`.
@@ -59,7 +59,9 @@ For an urgent fix that cannot wait for the next release:
 
 1. Branch `hotfix/<name>` from `master`, fix it, and bump the patch version (usually with `minVersion`, see "Crucial bug fix" below).
 2. Open the PR into `master`. `Release check` accepts `hotfix/*` branches. Merge with a merge commit. Production deploys and the `Release tag` workflow tags the new version.
-3. Back-merge `master` into `development` with a merge commit, as in step 7 above, so the fix and the new version are not lost. If a release branch is open, also merge `master` into it through a PR, so the release PR does not undo the fix. Nothing checks that this step happened: `Release check` validates the source branch, the repository and that the version goes up, but not whether the hotfix was merged back. Do it right after the hotfix merges.
+3. Back-merge `master` into `development` with a merge commit, as in step 7 above, so the fix and the new version are not lost. If a release branch is open, also merge `master` into it through a PR, so the release PR does not undo the fix. When merging into an open release branch, `src/config/release.json` can conflict: keep the release branch's `version`, and keep the **higher** `minVersion` of the two, so a mandatory hotfix minimum is not lost. Nothing checks that this step happened: `Release check` validates the source branch, the repository and that the version goes up, but not whether the hotfix was merged back. Do it right after the hotfix merges.
+
+If the hotfix took the version an open release branch was going to use (for example hotfix `1.3.1` while `release/1.3.1` is open), that release can no longer pass `Release check`: its version is no longer above `master`'s, and a bump would no longer match its name. Move it to a new branch: cut `release/1.3.2` from the old release branch (after merging `master` into it), bump to `1.3.2` through a PR into the new branch, open the release PR from `release/1.3.2` and close the old one. Keep the old branch, like any release branch.
 
 ### Branch rules
 
