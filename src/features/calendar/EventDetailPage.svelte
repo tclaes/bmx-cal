@@ -59,7 +59,7 @@
   let canSave = $derived($authStore.user !== null);
   $effect(() => {
     if (typeof document !== 'undefined') {
-      document.title = event ? `${event.title} - BMX Kalender` : document.title;
+      document.title = view ? `${view.title} - BMX Kalender` : document.title;
     }
   });
 </script>

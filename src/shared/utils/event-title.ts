@@ -167,3 +167,45 @@ export function normalizeEventTitle(raw: string, location?: string | null): stri
   }
   return normalizeOther(title, place);
 }
+
+/** The words of a normalized title that are shown in the visitor's language (see `eventTitles` in the locales). */
+export type EventTitleLabels = {
+  europeanCup: string;
+  europeanChampionship: string;
+  worldCup: string;
+  worldChampionship: string;
+  threeNationsCup: string;
+  round: string;
+  regionalRace: string;
+  regionalRaceIndoor: string;
+};
+
+const LOCALIZED_SERIES: { name: string; key: keyof EventTitleLabels }[] = [
+  { name: 'European Championship', key: 'europeanChampionship' },
+  { name: 'UCI World Championship', key: 'worldChampionship' },
+  { name: 'UCI World Cup', key: 'worldCup' },
+  { name: 'European Cup', key: 'europeanCup' },
+  { name: '3 Nations Cup', key: 'threeNationsCup' },
+];
+const NORMALIZED_ROUND = /^Round (\d{1,2}(?:\/\d{1,2})?)(?=\s|$)/;
+const NORMALIZED_REGIONAL = /^Regionale wedstrijd(?: (Indoor))?(?=\s|$)/;
+
+/**
+ * Shows a stored title in the visitor's language. The stored title stays in the house style of
+ * normalizeEventTitle (English series names, "Round", "Regionale wedstrijd"); only those words are
+ * translated here. Places, country codes, Belgian short names (TC, FC, CW, KVC, BK) and titles
+ * from no known series are shown as stored.
+ */
+export function localizeEventTitle(title: string, labels: EventTitleLabels): string {
+  const regional = title.match(NORMALIZED_REGIONAL);
+  if (regional) {
+    return labels[regional[1] ? 'regionalRaceIndoor' : 'regionalRace'] + title.slice(regional[0].length);
+  }
+
+  const series = LOCALIZED_SERIES.find(({ name }) => title === name || title.startsWith(`${name} `));
+  if (!series) return title;
+  let rest = title.slice(series.name.length).trimStart();
+  const round = rest.match(NORMALIZED_ROUND);
+  if (round) rest = `${labels.round} ${round[1]}${rest.slice(round[0].length)}`;
+  return join(labels[series.key], rest);
+}
