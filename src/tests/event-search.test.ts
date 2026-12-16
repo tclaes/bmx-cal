@@ -245,3 +245,42 @@ describe('searchEvents', () => {
     expect(result).toHaveLength(3);
   });
 });
+
+describe('searchEvents across languages', () => {
+  const withLocation = (id: string, city: string | null, country: string | null) =>
+    createMockEvent({
+      id,
+      location_details: {
+        id,
+        name: city ?? '',
+        address: null,
+        city,
+        postal_code: null,
+        country,
+        maps_url: null,
+        created_at: '',
+        updated_at: '',
+      },
+    });
+
+  it('finds a country by its name in any supported language', () => {
+    const events = [withLocation('1', 'Riga', 'Latvia'), withLocation('2', 'Valmiera', 'LV'), withLocation('3', 'Peer', 'BE')];
+    expect(searchEvents(events, 'Letland').map(e => e.id)).toEqual(['1', '2']);
+    expect(searchEvents(events, 'lettonie').map(e => e.id)).toEqual(['1', '2']);
+    expect(searchEvents(events, 'belgique').map(e => e.id)).toEqual(['3']);
+  });
+
+  it('matches an unknown country as stored', () => {
+    const events = [withLocation('1', 'X', 'Narnia')];
+    expect(searchEvents(events, 'narnia')).toHaveLength(1);
+    expect(searchEvents(events, 'letland')).toHaveLength(0);
+  });
+
+  it('finds the city as it is shown', () => {
+    const events = [withLocation('1', 'Brussel', 'BE'), withLocation('2', 'Peer', 'BE')];
+    const toFrench = (city: string) => (city === 'Brussel' ? 'Bruxelles' : city);
+    expect(searchEvents(events, 'bruxelles', undefined, toFrench).map(e => e.id)).toEqual(['1']);
+    expect(searchEvents(events, 'brussel', undefined, toFrench).map(e => e.id)).toEqual(['1']);
+    expect(searchEvents(events, 'bruxelles')).toHaveLength(0);
+  });
+});

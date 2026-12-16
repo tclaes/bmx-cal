@@ -2,7 +2,7 @@
   import { TypeLabel, StartLight } from '@ui';
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
-  import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE } from '@shared/utils';
+  import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE, cityName } from '@shared/utils';
 
   interface Props {
     event: EventWithDetails;
@@ -16,7 +16,7 @@
 
   let { event, saved = false, canSave = false, onsave, onnavigate }: Props = $props();
 
-  let view = $derived(getRaceView(event, $t));
+  let view = $derived(getRaceView(event, $t, $cityName));
   let canRegister = $derived(canRegisterFor(event, view.status));
   let showOpens = $derived(!canRegister && view.status?.state === REGISTRATION_STATE.soon && !!view.opensLabel);
 

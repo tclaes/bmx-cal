@@ -39,12 +39,32 @@ export interface RaceView {
   href: string;
 }
 
-export function formatLocation(event: Pick<EventWithDetails, 'location' | 'location_details'>): string {
+/** Shows a stored city in the selected language (see src/shared/utils/place-names.ts). */
+export type CityName = (city: string, country: string | null | undefined) => string;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * The location line: the free-text location, plus the city when the location does not contain it.
+ * With `cityName`, the city is shown in the selected language, also where the location contains it.
+ */
+export function formatLocation(
+  event: Pick<EventWithDetails, 'location' | 'location_details'>,
+  cityName?: CityName
+): string {
+  const location = event.location ?? '';
   const city = event.location_details?.city;
-  if (city && !event.location.includes(city)) {
-    return event.location ? `${event.location}, ${city}` : city;
+  if (!city) return location;
+  const shown = cityName ? cityName(city, event.location_details?.country) : city;
+  if (!location.includes(city)) {
+    return location ? `${location}, ${shown}` : shown;
   }
-  return event.location ?? '';
+  if (shown === city) return location;
+  // Replace the city only as a whole word, so "Genk" in "Genkstraat" stays.
+  const word = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(city)}(?=$|[^\\p{L}\\p{N}])`, 'gu');
+  return location.replace(word, (_, before: string) => `${before}${shown}`);
 }
 
 export function isOngoing(event: Pick<EventWithDetails, 'date' | 'end_date'>, now: Date = new Date()): boolean {
@@ -57,13 +77,13 @@ export function isOngoing(event: Pick<EventWithDetails, 'date' | 'end_date'>, no
   return today >= start && today <= end;
 }
 
-export function getRaceView(event: EventWithDetails, tr: Translations): RaceView {
+export function getRaceView(event: EventWithDetails, tr: Translations, cityName?: CityName): RaceView {
   const raw = getRegistrationStatus(event);
   const status = raw
     ? { state: raw.state, label: tr.registration[LABEL_KEYS[raw.label as keyof typeof LABEL_KEYS] ?? 'registerNow'] }
     : null;
 
-  const locationLabel = formatLocation(event);
+  const locationLabel = formatLocation(event, cityName);
   const weekday = formatWeekday(event.date);
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
