@@ -109,5 +109,5 @@ Rollback: turn the flag off. The table can stay.
 2. ~~**Token storage:**~~ Decided (Tom, 2026-12-16): stored as is, readable only by its owner, so the same link can be shown again on every device.
 3. ~~**Team events:**~~ Decided (Tom, 2026-12-16): included while the user is a member or manager of the team.
 4. ~~**Language of added text:**~~ Decided (Tom, 2026-12-16): the user's language, stored with the token (see Language).
-5. **Cache time:** `private, max-age=900` is assumed. Calendar apps poll on their own schedule (Google often every 8 to 24 hours), so this mostly limits load.
+5. ~~**Cache time:**~~ Decided (Tom, 2026-12-16): `private, max-age=900` (15 minutes).
 6. **Feature flag:** a new flag `personal_calendar_feed`, off by default, is assumed.
