@@ -233,6 +233,8 @@ export const fr: Translations = {
     notifTestPush: 'Envoyer une notification test',
     notifTesting: 'Envoi...',
     notifTestFailed: 'La notification test n\'a pas pu être envoyée.',
+    notifTestResult: 'Notification test envoyée à {sent} appareil(s), échec sur {failed}.',
+    notifTestNoDevices: 'Aucun appareil n\'est lié à votre compte. Désactivez puis réactivez les notifications.',
     notifPushUnsupported: 'Les notifications push ne sont pas prises en charge dans ce navigateur.',
     notifSelectTypes: 'Sélectionner les types de course',
     notifNoTypes: 'Aucun type de course disponible pour les notifications.',
