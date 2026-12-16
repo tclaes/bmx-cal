@@ -63,7 +63,7 @@
 
 <div class="app">
   <SkipLink />
-  <header>
+  <header class="site-header">
     <Navigation />
   </header>
 
