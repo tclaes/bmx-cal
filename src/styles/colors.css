@@ -5,6 +5,10 @@
  * Components use these tokens, never the palette.
  */
 :root {
+  /* The app is dark-only: native controls (date/time picker icons and popups,
+     select menus, checkboxes, scrollbars) use their dark-scheme rendering. */
+  color-scheme: dark;
+
   /* Surfaces (design B "Startlicht", dark) */
   --color-bg-primary: var(--palette-ink-900);
   --color-bg-secondary: var(--palette-ink-800);
