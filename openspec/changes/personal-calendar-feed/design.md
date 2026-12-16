@@ -92,7 +92,7 @@ Rollback: turn the flag off. The table can stay.
 ## Open Questions
 
 1. ~~**What does the feed contain?**~~ Decided (Tom, 2026-12-16): the live selection (starred races). Saved named calendars get no feed in this change.
-2. **Token storage:** stored as is (owner-readable, link can be shown again) is assumed. Alternative: store only a hash and show the link once, so every new device needs a reset.
+2. ~~**Token storage:**~~ Decided (Tom, 2026-12-16): stored as is, readable only by its owner, so the same link can be shown again on every device.
 3. **Team events:** included while the user is still in the team is assumed. Alternative: never include team events in the personal feed.
 4. **Language of added text** (`AFGELAST: `, type line, calendar name): Dutch as in the public feed is assumed. Alternative: the user's language, stored with the token when it is created or reset.
 5. **Cache time:** `private, max-age=900` is assumed. Calendar apps poll on their own schedule (Google often every 8 to 24 hours), so this mostly limits load.
