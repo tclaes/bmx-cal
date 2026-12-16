@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import type { EventWithDetails } from '@types';
@@ -46,7 +46,6 @@ import MyEventsPage from '../features/my-events/MyEventsPage.svelte';
 import { selectedEventIds, authStore, featureFlagsStore, replaceSelection, selectEventsByType, toggleEventSelection } from '@core/stores';
 import { CalendarService } from '@core/services';
 import { locale } from '../i18n';
-import { supabase } from '@data';
 
 const type = (name: string, color = '#ff0000') => ({ id: name, name, color_code: color });
 const ev = (id: string, typeName: string, o: Partial<EventWithDetails> = {}) => ({
@@ -105,9 +104,10 @@ describe('MyEventsPage', () => {
   });
 });
 
-describe('MyEventsPage notifications flag', () => {
+describe('MyEventsPage notifications hint', () => {
   const flag = (enabled: boolean) => ({ key: 'notifications', enabled, updated_at: '', updated_by: null });
   const signIn = () => authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+  const hintLink = () => screen.queryByRole('link', { name: 'Zet ze aan in je profiel.' });
 
   beforeEach(() => {
     push.isSupported.mockClear();
@@ -115,8 +115,8 @@ describe('MyEventsPage notifications flag', () => {
     authStore.setUser(null);
   });
 
-  it('shows no block and makes no push call while the flag is off', async () => {
-    flagsSvc.getAll.mockResolvedValue([flag(false)]);
+  it('shows no settings on this page and makes no push call, even with the flag on', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
     signIn();
     render(MyEventsPage);
@@ -126,72 +126,33 @@ describe('MyEventsPage notifications flag', () => {
     expect(push.isSubscribed).not.toHaveBeenCalled();
   });
 
-  it('shows the block and checks push once the flag is on and the user is signed in', async () => {
+  it('links signed-in users to the profile page while the flag is on', async () => {
     flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
     signIn();
+    nav.mockClear();
     render(MyEventsPage);
-    expect(await screen.findByText('Deadline meldingen')).toBeInTheDocument();
-    expect(push.isSupported).toHaveBeenCalledTimes(1);
-    expect(push.isSubscribed).toHaveBeenCalledTimes(1);
+    const link = await screen.findByRole('link', { name: 'Zet ze aan in je profiel.' });
+    expect(link).toHaveAttribute('href', '/profile');
+    await fireEvent.click(link);
+    expect(nav).toHaveBeenCalledWith('/profile');
   });
 
-  it('never shows the block to signed-out visitors, even with the flag on', async () => {
-    flagsSvc.getAll.mockResolvedValue([flag(true)]);
-    await featureFlagsStore.load();
-    render(MyEventsPage);
-    await screen.findByText('Race 1');
-    expect(screen.queryByText('Deadline meldingen')).not.toBeInTheDocument();
-    expect(push.isSupported).not.toHaveBeenCalled();
-  });
-
-  it('stays hidden when the flags cannot be read', async () => {
-    flagsSvc.getAll.mockRejectedValue(new Error('network'));
+  it('shows no hint while the flag is off', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(false)]);
     await featureFlagsStore.load();
     signIn();
     render(MyEventsPage);
     await screen.findByText('Race 1');
-    expect(screen.queryByText('Deadline meldingen')).not.toBeInTheDocument();
+    expect(hintLink()).not.toBeInTheDocument();
   });
-});
 
-describe('MyEventsPage test notification', () => {
-  const flag = { key: 'notifications', enabled: true, updated_at: '', updated_by: null };
-
-  afterEach(() => vi.restoreAllMocks());
-
-  // supabase.functions is a getter that builds a new client on each read, so stub the getter.
-  const stubInvoke = (result: unknown) =>
-    vi.spyOn(supabase, 'functions', 'get').mockReturnValue({ invoke: vi.fn(async () => result) } as any);
-
-  async function renderSubscribed() {
-    flagsSvc.getAll.mockResolvedValue([flag]);
+  it('shows no hint to signed-out visitors', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
-    authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'admin', managedTeams: [] } as any);
-    push.isSubscribed.mockResolvedValue(true);
     render(MyEventsPage);
-    return screen.findByRole('button', { name: 'Testmelding verzenden' });
-  }
-
-  it('shows how many devices got the test notification', async () => {
-    stubInvoke({ data: { sent: 2, failed: 0 }, error: null });
-    await fireEvent.click(await renderSubscribed());
-    expect(await screen.findByRole('status')).toHaveTextContent('verzonden naar 2 toestel(len), mislukt bij 0');
-    expect(screen.getByText('Race 1')).toBeInTheDocument();
-  });
-
-  it('flags a test where every device failed, although the function answered 200', async () => {
-    stubInvoke({ data: { sent: 0, failed: 1 }, error: null });
-    await fireEvent.click(await renderSubscribed());
-    const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent('mislukt bij 1');
-    expect(status).toHaveClass('failed');
-  });
-
-  it('says no device is linked when nothing was sent', async () => {
-    stubInvoke({ data: { sent: 0, failed: 0 }, error: null });
-    await fireEvent.click(await renderSubscribed());
-    expect(await screen.findByRole('status')).toHaveTextContent('geen toestel gekoppeld');
+    await screen.findByText('Race 1');
+    expect(hintLink()).not.toBeInTheDocument();
   });
 });
 

@@ -1,20 +1,17 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
-  import Button from '@ui/Button.svelte';
   import { RaceRow, TypeChip, Alert } from '@ui';
   import { navigate } from '../../router';
   import LoadingSpinner from '@ui/LoadingSpinner.svelte';
   import { authStore, featureEnabled } from '@core/stores';
 
-  import { PushService } from '@core/services';
   import SaveCalendarModal from './SaveCalendarModal.svelte';
   import SavedCalendarsList from './SavedCalendarsList.svelte';
   import SelectionBar from './SelectionBar.svelte';
   import type { EventWithDetails, EventType } from '../../types';
-  import { supabase } from '@data';
   import { t } from '../../i18n';
 
   let events = $state<EventWithDetails[]>([]);
@@ -23,12 +20,6 @@
   let exporting = $state(false);
   let showSaveModal = $state(false);
   let savedCalendarsRefresh = $state(0);
-  let pushSupported = $state(false);
-  let pushEnabled = $state(false);
-  let enablingPush = $state(false);
-  let sendingTestPush = $state(false);
-  // Outcome of the last test notification, shown under the buttons.
-  let testPushResult = $state<{ ok: boolean; message: string } | null>(null);
 
   function isTypeFullySelected(ids: string[], selected: Set<string>): boolean {
     return ids.length > 0 && ids.every(id => selected.has(id));
@@ -86,21 +77,6 @@
     );
   }
 
-  // The notification block is behind the `notifications` flag. The flag may load after
-  // this page mounts, so the push check runs once, as soon as the block is allowed.
-  const notificationsFlag = featureEnabled('notifications');
-  let pushChecked = false;
-
-  async function checkPush() {
-    try {
-      pushSupported = PushService.isSupported();
-      pushEnabled = pushSupported && await PushService.isSubscribed();
-    } catch (error) {
-      console.warn('[push] Could not read the push subscription; showing push as off.', error);
-      pushEnabled = false;
-    }
-  }
-
   onMount(async () => {
     try {
       events = await EventsService.getAllEvents();
@@ -141,57 +117,6 @@
     return runSelectionWrite('load-calendar', () => replaceSelection(eventIds), $t.myEvents.loadCalendarFailed);
   }
 
-  async function handleEnablePush() {
-    enablingPush = true;
-    try {
-      await PushService.subscribe();
-      pushEnabled = true;
-    } catch (error) {
-      // Includes the user declining the permission prompt; the toggle stays off.
-      console.warn('[push] Could not turn on push notifications.', error);
-      pushEnabled = false;
-    } finally {
-      enablingPush = false;
-    }
-  }
-
-  async function handleDisablePush() {
-    enablingPush = true;
-    try {
-      await PushService.unsubscribe();
-      pushEnabled = false;
-    } finally {
-      enablingPush = false;
-    }
-  }
-
-  // The function answers 200 even when every device failed, so the counts decide what to show.
-  function describeTestPush(sent: number, failed: number): { ok: boolean; message: string } {
-    if (sent === 0 && failed === 0) return { ok: false, message: $t.myEvents.notifTestNoDevices };
-    const message = $t.myEvents.notifTestResult
-      .replace('{sent}', String(sent))
-      .replace('{failed}', String(failed));
-    return { ok: failed === 0, message };
-  }
-
-  async function handleTestPush() {
-    sendingTestPush = true;
-    testPushResult = null;
-    try {
-      const { data, error: invokeError } = await supabase.functions.invoke<{ sent?: number; failed?: number }>(
-        'send-push-notifications',
-        { body: { test: true } },
-      );
-      if (invokeError) throw invokeError;
-      testPushResult = describeTestPush(data?.sent ?? 0, data?.failed ?? 0);
-    } catch (e) {
-      console.warn('[push] Test notification failed.', e);
-      testPushResult = { ok: false, message: $t.myEvents.notifTestFailed };
-    } finally {
-      sendingTestPush = false;
-    }
-  }
-
   function exportToCalendar() {
     if (!isLoggedIn) return;
     if ($selectedCount === 0) {
@@ -214,7 +139,10 @@
       exporting = false;
     }
   }
+  // Deadline notifications are set on the profile page; a short hint points there.
+  const notificationsFlag = featureEnabled('notifications');
   let isLoggedIn = $derived(!!$authStore.user);
+  let showNotifHint = $derived($notificationsFlag && isLoggedIn);
   let sortedEvents = $derived([...events]
     .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
@@ -238,13 +166,6 @@
       failedKey = null;
     }
     previousUserId = currentUserId;
-  });
-  let showNotifications = $derived($notificationsFlag && isLoggedIn);
-  $effect(() => {
-    if (showNotifications && !pushChecked) {
-      pushChecked = true;
-      untrack(checkPush);
-    }
   });
 </script>
 
@@ -277,32 +198,11 @@
     />
   {/if}
 
-  {#if showNotifications && !loading}
-    <div class="notif-section">
-      <h2 class="notif-title">{$t.myEvents.notifTitle}</h2>
-      <p class="notif-description">{$t.myEvents.notifDescription}</p>
-
-      {#if !pushSupported}
-        <p class="notif-unsupported">{$t.myEvents.notifPushUnsupported}</p>
-      {:else if !pushEnabled}
-        <Button variant="secondary" onclick={handleEnablePush} disabled={enablingPush}>
-          {$t.myEvents.notifEnablePush}
-        </Button>
-      {:else}
-        <p class="notif-enabled">{$t.myEvents.notifPushEnabled}</p>
-        <div class="notif-actions">
-          <Button variant="secondary" onclick={handleTestPush} disabled={sendingTestPush || enablingPush}>
-            {sendingTestPush ? $t.myEvents.notifTesting : $t.myEvents.notifTestPush}
-          </Button>
-          <Button variant="secondary" onclick={handleDisablePush} disabled={enablingPush || sendingTestPush}>
-            {$t.myEvents.notifDisablePush}
-          </Button>
-        </div>
-        {#if testPushResult}
-          <p class="notif-test-result" class:failed={!testPushResult.ok} role="status">{testPushResult.message}</p>
-        {/if}
-      {/if}
-    </div>
+  {#if showNotifHint}
+    <p class="notif-hint">
+      {$t.myEvents.notifHint}
+      <a href="/profile" onclick={(e) => openDetail(e, '/profile')}>{$t.myEvents.notifHintLink}</a>
+    </p>
   {/if}
 
   {#if loading}
@@ -434,56 +334,14 @@
     flex-direction: column;
   }
 
-  .notif-section {
-    margin-top: var(--spacing-xl);
-    margin-bottom: var(--spacing-xl);
-    padding: var(--spacing-lg);
-    background: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-  }
-
-  .notif-title {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-sm) 0;
-  }
-
-  .notif-description {
+  .notif-hint {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-md) 0;
-    line-height: 1.5;
+    margin: 0 0 var(--spacing-lg);
   }
 
-  .notif-enabled {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-success);
-    margin: 0 0 var(--spacing-md) 0;
-  }
-
-  .notif-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-  }
-
-  .notif-test-result {
-    font-size: var(--font-size-sm);
-    color: var(--color-success);
-    margin: var(--spacing-sm) 0 0 0;
-  }
-
-  .notif-test-result.failed {
-    color: var(--color-danger);
-  }
-
-  .notif-unsupported {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin: 0;
+  .notif-hint a {
+    color: var(--color-primary);
   }
 
   @media (max-width: 640px) {
