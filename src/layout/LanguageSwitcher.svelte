@@ -1,13 +1,17 @@
 <script lang="ts">
   import { locale, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
   import type { Locale } from '../i18n';
+  import { preparePlaceNames } from '@shared/utils';
 
   // Each language in its own language, so it reads correctly whatever the current locale.
   const ENDONYMS: Record<Locale, string> = { en: 'English', nl: 'Nederlands', fr: 'Français' };
 
   function handleChange(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    if (isLocale(value)) locale.setLocale(value);
+    if (!isLocale(value)) return;
+    locale.setLocale(value);
+    // The change has user activation, so city translation models may be downloaded now.
+    preparePlaceNames(value);
   }
 </script>
 

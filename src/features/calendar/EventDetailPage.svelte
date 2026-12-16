@@ -3,7 +3,7 @@
   import { LoadingSpinner, Alert } from '@ui';
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
-  import { canEditEvent, getRaceView, canRegister as canRegisterFor } from '@shared/utils';
+  import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName } from '@shared/utils';
   import { routeParams, navigate } from '../../router';
   import { t } from '../../i18n';
   import EventEditor from './EventEditor.svelte';
@@ -51,7 +51,7 @@
   });
 
   let event = $derived(loader.event);
-  let view = $derived(event ? getRaceView(event, $t) : null);
+  let view = $derived(event ? getRaceView(event, $t, $cityName) : null);
   let canRegister = $derived(!!event && canRegisterFor(event, view?.status));
   let saved = $derived(event ? $selectedEventIds.has(event.id) : false);
   let canEdit = $derived(event ? canEditEvent(event, $authStore.user) : false);

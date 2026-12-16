@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
   import { EventsService } from '@core/services';
-  import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick } from '@shared/utils';
+  import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
   import Button from '@ui/Button.svelte';
   import { RaceRow, TypeChip, Alert } from '@ui';
   import { navigate } from '../../router';
@@ -320,7 +320,7 @@
 
     <div class="timeline">
       {#each sortedEvents as event (event.id)}
-        {@const view = getRaceView(event, $t)}
+        {@const view = getRaceView(event, $t, $cityName)}
         {@const selected = $selectedEventIds.has(event.id)}
         <RaceRow
           {event}

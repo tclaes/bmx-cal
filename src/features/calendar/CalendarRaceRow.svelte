@@ -1,6 +1,6 @@
 <script lang="ts">
   import { RaceRow } from '@ui';
-  import { getRaceView, isPlainLeftClick } from '@shared/utils';
+  import { getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
 
@@ -25,7 +25,7 @@
     onnavigate
   }: Props = $props();
 
-  let view = $derived(getRaceView(event, $t));
+  let view = $derived(getRaceView(event, $t, $cityName));
 
   function handleClick(e: MouseEvent) {
     if (!isPlainLeftClick(e)) return;
