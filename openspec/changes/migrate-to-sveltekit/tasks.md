@@ -2,7 +2,7 @@
 
 ## 0. Prerequisite (own PR)
 
-- [ ] 0.1 TypeScript 6 or 7; typescript-eslint, svelte-check, Sheriff and all gates green
+- [x] 0.1 TypeScript 6 or 7; typescript-eslint, svelte-check, Sheriff and all gates green
 
 ## 1. Phase 1: SvelteKit in SPA mode (one branch, released alone)
 

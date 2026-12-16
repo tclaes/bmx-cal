@@ -1,4 +1,4 @@
-import { noDependencies } from '@softarc/sheriff-core';
+import { noDependencies } from '@sheriff-arch/sheriff-core';
 
 const tag = (name: string) => [name];
 

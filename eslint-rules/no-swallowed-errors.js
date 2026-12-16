@@ -24,7 +24,7 @@ export const noSwallowedErrorsRule = {
   },
 
   create(context) {
-    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const sourceCode = context.sourceCode;
 
     /**
      * True when `comment` belongs to `owner` itself, not to a nested function or catch inside it,
