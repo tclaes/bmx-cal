@@ -7,6 +7,7 @@
   import { navigate } from '../../router';
   import { APP_VERSION } from '@config';
   import { t, interpolate } from '../../i18n';
+  import NotificationSettings from './NotificationSettings.svelte';
 
   let currentPassword = $state('');
   let newPassword = $state('');
@@ -119,6 +120,8 @@
       <h1 class="profile-title">{$t.profile.title}</h1>
       <p class="profile-email">{user?.email}</p>
     </div>
+
+    <NotificationSettings />
 
     <Card padding="lg" shadow="md">
       <div class="section">

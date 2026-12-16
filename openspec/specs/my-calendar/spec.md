@@ -164,36 +164,13 @@ Clearing the selection SHALL remove all selected races at once without a confirm
 - **WHEN** the account rejects saving or removing a race (on select, deselect, clear or undo, from My Events, the race list or a race's detail page)
 - **THEN** this device keeps showing what the account has and a translated error is shown above the races, which stay visible
 
-### Requirement: Notification settings behind a flag
-The deadline notification settings SHALL only be shown to signed-in users while the `notifications` feature flag is on. While it is off, the settings block SHALL NOT be shown and no push subscription calls SHALL be made from the page.
+### Requirement: Notification settings hint
+My calendar SHALL NOT show the deadline notification settings and SHALL make no push subscription calls. While the `notifications` feature flag is on, a signed-in user SHALL see one line that links to the profile page, where the settings are.
 
-#### Scenario: Flag off
-- **WHEN** the notifications flag is off
-- **THEN** the page shows no notification block and makes no push subscription check
+#### Scenario: Flag on, signed in
+- **WHEN** the flag is on and a signed-in user opens My calendar
+- **THEN** the page shows a link to the profile page and no notification settings
 
-#### Scenario: Flag on
-- **WHEN** the flag is on and a signed-in user opens the page
-- **THEN** the notification block is shown and behaves as before
-
-#### Scenario: Signed out with flag on
-- **WHEN** the flag is on and the visitor is signed out
-- **THEN** no notification block is shown
-
-### Requirement: Test notification shows its outcome
-When a signed-in user with push turned on sends a test notification from My calendar, the page SHALL show how many of their devices got it and on how many it failed, and SHALL say so when no device is linked to their account. The outcome SHALL be shown under the notification buttons and the race list SHALL stay visible.
-
-#### Scenario: Test reached the devices
-- **WHEN** the test notification is sent to every linked device
-- **THEN** the page shows the number of devices it was sent to and zero failures
-
-#### Scenario: Every device failed
-- **WHEN** the push service refuses the test for every linked device
-- **THEN** the page shows the number of failures as an error, although the request itself succeeded
-
-#### Scenario: No device linked
-- **WHEN** no device is linked to the account
-- **THEN** the page says no device is linked and suggests turning notifications off and on again
-
-#### Scenario: Request fails
-- **WHEN** the test request itself fails
-- **THEN** the page shows that the test could not be sent and the races stay visible
+#### Scenario: Flag off or signed out
+- **WHEN** the flag is off, or the visitor is signed out
+- **THEN** no hint is shown
