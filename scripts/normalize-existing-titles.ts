@@ -91,7 +91,7 @@ const sql = [
   '',
   ...changes.map(
     ({ row, title }) =>
-      `UPDATE events SET title = ${sqlText(title)} WHERE id = '${row.id}' AND title = ${sqlText(row.title)};`,
+      `UPDATE events SET title = ${sqlText(title)} WHERE id = ${sqlText(String(row.id))} AND title = ${sqlText(row.title)};`,
   ),
   '',
 ].join('\n');
