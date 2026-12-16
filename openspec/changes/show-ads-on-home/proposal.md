@@ -10,7 +10,7 @@ The maintainer wants BMX Kalender to earn a little from Google AdSense to help f
 - Add an `AdSlot` component with manual ad units (no Auto ads) that reserves its space before the ad loads, carries a translated "Advertisement" label and fits the dark theme.
 - Load the AdSense script only when an ad slot is shown, instead of on every page for every consenting visitor. Wait until the sign-in state is known before deciding.
 - Put the ads behind a feature flag (`home_ads`, off by default) and per-slot ids from build env vars, so the maintainer can turn ads on and off without a deploy.
-- Make the consent setup meet Google's requirement for serving ads in the EEA (a Google-certified CMP that supports the IAB TCF); the recommended way is Google's own Privacy & messaging CMP. See `design.md`.
+- Meet Google's requirement for serving ads in the EEA (a Google-certified CMP that supports the IAB TCF) by replacing the custom cookie banner with Google's own Privacy & messaging CMP (decided), which also drives GA's Consent Mode. See `design.md`.
 - Update the privacy policy text: ads only on the home page, only for visitors without an account.
 - `design.md` compares four placements (in-feed, desktop sidebar + mobile in-list, sticky footer, between list sections) and recommends one.
 
@@ -34,7 +34,7 @@ The maintainer wants BMX Kalender to earn a little from Google AdSense to help f
 ## Impact
 
 - Code: `src/layout/third-party-scripts.ts` (no more site-wide AdSense load), new `AdSlot.svelte` (`src/libs/ui` or `src/features/ads`), `src/features/calendar/CalendarView.svelte` / `EventList.svelte` (slot placement), i18n strings (nl/fr/en), feature flag `home_ads`, env vars for slot ids (`docs/env.md`), tests.
-- Consent: depending on the CMP decision, `CookieConsent.svelte` / `cookie-consent.ts` are replaced by Google's CMP or adapted to a certified CMP.
+- Consent: `CookieConsent.svelte` / `cookie-consent.ts` are replaced by Google's Privacy & messaging CMP; the footer cookie-settings link opens its revocation message.
 - AdSense dashboard (manual, outside the repo): create the ad units, turn Auto ads off, set up the CMP message.
 - Docs: privacy policy page, `docs/env.md`, a short `docs/ads.md`.
 - Performance: Lighthouse CI on `/` runs without consent, so it never sees ads; real visitors who accept do pay the AdSense cost (see `design.md`).

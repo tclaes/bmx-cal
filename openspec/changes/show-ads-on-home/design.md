@@ -129,9 +129,20 @@ One responsive unit between "Then" (upcoming) and "Previous races".
 
 Belgium is in the EEA. Since January 2024 Google requires publishers that serve AdSense ads to users in the EEA, the UK and Switzerland to use a **Google-certified CMP integrated with the IAB TCF** ([AdSense help](https://support.google.com/adsense/answer/13554116)). The custom banner sets Consent Mode signals but does not produce a TCF consent string and is not certified, so Google would serve few or no ads to Belgian visitors with it.
 
-Options:
+**Decided (maintainer, 2026-12-16): Google's Privacy & messaging CMP.**
 
-1. **Google's Privacy & messaging CMP (recommended).** Free, certified, set up in the AdSense dashboard, loads with the AdSense/Funding Choices script and sets Consent Mode for GA too. The custom banner is removed for ads; GA's Consent Mode is driven by the CMP. Downside: less control over the look of the consent message (it can be themed in the dashboard, but not with our tokens), and one more Google script on the first visit.
+Consequences of that choice:
+
+- The custom banner (`CookieConsent.svelte`, the accept/reject logic in `cookie-consent.ts`) is replaced by Google's consent message for all visitors, because it also has to drive GA's Consent Mode; there should be one consent prompt, not two.
+- The inline Consent Mode defaults in `index.html` stay (all denied); the CMP sends the updates for `analytics_storage`, `ad_storage`, `ad_user_data` and `ad_personalization`.
+- The CMP script loads for every visitor, signed in or not, after the page has loaded (like gtag.js today). AdSense itself still only loads for signed-out visitors on `/`.
+- The footer "cookie settings" link opens Google's revocation message (`googlefc.showRevocationMessage()`) instead of the custom banner.
+- The message is themed in the AdSense dashboard (dark background, cyan accent) and offered in nl, fr and en.
+- Our ad gate reads consent from the CMP (Consent Mode / TCF API `__tcfapi`) instead of localStorage `bmx-cookie-consent`.
+
+Options considered:
+
+1. **Google's Privacy & messaging CMP (chosen).** Free, certified, set up in the AdSense dashboard, loads with the AdSense/Funding Choices script and sets Consent Mode for GA too. The custom banner is removed for ads; GA's Consent Mode is driven by the CMP. Downside: less control over the look of the consent message (it can be themed in the dashboard, but not with our tokens), and one more Google script on the first visit.
 2. **A third-party certified CMP** (e.g. Cookiebot, Usercentrics, CookieYes). More styling control and multi-vendor support, but usually paid above a traffic tier, and another vendor in the privacy policy.
 3. **Keep the custom banner.** No extra work, but ads in the EEA will be limited or not served at all; only worth it to test the layout.
 
@@ -153,7 +164,7 @@ Whichever CMP is chosen, the existing guarantees stay: nothing ad-related loads 
 ## Open Questions
 
 1. ~~**Placement**~~: decided, Option B (desktop sidebar 300×250 + one mobile in-list unit after the 5th upcoming race).
-2. **CMP**: Google Privacy & messaging, a third-party certified CMP, or keep the custom banner for now? Recommended: Google Privacy & messaging.
+2. ~~**CMP**~~: decided, Google Privacy & messaging, replacing the custom banner.
 3. **Auto ads**: is Auto ads currently on in the AdSense dashboard? If so, ads may already appear on every page (also for signed-in users) for visitors who accepted ad cookies, and it must be turned off before this ships.
 4. **Installed app**: should signed-out visitors also see ads in the installed PWA, or only in the browser?
 5. **Ad categories**: block any categories (gambling, dating, alcohol) given the young audience of BMX riders?

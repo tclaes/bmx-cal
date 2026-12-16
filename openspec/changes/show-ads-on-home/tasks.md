@@ -4,14 +4,16 @@
 
 - [ ] 1.1 Turn Auto ads off in the AdSense dashboard
 - [ ] 1.2 Create the ad units for the chosen placement and note their slot ids
-- [ ] 1.3 Set up the chosen certified CMP (Google Privacy & messaging recommended) for EEA, UK and Switzerland
+- [ ] 1.3 Set up Google Privacy & messaging (EU consent message: EEA, UK, Switzerland), themed dark, in nl/fr/en
 - [ ] 1.4 Block unwanted ad categories, if decided
 
 ## 2. Script loading
 
 - [ ] 2.1 Stop loading AdSense site-wide in `startThirdPartyScripts` / `onConsentChange`; keep `whenPageLoaded` and `loadScript`
 - [ ] 2.2 Add a helper that loads AdSense once on demand and pushes one `<ins>` unit
-- [ ] 2.3 Integrate the chosen CMP (or adapt `CookieConsent.svelte` / `cookie-consent.ts`); keep the inline Consent Mode defaults in `index.html`
+- [ ] 2.3 Replace the custom banner with Google's CMP: load its script after page load for every visitor, keep the inline Consent Mode defaults in `index.html`, remove `CookieConsent.svelte` and the banner logic in `cookie-consent.ts`
+- [ ] 2.4 Read ad consent from the CMP (Consent Mode / `__tcfapi`) for the ad gate
+- [ ] 2.5 Point the footer cookie-settings link to `googlefc.showRevocationMessage()`
 
 ## 3. Ad slot
 
