@@ -64,12 +64,12 @@ The baked list is as fresh as the last deploy, and deploys only happen on releas
 
 | Today | After |
 | --- | --- |
-| `analyticsTag` (`transformIndexHtml`) | GA block in `src/app.html` with `%sveltekit.env.PUBLIC_GA_MEASUREMENT_ID%`, stripped by `transformPageChunk` in `hooks.server.ts` when empty, or a small Vite plugin on the built HTML files |
-| `supabasePreconnect` | `%sveltekit.env.PUBLIC_SUPABASE_URL%`-based `<link rel="preconnect">` in `app.html` |
+| `analyticsTag` (`transformIndexHtml`) | GA block in `src/app.html` with `%sveltekit.env.VITE_GA_MEASUREMENT_ID%`, stripped by `transformPageChunk` in `hooks.server.ts` when empty, or a small Vite plugin on the built HTML files |
+| `supabasePreconnect` | `%sveltekit.env.VITE_SUPABASE_URL%`-based `<link rel="preconnect">` in `app.html` |
 | `releaseManifest` | `version.json` emitted by a prerendered `src/routes/version.json/+server.ts`; the SW stamp is gone (SvelteKit's `version` is set to the release version via the `version.name` option) |
 | `devServiceWorker` | Kept as a dev-only Vite plugin until no developer machine has the old worker, then removed |
 
-Env vars: `VITE_*` keep working through `import.meta.env`; moving them to `PUBLIC_*` with `$env/static/public` is optional and would also change the Netlify settings and `SECRETS_SCAN_OMIT_KEYS`.
+Env vars keep their `VITE_*` names (Tom's decision) and code keeps reading `import.meta.env`. Where `app.html` needs a value (GA id, Supabase origin), SvelteKit's public env prefix is set to `VITE_` so `%sveltekit.env.VITE_*%` works; if that option is unavailable, a small Vite plugin fills the built HTML instead.
 
 ### Service worker and handover
 
@@ -111,5 +111,5 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 1. **Scope:** decided (Tom, 2026-12-16): phases 1 and 2 only; language URLs get their own follow-up change.
 2. **Language of prerendered HTML:** decided (Tom, 2026-12-16): Dutch (`<html lang="nl">`); visitors with another language see the page switch after load.
 3. **Home page:** decided (Tom, 2026-12-16): bake the public race list into the prerendered HTML at build time and refresh it in the browser after load (see "Home page race list").
-4. **Env var names:** keep `VITE_*` (assumed, no Netlify change) or move to `PUBLIC_*`?
+4. **Env var names:** decided (Tom, 2026-12-16): keep `VITE_*`; no change to Netlify settings, `.env` files or `SECRETS_SCAN_OMIT_KEYS`.
 5. **Timing:** start right after the open PRs (#186, #188, #184) land (assumed), or wait for a quieter period such as after the 2027 season start?
