@@ -28,11 +28,15 @@ The app SHALL show ad slots only on the home page (`/`) and only to visitors who
 - **THEN** the ad slots are removed without a page reload
 
 ### Requirement: One ad per layout
-The home page SHALL show at most one ad slot at a time: one for the wide layout (from 1024px) and one for the narrow layout (below 1024px), and only the slot for the current layout SHALL be rendered.
+The home page SHALL show at most one ad slot at a time, and only the slot for the current layout SHALL be rendered: from 1024px one slot at the bottom of the right sidebar, below the subscribe block; below 1024px one slot in the race list after the 5th upcoming race (or after the last upcoming race when there are fewer).
 
 #### Scenario: Phone
 - **WHEN** a signed-out visitor with ad consent opens `/` on a screen narrower than 1024px
-- **THEN** exactly one ad slot is in the page
+- **THEN** exactly one ad slot is in the page, after the 5th upcoming race
+
+#### Scenario: Desktop
+- **WHEN** a signed-out visitor with ad consent opens `/` on a screen of 1024px or wider
+- **THEN** exactly one ad slot is in the page, at the bottom of the sidebar, and none in the race list
 
 ### Requirement: Ad slots do not shift the page
 Each ad slot SHALL reserve its height before the ad loads, so that a loading or late ad does not move content the visitor can see. An unfilled slot SHALL only collapse when it is outside the viewport.

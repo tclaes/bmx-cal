@@ -110,7 +110,7 @@ One responsive unit between "Then" (upcoming) and "Previous races".
 | Viewability / revenue | Medium-high | Medium-high | High | Low |
 | Effort | Low | Medium | Medium | Low |
 
-**Recommendation: Option B.** It keeps the race list clean on desktop, shows one well-placed unit on phones, has the lowest layout-shift risk of the options that earn anything, and never fights the existing bottom UI.
+**Decided (maintainer, 2026-12-16): Option B.** Recommended because it keeps the race list clean on desktop, shows one well-placed unit on phones, has the lowest layout-shift risk of the options that earn anything, and never fights the existing bottom UI.
 
 ## Decisions
 
@@ -152,7 +152,7 @@ Whichever CMP is chosen, the existing guarantees stay: nothing ad-related loads 
 
 ## Open Questions
 
-1. **Placement**: which option (A, B, C or D)? Recommended: B.
+1. ~~**Placement**~~: decided, Option B (desktop sidebar 300×250 + one mobile in-list unit after the 5th upcoming race).
 2. **CMP**: Google Privacy & messaging, a third-party certified CMP, or keep the custom banner for now? Recommended: Google Privacy & messaging.
 3. **Auto ads**: is Auto ads currently on in the AdSense dashboard? If so, ads may already appear on every page (also for signed-in users) for visitors who accepted ad cookies, and it must be turned off before this ships.
 4. **Installed app**: should signed-out visitors also see ads in the installed PWA, or only in the browser?

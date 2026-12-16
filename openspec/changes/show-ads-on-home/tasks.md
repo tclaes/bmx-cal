@@ -23,7 +23,7 @@
 
 ## 4. Placement (per chosen option)
 
-- [ ] 4.1 Place the slot(s) in `CalendarView.svelte` / `EventList.svelte`, one per layout
+- [ ] 4.1 Place the sidebar slot in `CalendarView.svelte` (from 1024px, under the subscribe block) and the list slot in `EventList.svelte` (below 1024px, after the 5th upcoming race)
 - [ ] 4.2 Check the sticky sidebar still fits short desktop screens with the ad
 
 ## 5. Feature flag and docs
