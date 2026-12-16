@@ -8,7 +8,7 @@
 
 - [x] 2.1 Add the 1.3.0/1.3.1 article migration (nl/fr/en)
 - [x] 2.2 Describe the release article in `docs/releases.md`; `notes` only feeds the GitHub Release
-- [ ] 2.3 Apply the article migration to production (after Tom's go-ahead)
+- [x] 2.3 Apply the article migration to production (applied 2026-12-16)
 
 ## 3. Wrap up
 
