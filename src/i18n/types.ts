@@ -36,6 +36,7 @@ export interface Translations {
     copyright: string;
     about: string;
     guide: string;
+    news: string;
     getInTouch: string;
     reportBug: string;
     support: string;

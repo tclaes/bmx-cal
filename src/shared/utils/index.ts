@@ -1,7 +1,7 @@
 export { trackPageView, trackEvent, trackSignUp } from './analytics';
 export type { SignUpMethod } from './analytics';
 export { generateICalContent, downloadICalFile } from './ical-exporter';
-export { canEditEvent, getInitialTeamExpandedState } from './permissions';
+export { canEditEvent, getInitialTeamExpandedState, isAccessGranted, visibleLinks, type AccessUser } from './permissions';
 export { toUserMessage } from './error-message';
 export { formatDate, formatDateTime, formatLongDate, formatDayNumber, formatMonthShort, formatMonthLong, formatWeekday, formatDayMonth, yearOf } from './date-format';
 export { compareVersions, isValidVersion, isValidManifest, resolveUpdateState, isOverrideActive, toLocalizedText, pickLocalized, type UpdateState, type LocalizedText, type ReleaseManifest, type ReleaseOverride } from './version-checker';

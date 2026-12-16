@@ -21,3 +21,4 @@ export type {
   NewsArticle,
   NewsTranslation,
 } from './database.types';
+export type { AccessRule, LinkItem } from './links';

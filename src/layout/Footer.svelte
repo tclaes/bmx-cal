@@ -1,8 +1,21 @@
 <script lang="ts">
   import Link from '@ui/Link.svelte';
-  import { APP_VERSION } from '@config';
-  import { updateStore } from '@core/stores';
+  import { APP_VERSION, footerLinks } from '@config';
+  import { authStore, featureFlagsStore, updateStore } from '@core/stores';
+  import { visibleLinks } from '@shared/utils';
   import { t, interpolate } from '../i18n';
+
+  // Flags that failed or are still loading enable nothing, so flagged links stay hidden.
+  let enabledFlags = $derived(
+    new Set(
+      $featureFlagsStore.loaded
+        ? Object.values($featureFlagsStore.flags).filter((f) => f.enabled).map((f) => f.key)
+        : [],
+    ),
+  );
+  let links = $derived(visibleLinks(footerLinks, $authStore.user, enabledFlags));
+  let pageLinks = $derived(links.filter((link) => link.variant !== 'highlight'));
+  let highlightLinks = $derived(links.filter((link) => link.variant === 'highlight'));
 
   function openCookieSettings() {
     window.dispatchEvent(new Event('open-cookie-settings'));
@@ -33,13 +46,9 @@
 <footer class="footer">
   <div class="footer-inner">
     <span>{interpolate($t.footer.copyright, { year: new Date().getFullYear() })}</span>
-    <Link variant="footer" href="/about">{$t.footer.about}</Link>
-    <Link variant="footer" href="/guide">{$t.footer.guide}</Link>
-    <Link variant="footer" href="/news">{$t.nav.news}</Link>
-    <Link variant="footer" href="/get-in-touch">{$t.footer.getInTouch}</Link>
-    <Link variant="footer" href="/report-bug">{$t.footer.reportBug}</Link>
-    <Link variant="footer" href="/privacy-policy">{$t.footer.privacy}</Link>
-    <Link variant="footer" href="/terms">{$t.footer.terms}</Link>
+    {#each pageLinks as link (link.id)}
+      <Link variant="footer" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+    {/each}
     <button class="action" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
     <button
       class="version"
@@ -52,7 +61,9 @@
     {#if showUpdateMessage}
       <span class="update-message">{updateCheckMessage}</span>
     {/if}
-    <Link variant="plain" class="support" href="https://ko-fi.com/bmxcalendar">{$t.footer.support}</Link>
+    {#each highlightLinks as link (link.id)}
+      <Link variant="plain" class="highlight" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+    {/each}
   </div>
 </footer>
 
@@ -91,8 +102,8 @@
     color: var(--color-text-secondary);
   }
 
-  /* The Ko-fi link is a Link (rendered by the child component), so it is styled through :global. */
-  .footer-inner :global(.support) {
+  /* Highlighted links (Ko-fi) are Links rendered by the child component, so they are styled through :global. */
+  .footer-inner :global(.highlight) {
     color: var(--color-primary);
     font-weight: var(--font-weight-medium);
     border: 1px solid var(--color-primary);
@@ -101,7 +112,7 @@
     transition: all var(--transition-base);
   }
 
-  .footer-inner :global(.support:hover) {
+  .footer-inner :global(.highlight:hover) {
     background-color: var(--color-primary);
     color: var(--color-text-on-accent);
   }
