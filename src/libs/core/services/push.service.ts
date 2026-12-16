@@ -67,25 +67,27 @@ export class PushService {
     return data as PushSubscription | null;
   }
 
+  /**
+   * Turns push off on this device only: unsubscribes this browser and deletes the stored row
+   * for its endpoint. The user's other devices keep their rows and keep getting reminders.
+   */
   static async unsubscribe(): Promise<void> {
     if (!this.isSupported()) return;
 
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription();
-    if (subscription) {
-      await subscription.unsubscribe();
-    }
+    if (!subscription) return;
 
-    const { data: existing } = await supabase
+    const { endpoint } = subscription;
+    await subscription.unsubscribe();
+
+    const { error } = await supabase
       .from('push_subscriptions')
-      .select('id, endpoint');
-
-    if (existing && existing.length > 0) {
-      await supabase
-        .from('push_subscriptions')
-        .delete()
-        .in('id', existing.map((s: { id: string }) => s.id));
-    }
+      .delete()
+      .eq('endpoint', endpoint);
+    // The browser is already unsubscribed, so the toggle is off either way; a row left behind
+    // only gets a 410 from the push service, after which the sender removes it.
+    if (error) console.warn('[push] Could not remove this device\'s subscription.', error);
   }
 
   static async isSubscribed(): Promise<boolean> {
