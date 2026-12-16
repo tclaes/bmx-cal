@@ -5,7 +5,7 @@
 - [ ] 1.1 Check whether Auto ads is on in the AdSense dashboard (status unknown) and turn it off, for all pages; do this first, independent of the rest
 - [ ] 1.2 Create the ad units for the chosen placement and note their slot ids
 - [ ] 1.3 Set up Google Privacy & messaging (EU consent message: EEA, UK, Switzerland), themed dark, in nl/fr/en
-- [ ] 1.4 Block unwanted ad categories, if decided
+- [ ] 1.4 Maintainer picks and blocks sensitive ad categories in the AdSense dashboard (suggested: gambling, dating, alcohol)
 
 ## 2. Script loading
 
