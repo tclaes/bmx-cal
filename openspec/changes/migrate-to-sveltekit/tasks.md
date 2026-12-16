@@ -26,7 +26,7 @@
 ## 2. Phase 2: prerender public pages (one PR per route)
 
 - [ ] 2.1 Guard browser-only code (`window`, `document`, `navigator`, `localStorage`) in the layout, stores and the pages below so they render at build time
-- [ ] 2.2 Fixed prerender language (open question 2)
+- [ ] 2.2 Prerender in Dutch (`lang="nl"`), switch to the visitor's language after start without layout shift
 - [ ] 2.3 Prerender `/guide`, `/faq`, `/race-day`, `/tracks`
 - [ ] 2.4 Prerender `/about`, `/privacy-policy`, `/terms`
 - [ ] 2.5 Prerender `/news` (list in the HTML, refreshed in the browser)

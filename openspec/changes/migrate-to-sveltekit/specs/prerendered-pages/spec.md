@@ -37,7 +37,11 @@ Prerendered HTML SHALL NOT contain anything that depends on the visitor: sign-in
 - **THEN** the HTML shows the signed-out navigation, and the signed-in navigation replaces it once the session is restored
 
 ### Requirement: Language of prerendered HTML
-Prerendered HTML SHALL be in one fixed language until URLs carry the language. After the app starts, the page SHALL switch to the visitor's chosen or detected language as before.
+Prerendered HTML SHALL be in Dutch, with `lang="nl"` on the `html` element, until URLs carry the language. After the app starts, the page SHALL switch to the visitor's chosen or detected language as before.
+
+#### Scenario: Crawler reads a content page
+- **WHEN** a client without JavaScript requests `/faq`
+- **THEN** the HTML is in Dutch and has `lang="nl"`
 
 #### Scenario: French visitor
 - **WHEN** a visitor whose saved language is French opens `/faq`

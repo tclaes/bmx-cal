@@ -36,7 +36,7 @@ All other capabilities (navigation, language switch, app updates, analytics, ads
 
 ## Non-goals
 
-- Language in the URL (`/nl/…`, `/fr/…`, hreflang, localized sitemap): a follow-up change. Until then prerendered HTML is in one language (open question 2).
+- Language in the URL (`/nl/…`, `/fr/…`, hreflang, localized sitemap): a follow-up change. Until then prerendered HTML is in Dutch.
 - Server-side rendering on Netlify Functions (`adapter-netlify`), such as event pages with link previews.
 - Moving sessions to cookies (`@supabase/ssr`) or any signed-in content on the server.
 - Moving the calendar feed or other edge functions into SvelteKit endpoints.

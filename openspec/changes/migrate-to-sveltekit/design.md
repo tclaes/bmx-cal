@@ -85,7 +85,7 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 - **Installed PWAs stuck on the old shell** if the handover worker is wrong → tested handover, the self-removing `/sw.js`, and the mandatory update policy as a fallback.
 - **Push subscriptions lost** on the new registration → re-subscribe on start; verify with the push test plan before release.
 - **Hydration flashes** on prerendered pages that depend on language, sign-in or consent → placeholders, and no signed-in content in prerendered HTML.
-- **One language in prerendered HTML** until URLs carry the language (follow-up).
+- **Dutch-only prerendered HTML** until URLs carry the language (follow-up); French and English visitors see a switch after load.
 - **Merge conflicts** with open work touching `AppLayout`, routing or the service worker (#186, #188, #184) → start after they land.
 - **TypeScript 6/7** may break typings in tooling (typescript-eslint, svelte-check, Sheriff) → separate prerequisite PR.
 
@@ -100,7 +100,7 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 ## Open Questions
 
 1. **Scope:** decided (Tom, 2026-12-16): phases 1 and 2 only; language URLs get their own follow-up change.
-2. **Language of prerendered HTML:** Dutch (largest audience in Belgium), English (today's fallback) or French? Visitors with another language see the page switch after load.
+2. **Language of prerendered HTML:** decided (Tom, 2026-12-16): Dutch (`<html lang="nl">`); visitors with another language see the page switch after load.
 3. **Home page:** prerender only the shell (header, hero, footer, meta) and load races in the browser (assumed), or bake the race list in at build time and refresh it after load?
 4. **Env var names:** keep `VITE_*` (assumed, no Netlify change) or move to `PUBLIC_*`?
 5. **Timing:** start right after the open PRs (#186, #188, #184) land (assumed), or wait for a quieter period such as after the 2027 season start?
