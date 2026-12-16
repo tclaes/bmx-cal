@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Card, Input, Button, Alert } from '@ui';
-  import { toUserMessage } from '@shared/utils';
+  import { toUserMessage, trackSignUp } from '@shared/utils';
   import { AuthService } from '@core/services';
   import { authStore, adoptLocalSelections } from '@core/stores';
   import { supabase } from '@data';
@@ -35,6 +35,7 @@
       loading = true;
       const { error: signUpError } = await supabase.auth.signUp({ email, password });
       if (signUpError) throw signUpError;
+      trackSignUp('email');
       await AuthService.login(email, password);
       const user = await AuthService.getCurrentUser();
       authStore.setUser(user);

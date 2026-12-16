@@ -1,0 +1,24 @@
+# Analytics
+
+The app uses Google Analytics 4 (`VITE_GA_MEASUREMENT_ID`, see `docs/env.md`) with Consent Mode: every visitor is measured, but GA stores cookies only after they accept analytics in the cookie banner. Visitors who decline are sent as cookieless pings, so GA's numbers are lower than the real ones (and blocked entirely by ad blockers). For an exact count of accounts, look in Supabase Auth.
+
+Nothing is sent in development or when `VITE_GA_MEASUREMENT_ID` is empty (previews and branch deploys).
+
+## Events
+
+| Event | When | Parameters | Code |
+|-------|------|------------|------|
+| `page_view` | Every route change | `page_path` | `trackPageView` in `src/router/index.ts` |
+| `sign_up` | An account was created on `/register` | `method`: `email` | `trackSignUp` in `src/features/auth/RegisterPage.svelte` |
+
+`sign_up` is GA4's recommended event name, so GA shows it in its standard reports. No user id, email or other personal data is sent with it.
+
+## Following new signups in GA
+
+One-time setup in the GA4 property (needs Editor access):
+
+1. **Mark `sign_up` as a key event**: Admin > Data display > Key events > New key event, enter `sign_up` and save. This works before the first `sign_up` arrives. After the first one (up to 24 hours later) it also shows in Admin > Data display > Events, where the star must stay on.
+2. **Report**: Explore > Blank exploration. Add the dimension *Date* (or *Week*) and the metric *Key events* (or *Event count* filtered on *Event name* = `sign_up`). Put the dimension in Rows and the metric in Values, and set the date range to e.g. the last 90 days. Save it as "Signups".
+3. **Quick check**: Reports > Engagement > Key events shows the `sign_up` count for the chosen period.
+
+To test the event: on the production site, accept analytics in the cookie banner (cookieless pings may not show up), create an account, and look for `sign_up` in Reports > Realtime. For more detail, connect the site in Google Tag Assistant and watch Admin > Data display > DebugView.
