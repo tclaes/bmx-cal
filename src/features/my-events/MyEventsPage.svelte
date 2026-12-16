@@ -27,6 +27,8 @@
   let pushEnabled = $state(false);
   let enablingPush = $state(false);
   let sendingTestPush = $state(false);
+  // Outcome of the last test notification, shown under the buttons.
+  let testPushResult = $state<{ ok: boolean; message: string } | null>(null);
 
   function isTypeFullySelected(ids: string[], selected: Set<string>): boolean {
     return ids.length > 0 && ids.every(id => selected.has(id));
@@ -163,16 +165,28 @@
     }
   }
 
+  // The function answers 200 even when every device failed, so the counts decide what to show.
+  function describeTestPush(sent: number, failed: number): { ok: boolean; message: string } {
+    if (sent === 0 && failed === 0) return { ok: false, message: $t.myEvents.notifTestNoDevices };
+    const message = $t.myEvents.notifTestResult
+      .replace('{sent}', String(sent))
+      .replace('{failed}', String(failed));
+    return { ok: failed === 0, message };
+  }
+
   async function handleTestPush() {
     sendingTestPush = true;
+    testPushResult = null;
     try {
-      const { error: invokeError } = await supabase.functions.invoke('send-push-notifications', {
-        body: { test: true },
-      });
+      const { data, error: invokeError } = await supabase.functions.invoke<{ sent?: number; failed?: number }>(
+        'send-push-notifications',
+        { body: { test: true } },
+      );
       if (invokeError) throw invokeError;
-      error = '';
+      testPushResult = describeTestPush(data?.sent ?? 0, data?.failed ?? 0);
     } catch (e) {
-      error = e instanceof Error ? e.message : $t.myEvents.notifTestFailed;
+      console.warn('[push] Test notification failed.', e);
+      testPushResult = { ok: false, message: $t.myEvents.notifTestFailed };
     } finally {
       sendingTestPush = false;
     }
@@ -285,6 +299,9 @@
             {$t.myEvents.notifDisablePush}
           </Button>
         </div>
+        {#if testPushResult}
+          <p class="notif-test-result" class:failed={!testPushResult.ok} role="status">{testPushResult.message}</p>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -446,6 +463,16 @@
     font-weight: var(--font-weight-semibold);
     color: var(--color-success);
     margin: 0 0 var(--spacing-sm) 0;
+  }
+
+  .notif-test-result {
+    font-size: var(--font-size-sm);
+    color: var(--color-success);
+    margin: var(--spacing-sm) 0 0 0;
+  }
+
+  .notif-test-result.failed {
+    color: var(--color-danger);
   }
 
   .notif-unsupported {

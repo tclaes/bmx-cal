@@ -47,13 +47,19 @@ export class PushService {
     });
 
     const subscriptionJSON = subscription.toJSON();
+    // Upsert, so turning push on again on a device that is still stored refreshes its keys
+    // instead of failing on the (user_id, endpoint) unique key. user_id is left to its
+    // auth.uid() default, hence defaultToNull: false.
     const { data, error } = await supabase
       .from('push_subscriptions')
-      .insert({
-        endpoint: subscriptionJSON.endpoint,
-        p256dh: subscriptionJSON.keys?.p256dh || '',
-        auth: subscriptionJSON.keys?.auth || '',
-      })
+      .upsert(
+        {
+          endpoint: subscriptionJSON.endpoint,
+          p256dh: subscriptionJSON.keys?.p256dh || '',
+          auth: subscriptionJSON.keys?.auth || '',
+        },
+        { onConflict: 'user_id,endpoint', defaultToNull: false },
+      )
       .select()
       .maybeSingle();
 

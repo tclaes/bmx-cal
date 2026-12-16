@@ -1,6 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { handlePreflight, jsonResponse } from "../_shared/cors.ts";
 import { getAuthHeader, getBearerToken, isScheduledBearer, isAdmin } from "../_shared/auth.ts";
+import {
+  getDaysLabel,
+  isGoneSubscription,
+  parseScheduledTestOptions,
+  pushFailureReason,
+  pushStatusCode,
+  targetDates,
+} from "../_shared/push.ts";
 
 interface PushSubscriptionRow {
   id: string;
@@ -21,6 +29,16 @@ interface EventRow {
 interface UserEventSelectionRow {
   user_id: string;
   event_id: string;
+}
+
+/** The outcome of one send, returned to the caller and logged for diagnosis. */
+interface SendResult {
+  subscription: string;
+  ok: boolean;
+  /** The push service's HTTP status, or null when no answer came back. */
+  status: number | null;
+  reason?: string;
+  removed?: boolean;
 }
 
 Deno.serve(async (req: Request) => {
@@ -62,6 +80,15 @@ Deno.serve(async (req: Request) => {
 
     const isScheduledRun = isScheduledBearer(bearer, { serviceRoleKey, cronToken });
 
+    // Only the scheduler may replay a date or target one user (see the 3-day push test).
+    const testOptions = isScheduledRun
+      ? parseScheduledTestOptions(body)
+      : { asOf: null, onlyUserId: null };
+    if ("error" in testOptions) {
+      return jsonResponse({ error: testOptions.error }, 400);
+    }
+    const { asOf, onlyUserId } = testOptions;
+
     let callerUserId: string | null = null;
     let callerIsAdmin = false;
 
@@ -93,6 +120,8 @@ Deno.serve(async (req: Request) => {
     // A test notification only ever goes to the device(s) of the caller.
     if (isTest && callerUserId) {
       subscriptionQuery = subscriptionQuery.eq("user_id", callerUserId);
+    } else if (onlyUserId) {
+      subscriptionQuery = subscriptionQuery.eq("user_id", onlyUserId);
     }
 
     const { data: subscriptions, error: subError } = await subscriptionQuery;
@@ -103,7 +132,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!subscriptions || subscriptions.length === 0) {
-      return jsonResponse({ success: true, sent: 0, message: "No subscriptions" });
+      console.log(JSON.stringify({ push: "summary", test: isTest, onlyUserId, sent: 0, message: "No subscriptions" }));
+      return jsonResponse({ success: true, sent: 0, failed: 0, results: [], message: "No subscriptions" });
     }
 
     const webPushKey = await import("npm:web-push@3.6.7");
@@ -113,52 +143,61 @@ Deno.serve(async (req: Request) => {
       vapidPrivateKey
     );
 
-    let sentCount = 0;
-    let failedCount = 0;
+    const results: SendResult[] = [];
+
+    async function send(sub: PushSubscriptionRow, payload: string): Promise<void> {
+      try {
+        const response = await webPushKey.sendNotification({
+          endpoint: sub.endpoint,
+          keys: { p256dh: sub.p256dh, auth: sub.auth },
+        }, payload);
+        results.push({ subscription: sub.id, ok: true, status: response?.statusCode ?? null });
+      } catch (err) {
+        const status = pushStatusCode(err);
+        const reason = pushFailureReason(err);
+        console.error(`Push failed for subscription ${sub.id} (status ${status}): ${reason}`);
+        const result: SendResult = { subscription: sub.id, ok: false, status, reason };
+
+        // The push service says this subscription no longer exists: stop sending to it.
+        if (isGoneSubscription(status)) {
+          const { error } = await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+          result.removed = !error;
+        }
+        results.push(result);
+      }
+    }
+
+    function finish(extra: Record<string, unknown>): Response {
+      const sent = results.filter((r) => r.ok).length;
+      const failed = results.length - sent;
+      const summary = { success: true, sent, failed, results, ...extra };
+      console.log(JSON.stringify({ push: "summary", test: isTest, onlyUserId, asOf: asOf?.toISOString().slice(0, 10) ?? null, ...summary }));
+      return jsonResponse(summary);
+    }
 
     if (isTest) {
       for (const sub of subscriptions as PushSubscriptionRow[]) {
-        const payload = JSON.stringify({
+        await send(sub, JSON.stringify({
           title: "BMX Kalender - Test Notificatie",
           body: "Push notificaties werken! Je ontvangt nu herinneringen voor inschrijvingsdeadlines.",
           url: "/",
           tag: "test-notification",
-        });
-
-        try {
-          await webPushKey.sendNotification({
-            endpoint: sub.endpoint,
-            keys: { p256dh: sub.p256dh, auth: sub.auth },
-          }, payload);
-          sentCount++;
-        } catch (err) {
-          console.error(`Push failed for subscription ${sub.id}:`, err);
-          failedCount++;
-
-          if (err instanceof Error && err.message.includes("410")) {
-            await supabase
-              .from("push_subscriptions")
-              .delete()
-              .eq("id", sub.id);
-          }
-        }
+        }));
       }
-
-      return jsonResponse({
-          success: true,
-          sent: sentCount,
-          failed: failedCount,
-          test: true,
-        });
+      return finish({ test: true });
     }
 
     const daysBefore = body.daysBefore ?? [7, 1];
 
     // Only send reminders for races the user selected in My Calendar.
     // No selected races means no notifications — fully opt-in.
-    const { data: selections, error: selectionsError } = await supabase
+    let selectionsQuery = supabase
       .from("user_event_selections")
       .select("user_id, event_id");
+    if (onlyUserId) {
+      selectionsQuery = selectionsQuery.eq("user_id", onlyUserId);
+    }
+    const { data: selections, error: selectionsError } = await selectionsQuery;
 
     if (selectionsError) {
       console.error("Error fetching calendar selections:", selectionsError);
@@ -174,17 +213,10 @@ Deno.serve(async (req: Request) => {
     }
 
     if (selectedEventIds.size === 0) {
-      return jsonResponse({ success: true, sent: 0, message: "No calendar selections set" });
+      return finish({ message: "No calendar selections set" });
     }
 
-    const today = new Date();
-    const targetDates: string[] = [];
-
-    for (const days of daysBefore) {
-      const target = new Date(today);
-      target.setDate(target.getDate() + days);
-      targetDates.push(target.toISOString().split("T")[0]);
-    }
+    const today = asOf ?? new Date();
 
     const { data: events, error: eventsError } = await supabase
       .from("events")
@@ -196,7 +228,7 @@ Deno.serve(async (req: Request) => {
         event_type:event_types!events_event_type_id_fkey(id, name)
       `)
       .not("registration_deadline", "is", null)
-      .in("registration_deadline", targetDates)
+      .in("registration_deadline", targetDates(today, daysBefore))
       .in("id", Array.from(selectedEventIds));
 
     if (eventsError) {
@@ -204,64 +236,34 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Failed to fetch events" }, 500);
     }
 
-    const filteredEvents = (events as EventRow[]).filter(e => selectedEventIds.has(e.id));
+    const filteredEvents = ((events ?? []) as unknown as EventRow[]).filter(e => selectedEventIds.has(e.id));
 
     if (filteredEvents.length === 0) {
-      return jsonResponse({ success: true, sent: 0, message: "No events with approaching deadlines" });
+      return finish({ events: 0, message: "No events with approaching deadlines" });
     }
 
+    // A replayed date is a test: say so in the title, so it is never mistaken for a real reminder.
+    const titlePrefix = asOf ? "[Test] " : "";
+
     for (const event of filteredEvents) {
-      const daysLabel = getDaysLabel(event.registration_deadline, today);
+      const daysLabel = getDaysLabel(event.registration_deadline!, today);
 
       for (const sub of subscriptions as PushSubscriptionRow[]) {
         // Only send to users who selected this race in My Calendar.
         const mySelections = userSelections.get(sub.user_id);
         if (!mySelections || !mySelections.has(event.id)) continue;
-        const payload = JSON.stringify({
-          title: `Inschrijvingsdeadline: ${event.title}`,
+        await send(sub, JSON.stringify({
+          title: `${titlePrefix}Inschrijvingsdeadline: ${event.title}`,
           body: `De inschrijving sluit over ${daysLabel}. Schrijf je nu in!`,
           url: event.registration_url || "/",
           tag: `deadline-${event.id}`,
-        });
-
-        try {
-          await webPushKey.sendNotification({
-            endpoint: sub.endpoint,
-            keys: { p256dh: sub.p256dh, auth: sub.auth },
-          }, payload);
-          sentCount++;
-        } catch (err) {
-          console.error(`Push failed for subscription ${sub.id}:`, err);
-          failedCount++;
-
-          if (err instanceof Error && err.message.includes("410")) {
-            await supabase
-              .from("push_subscriptions")
-              .delete()
-              .eq("id", sub.id);
-          }
-        }
+        }));
       }
     }
 
-    return jsonResponse({
-        success: true,
-        sent: sentCount,
-        failed: failedCount,
-        events: filteredEvents.length,
-      });
+    return finish({ events: filteredEvents.length });
   } catch (err) {
     console.error("Unexpected error:", err);
     return jsonResponse({ error: "Internal server error" }, 500);
   }
 });
-
-function getDaysLabel(deadline: string, today: Date): string {
-  const deadlineDate = new Date(deadline);
-  const diffMs = deadlineDate.getTime() - today.getTime();
-  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffDays <= 1) return "1 dag";
-  if (diffDays <= 7) return `${diffDays} dagen`;
-  return `${diffDays} dagen`;
-}

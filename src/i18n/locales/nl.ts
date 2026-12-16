@@ -233,6 +233,8 @@ export const nl: Translations = {
     notifTestPush: 'Testmelding verzenden',
     notifTesting: 'Verzenden...',
     notifTestFailed: 'De testmelding kon niet worden verzonden.',
+    notifTestResult: 'Testmelding verzonden naar {sent} toestel(len), mislukt bij {failed}.',
+    notifTestNoDevices: 'Er is geen toestel gekoppeld aan je account. Zet meldingen uit en weer aan.',
     notifPushUnsupported: 'Pushmeldingen worden niet ondersteund in deze browser.',
     notifSelectTypes: 'Selecteer wedstrijdtypes',
     notifNoTypes: 'Geen wedstrijdtypes beschikbaar voor meldingen.',

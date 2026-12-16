@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import type { EventWithDetails } from '@types';
@@ -46,6 +46,7 @@ import MyEventsPage from '../features/my-events/MyEventsPage.svelte';
 import { selectedEventIds, authStore, featureFlagsStore, replaceSelection, selectEventsByType, toggleEventSelection } from '@core/stores';
 import { CalendarService } from '@core/services';
 import { locale } from '../i18n';
+import { supabase } from '@data';
 
 const type = (name: string, color = '#ff0000') => ({ id: name, name, color_code: color });
 const ev = (id: string, typeName: string, o: Partial<EventWithDetails> = {}) => ({
@@ -151,6 +152,46 @@ describe('MyEventsPage notifications flag', () => {
     render(MyEventsPage);
     await screen.findByText('Race 1');
     expect(screen.queryByText('Deadline meldingen')).not.toBeInTheDocument();
+  });
+});
+
+describe('MyEventsPage test notification', () => {
+  const flag = { key: 'notifications', enabled: true, updated_at: '', updated_by: null };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  // supabase.functions is a getter that builds a new client on each read, so stub the getter.
+  const stubInvoke = (result: unknown) =>
+    vi.spyOn(supabase, 'functions', 'get').mockReturnValue({ invoke: vi.fn(async () => result) } as any);
+
+  async function renderSubscribed() {
+    flagsSvc.getAll.mockResolvedValue([flag]);
+    await featureFlagsStore.load();
+    authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'admin', managedTeams: [] } as any);
+    push.isSubscribed.mockResolvedValue(true);
+    render(MyEventsPage);
+    return screen.findByRole('button', { name: 'Testmelding verzenden' });
+  }
+
+  it('shows how many devices got the test notification', async () => {
+    stubInvoke({ data: { sent: 2, failed: 0 }, error: null });
+    await fireEvent.click(await renderSubscribed());
+    expect(await screen.findByRole('status')).toHaveTextContent('verzonden naar 2 toestel(len), mislukt bij 0');
+    expect(screen.getByText('Race 1')).toBeInTheDocument();
+  });
+
+  it('flags a test where every device failed, although the function answered 200', async () => {
+    stubInvoke({ data: { sent: 0, failed: 1 }, error: null });
+    await fireEvent.click(await renderSubscribed());
+    const status = await screen.findByRole('status');
+    expect(status).toHaveTextContent('mislukt bij 1');
+    expect(status).toHaveClass('failed');
+  });
+
+  it('says no device is linked when nothing was sent', async () => {
+    stubInvoke({ data: { sent: 0, failed: 0 }, error: null });
+    await fireEvent.click(await renderSubscribed());
+    expect(await screen.findByRole('status')).toHaveTextContent('geen toestel gekoppeld');
   });
 });
 

@@ -231,6 +231,8 @@ export interface Translations {
     notifTestPush: string;
     notifTesting: string;
     notifTestFailed: string;
+    notifTestResult: string;
+    notifTestNoDevices: string;
     notifPushUnsupported: string;
     notifSelectTypes: string;
     notifNoTypes: string;
