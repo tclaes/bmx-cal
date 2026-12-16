@@ -1,0 +1,41 @@
+# Tasks
+
+## 1. AdSense and consent setup (maintainer, outside the repo)
+
+- [ ] 1.1 Turn Auto ads off in the AdSense dashboard
+- [ ] 1.2 Create the ad units for the chosen placement and note their slot ids
+- [ ] 1.3 Set up the chosen certified CMP (Google Privacy & messaging recommended) for EEA, UK and Switzerland
+- [ ] 1.4 Block unwanted ad categories, if decided
+
+## 2. Script loading
+
+- [ ] 2.1 Stop loading AdSense site-wide in `startThirdPartyScripts` / `onConsentChange`; keep `whenPageLoaded` and `loadScript`
+- [ ] 2.2 Add a helper that loads AdSense once on demand and pushes one `<ins>` unit
+- [ ] 2.3 Integrate the chosen CMP (or adapt `CookieConsent.svelte` / `cookie-consent.ts`); keep the inline Consent Mode defaults in `index.html`
+
+## 3. Ad slot
+
+- [ ] 3.1 `AdSlot.svelte`: `<aside>` with translated label, framed surface using tokens, reserved `min-height` per position, `<ins class="adsbygoogle">` with slot id
+- [ ] 3.2 Visibility gate: route `/`, auth loaded and signed out, ad consent, `home_ads` flag, production build, slot id set
+- [ ] 3.3 Unfilled handling: collapse only when below the viewport
+- [ ] 3.4 i18n strings for the label (nl, fr, en)
+- [ ] 3.5 Env vars for slot ids; document in `docs/env.md`
+
+## 4. Placement (per chosen option)
+
+- [ ] 4.1 Place the slot(s) in `CalendarView.svelte` / `EventList.svelte`, one per layout
+- [ ] 4.2 Check the sticky sidebar still fits short desktop screens with the ad
+
+## 5. Feature flag and docs
+
+- [ ] 5.1 Add the `home_ads` flag (off by default) via migration or admin panel
+- [ ] 5.2 Update the privacy policy page (ads only on the home page, only without an account, CMP)
+- [ ] 5.3 `docs/ads.md`: how ads are gated, dashboard setup, how to turn them off
+
+## 6. Tests
+
+- [ ] 6.1 Unit tests: gate (signed in, auth loading, no consent, flag off, no slot id, other route) shows no slot and loads no script
+- [ ] 6.2 Unit test: script loads once for several slots; signing in removes the slots
+- [ ] 6.3 Update `third-party-scripts.test.ts` for the removed site-wide load
+- [ ] 6.4 E2E (mocked): signed-out visitor with consent and flag on sees a labelled slot on `/`, not on another page; signed-in user sees none
+- [ ] 6.5 Manual: CLS check on a production build with consent, mobile and desktop

@@ -1,0 +1,53 @@
+## ADDED Requirements
+
+### Requirement: Ads only on the home page for signed-out visitors
+The app SHALL show ad slots only on the home page (`/`) and only to visitors who are not signed in. A slot SHALL render only when the sign-in state has finished loading and there is no signed-in user, the visitor has granted ad consent, the `home_ads` feature flag is on, the app is a production build, and the slot id for that position is configured. When any of these is false or unknown, no slot SHALL render.
+
+#### Scenario: Signed-out visitor with ad consent
+- **WHEN** a signed-out visitor who accepted ad cookies opens `/` and the `home_ads` flag is on
+- **THEN** the ad slot for the current layout is shown
+
+#### Scenario: Signed-in user
+- **WHEN** a signed-in user opens `/`
+- **THEN** no ad slot is shown and AdSense is not requested
+
+#### Scenario: Sign-in state still loading
+- **WHEN** the app has not yet determined whether the visitor is signed in
+- **THEN** no ad slot is shown
+
+#### Scenario: Another page
+- **WHEN** a signed-out visitor with ad consent opens any page other than `/`
+- **THEN** no ad slot is shown
+
+#### Scenario: Flag off
+- **WHEN** the `home_ads` flag is off, missing or not loaded
+- **THEN** no ad slot is shown
+
+#### Scenario: Visitor signs in on the home page
+- **WHEN** a visitor signs in while ad slots are shown
+- **THEN** the ad slots are removed without a page reload
+
+### Requirement: One ad per layout
+The home page SHALL show at most one ad slot at a time: one for the wide layout (from 1024px) and one for the narrow layout (below 1024px), and only the slot for the current layout SHALL be rendered.
+
+#### Scenario: Phone
+- **WHEN** a signed-out visitor with ad consent opens `/` on a screen narrower than 1024px
+- **THEN** exactly one ad slot is in the page
+
+### Requirement: Ad slots do not shift the page
+Each ad slot SHALL reserve its height before the ad loads, so that a loading or late ad does not move content the visitor can see. An unfilled slot SHALL only collapse when it is outside the viewport.
+
+#### Scenario: Ad fills late
+- **WHEN** an ad loads after the race list has rendered
+- **THEN** no visible content above or beside the slot moves
+
+#### Scenario: No ad available in view
+- **WHEN** AdSense returns no ad for a slot that is in the viewport
+- **THEN** the slot keeps its reserved space
+
+### Requirement: Ads are clearly labelled
+Every ad slot SHALL show a translated "Advertisement" label (nl, fr, en), SHALL be visually separated from race rows using the design tokens of the dark theme, and SHALL be exposed to assistive technology as a labelled complementary region.
+
+#### Scenario: Dutch interface
+- **WHEN** the interface language is Dutch
+- **THEN** the slot's label reads "Advertentie"
