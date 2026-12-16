@@ -7,7 +7,7 @@
 
 ## 2. Styles
 
-- [x] 2.1 `src/styles/view-transitions.css`: 200 ms root cross-fade, still header (`site-header`), reduced-motion rule
+- [x] 2.1 `src/styles/view-transitions.css`: 300 ms root cross-fade with an 8px rise, still header (`site-header`), reduced-motion rule
 - [x] 2.2 Name the header in `AppLayout.svelte`
 
 ## 3. Tests

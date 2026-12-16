@@ -1,14 +1,30 @@
-/* Page changes (src/router/RouteOutlet.svelte, view-transition.ts): the page cross-fades,
+/* Page changes (src/router/RouteOutlet.svelte, view-transition.ts): the page fades and rises slightly,
    the header stays still. Browsers without view transitions swap the page instantly. */
 
 .site-header {
   view-transition-name: site-header;
 }
 
-::view-transition-old(root),
+/* The old page fades out; the new page fades in while rising 8px into place. */
+::view-transition-old(root) {
+  animation: 300ms ease-in-out both page-fade-out;
+}
+
 ::view-transition-new(root) {
-  animation-duration: 200ms;
-  animation-timing-function: ease-in-out;
+  animation: 300ms ease-out both page-fade-in;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* The header does not animate: show the new one at once, without fading or moving. */

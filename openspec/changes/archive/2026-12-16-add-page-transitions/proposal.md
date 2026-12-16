@@ -11,7 +11,7 @@ Tracks GitHub issue 200.
 - `RouteOutlet.loadPage()` swaps the page inside `document.startViewTransition()` once the new page's code has arrived (never before, so a slow download does not freeze the old page). The trigger lives in `src/router/view-transition.ts`.
 - No transition on the first render, on same-route swaps (sign-in fallback to the page and back), without browser support, or when the visitor prefers reduced motion. Then the page swaps instantly, as before.
 - A transition that is skipped (rapid navigation, hidden tab) still swaps the page; its rejected promises are caught so nothing is logged.
-- `src/styles/view-transitions.css`: the page cross-fades in 200 ms; the header has its own `view-transition-name` and does not animate; a reduced-motion rule turns all view-transition animations off.
+- `src/styles/view-transitions.css`: the page cross-fades in 300 ms while the new page rises 8px into place; the header has its own `view-transition-name` and does not animate; a reduced-motion rule turns all view-transition animations off.
 - Tests: unit tests for the trigger, e2e for links/back/forward, a slow page load, rapid navigation and reduced motion.
 
 ## Capabilities

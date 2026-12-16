@@ -110,7 +110,7 @@ The mobile menu SHALL close when the user presses Escape, follows a link in it, 
 - **THEN** the menu closes and the desktop navigation links are shown
 
 ### Requirement: Page changes cross-fade
-When the visitor moves to another page (a link, `navigate()`, back or forward), the page content SHALL cross-fade to the new page using a view transition, in browsers that support `document.startViewTransition`. The navigation bar SHALL stay still during the transition. The transition SHALL start only once the new page's code has loaded, so the previous page stays on screen and usable meanwhile. Without browser support, when the visitor prefers reduced motion, on the first render and when the same route swaps its page, the page SHALL change instantly as before. A skipped or interrupted transition SHALL still show the right page and SHALL NOT log errors.
+When the visitor moves to another page (a link, `navigate()`, back or forward), the page content SHALL cross-fade to the new page using a view transition (300 ms, the new page rising 8px into place), in browsers that support `document.startViewTransition`. The navigation bar SHALL stay still during the transition. The transition SHALL start only once the new page's code has loaded, so the previous page stays on screen and usable meanwhile. Without browser support, when the visitor prefers reduced motion, on the first render and when the same route swaps its page, the page SHALL change instantly as before. A skipped or interrupted transition SHALL still show the right page and SHALL NOT log errors.
 
 #### Scenario: Supporting browser
 - **WHEN** a visitor in a browser with view transitions follows a link to another page, or goes back or forward
