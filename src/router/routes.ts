@@ -1,7 +1,11 @@
 import type { Component } from 'svelte';
 import CalendarView from '@features/calendar/CalendarView.svelte';
+import type { AccessRule } from '@types';
+import { isAccessGranted } from '@shared/utils';
 
-export type AccessRule = 'public' | 'authenticated' | 'admin' | 'teamManager';
+// Access rules live with the link types and permission helpers; re-exported for the router's users.
+export type { AccessRule };
+export { isAccessGranted };
 
 export interface RouteMeta {
   title: string;
@@ -186,20 +190,4 @@ export function findRoute(path: string): RouteDefinition | undefined {
     routes.find((r) => r.prefix && path.startsWith(r.path.replace(/\/:.*$/, '/'))) ??
     routes.find((r) => r.path === path)
   );
-}
-
-export function isAccessGranted(
-  access: AccessRule | undefined,
-  user: { role?: string | null; managedTeams?: string[] | { id: string }[] } | null,
-): boolean {
-  if (!access || access === 'public') return true;
-  if (!user) return false;
-  switch (access) {
-    case 'authenticated':
-      return true;
-    case 'admin':
-      return user.role === 'admin';
-    case 'teamManager':
-      return user.role === 'admin' || (user.managedTeams?.length ?? 0) > 0;
-  }
 }

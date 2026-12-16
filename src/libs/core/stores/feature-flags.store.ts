@@ -34,9 +34,15 @@ function createFeatureFlagsStore() {
 
 export const featureFlagsStore = createFeatureFlagsStore();
 
+/** Keys of the enabled flags. Empty while loading or after a failed load, so features fail closed. */
+export const enabledFeatureFlags: Readable<ReadonlySet<string>> = derived(
+  featureFlagsStore,
+  s => new Set(s.loaded ? Object.values(s.flags).filter(f => f.enabled).map(f => f.key) : []),
+);
+
 /** True only when the flags are loaded and the flag exists and is enabled. */
 export function featureEnabled(key: string): Readable<boolean> {
-  return derived(featureFlagsStore, s => s.loaded && s.flags[key]?.enabled === true);
+  return derived(enabledFeatureFlags, keys => keys.has(key));
 }
 
 export function isFeatureEnabled(key: string): boolean {

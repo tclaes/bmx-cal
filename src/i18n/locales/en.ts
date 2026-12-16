@@ -38,6 +38,7 @@ export const en: Translations = {
     copyright: '© {year} BMX Kalender. All rights reserved.',
     about: 'About',
     guide: 'Guide',
+    news: 'News',
     getInTouch: 'Get in touch',
     reportBug: 'Report a bug',
     support: 'Support this project',

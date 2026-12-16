@@ -10,7 +10,7 @@ vi.mock('@core/services', async (orig) => {
   return { ...actual, FeatureFlagService: svc };
 });
 
-import { featureFlagsStore, featureEnabled, isFeatureEnabled } from '@core/stores';
+import { featureFlagsStore, enabledFeatureFlags, featureEnabled, isFeatureEnabled } from '@core/stores';
 
 const row = (key: string, enabled: boolean) => ({ key, enabled, updated_at: '2026-11-13T00:00:00Z', updated_by: null });
 
@@ -30,6 +30,22 @@ describe('feature flags store', () => {
     expect(get(featureEnabled('notifications'))).toBe(true);
     expect(get(featureEnabled('other'))).toBe(false);
     expect(get(featureEnabled('missing'))).toBe(false);
+  });
+
+  it('lists only the enabled flag keys', async () => {
+    svc.getAll.mockResolvedValue([row('notifications', true), row('other', false), row('ads', true)]);
+    await featureFlagsStore.load();
+    expect([...get(enabledFeatureFlags)].sort()).toEqual(['ads', 'notifications']);
+  });
+
+  it('lists no flag keys after a failed load', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    svc.getAll.mockResolvedValue([row('notifications', true)]);
+    await featureFlagsStore.load();
+    svc.getAll.mockRejectedValue(new Error('network'));
+    await featureFlagsStore.load();
+    expect(get(enabledFeatureFlags).size).toBe(0);
+    spy.mockRestore();
   });
 
   it('fails closed when reading the flags fails', async () => {
