@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Link } from '@ui';
   import { onMount } from 'svelte';
-  import { navigate } from '../../router';
   import { t } from '../../i18n';
 
   onMount(() => {
@@ -120,18 +120,18 @@
     <section class="related-section">
       <h2>{$t.guide.relatedTitle}</h2>
       <div class="related-links">
-        <a href="/faq" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/faq'); }}>
+        <Link variant="plain" class="related-card" href="/faq">
           <strong>{$t.guide.relatedFaq}</strong>
           <span>{$t.guide.relatedFaqDesc}</span>
-        </a>
-        <a href="/race-day" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/race-day'); }}>
+        </Link>
+        <Link variant="plain" class="related-card" href="/race-day">
           <strong>{$t.guide.relatedRaceDay}</strong>
           <span>{$t.guide.relatedRaceDayDesc}</span>
-        </a>
-        <a href="/tracks" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/tracks'); }}>
+        </Link>
+        <Link variant="plain" class="related-card" href="/tracks">
           <strong>{$t.guide.relatedTracks}</strong>
           <span>{$t.guide.relatedTracksDesc}</span>
-        </a>
+        </Link>
       </div>
     </section>
 
@@ -139,8 +139,8 @@
       <h2>{$t.guide.ctaTitle}</h2>
       <p>{$t.guide.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" onclick={() => navigate('/')}>{$t.guide.ctaBrowse}</button>
-        <button class="btn-secondary" onclick={() => navigate('/my-events')}>{$t.guide.ctaCreate}</button>
+        <Link variant="primary" href="/">{$t.guide.ctaBrowse}</Link>
+        <Link variant="secondary" href="/my-events">{$t.guide.ctaCreate}</Link>
       </div>
     </section>
   </div>
@@ -308,7 +308,7 @@
     gap: var(--spacing-md);
   }
 
-  .related-card {
+  .related-links :global(.related-card) {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
@@ -320,18 +320,18 @@
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
 
-  .related-card:hover {
+  .related-links :global(.related-card:hover) {
     border-color: var(--color-primary);
     box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 8%, transparent);
   }
 
-  .related-card strong {
+  .related-links strong {
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
     color: var(--color-primary);
   }
 
-  .related-card span {
+  .related-links span {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     line-height: var(--line-height-relaxed);
@@ -353,38 +353,6 @@
     margin-block-start: var(--spacing-lg);
   }
 
-  .btn-primary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .btn-secondary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
-  }
-
   @media (max-width: 640px) {
     .guide-header h1 {
       font-size: var(--font-size-3xl);
@@ -392,11 +360,6 @@
 
     .cta-actions {
       flex-direction: column;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      width: 100%;
     }
   }
 </style>

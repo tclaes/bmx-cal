@@ -3,7 +3,6 @@
   import { toUserMessage } from '@shared/utils';
   import { Card, Input, Button, Alert } from '@ui';
   import { supabase } from '@data';
-  import { navigate } from '../../router';
   import { t } from '../../i18n';
 
   let password = $state('');
@@ -101,7 +100,7 @@
       {#if sessionError}
         <div class="error-state">
           <Alert type="danger" message={sessionError} />
-          <Button variant="secondary" onclick={() => navigate('/forgot-password')}>{$t.auth.requestNewLink}</Button>
+          <Button variant="secondary" href="/forgot-password">{$t.auth.requestNewLink}</Button>
         </div>
       {:else if success}
         <div class="success-state">
@@ -113,7 +112,7 @@
           </div>
           <h2 class="success-title">{$t.auth.passwordUpdated}</h2>
           <p class="success-message">{$t.auth.passwordUpdatedMessage}</p>
-          <Button variant="primary" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</Button>
+          <Button variant="primary" href="/login">{$t.auth.signInTitle}</Button>
         </div>
       {:else if sessionReady}
         {#if error}

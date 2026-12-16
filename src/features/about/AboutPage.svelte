@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { navigate } from '../../router';
+  import { Link } from '@ui';
   import { t } from '../../i18n';
 </script>
 
@@ -24,9 +24,11 @@
           <h2>{$t.about.builtForTeamsTitle}</h2>
           <p>{$t.about.builtForTeamsPara1}</p>
           <p>{$t.about.builtForTeamsPara2}</p>
-          <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
-            {$t.about.getInTouchCta}
-          </button>
+          <div class="cta-row">
+            <Link variant="primary" href="/get-in-touch">
+              {$t.about.getInTouchCta}
+            </Link>
+          </div>
         </div>
         <div class="highlight-visual">
           <div class="feature-list">
@@ -60,12 +62,12 @@
       <h2>{$t.about.questionsTitle}</h2>
       <p>{$t.about.questionsPara}</p>
       <div class="cta-row">
-        <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
+        <Link variant="primary" href="/get-in-touch">
           {$t.about.contactUs}
-        </button>
-        <button class="btn-secondary" onclick={() => navigate('/report-bug')}>
+        </Link>
+        <Link variant="secondary" href="/report-bug">
           {$t.about.reportBug}
-        </button>
+        </Link>
       </div>
     </section>
   </div>
@@ -188,43 +190,6 @@
     margin-top: var(--spacing-lg);
   }
 
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-    margin-top: var(--spacing-lg);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
-  }
-
   @media (max-width: 640px) {
     .hero h1 {
       font-size: var(--font-size-3xl);
@@ -240,12 +205,6 @@
 
     .cta-row {
       flex-direction: column;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      width: 100%;
-      justify-content: center;
     }
   }
 </style>

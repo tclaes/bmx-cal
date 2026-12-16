@@ -8,7 +8,8 @@
     applyConsentToGoogle,
   } from './cookie-consent';
   import { startThirdPartyScripts, onConsentChange } from './third-party-scripts';
-  import { navigate } from '../router';
+  import Link from '@ui/Link.svelte';
+  import { isPlainLeftClick } from '@shared/utils';
 
   let visible = $state(false);
 
@@ -35,10 +36,9 @@
     visible = false;
   }
 
-  function openPrivacy(e: MouseEvent) {
-    e.preventDefault();
-    visible = false;
-    navigate('/privacy-policy');
+  // The privacy page opens in place: hide the banner (no choice is saved). A new tab keeps it.
+  function closeForPrivacy(e: MouseEvent) {
+    if (isPlainLeftClick(e)) visible = false;
   }
 </script>
 
@@ -58,7 +58,7 @@
           we also use analytics and advertising cookies (Google Analytics and
           Google AdSense) to measure traffic and fund the project. You can
           change your mind at any time from the footer. See our
-          <a href="/privacy-policy" onclick={openPrivacy}>Privacy Policy</a>.
+          <Link href="/privacy-policy" onclick={closeForPrivacy}>Privacy Policy</Link>.
         </p>
       </div>
       <div class="banner-actions">
@@ -120,12 +120,6 @@
     color: var(--color-text-secondary);
     line-height: var(--line-height-relaxed);
     margin: 0;
-  }
-
-  .banner-text a {
-    color: var(--color-primary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   .banner-actions {
