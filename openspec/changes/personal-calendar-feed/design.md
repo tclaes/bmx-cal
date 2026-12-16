@@ -29,12 +29,14 @@ Alternative considered: a signed URL (JWT with the user id). Rejected: it cannot
 calendar_feed_tokens (
   user_id    uuid primary key references auth.users on delete cascade,
   token      text not null unique,
+  locale     text not null default 'nl' check (locale in ('nl', 'fr', 'en')),
   created_at timestamptz not null default now()
 )
 ```
 
 - One row per user; a reset replaces the token in place, so the old address stops working at once.
 - RLS: the owner can select their row. Insert, update and delete go only through the function `reset_calendar_feed_token()` (security definer, uses `auth.uid()`), which creates or replaces the row and returns the new token. The page calls it the first time the user opens the block, so users who never use the feature get no row.
+- `locale` is the language of the added text in the feed. It is set from the app language when the token is created or reset, and updated whenever the user opens the subscribe block in another language (`set_calendar_feed_locale(p_locale)`, security definer).
 - Account deletion removes the row through the cascade, so the address stops working.
 - The token is stored as is, readable only by its owner, so the page can show the same address again on another device. Storing only a hash would force a reset each time the user wants to see the link; the token only protects a race list, which a database leak would expose anyway.
 
@@ -42,7 +44,7 @@ calendar_feed_tokens (
 
 `personal_calendar_feed_events(p_token text, p_from date)` (security definer, `stable`, `search_path = ''`, executable by `anon`) looks up the token and returns the events in the user's selection dated on or after `p_from`, joined with the event type and location as the public feed selects them, ordered by date and id. An unknown token returns no rows, and the function also returns whether the token exists so the edge function can tell "unknown address" from "empty selection".
 
-The edge function `personal-calendar-feed` (`verify_jwt = false`) keeps using the anon key: no service role key in a public endpoint. It pages through the function's rows (same keyset paging and 1000-row limit as the public feed) and calls `generateICalContent` with the calendar name "BMX Kalender – Mijn wedstrijden".
+The edge function `personal-calendar-feed` (`verify_jwt = false`) keeps using the anon key: no service role key in a public endpoint. It pages through the function's rows (same keyset paging and 1000-row limit as the public feed) and calls `generateICalContent` with the texts of the token's locale (see Language). The function also returns the locale.
 
 Alternative considered: the edge function with the service role key reading the tables directly. Rejected: one bug would expose every user's data; the function keeps the query narrow.
 
@@ -61,9 +63,21 @@ Alternative considered: the edge function with the service role key reading the 
 
 ### Content
 
-Same rules as the public feed: period from 1 January of the previous year (Brussels time), cancelled races kept with `AFGELAST: `, all-day races without a start time, the stable `UID` of `_shared/ical.ts`. Because the UID is the same as in the public feed and the export, a user who subscribes to both feeds sees the race twice (in two calendars) but never duplicates inside one calendar.
+Same rules as the public feed: period from 1 January of the previous year (Brussels time), cancelled races kept with the cancelled prefix, all-day races without a start time, the stable `UID` of `_shared/ical.ts`. Because the UID is the same as in the public feed and the export, a user who subscribes to both feeds sees the race twice (in two calendars) but never duplicates inside one calendar.
 
 Team events in the selection are only included while the user is still a member or manager of that team (checked in the function), so leaving a team removes its events from the feed.
+
+### Language
+
+The added text follows the token's locale (Tom, 2026-12-16), unlike the public feed, which is always Dutch:
+
+| Text | nl | fr | en |
+|---|---|---|---|
+| Calendar name | BMX Kalender – Mijn wedstrijden | BMX Kalender – Mes courses | BMX Kalender – My races |
+| Cancelled prefix | `AFGELAST: ` | `ANNULÉ : ` | `CANCELLED: ` |
+| Description | BMX-wedstrijden van bmxkalender.be | Courses BMX de bmxkalender.be | BMX races from bmxkalender.be |
+
+The type line uses the event type's name in that language where one exists, else as stored. Titles, locations and descriptions stay as stored. The edge function keeps these texts in a small table next to it (Deno cannot import the app's i18n modules); a test checks that every locale has every text. Final wording to check by Tom in review.
 
 ### Page
 
@@ -94,6 +108,6 @@ Rollback: turn the flag off. The table can stay.
 1. ~~**What does the feed contain?**~~ Decided (Tom, 2026-12-16): the live selection (starred races). Saved named calendars get no feed in this change.
 2. ~~**Token storage:**~~ Decided (Tom, 2026-12-16): stored as is, readable only by its owner, so the same link can be shown again on every device.
 3. ~~**Team events:**~~ Decided (Tom, 2026-12-16): included while the user is a member or manager of the team.
-4. **Language of added text** (`AFGELAST: `, type line, calendar name): Dutch as in the public feed is assumed. Alternative: the user's language, stored with the token when it is created or reset.
+4. ~~**Language of added text:**~~ Decided (Tom, 2026-12-16): the user's language, stored with the token (see Language).
 5. **Cache time:** `private, max-age=900` is assumed. Calendar apps poll on their own schedule (Google often every 8 to 24 hours), so this mostly limits load.
 6. **Feature flag:** a new flag `personal_calendar_feed`, off by default, is assumed.

@@ -16,7 +16,7 @@ The system SHALL give each signed-in user who asks for it one private feed addre
 - **THEN** it receives a successful response with content type `text/calendar` in UTF-8
 
 ### Requirement: Feed holds the user's selection
-The feed SHALL contain exactly the events in the user's selection that are dated on or after 1 January of the previous year, with the same entry rules as the public feed: stable entry identities, valid iCal text, cancelled races kept with "AFGELAST: " before the title, and all-day entries for races without a start time.
+The feed SHALL contain exactly the events in the user's selection that are dated on or after 1 January of the previous year, with the same entry rules as the public feed: stable entry identities, valid iCal text, cancelled races kept with the cancelled prefix before the title, and all-day entries for races without a start time.
 
 #### Scenario: Selected race
 - **WHEN** the user has starred a race in the feed period
@@ -33,6 +33,17 @@ The feed SHALL contain exactly the events in the user's selection that are dated
 #### Scenario: Empty selection
 - **WHEN** the user has no selected races
 - **THEN** the feed is a valid calendar without events
+
+### Requirement: Feed in the user's language
+The calendar name, description and cancelled prefix of the feed SHALL be in the user's language (nl, fr or en): the app language when the address was created or reset, updated whenever the user opens the subscribe block in another language. Titles, locations and descriptions of the races SHALL stay as stored.
+
+#### Scenario: French user
+- **WHEN** a user whose app language is French has a cancelled race in their selection
+- **THEN** the feed's calendar name is French and that race's title starts with "ANNULÉ : "
+
+#### Scenario: Language changed
+- **WHEN** the user switches the app to English and opens the subscribe block
+- **THEN** the feed requested after the cache period has its added text in English
 
 ### Requirement: Team events in the personal feed
 A selected team event SHALL only be in the feed while the user is a member or manager of that team.
