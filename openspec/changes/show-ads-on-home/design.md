@@ -115,7 +115,7 @@ One responsive unit between "Then" (upcoming) and "Previous races".
 ## Decisions
 
 - **Manual ad units, Auto ads off.** Auto ads decide placement themselves (including anchor and vignette ads) on every page where the script runs, which conflicts with "home page only" and with CLS control. The maintainer turns Auto ads off in the AdSense dashboard; the code places `<ins class="adsbygoogle">` units with slot ids.
-- **Who sees ads.** A slot renders only when all are true: the route is `/`, the sign-in state has finished loading (`$authStore.loading === false`) and there is no user, the visitor granted ad consent, the `home_ads` flag is on, the build is a production build, and the slot id env var for that position is set. Anything unknown counts as "no ads" (fail closed, like feature flags).
+- **Who sees ads.** A slot renders only when all are true: the app runs in a browser tab, not as the installed PWA (`matchMedia('(display-mode: standalone)')` and iOS `navigator.standalone` are false; decided by the maintainer, 2026-12-16), the route is `/`, the sign-in state has finished loading (`$authStore.loading === false`) and there is no user, the visitor granted ad consent, the `home_ads` flag is on, the build is a production build, and the slot id env var for that position is set. Anything unknown counts as "no ads" (fail closed, like feature flags).
 - **No AdSense script for signed-in users.** `startThirdPartyScripts` / `onConsentChange` no longer load AdSense site-wide. The `AdSlot` component loads the script (via the existing `whenPageLoaded` + `loadScript`) when the first slot mounts, then pushes `(adsbygoogle = window.adsbygoogle || []).push({})` once for its own `<ins>`.
 - **Signing in or out on the page.** When a visitor signs in, the slots unmount at once. The already-loaded script stays until the next full page load, but with Auto ads off and no `<ins>` units it shows nothing. Signing out shows the slots again without a reload.
 - **SPA navigation.** Leaving `/` unmounts the slots; coming back mounts fresh `<ins>` elements, which AdSense needs (an `<ins>` can be filled only once).
@@ -166,6 +166,6 @@ Whichever CMP is chosen, the existing guarantees stay: nothing ad-related loads 
 1. ~~**Placement**~~: decided, Option B (desktop sidebar 300×250 + one mobile in-list unit after the 5th upcoming race).
 2. ~~**CMP**~~: decided, Google Privacy & messaging, replacing the custom banner.
 3. ~~**Auto ads**~~: status unknown (maintainer, 2026-12-16). Task 1.1 checks it in the AdSense dashboard and turns it off before the flag goes on; if it was on, ads may already show on every page to visitors who accepted ad cookies, signed in or not.
-4. **Installed app**: should signed-out visitors also see ads in the installed PWA, or only in the browser?
+4. ~~**Installed app**~~: decided, no ads in the installed app (standalone display mode), only in the browser.
 5. **Ad categories**: block any categories (gambling, dating, alcohol) given the young audience of BMX riders?
 6. **Rollout**: flag on for everyone at once, or check CLS and revenue on a production build first?

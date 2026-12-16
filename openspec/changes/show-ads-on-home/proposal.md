@@ -6,7 +6,7 @@ The maintainer wants BMX Kalender to earn a little from Google AdSense to help f
 
 ## What Changes
 
-- Show AdSense display ads **only on the home page (`/`)** and **only to signed-out visitors** who accepted ad cookies. Signed-in users get no ads and their browser does not download AdSense at all.
+- Show AdSense display ads **only on the home page (`/`)**, **only in the browser (not in the installed app)** and **only to signed-out visitors** who accepted ad cookies. Signed-in users get no ads and their browser does not download AdSense at all.
 - Add an `AdSlot` component with manual ad units (no Auto ads) that reserves its space before the ad loads, carries a translated "Advertisement" label and fits the dark theme.
 - Load the AdSense script only when an ad slot is shown, instead of on every page for every consenting visitor. Wait until the sign-in state is known before deciding.
 - Put the ads behind a feature flag (`home_ads`, off by default) and per-slot ids from build env vars, so the maintainer can turn ads on and off without a deploy.

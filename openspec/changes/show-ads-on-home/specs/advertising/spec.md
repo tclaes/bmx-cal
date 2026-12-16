@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Ads only on the home page for signed-out visitors
-The app SHALL show ad slots only on the home page (`/`) and only to visitors who are not signed in. A slot SHALL render only when the sign-in state has finished loading and there is no signed-in user, the visitor has granted ad consent, the `home_ads` feature flag is on, the app is a production build, and the slot id for that position is configured. When any of these is false or unknown, no slot SHALL render.
+The app SHALL show ad slots only on the home page (`/`), only in a browser tab (not in the installed app) and only to visitors who are not signed in. A slot SHALL render only when the app is not running as an installed app (standalone display mode),  the sign-in state has finished loading and there is no signed-in user, the visitor has granted ad consent, the `home_ads` feature flag is on, the app is a production build, and the slot id for that position is configured. When any of these is false or unknown, no slot SHALL render.
 
 #### Scenario: Signed-out visitor with ad consent
 - **WHEN** a signed-out visitor who accepted ad cookies opens `/` and the `home_ads` flag is on
@@ -14,6 +14,10 @@ The app SHALL show ad slots only on the home page (`/`) and only to visitors who
 #### Scenario: Sign-in state still loading
 - **WHEN** the app has not yet determined whether the visitor is signed in
 - **THEN** no ad slot is shown
+
+#### Scenario: Installed app
+- **WHEN** a signed-out visitor with ad consent opens `/` in the installed app (standalone display mode)
+- **THEN** no ad slot is shown and AdSense is not requested
 
 #### Scenario: Another page
 - **WHEN** a signed-out visitor with ad consent opens any page other than `/`

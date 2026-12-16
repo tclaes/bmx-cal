@@ -18,7 +18,7 @@
 ## 3. Ad slot
 
 - [ ] 3.1 `AdSlot.svelte`: `<aside>` with translated label, framed surface using tokens, reserved `min-height` per position, `<ins class="adsbygoogle">` with slot id
-- [ ] 3.2 Visibility gate: route `/`, auth loaded and signed out, ad consent, `home_ads` flag, production build, slot id set
+- [ ] 3.2 Visibility gate: not standalone (installed app), route `/`, auth loaded and signed out, ad consent, `home_ads` flag, production build, slot id set
 - [ ] 3.3 Unfilled handling: collapse only when below the viewport
 - [ ] 3.4 i18n strings for the label (nl, fr, en)
 - [ ] 3.5 Env vars for slot ids; document in `docs/env.md`
@@ -36,7 +36,7 @@
 
 ## 6. Tests
 
-- [ ] 6.1 Unit tests: gate (signed in, auth loading, no consent, flag off, no slot id, other route) shows no slot and loads no script
+- [ ] 6.1 Unit tests: gate (installed app, signed in, auth loading, no consent, flag off, no slot id, other route) shows no slot and loads no script
 - [ ] 6.2 Unit test: script loads once for several slots; signing in removes the slots
 - [ ] 6.3 Update `third-party-scripts.test.ts` for the removed site-wide load
 - [ ] 6.4 E2E (mocked): signed-out visitor with consent and flag on sees a labelled slot on `/`, not on another page; signed-in user sees none
