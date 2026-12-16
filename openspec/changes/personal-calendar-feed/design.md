@@ -110,4 +110,6 @@ Rollback: turn the flag off. The table can stay.
 3. ~~**Team events:**~~ Decided (Tom, 2026-12-16): included while the user is a member or manager of the team.
 4. ~~**Language of added text:**~~ Decided (Tom, 2026-12-16): the user's language, stored with the token (see Language).
 5. ~~**Cache time:**~~ Decided (Tom, 2026-12-16): `private, max-age=900` (15 minutes).
-6. **Feature flag:** a new flag `personal_calendar_feed`, off by default, is assumed.
+6. ~~**Feature flag:**~~ Decided (Tom, 2026-12-16): a new flag `personal_calendar_feed`, off by default.
+
+All six are decided. Still open for review: the final wording of the feed texts per language (see Language).
