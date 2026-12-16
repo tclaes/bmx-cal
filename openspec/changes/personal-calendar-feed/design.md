@@ -1,0 +1,99 @@
+# Design
+
+## Context
+
+- The public feed is the edge function `supabase/functions/calendar-feed` (`verify_jwt = false`), served on `bmxkalender.be/calendar.ics` through `public/_redirects`. It reads with the anon key, so RLS decides what is public, pages through the events with keyset paging, builds the text with `_shared/ical.ts` (`generateICalContent`) and answers `503` instead of an empty calendar when the read fails. `Cache-Control: public, max-age=3600`.
+- A signed-in user's selection is stored in `user_event_selections (user_id, event_id)` with owner-only RLS. Signed-out visitors keep their selection in `localStorage`.
+- Saved named calendars are snapshots in `user_calendars` / `user_calendar_events`.
+- The `SubscribeCalendar.svelte` block (Google, Apple/webcal, copy link) is shown next to the public calendar.
+
+## Goals / Non-Goals
+
+**Goals:** a private feed of the user's own selection that calendar apps can poll without signing in, that the user can revoke, and that behaves exactly like the public feed for each entry.
+
+**Non-goals:** see the proposal.
+
+## Decisions
+
+### Address: a secret token in the path
+
+Calendar apps (Google, Apple, Outlook) only fetch a plain URL and cannot send credentials, so the address itself is the credential. Each user has at most one active token: 32 random bytes from `gen_random_bytes`, written as base64url (43 characters). That is far beyond guessing.
+
+The address is `https://bmxkalender.be/feed/<token>/calendar.ics`. Netlify only binds placeholders to whole path segments, so the token is its own segment; the redirect is `/feed/:token/calendar.ics  https://<project>.supabase.co/functions/v1/personal-calendar-feed?token=:token  200`. The `.ics` ending keeps calendar apps that look at the extension happy.
+
+Alternative considered: a signed URL (JWT with the user id). Rejected: it cannot be revoked without a deny list, and it would expire.
+
+### Storage: `calendar_feed_tokens`
+
+```
+calendar_feed_tokens (
+  user_id    uuid primary key references auth.users on delete cascade,
+  token      text not null unique,
+  created_at timestamptz not null default now()
+)
+```
+
+- One row per user; a reset replaces the token in place, so the old address stops working at once.
+- RLS: the owner can select their row. Insert, update and delete go only through the function `reset_calendar_feed_token()` (security definer, uses `auth.uid()`), which creates or replaces the row and returns the new token. The page calls it the first time the user opens the block, so users who never use the feature get no row.
+- Account deletion removes the row through the cascade, so the address stops working.
+- The token is stored as is, readable only by its owner, so the page can show the same address again on another device. Storing only a hash would force a reset each time the user wants to see the link; the token only protects a race list, which a database leak would expose anyway.
+
+### Reading: a security definer function, anon key in the edge function
+
+`personal_calendar_feed_events(p_token text, p_from date)` (security definer, `stable`, `search_path = ''`, executable by `anon`) looks up the token and returns the events in the user's selection dated on or after `p_from`, joined with the event type and location as the public feed selects them, ordered by date and id. An unknown token returns no rows, and the function also returns whether the token exists so the edge function can tell "unknown address" from "empty selection".
+
+The edge function `personal-calendar-feed` (`verify_jwt = false`) keeps using the anon key: no service role key in a public endpoint. It pages through the function's rows (same keyset paging and 1000-row limit as the public feed) and calls `generateICalContent` with the calendar name "BMX Kalender – Mijn wedstrijden".
+
+Alternative considered: the edge function with the service role key reading the tables directly. Rejected: one bug would expose every user's data; the function keeps the query narrow.
+
+### Responses
+
+| Case | Status | Body |
+|---|---|---|
+| Valid token | 200 `text/calendar; charset=utf-8` | the calendar, possibly with no events |
+| Valid token, empty selection | 200 | a valid calendar without events (the user really has none) |
+| Unknown or reset token | 404 `text/plain` | short text, no calendar |
+| Feature flag off | 404 | as unknown token |
+| Database error | 503 | no calendar, as the public feed |
+| Method other than GET/HEAD | 405 | |
+
+`Cache-Control: private, max-age=900`: the feed is personal, so no shared cache may keep it, and 15 minutes is enough given that calendar apps poll every few hours at best. The response has `X-Robots-Tag: noindex`.
+
+### Content
+
+Same rules as the public feed: period from 1 January of the previous year (Brussels time), cancelled races kept with `AFGELAST: `, all-day races without a start time, the stable `UID` of `_shared/ical.ts`. Because the UID is the same as in the public feed and the export, a user who subscribes to both feeds sees the race twice (in two calendars) but never duplicates inside one calendar.
+
+Team events in the selection are only included while the user is still a member or manager of that team (checked in the function), so leaving a team removes its events from the feed.
+
+### Page
+
+A new `SubscribeMyCalendar.svelte` next to the selection bar on the personal calendar page, for signed-in users only and only while `personal_calendar_feed` is on. It reuses the layout and copy states of `SubscribeCalendar.svelte` (Google link, webcal link, copy link with fallback field) and adds "Reset link" with a confirmation, because a reset breaks the subscription on every device. Texts in nl, fr and en. The calendar app delay note is the same as for the public feed.
+
+### Feature flag
+
+`personal_calendar_feed` in the `feature_flags` table, off by default. When off: no block on the page, and the edge function answers 404 for every token (it reads the flag with the anon key; a failed flag read counts as off, fail closed). Turning it on and off needs no deploy.
+
+## Risks / Trade-offs
+
+- A leaked address shows that person's race list until they reset it. Mitigation: unguessable token, reset button, `private` caching, `noindex`, and the page explains the link is personal.
+- Calendar apps keep polling an address after a reset or account deletion; they get 404, which Google and Apple show as a failed subscription. Acceptable: that is the point of a reset.
+- Netlify and Supabase access logs contain the token. Both are owner-only.
+- A security definer function callable by anon is a sensitive surface. Mitigation: it takes only a token, returns only the fields the public feed already shows, and has tests for unknown, reset and other users' tokens.
+
+## Migration Plan
+
+1. Migration: table, RLS, the two functions, the feature flag row (off).
+2. Deploy the edge function, add the redirect.
+3. Ship the page block (hidden by the flag).
+4. Tom tests with the flag on in production with his own account in Google and Apple Calendar, then leaves it on.
+
+Rollback: turn the flag off. The table can stay.
+
+## Open Questions
+
+1. **What does the feed contain?** The live selection (starred races) is assumed here. Alternatives: one feed per saved named calendar (`user_calendars`), or both (live selection plus a feed per saved calendar).
+2. **Token storage:** stored as is (owner-readable, link can be shown again) is assumed. Alternative: store only a hash and show the link once, so every new device needs a reset.
+3. **Team events:** included while the user is still in the team is assumed. Alternative: never include team events in the personal feed.
+4. **Language of added text** (`AFGELAST: `, type line, calendar name): Dutch as in the public feed is assumed. Alternative: the user's language, stored with the token when it is created or reset.
+5. **Cache time:** `private, max-age=900` is assumed. Calendar apps poll on their own schedule (Google often every 8 to 24 hours), so this mostly limits load.
+6. **Feature flag:** a new flag `personal_calendar_feed`, off by default, is assumed.
