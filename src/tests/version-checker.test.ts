@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   compareVersions,
-  shouldShowReleaseNotes,
   toLocalizedText,
   pickLocalized,
   isValidManifest,
@@ -148,26 +147,6 @@ describe('isOverrideActive', () => {
   it('ignores an override above the deployed version', () => {
     expect(isOverrideActive('1.0.0', '2.0.0', '1.4.0')).toBe(false);
     expect(isOverrideActive('1.0.0', '1.4.0', '1.4.0')).toBe(true);
-  });
-});
-
-describe('shouldShowReleaseNotes', () => {
-  it('never shows notes on a first visit', () => {
-    expect(shouldShowReleaseNotes(null, '1.4.0', 'Nieuw')).toBe(false);
-  });
-
-  it('does not show empty notes', () => {
-    expect(shouldShowReleaseNotes('1.3.0', '1.4.0', undefined)).toBe(false);
-    expect(shouldShowReleaseNotes('1.3.0', '1.4.0', '   ')).toBe(false);
-  });
-
-  it('shows notes after updating from an older version', () => {
-    expect(shouldShowReleaseNotes('1.3.0', '1.4.0', 'Nieuw')).toBe(true);
-  });
-
-  it('does not show notes again for the same or an older version', () => {
-    expect(shouldShowReleaseNotes('1.4.0', '1.4.0', 'Nieuw')).toBe(false);
-    expect(shouldShowReleaseNotes('1.5.0', '1.4.0', 'Nieuw')).toBe(false);
   });
 });
 

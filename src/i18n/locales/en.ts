@@ -303,8 +303,6 @@ export const en: Translations = {
     close: 'Close',
     updateRequiredTitle: 'Update required',
     updateRequiredBody: 'A new version with important fixes is available. Update to keep using the app.',
-    whatsNewTitle: "What's new",
-    whatsNewVersion: 'Version {version}',
     newVersion: 'A new version is available.',
     updateNow: 'Update Now',
     reload: 'Reload',

@@ -303,8 +303,6 @@ export const fr: Translations = {
     close: 'Fermer',
     updateRequiredTitle: 'Mise à jour requise',
     updateRequiredBody: 'Une nouvelle version avec des correctifs importants est disponible. Mettez à jour pour continuer à utiliser l\'application.',
-    whatsNewTitle: 'Nouveautés',
-    whatsNewVersion: 'Version {version}',
     newVersion: 'Une nouvelle version est disponible.',
     updateNow: 'Mettre à jour maintenant',
     reload: 'Recharger',

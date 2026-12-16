@@ -126,14 +126,3 @@ The footer and the profile page SHALL show the running version and let the user 
 #### Scenario: Manual check when up to date
 - **WHEN** the user runs the deployed version and taps the version in the footer
 - **THEN** a "latest version" message is shown and no banner appears
-
-### Requirement: Release notes after update
-After the app starts on a newer version than the one last used on the device, it SHALL show that release's notes once, in the user's language, if notes exist. First-time visitors SHALL NOT see release notes.
-
-#### Scenario: Notes after updating
-- **WHEN** the user updates from 1.3.0 to 1.4.0, which has notes
-- **THEN** the 1.4.0 notes are shown once and not again on later visits
-
-#### Scenario: First visit
-- **WHEN** a visitor opens the app for the first time
-- **THEN** no release notes are shown

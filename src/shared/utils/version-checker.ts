@@ -54,8 +54,8 @@ export function compareVersions(v1: string, v2: string): number {
 }
 
 /**
- * Only the fields the update decision uses are validated. Release notes are read from the
- * bundle (RELEASE_NOTES), not from the manifest, so a malformed notes field cannot disable updates.
+ * Only the fields the update decision uses are validated, so a malformed notes field cannot
+ * disable updates.
  */
 export function isValidManifest(value: unknown): value is ReleaseManifest {
   if (!value || typeof value !== 'object') return false;
@@ -101,19 +101,6 @@ export function resolveUpdateState(input: UpdateInput): UpdateState {
   return 'none';
 }
 
-
-/**
- * Release notes are shown once after the app starts on a newer version than the one
- * last used on this device. First-time visitors (no last seen version) never see them.
- */
-export function shouldShowReleaseNotes(
-  lastSeenVersion: string | null,
-  currentVersion: string,
-  notes: string | undefined,
-): boolean {
-  if (!lastSeenVersion || !notes?.trim()) return false;
-  return compareVersions(lastSeenVersion, currentVersion) < 0;
-}
 
 /**
  * Text in the user's language, or else in another supported language: a message written in

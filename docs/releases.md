@@ -8,7 +8,7 @@ Every deploy publishes `/version.json`. The running app compares its own version
 | Running version < deployed version, but ≥ the minimum | A dismissible "new version" banner. Dismissing it hides it for that version only |
 | Running version < the minimum, and the deployed version meets the minimum | A blocking screen with one "Update now" button |
 
-After an update, the release notes of the new version are shown once in the user's language. First-time visitors never see them.
+The app does not show release notes after an update. Each release instead gets a news article with its most valuable new features (see "Release news article" below).
 
 If `/version.json` cannot be fetched or is not valid JSON (offline, or the SPA fallback answering with HTML), the app shows nothing and keeps working.
 
@@ -26,7 +26,7 @@ If `/version.json` cannot be fetched or is not valid JSON (offline, or the SPA f
 
 - `version`: the version being deployed (`x.y.z`). Keep `package.json` `version` equal; a unit test fails otherwise.
 - `minVersion`: users below this version get the blocking screen. It must be ≤ `version`.
-- `notes`: shown once after the update. Leave a language out (or the whole object empty) to show nothing.
+- `notes`: a short summary of the release. Only `notes.en` is used, as the text of the GitHub Release. The app does not show it; users read about a release in its news article.
 
 The build (`vite.config.ts`, plugin `release-manifest`) writes `dist/version.json` and stamps the version into `dist/sw.js`. The service worker cache is therefore renamed on every release and old caches are deleted.
 
@@ -43,7 +43,7 @@ master ────────────────────────�
 ```
 
 1. **Cut the branch** from an up-to-date `development` and push it: `git switch -c release/1.4.0 origin/development && git push -u origin release/1.4.0`.
-2. **Bump the version and write the notes** (see "Feature release" and "Crucial bug fix" below) on a branch `chore/release-1.4.0` from the release branch, and open it against the release branch: `gh pr create --base release/1.4.0`. Squash-merge it. Release branches only accept changes through a PR, like `development`. The version must equal the one in the branch name. Skip this step when the release branch already has that version and its notes (as `release/1.3.0` did, because the bump was made on `development` before release branches existed).
+2. **Bump the version, write the notes and the news article** (see "Feature release" and "Crucial bug fix" below) on a branch `chore/release-1.4.0` from the release branch, and open it against the release branch: `gh pr create --base release/1.4.0`. Squash-merge it. Release branches only accept changes through a PR, like `development`. The version must equal the one in the branch name. Skip this step when the release branch already has that version and its notes (as `release/1.3.0` did, because the bump was made on `development` before release branches existed).
 3. **Open the release PR**: `gh pr create --base master --head release/1.4.0 --title "Release 1.4.0"`. `Release check`, `Test` and both E2E suites run on it.
 4. **Fix what testing finds** through PRs into the release branch (`--base release/1.4.0`), squash-merged. Only fixes go in; new features wait for the next release on `development`.
 5. **Backend first**: if the release needs migrations or edge functions, get them live before the frontend goes out, following "Release order" in `docs/deploy.md`.
@@ -82,16 +82,25 @@ That is acceptable here: only people with write access can push `release/*` and 
 ### Feature release (optional update)
 
 1. Bump `version` (minor, for example `1.3.0` → `1.4.0`) in `release.json` and `package.json`.
-2. Write `notes` in nl/fr/en.
+2. Write `notes` (English is enough).
 3. Leave `minVersion` unchanged.
-4. Merge the release PR. Production deploys automatically.
+4. Write the news article migration (see "Release news article").
+5. Merge the release PR. Production deploys automatically. Then apply the news article migration.
 
 ### Crucial bug fix (mandatory update)
 
 1. Bump `version` (patch, for example `1.4.0` → `1.4.1`) in `release.json` and `package.json`.
 2. Set `minVersion` to the same version (`1.4.1`).
-3. Write `notes`.
+3. Write `notes`. A fix without new features needs no news article; add it to the next release's article instead.
 4. Merge the release or hotfix PR; production deploys automatically. Everyone on an older version gets the blocking screen at their next check.
+
+### Release news article
+
+Every release with new features gets one news article on `/news`, in nl, fr and en. It is a migration `supabase/migrations/<timestamp>_add_release_<x_y>_news.sql` that inserts a row into `news` (see `20261216000000_add_release_1_3_news.sql` for the format: English in the columns, nl and fr in `translations`, a unique `slug` such as `whats-new-1-4`, `ON CONFLICT (slug) DO NOTHING`).
+
+- Pick the **most valuable** new features for visitors, three to five, each as a bold lead plus one or two sentences on what it means for them and where to find it. Leave out small fixes and internal changes.
+- One article may cover several versions (for example a release and its hotfix).
+- Apply the migration to production only **after** the release is live (`docs/db.md`, "Migrations"), so the article never describes features that visitors cannot see yet. `published_at` is the moment of applying.
 
 ### Emergency: force an update without a new build
 

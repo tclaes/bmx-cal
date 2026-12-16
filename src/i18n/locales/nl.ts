@@ -303,8 +303,6 @@ export const nl: Translations = {
     close: 'Sluiten',
     updateRequiredTitle: 'Update vereist',
     updateRequiredBody: 'Er is een nieuwe versie met belangrijke oplossingen. Update om de app te blijven gebruiken.',
-    whatsNewTitle: 'Wat is er nieuw',
-    whatsNewVersion: 'Versie {version}',
     newVersion: 'Een nieuwe versie is beschikbaar.',
     updateNow: 'Nu updaten',
     reload: 'Herladen',
