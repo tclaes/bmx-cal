@@ -14,56 +14,55 @@
     "checkJs": true,
     "isolatedModules": true,
     "moduleDetection": "force",
-    "baseUrl": ".",
     "paths": {
       "@features/*": [
-        "src/features/*"
+        "./src/features/*"
       ],
       "@ui/*": [
-        "src/libs/ui/*"
+        "./src/libs/ui/*"
       ],
       "@ui": [
-        "src/libs/ui"
+        "./src/libs/ui"
       ],
       "@core/*": [
-        "src/libs/core/*"
+        "./src/libs/core/*"
       ],
       "@core": [
-        "src/libs/core"
+        "./src/libs/core"
       ],
       "@shared/*": [
-        "src/shared/*"
+        "./src/shared/*"
       ],
       "@shared": [
-        "src/shared"
+        "./src/shared"
       ],
       "@data": [
-        "src/data"
+        "./src/data"
       ],
       "@data/*": [
-        "src/data/*"
+        "./src/data/*"
       ],
       "@types/*": [
-        "src/types/*"
+        "./src/types/*"
       ],
       "@types": [
-        "src/types"
+        "./src/types"
       ],
       "@config": [
-        "src/config"
+        "./src/config"
       ],
       "@config/*": [
-        "src/config/*"
+        "./src/config/*"
       ],
       "@edge-shared/*": [
-        "supabase/functions/_shared/*"
+        "./supabase/functions/_shared/*"
       ]
     },
     "noEmit": true
   },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.js",
-    "src/**/*.svelte"
+    "./src/**/*.ts",
+    "./src/**/*.js",
+    "./src/**/*.svelte"
   ]
 }
