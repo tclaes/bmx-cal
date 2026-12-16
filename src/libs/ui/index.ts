@@ -17,3 +17,4 @@ export { default as RaceRow } from './RaceRow.svelte';
 export { default as TypeChip } from './TypeChip.svelte';
 export { default as EventTypeBadge } from './EventTypeBadge.svelte';
 export { default as MenuButton } from './MenuButton.svelte';
+export { default as Link } from './Link.svelte';

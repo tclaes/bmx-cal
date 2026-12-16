@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { navigate } from '../../router';
   import { toUserMessage } from '@shared/utils';
-  import { Input } from '@ui';
+  import { Input, Link } from '@ui';
   import { t, interpolate } from '../../i18n';
 
   let name = $state('');
@@ -54,9 +53,9 @@
   <div class="container">
     {#if !submitted}
       <div class="header">
-        <button class="back-link" onclick={() => navigate('/about')}>
+        <Link variant="plain" class="back-link" href="/about">
           &larr; {$t.getInTouch.backToAbout}
-        </button>
+        </Link>
         <h1>{$t.getInTouch.title}</h1>
         <p class="lead">
           {$t.getInTouch.lead}
@@ -135,9 +134,9 @@
         <h2>{$t.getInTouch.successTitle}</h2>
         <p>{interpolate($t.getInTouch.successMessage, { email })}</p>
         <div class="success-actions">
-          <button class="btn-primary" onclick={() => navigate('/')}>
+          <Link variant="primary" href="/">
             {$t.getInTouch.backToCalendar}
-          </button>
+          </Link>
           <button class="btn-secondary" onclick={() => { submitted = false; }}>
             {$t.getInTouch.sendAnother}
           </button>
@@ -162,7 +161,7 @@
     margin-bottom: var(--spacing-2xl);
   }
 
-  .back-link {
+  .header :global(.back-link) {
     display: inline-flex;
     align-items: center;
     font-size: var(--font-size-sm);
@@ -172,7 +171,7 @@
     transition: color var(--transition-fast);
   }
 
-  .back-link:hover {
+  .header :global(.back-link:hover) {
     color: var(--color-text-secondary);
   }
 
@@ -386,21 +385,6 @@
     gap: var(--spacing-md);
     justify-content: center;
     flex-wrap: wrap;
-  }
-
-  .btn-primary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
   }
 
   .btn-secondary {

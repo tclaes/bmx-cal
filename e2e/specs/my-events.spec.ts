@@ -32,7 +32,7 @@ test.describe('signed out', () => {
     await toggleSave(page, 'Zolder Worlds');
 
     await expect(page.getByText('2 selected')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create an account to export' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create an account to export' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export to Calendar (.ics)' })).toHaveCount(0);
 
     await page.reload();

@@ -76,11 +76,11 @@
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {:else if article}
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
 
       <header class="article-header">
@@ -99,7 +99,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {/if}
   </div>

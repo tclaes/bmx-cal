@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Card, Input, Button, Alert } from '@ui';
+  import { Card, Input, Button, Alert, Link } from '@ui';
   import { toUserMessage, trackSignUp } from '@shared/utils';
   import { AuthService } from '@core/services';
   import { authStore, adoptLocalSelections } from '@core/stores';
@@ -95,7 +95,7 @@
 
       <p class="login-hint">
         {$t.auth.alreadyHaveAccount}
-        <button class="link-btn" onclick={() => navigate('/admin/login')}>{$t.auth.signInTitle}</button>
+        <Link href="/admin/login">{$t.auth.signInTitle}</Link>
       </p>
     </div>
   </Card>
@@ -159,21 +159,5 @@
     text-align: center;
     margin: 0;
   }
-
-  .link-btn {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .link-btn:hover {
-    opacity: 0.8;
-  }
-
 
 </style>

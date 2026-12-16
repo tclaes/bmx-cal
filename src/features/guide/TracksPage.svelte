@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Link } from '@ui';
   import { onMount } from 'svelte';
-  import { navigate } from '../../router';
   import { t } from '../../i18n';
 
   onMount(() => {
@@ -78,8 +78,8 @@
       <h2>{$t.tracks.ctaTitle}</h2>
       <p>{$t.tracks.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" onclick={() => navigate('/')}>{$t.tracks.ctaCalendar}</button>
-        <button class="btn-secondary" onclick={() => navigate('/guide')}>{$t.tracks.ctaGuide}</button>
+        <Link variant="primary" href="/">{$t.tracks.ctaCalendar}</Link>
+        <Link variant="secondary" href="/guide">{$t.tracks.ctaGuide}</Link>
       </div>
     </section>
   </div>
@@ -254,38 +254,6 @@
     margin-block-start: var(--spacing-lg);
   }
 
-  .btn-primary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .btn-secondary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
-  }
-
   @media (max-width: 640px) {
     .tracks-header h1 {
       font-size: var(--font-size-3xl);
@@ -297,11 +265,6 @@
 
     .cta-actions {
       flex-direction: column;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      width: 100%;
     }
   }
 </style>

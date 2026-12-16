@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { navigate } from '../../router';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { Link } from '@ui';
   import { t } from '../../i18n';
 
   interface Props {
@@ -9,13 +8,6 @@
   }
 
   let { onclose }: Props = $props();
-
-  function signIn(e: MouseEvent) {
-    // Modified clicks (new tab or window) are left to the browser.
-    if (!isPlainLeftClick(e)) return;
-    e.preventDefault();
-    navigate('/login');
-  }
 </script>
 
 <aside class="account-cta" aria-label={$t.cta.title}>
@@ -30,10 +22,10 @@
     {/if}
   </div>
   <p class="cta-description">{$t.cta.description}</p>
-  <button type="button" class="cta-create" onclick={() => navigate('/register')}>{$t.cta.createAccount}</button>
+  <Link variant="plain" class="cta-create" href="/register">{$t.cta.createAccount}</Link>
   <p class="cta-sign-in">
     {$t.cta.haveAccount}
-    <a href="/login" onclick={signIn}>{$t.cta.signIn}</a>
+    <Link variant="plain" href="/login">{$t.cta.signIn}</Link>
   </p>
 </aside>
 
@@ -85,7 +77,10 @@
     color: var(--color-text-secondary);
   }
 
-  .cta-create {
+  .account-cta :global(.cta-create) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-block-size: var(--touch-target-min);
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--border-radius-md);
@@ -96,16 +91,15 @@
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    cursor: pointer;
   }
 
-  .cta-create:hover { background-color: var(--color-accent-hover); }
+  .account-cta :global(.cta-create:hover) { background-color: var(--color-accent-hover); }
 
   .cta-sign-in {
     text-align: center;
   }
 
-  .cta-sign-in a {
+  .cta-sign-in :global(a) {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--touch-target-min);

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { navigate } from '../router';
+  import Link from '@ui/Link.svelte';
   import { APP_VERSION } from '@config';
   import { updateStore } from '@core/stores';
   import { t, interpolate } from '../i18n';
@@ -33,16 +33,16 @@
 <footer class="footer">
   <div class="footer-inner">
     <span>{interpolate($t.footer.copyright, { year: new Date().getFullYear() })}</span>
-    <button class="footer-link" onclick={() => navigate('/about')}>{$t.footer.about}</button>
-    <button class="footer-link" onclick={() => navigate('/guide')}>{$t.footer.guide}</button>
-    <button class="footer-link" onclick={() => navigate('/news')}>{$t.nav.news}</button>
-    <button class="footer-link" onclick={() => navigate('/get-in-touch')}>{$t.footer.getInTouch}</button>
-    <button class="footer-link" onclick={() => navigate('/report-bug')}>{$t.footer.reportBug}</button>
-    <button class="footer-link" onclick={() => navigate('/privacy-policy')}>{$t.footer.privacy}</button>
-    <button class="footer-link" onclick={() => navigate('/terms')}>{$t.footer.terms}</button>
-    <button class="footer-link" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
+    <Link variant="footer" href="/about">{$t.footer.about}</Link>
+    <Link variant="footer" href="/guide">{$t.footer.guide}</Link>
+    <Link variant="footer" href="/news">{$t.nav.news}</Link>
+    <Link variant="footer" href="/get-in-touch">{$t.footer.getInTouch}</Link>
+    <Link variant="footer" href="/report-bug">{$t.footer.reportBug}</Link>
+    <Link variant="footer" href="/privacy-policy">{$t.footer.privacy}</Link>
+    <Link variant="footer" href="/terms">{$t.footer.terms}</Link>
+    <button class="action" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
     <button
-      class="footer-link footer-link--version"
+      class="version"
       onclick={handleCheckForUpdates}
       disabled={$updateStore.checking}
       title={interpolate($t.profile.currentVersion, { version: APP_VERSION })}
@@ -52,12 +52,7 @@
     {#if showUpdateMessage}
       <span class="update-message">{updateCheckMessage}</span>
     {/if}
-    <a
-      class="footer-link footer-link--kofi"
-      href="https://ko-fi.com/bmxcalendar"
-      target="_blank"
-      rel="noopener noreferrer"
-    >{$t.footer.support}</a>
+    <Link variant="plain" class="support" href="https://ko-fi.com/bmxcalendar">{$t.footer.support}</Link>
   </div>
 </footer>
 
@@ -82,22 +77,23 @@
     color: var(--color-text-muted);
   }
 
-  .footer-link {
+  /* Cookie settings is an action, not a page: a button that looks like the footer links. */
+  .action {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
-    transition: color 0.15s ease;
+    transition: color var(--transition-fast);
   }
 
-  .footer-link:hover {
+  .action:hover {
     color: var(--color-text-secondary);
   }
 
-  .footer-link--kofi {
+  /* The Ko-fi link is a Link (rendered by the child component), so it is styled through :global. */
+  .footer-inner :global(.support) {
     color: var(--color-primary);
-    text-decoration: none;
     font-weight: var(--font-weight-medium);
     border: 1px solid var(--color-primary);
     border-radius: var(--border-radius-full);
@@ -105,28 +101,29 @@
     transition: all var(--transition-base);
   }
 
-  .footer-link--kofi:hover {
+  .footer-inner :global(.support:hover) {
     background-color: var(--color-primary);
     color: var(--color-text-on-accent);
   }
 
-  .footer-link--version {
+  .version {
+    font-size: var(--font-size-sm);
     font-family: monospace;
+    color: var(--color-text-muted);
     padding: var(--spacing-xxs) var(--spacing-xs);
     border-radius: var(--border-radius-sm);
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
-    text-decoration: none;
-    font-weight: var(--font-weight-normal);
+    cursor: pointer;
     transition: all var(--transition-base);
   }
 
-  .footer-link--version:hover {
+  .version:hover {
     border-color: var(--color-primary);
     background-color: var(--color-primary-light);
   }
 
-  .footer-link--version:disabled {
+  .version:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }

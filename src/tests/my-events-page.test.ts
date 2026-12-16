@@ -183,8 +183,7 @@ describe('MyEventsPage selection bar', () => {
     expect(screen.getByRole('button', { name: 'Kalender opslaan' })).toBeInTheDocument();
   });
 
-  it('signed out: count and clear, but no export or save; account action opens registration', async () => {
-    nav.mockClear();
+  it('signed out: count and clear, but no export or save; account action links to registration', async () => {
     selectedEventIds.set(new Set(['1']));
     render(MyEventsPage);
     await screen.findByText('Race 1');
@@ -193,8 +192,7 @@ describe('MyEventsPage selection bar', () => {
     expect(screen.queryByRole('button', { name: /Exporteren/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kalender opslaan' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aanmelden' })).toHaveAttribute('href', '/login');
-    await fireEvent.click(screen.getByRole('button', { name: 'Maak een account om te exporteren' }));
-    expect(nav).toHaveBeenCalledWith('/register');
+    expect(screen.getByRole('link', { name: 'Maak een account om te exporteren' })).toHaveAttribute('href', '/register');
   });
 });
 

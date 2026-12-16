@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { Card, Input, Button, Alert } from '@ui';
+  import { Card, Input, Button, Alert, Link } from '@ui';
   import { toUserMessage } from '@shared/utils';
-  import { navigate } from '../../router';
   import { supabase } from '@data';
   import { t, interpolate } from '../../i18n';
 
@@ -71,7 +70,7 @@
           </div>
           <h2 class="success-title">{$t.auth.checkEmail}</h2>
           <p class="success-message">{@html interpolate($t.auth.resetLinkSent, { email: `<strong>${escapeHtml(email)}</strong>` })}</p>
-          <Button variant="secondary" onclick={() => navigate('/login')}>{$t.auth.backToSignIn}</Button>
+          <Button variant="secondary" href="/login">{$t.auth.backToSignIn}</Button>
         </div>
       {:else}
         {#if error}
@@ -95,7 +94,7 @@
 
         <p class="back-hint">
           {$t.auth.rememberPassword}
-          <button class="link-btn" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</button>
+          <Link href="/login">{$t.auth.signInTitle}</Link>
         </p>
       {/if}
     </div>
@@ -146,21 +145,6 @@
     color: var(--color-text-secondary);
     text-align: center;
     margin: 0;
-  }
-
-  .link-btn {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .link-btn:hover {
-    opacity: 0.8;
   }
 
   .success-state {

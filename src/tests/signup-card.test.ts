@@ -30,13 +30,11 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('AccountCTA', () => {
-  it('offers creating an account and signing in, without a close button by default', async () => {
+  it('offers creating an account and signing in, without a close button by default', () => {
     render(AccountCTA);
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Create free account' }));
-    await fireEvent.click(screen.getByRole('link', { name: 'Sign in' }));
-
-    expect(navigate.mock.calls).toEqual([['/register'], ['/login']]);
+    expect(screen.getByRole('link', { name: 'Create free account' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 

@@ -2,7 +2,7 @@
   import { onDestroy, tick } from 'svelte';
   import { selectedEventIds, selectedCount, clearAllSelections, selectEventsByType, deselectEventsByType } from '@core/stores';
   import Button from '@ui/Button.svelte';
-  import { navigate } from '../../router';
+  import Link from '@ui/Link.svelte';
   import { t, interpolate } from '../../i18n';
 
   interface Props {
@@ -150,9 +150,9 @@
       <div class="actions account">
         <p class="reason">{$t.myEvents.accountReason}</p>
         <div class="act">
-          <Button fullWidth onclick={() => navigate('/register')}>{$t.myEvents.createAccountToExport}</Button>
+          <Button fullWidth href="/register">{$t.myEvents.createAccountToExport}</Button>
         </div>
-        <a class="signin" href="/login" onclick={(e) => { e.preventDefault(); navigate('/login'); }}>{$t.nav.signIn}</a>
+        <Link variant="plain" class="signin" href="/login">{$t.nav.signIn}</Link>
       </div>
     {/if}
   </div>
@@ -197,7 +197,7 @@
   }
 
   .clear,
-  .signin {
+  .actions :global(.signin) {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--touch-target-min);
@@ -210,7 +210,7 @@
   }
 
   .clear:hover,
-  .signin:hover {
+  .actions :global(.signin:hover) {
     color: var(--color-text-primary);
   }
 
@@ -230,7 +230,7 @@
     color: var(--color-text-secondary);
   }
 
-  .signin {
+  .actions :global(.signin) {
     justify-self: center;
   }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Card, Input, Button, Alert } from '@ui';
+  import { Card, Input, Button, Alert, Link } from '@ui';
   import { toUserMessage } from '@shared/utils';
   import { AuthService } from '@core/services';
   import { authStore, adoptLocalSelections } from '@core/stores';
@@ -69,12 +69,12 @@
       </form>
 
       <p class="forgot-hint">
-        <button class="link-btn" onclick={() => navigate('/forgot-password')}>{$t.auth.forgotPassword}</button>
+        <Link href="/forgot-password">{$t.auth.forgotPassword}</Link>
       </p>
 
       <p class="register-hint">
         {$t.auth.noAccount}
-        <button class="link-btn" onclick={() => navigate('/register')}>{$t.auth.createOne}</button>
+        <Link href="/register">{$t.auth.createOne}</Link>
       </p>
     </div>
   </Card>
@@ -132,18 +132,4 @@
     margin: 0;
   }
 
-  .link-btn {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .link-btn:hover {
-    opacity: 0.8;
-  }
 </style>
