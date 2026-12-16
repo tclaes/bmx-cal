@@ -11,12 +11,24 @@ The guide, FAQ, race day, tracks, about, news list, privacy policy and terms pag
 - **WHEN** a visitor opens `/faq` in a browser
 - **THEN** the page becomes interactive without visibly reloading, and works as before
 
-### Requirement: Home page shell is served as HTML
-The home page `/` SHALL be prerendered with its header, footer, title, meta description and canonical link. Races SHALL still be loaded in the browser, so the list is never older than the database.
+### Requirement: Home page with the race list is served as HTML
+The home page `/` SHALL be prerendered with its header, footer, title, meta description, canonical link and the list of public races as they were at build time, read with the anon key so only public races appear. After the app starts in the browser, the races SHALL be loaded again and replace the baked list, so a visitor never keeps seeing build-time data.
 
 #### Scenario: Home page without JavaScript
 - **WHEN** a client without JavaScript requests `/`
-- **THEN** the HTML contains the site title, meta description and navigation
+- **THEN** the HTML contains the site title, meta description, navigation and the upcoming public races with their dates and places
+
+#### Scenario: Race changed after the deploy
+- **WHEN** a race's date changed after the last deploy and a visitor opens `/`
+- **THEN** the page shows the new date once the browser has loaded the races
+
+#### Scenario: Team events stay out of the HTML
+- **WHEN** the home page is prerendered
+- **THEN** team-only events are not in the HTML
+
+#### Scenario: Database unreachable at build time
+- **WHEN** Supabase cannot be read during the build
+- **THEN** the build succeeds with a warning and the home page is prerendered without races, which load in the browser
 
 ### Requirement: Other addresses work as a single-page app
 Every address that is not prerendered (including `/events/<id>`, `/news/<slug>`, `/my-events`, `/profile`, `/admin`, `/team-manager` and the sign-in pages) SHALL be served by the fallback page and work as before, including direct visits and reloads.

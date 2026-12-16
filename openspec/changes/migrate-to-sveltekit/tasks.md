@@ -30,7 +30,7 @@
 - [ ] 2.3 Prerender `/guide`, `/faq`, `/race-day`, `/tracks`
 - [ ] 2.4 Prerender `/about`, `/privacy-policy`, `/terms`
 - [ ] 2.5 Prerender `/news` (list in the HTML, refreshed in the browser)
-- [ ] 2.6 Prerender the home shell `/`
+- [ ] 2.6 Prerender `/` with the public race list from a build-time `load` (anon key, default filters, Dutch), replaced by the live list after start; build warning and empty list when Supabase is unreachable
 - [ ] 2.7 e2e per route: content, title and description present with JavaScript disabled; no signed-in content in the HTML
 - [ ] 2.8 Sitemap and canonical check; Lighthouse ≥ 90
 

@@ -52,6 +52,14 @@ Auth lives in localStorage, so the server (or the prerenderer) never knows who i
 
 No `load` functions in phase 1. Phase 2 may add build-time `load` only for public, slowly changing data (news, tracks) and only with a browser refresh after hydration, because prerendered data is frozen until the next deploy.
 
+### Home page race list
+
+The home page's `+page.ts` has a build-time `load` that reads the public races with the anon key (the same query as `EventsService.getAllEvents()` for a signed-out visitor), so RLS keeps team and private events out of the HTML. The page renders the list in Dutch with the default filters. After the app starts, the events store loads the races again as today and replaces the baked list; signed-in users then also see their team events and saved stars. The baked list and the live list use the same markup, so the swap causes no layout shift when nothing changed.
+
+If Supabase cannot be read at build time, the build logs a warning and prerenders the home page without races (the browser load still fills it), rather than failing the release.
+
+The baked list is as fresh as the last deploy, and deploys only happen on release. A scheduled Netlify build (for example nightly, via a build hook) would keep it fresh; that is a possible follow-up, not part of this change.
+
 ### Build plugins
 
 | Today | After |
@@ -86,6 +94,7 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 - **Push subscriptions lost** on the new registration → re-subscribe on start; verify with the push test plan before release.
 - **Hydration flashes** on prerendered pages that depend on language, sign-in or consent → placeholders, and no signed-in content in prerendered HTML.
 - **Dutch-only prerendered HTML** until URLs carry the language (follow-up); French and English visitors see a switch after load.
+- **Stale race list in the home HTML** between deploys (changed dates, cancellations) → the browser refresh replaces it within a second for real visitors; crawlers may index old data until the next deploy.
 - **Merge conflicts** with open work touching `AppLayout`, routing or the service worker (#186, #188, #184) → start after they land.
 - **TypeScript 6/7** may break typings in tooling (typescript-eslint, svelte-check, Sheriff) → separate prerequisite PR.
 
@@ -101,6 +110,6 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 
 1. **Scope:** decided (Tom, 2026-12-16): phases 1 and 2 only; language URLs get their own follow-up change.
 2. **Language of prerendered HTML:** decided (Tom, 2026-12-16): Dutch (`<html lang="nl">`); visitors with another language see the page switch after load.
-3. **Home page:** prerender only the shell (header, hero, footer, meta) and load races in the browser (assumed), or bake the race list in at build time and refresh it after load?
+3. **Home page:** decided (Tom, 2026-12-16): bake the public race list into the prerendered HTML at build time and refresh it in the browser after load (see "Home page race list").
 4. **Env var names:** keep `VITE_*` (assumed, no Netlify change) or move to `PUBLIC_*`?
 5. **Timing:** start right after the open PRs (#186, #188, #184) land (assumed), or wait for a quieter period such as after the 2027 season start?

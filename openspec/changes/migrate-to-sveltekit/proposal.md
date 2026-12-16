@@ -18,7 +18,7 @@ Tracks GitHub issue 196.
   - `public/sw.js` becomes `src/service-worker.ts`, with a release that hands over cleanly from the installed worker and keeps push subscriptions working.
   - `public/` becomes `static/` (`_redirects`, `_headers`, manifest, icons, `ads.txt`); Netlify publishes `build/`.
   - Unit tests, e2e tests, Sheriff boundaries and docs follow the new structure.
-- **Phase 2, prerender:** the public content pages and the home page shell are prerendered to HTML at build time, with their title, description and canonical link in the HTML. Browser-only code in those pages waits for the browser.
+- **Phase 2, prerender:** the public content pages and the home page (with the public race list as of the build, refreshed in the browser) are prerendered to HTML at build time, with their title, description and canonical link in the HTML. Browser-only code in those pages waits for the browser.
 - Auth stays in the browser (supabase-js with localStorage). `/calendar.ics` stays the Supabase edge function behind the Netlify proxy.
 
 ## Capabilities
