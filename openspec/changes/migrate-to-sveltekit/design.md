@@ -108,8 +108,10 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 
 ## Open Questions
 
+All answered by Tom on 2026-12-16:
+
 1. **Scope:** decided (Tom, 2026-12-16): phases 1 and 2 only; language URLs get their own follow-up change.
 2. **Language of prerendered HTML:** decided (Tom, 2026-12-16): Dutch (`<html lang="nl">`); visitors with another language see the page switch after load.
 3. **Home page:** decided (Tom, 2026-12-16): bake the public race list into the prerendered HTML at build time and refresh it in the browser after load (see "Home page race list").
 4. **Env var names:** decided (Tom, 2026-12-16): keep `VITE_*`; no change to Netlify settings, `.env` files or `SECRETS_SCAN_OMIT_KEYS`.
-5. **Timing:** start right after the open PRs (#186, #188, #184) land (assumed), or wait for a quieter period such as after the 2027 season start?
+5. **Timing:** decided (Tom, 2026-12-16): start after the open PRs #186, #188 and #184 have landed.
