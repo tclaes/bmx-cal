@@ -17,7 +17,7 @@ Nothing is sent in development or when `VITE_GA_MEASUREMENT_ID` is empty (previe
 
 One-time setup in the GA4 property (needs Editor access):
 
-1. **Mark `sign_up` as a key event**: Admin > Data display > Key events > New key event, enter `sign_up` and save. This works before the first `sign_up` arrives. After the first one (up to 24 hours later) it also shows in Admin > Data display > Events, where the star must stay on.
+1. **Mark `sign_up` as a key event** (done on 2026-12-16): Admin > Data display > Events > Create event. Enter `sign_up` as the event name, turn on *Mark as key event*, choose *Don't set a default key event value* (GA preselects a value of 1 USD) and keep the counting method *Once per event*. Under *Choose how to create an event* pick *Create with code* (the app already sends it) and click Create. This works before the first `sign_up` arrives: it then shows on the *Key events* tab of Admin > Data display > Events with "No stream data detected" until the first one comes in (up to 24 hours later). The star next to it must stay on.
 2. **Report**: Explore > Blank exploration. Add the dimension *Date* (or *Week*) and the metric *Key events* (or *Event count* filtered on *Event name* = `sign_up`). Put the dimension in Rows and the metric in Values, and set the date range to e.g. the last 90 days. Save it as "Signups".
 3. **Quick check**: Reports > Engagement > Key events shows the `sign_up` count for the chosen period.
 
