@@ -165,7 +165,7 @@ Whichever CMP is chosen, the existing guarantees stay: nothing ad-related loads 
 
 1. ~~**Placement**~~: decided, Option B (desktop sidebar 300×250 + one mobile in-list unit after the 5th upcoming race).
 2. ~~**CMP**~~: decided, Google Privacy & messaging, replacing the custom banner.
-3. **Auto ads**: is Auto ads currently on in the AdSense dashboard? If so, ads may already appear on every page (also for signed-in users) for visitors who accepted ad cookies, and it must be turned off before this ships.
+3. ~~**Auto ads**~~: status unknown (maintainer, 2026-12-16). Task 1.1 checks it in the AdSense dashboard and turns it off before the flag goes on; if it was on, ads may already show on every page to visitors who accepted ad cookies, signed in or not.
 4. **Installed app**: should signed-out visitors also see ads in the installed PWA, or only in the browser?
 5. **Ad categories**: block any categories (gambling, dating, alcohol) given the young audience of BMX riders?
 6. **Rollout**: flag on for everyone at once, or check CLS and revenue on a production build first?
