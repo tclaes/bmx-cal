@@ -1,19 +1,11 @@
 <script lang="ts">
   import Link from '@ui/Link.svelte';
   import { APP_VERSION, footerLinks } from '@config';
-  import { authStore, featureFlagsStore, updateStore } from '@core/stores';
+  import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
   import { visibleLinks } from '@shared/utils';
   import { t, interpolate } from '../i18n';
 
-  // Flags that failed or are still loading enable nothing, so flagged links stay hidden.
-  let enabledFlags = $derived(
-    new Set(
-      $featureFlagsStore.loaded
-        ? Object.values($featureFlagsStore.flags).filter((f) => f.enabled).map((f) => f.key)
-        : [],
-    ),
-  );
-  let links = $derived(visibleLinks(footerLinks, $authStore.user, enabledFlags));
+  let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
   let pageLinks = $derived(links.filter((link) => link.variant !== 'highlight'));
   let highlightLinks = $derived(links.filter((link) => link.variant === 'highlight'));
 
