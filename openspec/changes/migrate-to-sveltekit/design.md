@@ -99,7 +99,7 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 
 ## Open Questions
 
-1. **Scope:** phases 1 and 2 in this change, with language URLs as a follow-up (assumed), or include language URLs here as phase 3?
+1. **Scope:** decided (Tom, 2026-12-16): phases 1 and 2 only; language URLs get their own follow-up change.
 2. **Language of prerendered HTML:** Dutch (largest audience in Belgium), English (today's fallback) or French? Visitors with another language see the page switch after load.
 3. **Home page:** prerender only the shell (header, hero, footer, meta) and load races in the browser (assumed), or bake the race list in at build time and refresh it after load?
 4. **Env var names:** keep `VITE_*` (assumed, no Netlify change) or move to `PUBLIC_*`?
