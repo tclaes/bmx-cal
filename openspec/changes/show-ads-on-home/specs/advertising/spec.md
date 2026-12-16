@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Ads only on the home page for signed-out visitors
-The app SHALL show ad slots only on the home page (`/`), only in a browser tab (not in the installed app) and only to visitors who are not signed in. A slot SHALL render only when the app is not running as an installed app (standalone display mode),  the sign-in state has finished loading and there is no signed-in user, the visitor has granted ad consent, the `home_ads` feature flag is on, the app is a production build, and the slot id for that position is configured. When any of these is false or unknown, no slot SHALL render.
+The app SHALL show ad slots only on the home page (`/`), only in a browser tab (not in the installed app) and only to visitors who are not signed in. When it is unknown whether a condition holds, no slot SHALL render.
 
 #### Scenario: Signed-out visitor with ad consent
 - **WHEN** a signed-out visitor who accepted ad cookies opens `/` and the `home_ads` flag is on
@@ -23,13 +23,24 @@ The app SHALL show ad slots only on the home page (`/`), only in a browser tab (
 - **WHEN** a signed-out visitor with ad consent opens any page other than `/`
 - **THEN** no ad slot is shown
 
+#### Scenario: Visitor signs in on the home page
+- **WHEN** a visitor signs in while ad slots are shown
+- **THEN** the ad slots are removed without a page reload
+
+### Requirement: Ads are switched on and configured
+An ad slot SHALL render only when the visitor has granted ad consent, the `home_ads` feature flag is on, the app is a production build, and the slot id for that position is configured.
+
+#### Scenario: No ad consent
+- **WHEN** a signed-out visitor who did not grant ad consent opens `/`
+- **THEN** no ad slot is shown
+
 #### Scenario: Flag off
 - **WHEN** the `home_ads` flag is off, missing or not loaded
 - **THEN** no ad slot is shown
 
-#### Scenario: Visitor signs in on the home page
-- **WHEN** a visitor signs in while ad slots are shown
-- **THEN** the ad slots are removed without a page reload
+#### Scenario: Slot id missing
+- **WHEN** the build has no slot id for the current position
+- **THEN** no ad slot is shown
 
 ### Requirement: One ad per layout
 The home page SHALL show at most one ad slot at a time, and only the slot for the current layout SHALL be rendered: from 1024px one slot at the bottom of the right sidebar, below the subscribe block; below 1024px one slot in the race list after the 5th upcoming race (or after the last upcoming race when there are fewer).
