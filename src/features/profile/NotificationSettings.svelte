@@ -33,7 +33,9 @@
     enablingPush = true;
     try {
       await PushService.subscribe();
-      pushEnabled = true;
+      // subscribe() returns without throwing when the user declines the permission prompt,
+      // so read back whether this browser is now subscribed.
+      pushEnabled = await PushService.isSubscribed();
     } catch (error) {
       // Includes the user declining the permission prompt; the toggle stays off.
       console.warn('[push] Could not turn on push notifications.', error);

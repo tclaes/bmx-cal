@@ -9,7 +9,11 @@ The profile page SHALL show the deadline notification settings as its first card
 
 #### Scenario: Flag on
 - **WHEN** the flag is on and a signed-in user opens the profile page
-- **THEN** the notification card is shown first and lets the user turn push on or off on this device
+- **THEN** the notification card is shown first and lets the user turn push on or off
+
+#### Scenario: Permission declined
+- **WHEN** the user turns push on and declines the browser's permission prompt
+- **THEN** push stays shown as off
 
 ### Requirement: Test notification shows its outcome
 When a signed-in user with push turned on sends a test notification from the profile page, the page SHALL show how many of their devices got it and on how many it failed, and SHALL say so when no device is linked to their account. The outcome SHALL be shown under the notification buttons.

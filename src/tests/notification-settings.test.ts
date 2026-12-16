@@ -78,9 +78,20 @@ describe('NotificationSettings enable and disable', () => {
 
   it('turns push on through PushService', async () => {
     render(NotificationSettings);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Meldingen inschakelen' }));
+    const enable = await screen.findByRole('button', { name: 'Meldingen inschakelen' });
+    push.isSubscribed.mockResolvedValue(true);
+    await fireEvent.click(enable);
     expect(push.subscribe).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole('button', { name: 'Meldingen uitschakelen' })).toBeInTheDocument();
+  });
+
+  it('keeps push off when the permission prompt is declined', async () => {
+    // subscribe() resolves (null) without throwing when permission is not granted.
+    render(NotificationSettings);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Meldingen inschakelen' }));
+    expect(push.subscribe).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('button', { name: 'Meldingen inschakelen' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Meldingen uitschakelen' })).not.toBeInTheDocument();
   });
 
   it('turns push off through PushService', async () => {
