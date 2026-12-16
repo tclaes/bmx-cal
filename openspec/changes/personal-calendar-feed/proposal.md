@@ -29,6 +29,6 @@ Tracks GitHub issue 185.
 
 - No change to the public feed (`calendar-feed`).
 - No feed for signed-out visitors: their selection lives only on their device.
-- Saved named calendars (`user_calendars`) get no feed of their own in this change (see Open questions in the design).
+- Saved named calendars (`user_calendars`) get no feed of their own in this change (Tom chose the live selection).
 - No push to calendar apps: they keep polling the address on their own schedule.
 - No per-user settings for the feed (period, types, language).
