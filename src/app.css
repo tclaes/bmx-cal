@@ -4,6 +4,7 @@
 @import url('./styles/reset.css');
 @import url('./styles/layout.css');
 @import url('./styles/utilities.css');
+@import url('./styles/view-transitions.css');
 
 #app {
   min-height: 100vh;

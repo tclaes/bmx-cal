@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { currentRoute } from './index';
   import { findRoute, isAccessGranted, shouldSuppressAds } from './routes';
   import type { Component } from 'svelte';
@@ -8,6 +8,7 @@
   import { authStore } from '@core/stores';
   import NotFoundPage from './NotFoundPage.svelte';
   import PageLoadError from './PageLoadError.svelte';
+  import { swapPage } from './view-transition';
 
   const SITE_URL = 'https://bmxkalender.be';
 
@@ -43,7 +44,15 @@
       // Only the route's own page proves its chunk works. The sign-in fallback loads first after a
       // reload (auth is not restored yet), so clearing on it would let a broken protected page loop.
       if (next === matched?.load) clearChunkReload(location.pathname);
-      shown = { route, component };
+      // Animate only a move to another page that was already on screen: not the first render,
+      // and not a same-route swap (sign-in fallback to the page, or back).
+      const animate = shown !== undefined && shown.route !== route;
+      swapPage(() => {
+        // A transition's update runs a frame later; a newer navigation may have started by then.
+        if (token !== latest) return;
+        shown = { route, component };
+        return tick();
+      }, animate);
     } catch (error) {
       // Only the current navigation may reload or show an error; a stale failure is ignored.
       if (token !== latest) return;
