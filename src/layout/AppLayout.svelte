@@ -10,6 +10,7 @@
   import UpdateRequired from './UpdateRequired.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
   import CookieConsent from './CookieConsent.svelte';
+  import SkipLink from './SkipLink.svelte';
   import { locale } from '../i18n';
 
   $effect(() => {
@@ -61,7 +62,7 @@
 <CookieConsent />
 
 <div class="app">
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <SkipLink />
   <header>
     <Navigation />
   </header>
@@ -88,22 +89,6 @@
     position: sticky;
     top: 0;
     z-index: var(--z-index-header);
-  }
-
-  .skip-link {
-    position: absolute;
-    top: -40px;
-    left: 0;
-    background: var(--color-primary);
-    color: var(--color-text-on-accent);
-    padding: var(--spacing-sm);
-    text-decoration: none;
-    z-index: 10000;
-    border-radius: 0 0 var(--border-radius-sm) 0;
-  }
-
-  .skip-link:focus {
-    top: 0;
   }
 
   .main-content {
