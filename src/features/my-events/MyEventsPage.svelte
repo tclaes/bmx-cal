@@ -290,7 +290,6 @@
         </Button>
       {:else}
         <p class="notif-enabled">{$t.myEvents.notifPushEnabled}</p>
-        <p class="notif-description">{$t.myEvents.notifDescription}</p>
         <div class="notif-actions">
           <Button variant="secondary" onclick={handleTestPush} disabled={sendingTestPush || enablingPush}>
             {sendingTestPush ? $t.myEvents.notifTesting : $t.myEvents.notifTestPush}
@@ -462,7 +461,13 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     color: var(--color-success);
-    margin: 0 0 var(--spacing-sm) 0;
+    margin: 0 0 var(--spacing-md) 0;
+  }
+
+  .notif-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
   }
 
   .notif-test-result {
