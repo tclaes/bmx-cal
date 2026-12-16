@@ -168,4 +168,6 @@ Whichever CMP is chosen, the existing guarantees stay: nothing ad-related loads 
 3. ~~**Auto ads**~~: status unknown (maintainer, 2026-12-16). Task 1.1 checks it in the AdSense dashboard and turns it off before the flag goes on; if it was on, ads may already show on every page to visitors who accepted ad cookies, signed in or not.
 4. ~~**Installed app**~~: decided, no ads in the installed app (standalone display mode), only in the browser.
 5. ~~**Ad categories**~~: the maintainer picks the blocked categories in the AdSense dashboard at rollout (task 1.4); suggested: gambling, dating, alcohol.
-6. **Rollout**: flag on for everyone at once, or check CLS and revenue on a production build first?
+6. ~~**Rollout**~~: decided, check first: after the release, turn `home_ads` on briefly on production, check CLS, label and placement on a phone and a desktop with consent, then leave it on for everyone (or turn it off and fix).
+
+All open questions are answered.

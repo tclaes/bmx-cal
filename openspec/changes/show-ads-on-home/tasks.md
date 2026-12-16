@@ -41,3 +41,8 @@
 - [ ] 6.3 Update `third-party-scripts.test.ts` for the removed site-wide load
 - [ ] 6.4 E2E (mocked): signed-out visitor with consent and flag on sees a labelled slot on `/`, not on another page; signed-in user sees none
 - [ ] 6.5 Manual: CLS check on a production build with consent, mobile and desktop
+
+## 7. Rollout (maintainer, after release)
+
+- [ ] 7.1 Turn `home_ads` on briefly on production; check CLS, label and placement on a phone and a desktop with consent, and that signed-in users and the installed app show no ads
+- [ ] 7.2 Leave the flag on for everyone, or turn it off and fix what the check found
