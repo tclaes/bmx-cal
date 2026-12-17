@@ -47,9 +47,9 @@
   }
 
   .link:focus-visible {
+    border-radius: var(--border-radius-sm);
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-    border-radius: var(--border-radius-sm);
   }
 
   .inline {
@@ -63,8 +63,8 @@
   }
 
   .footer {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
     transition: color var(--transition-fast);
@@ -76,14 +76,14 @@
 
   .primary,
   .secondary {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    display: inline-flex;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
+    justify-content: center;
+    padding: var(--spacing-sm) var(--spacing-lg);
     text-decoration: none;
-    border-radius: var(--border-radius-md);
   }
 
   .primary {
@@ -98,8 +98,8 @@
 
   .secondary {
     background-color: transparent;
-    color: var(--color-text-secondary);
     border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
     transition: border-color var(--transition-fast), color var(--transition-fast);
   }
 

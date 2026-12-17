@@ -57,61 +57,61 @@
 <style>
   /* Fills the viewport so nothing of the app shows behind it. */
   .update-required {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
     border: none;
     color: var(--color-text-primary);
+    height: 100%;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    width: 100%;
   }
 
   .update-required[open] {
-    display: flex;
     align-items: center;
+    background-color: var(--color-bg-primary);
+    display: flex;
     justify-content: center;
     padding: var(--spacing-md);
-    background-color: var(--color-bg-primary);
   }
 
   .panel {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    border-top: 3px solid var(--color-accent);
+    box-shadow: var(--shadow-xl);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    width: 100%;
     max-width: 420px;
     padding: var(--spacing-lg);
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-top: 3px solid var(--color-accent);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-xl);
     text-align: center;
+    width: 100%;
   }
 
   .title {
-    margin: 0;
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
+    margin: 0;
   }
 
   .body {
-    margin: 0;
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    margin: 0;
     overflow-wrap: anywhere;
   }
 
   .action {
-    min-height: var(--touch-target-min);
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-on-accent);
     background-color: var(--color-primary);
     border-radius: var(--border-radius-md);
+    color: var(--color-text-on-accent);
     cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    min-height: var(--touch-target-min);
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   .action:hover:not(:disabled) {

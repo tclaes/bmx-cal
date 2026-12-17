@@ -155,16 +155,16 @@
   }
 
   .panel-header {
-    display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--spacing-md);
+    display: flex;
     flex-wrap: wrap;
+    gap: var(--spacing-md);
+    justify-content: space-between;
   }
 
   .panel-desc {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     margin: 0;
   }
 
@@ -175,11 +175,11 @@
   }
 
   .empty {
-    text-align: center;
     color: var(--color-text-muted);
-    padding: var(--spacing-xl) 0;
     font-size: var(--font-size-sm);
     margin: 0;
+    padding: var(--spacing-xl) 0;
+    text-align: center;
   }
 
   .reports-list {
@@ -189,13 +189,13 @@
   }
 
   .report-card {
+    background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
-    padding: var(--spacing-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-    background: var(--color-bg-primary);
+    padding: var(--spacing-md);
     transition: opacity 0.15s ease;
   }
 
@@ -204,25 +204,25 @@
   }
 
   .report-top {
-    display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--spacing-md);
+    display: flex;
     flex-wrap: wrap;
+    gap: var(--spacing-md);
+    justify-content: space-between;
   }
 
   .report-meta {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
+    color: var(--color-text-muted);
+    display: flex;
     flex-wrap: wrap;
     font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
+    gap: var(--spacing-sm);
   }
 
   .report-email {
-    font-weight: var(--font-weight-medium);
     color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
   }
 
   .report-anon {
@@ -231,57 +231,57 @@
 
   .report-actions {
     display: flex;
-    gap: var(--spacing-xs);
     flex-shrink: 0;
+    gap: var(--spacing-xs);
   }
 
   .report-description {
-    font-size: var(--font-size-sm);
     color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.55;
     margin: 0;
     white-space: pre-wrap;
-    line-height: 1.55;
   }
 
   .screenshot-link {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm, 4px);
     display: inline-block;
     margin-top: var(--spacing-xs);
-    border-radius: var(--radius-sm, 4px);
-    overflow: hidden;
-    border: 1px solid var(--color-border);
     max-width: 320px;
+    overflow: hidden;
   }
 
   .screenshot-thumb {
     display: block;
-    max-width: 100%;
     height: auto;
     max-height: 180px;
+    max-width: 100%;
     object-fit: cover;
   }
 
   .github-link {
-    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    text-decoration: none;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm, 4px);
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    font-size: var(--font-size-xs);
+    gap: var(--spacing-xs);
     padding: var(--spacing-xxs) var(--spacing-sm);
+    text-decoration: none;
     transition: color 0.15s ease, border-color 0.15s ease;
   }
 
   .github-link:hover {
-    color: var(--color-text-primary);
     border-color: var(--color-text-secondary);
+    color: var(--color-text-primary);
   }
 
   .github-link svg {
-    width: 12px;
-    height: 12px;
     flex-shrink: 0;
+    height: 12px;
+    width: 12px;
   }
 
   @media (max-width: 600px) {

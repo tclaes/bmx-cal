@@ -109,39 +109,39 @@
 
 <style>
   .saved-list {
-    margin-block-end: var(--spacing-xl);
     border-block-end: 1px solid var(--color-border);
+    margin-block-end: var(--spacing-xl);
     padding-block-end: var(--spacing-lg);
   }
 
   .section-title {
-    margin: 0 0 var(--spacing-md);
+    color: var(--color-text-muted);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.2em;
+    margin: 0 0 var(--spacing-md);
     text-transform: uppercase;
-    color: var(--color-text-muted);
   }
 
   .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .item {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-secondary);
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
     transition: border-color var(--transition-base);
   }
 
@@ -157,22 +157,22 @@
   }
 
   .item-name {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .item-meta {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
   }
 
   .item-actions {
     display: flex;
-    gap: var(--spacing-sm);
     flex-shrink: 0;
+    gap: var(--spacing-sm);
   }
 </style>

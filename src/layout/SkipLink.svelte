@@ -12,15 +12,15 @@
 
 <style>
   .skip-link {
-    position: absolute;
-    top: -40px;
-    left: 0;
     background: var(--color-primary);
-    color: var(--color-text-on-accent);
-    padding: var(--spacing-sm);
-    text-decoration: none;
-    z-index: 10000;
     border-radius: 0 0 var(--border-radius-sm) 0;
+    color: var(--color-text-on-accent);
+    left: 0;
+    padding: var(--spacing-sm);
+    position: absolute;
+    text-decoration: none;
+    top: -40px;
+    z-index: 10000;
   }
 
   .skip-link:focus {

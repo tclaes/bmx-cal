@@ -87,70 +87,70 @@
 
 <style>
   .tracks-page {
+    min-height: 60vh;
     padding-block: var(--spacing-2xl);
     padding-inline: var(--spacing-lg);
-    min-height: 60vh;
   }
 
   .container {
-    max-width: 960px;
-    margin-inline: auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xl);
+    margin-inline: auto;
+    max-width: 960px;
   }
 
   .tracks-header {
-    text-align: center;
-    padding-block-end: var(--spacing-lg);
     border-block-end: 1px solid var(--color-border);
+    padding-block-end: var(--spacing-lg);
+    text-align: center;
   }
 
   .eyebrow {
+    background-color: var(--color-primary-light);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary);
     display: inline-block;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-primary);
-    background-color: var(--color-primary-light);
+    margin-block-end: var(--spacing-sm);
     padding-block: var(--spacing-xxs);
     padding-inline: var(--spacing-sm);
-    border-radius: var(--border-radius-full);
-    margin-block-end: var(--spacing-sm);
+    text-transform: uppercase;
   }
 
   .tracks-header h1 {
+    color: var(--color-text-primary);
     font-size: clamp(2rem, 4vw, 2.75rem);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     line-height: var(--line-height-tight);
     margin: 0 0 var(--spacing-md);
   }
 
   .lead {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: var(--line-height-relaxed);
-    max-width: 640px;
     margin-inline: auto;
+    max-width: 640px;
   }
 
   .intro-section h2,
   .features-section h2,
   .tracks-section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-md);
   }
 
   .intro-section p,
   .features-section p,
   .tracks-section > p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-md);
   }
@@ -162,25 +162,25 @@
   }
 
   .features-list dt {
-    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
   }
 
   .features-list dd {
-    margin-inline-start: 0;
-    padding-inline-start: var(--spacing-md);
     border-inline-start: 3px solid var(--color-primary-light);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-sm);
+    margin-inline-start: 0;
+    padding-inline-start: var(--spacing-md);
   }
 
   .tracks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: var(--spacing-lg);
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     margin-block-start: var(--spacing-lg);
   }
 
@@ -188,10 +188,10 @@
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-lg);
-    padding: var(--spacing-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    padding: var(--spacing-lg);
     transition: border-color var(--transition-fast);
   }
 
@@ -200,24 +200,24 @@
   }
 
   .track-name {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     line-height: var(--line-height-tight);
     margin: 0;
   }
 
   .track-location {
+    color: var(--color-primary);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
-    color: var(--color-primary);
-    text-transform: uppercase;
     letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .track-description {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
     margin: 0;
     margin-block-start: var(--spacing-xs);
@@ -232,25 +232,25 @@
   }
 
   .cta-section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-md);
   }
 
   .cta-section p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-md);
   }
 
   .cta-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-md);
     justify-content: center;
-    flex-wrap: wrap;
     margin-block-start: var(--spacing-lg);
   }
 

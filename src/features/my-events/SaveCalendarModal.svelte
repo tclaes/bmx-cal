@@ -103,10 +103,10 @@
   }
 
   .description {
-    margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--font-size-base);
     line-height: 1.5;
+    margin: 0;
   }
 
   .description strong {
@@ -120,13 +120,13 @@
   }
 
   .meta {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-secondary);
     border-radius: var(--border-radius-md);
+    display: flex;
     font-size: var(--font-size-sm);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   .meta-label {

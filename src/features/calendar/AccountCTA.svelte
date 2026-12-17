@@ -31,65 +31,65 @@
 
 <style>
   .account-cta {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding: var(--spacing-md);
-    border: 1px solid var(--color-primary);
-    border-radius: var(--border-radius-lg);
-    background-color: var(--color-bg-secondary);
   }
 
   .cta-head {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    display: flex;
     gap: var(--spacing-sm);
+    justify-content: space-between;
   }
 
   .cta-title {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
-    color: var(--color-text-primary);
+    margin: 0;
   }
 
   .cta-close {
-    display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    justify-content: center;
-    min-inline-size: var(--touch-target-min);
-    min-block-size: var(--touch-target-min);
-    margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
     color: var(--color-text-secondary);
     cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    justify-content: center;
+    margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
+    min-block-size: var(--touch-target-min);
+    min-inline-size: var(--touch-target-min);
   }
 
   .cta-close:hover { color: var(--color-text-primary); }
 
   .cta-description,
   .cta-sign-in {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .account-cta :global(.cta-create) {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: var(--touch-target-min);
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--border-radius-md);
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-md);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-sm) var(--spacing-md);
     text-transform: uppercase;
   }
 
@@ -100,10 +100,10 @@
   }
 
   .cta-sign-in :global(a) {
-    display: inline-flex;
     align-items: center;
-    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
+    display: inline-flex;
+    min-block-size: var(--touch-target-min);
     text-decoration: underline;
   }
 </style>

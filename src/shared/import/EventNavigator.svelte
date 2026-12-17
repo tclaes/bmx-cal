@@ -57,20 +57,20 @@
   }
 
   .nav-dot {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid var(--color-border);
+    align-items: center;
     background: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
     color: var(--color-text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-shrink: 0;
     font-size: 11px;
     font-weight: var(--font-weight-medium);
-    cursor: pointer;
-    transition: all 0.15s ease;
-    display: flex;
-    align-items: center;
+    height: 28px;
     justify-content: center;
-    flex-shrink: 0;
+    transition: all 0.15s ease;
+    width: 28px;
   }
 
   .nav-dot:hover {
@@ -96,15 +96,15 @@
 
   .editor-actions {
     display: flex;
-    justify-content: space-between;
     gap: var(--spacing-md);
+    justify-content: space-between;
     margin-top: var(--spacing-xs);
   }
 
   .match-hint {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   @media (max-width: 640px) {

@@ -97,8 +97,8 @@
   }
 
   .section-description {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     padding-top: var(--spacing-md);
   }
@@ -108,9 +108,9 @@
   }
 
   .parsing-container {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-md);
     padding: var(--spacing-2xl);
   }

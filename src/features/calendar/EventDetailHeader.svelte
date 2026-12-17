@@ -26,31 +26,31 @@
 
 <style>
   .head {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
   }
   .type-name { color: var(--color-text-secondary); }
 
   .ongoing {
-    padding: var(--spacing-xxs) var(--spacing-sm);
-    border-radius: var(--border-radius-full);
     background-color: var(--color-success-light);
+    border-radius: var(--border-radius-full);
     color: var(--color-success);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
+    padding: var(--spacing-xxs) var(--spacing-sm);
     text-transform: uppercase;
   }
 
   .title {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-style: italic;
-    text-transform: uppercase;
     line-height: var(--line-height-tight);
-    color: var(--color-text-primary);
+    margin: 0;
     overflow-wrap: break-word;
+    text-transform: uppercase;
   }
 
   @media (min-width: 768px) {

@@ -81,35 +81,35 @@
 
 <style>
   .type-resolution-inline {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding: var(--spacing-md);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
   }
 
   .resolution-notice {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    display: flex;
+    font-size: var(--font-size-sm);
+    gap: var(--spacing-xs);
   }
 
   .resolution-notice-icon {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
     background: var(--color-warning);
+    border-radius: 50%;
     color: var(--color-text-on-accent);
+    display: inline-flex;
+    flex-shrink: 0;
     font-size: 12px;
     font-weight: bold;
-    flex-shrink: 0;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
   }
 
   .resolution-tabs {
@@ -118,14 +118,14 @@
   }
 
   .resolution-tab {
-    padding: var(--spacing-xxs) var(--spacing-sm);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
+    background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    background-color: var(--color-bg-primary);
     color: var(--color-text-secondary);
     cursor: pointer;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    padding: var(--spacing-xxs) var(--spacing-sm);
     transition: all var(--transition-base);
   }
 
@@ -142,13 +142,13 @@
 
   .create-fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-sm);
+    grid-template-columns: 1fr 1fr;
   }
 
   .color-row {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-md);
   }
 
@@ -158,24 +158,24 @@
   }
 
   .color-input {
-    inline-size: var(--touch-target-min);
+    background: transparent;
     block-size: var(--touch-target-min);
-    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    background: transparent;
     cursor: pointer;
+    inline-size: var(--touch-target-min);
+    padding: 0;
   }
 
   .problem {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .hint {
-    margin: 0;
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    margin: 0;
   }
 </style>

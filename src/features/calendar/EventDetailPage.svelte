@@ -108,16 +108,16 @@
 
 <style>
   .detail {
-    max-width: 800px;
     margin: 0 auto;
+    max-width: 800px;
     padding: var(--spacing-md);
   }
 
   .detail :global(.back) {
-    display: inline-flex;
     align-items: center;
-    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
+    display: inline-flex;
+    min-block-size: var(--touch-target-min);
     text-decoration: none;
   }
 
@@ -128,40 +128,40 @@
   }
 
   .card, .not-found {
-    margin-block-start: var(--spacing-sm);
-    padding: var(--spacing-lg);
-    border-radius: var(--hero-radius);
     background-color: var(--hero-bg);
     background-image: var(--hero-stripe);
+    border-radius: var(--hero-radius);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+    margin-block-start: var(--spacing-sm);
+    padding: var(--spacing-lg);
   }
 
   .not-found h1 {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-style: italic;
-    text-transform: uppercase;
     line-height: var(--line-height-tight);
-    color: var(--color-text-primary);
+    margin: 0;
     overflow-wrap: break-word;
+    text-transform: uppercase;
   }
 
   /* Same look as the register button in EventRegistration.svelte. */
   .not-found :global(.register) {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
-    border-radius: var(--border-radius-lg);
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-lg);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
     text-decoration: none;
     text-transform: uppercase;
   }

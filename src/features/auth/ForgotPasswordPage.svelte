@@ -103,33 +103,33 @@
 
 <style>
   .forgot-container {
-    min-height: 100vh;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-md);
     background-color: var(--color-bg-secondary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
   }
 
   .forgot-content {
-    width: 100%;
-    max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    max-width: 400px;
+    width: 100%;
   }
 
   .forgot-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
     text-align: center;
   }
 
   .forgot-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     text-align: center;
   }
@@ -141,38 +141,38 @@
   }
 
   .back-hint {
-    font-size: 0.875rem;
     color: var(--color-text-secondary);
-    text-align: center;
+    font-size: 0.875rem;
     margin: 0;
+    text-align: center;
   }
 
   .success-state {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-md);
-    text-align: center;
     padding: var(--spacing-lg) 0;
+    text-align: center;
   }
 
   .success-icon {
-    display: flex;
     align-items: center;
+    display: flex;
     justify-content: center;
   }
 
   .success-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .success-message {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
-    margin: 0;
+    font-size: var(--font-size-base);
     line-height: 1.6;
+    margin: 0;
   }
 </style>

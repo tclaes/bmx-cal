@@ -49,6 +49,7 @@
     "jsdom": "^28.1.0",
     "postcss-html": "^2.0.0",
     "stylelint": "^17.5.0",
+    "stylelint-config-alphabetical-order": "^3.1.0",
     "stylelint-config-recommended": "^18.0.0",
     "stylelint-config-standard": "^40.0.0",
     "supabase": "^3.1.0",

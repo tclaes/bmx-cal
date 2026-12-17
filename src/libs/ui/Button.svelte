@@ -70,25 +70,25 @@
 
 <style>
   .button {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-sm);
-    min-block-size: var(--touch-target-min);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: inline-flex;
     font-family: var(--font-family-heading);
     font-weight: var(--font-weight-bold);
+    gap: var(--spacing-sm);
+    justify-content: center;
     letter-spacing: 0.04em;
-    border-radius: var(--border-radius-md);
-    transition: all var(--transition-base);
-    cursor: pointer;
-    border: 1px solid transparent;
+    min-block-size: var(--touch-target-min);
     text-decoration: none;
+    transition: all var(--transition-base);
   }
 
   .button:disabled,
   .button[aria-disabled='true'] {
-    opacity: 0.5;
     cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .button[aria-disabled='true'] {
@@ -101,18 +101,18 @@
   }
 
   .button-sm {
-    padding: var(--spacing-sm) var(--spacing-lg);
     font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
   }
 
   .button-md {
-    padding: var(--spacing-sm) var(--spacing-lg);
     font-size: var(--font-size-base);
+    padding: var(--spacing-sm) var(--spacing-lg);
   }
 
   .button-lg {
-    padding: var(--spacing-md) var(--spacing-xl);
     font-size: var(--font-size-lg);
+    padding: var(--spacing-md) var(--spacing-xl);
   }
 
   .button-primary {
@@ -144,8 +144,8 @@
 
   .button-ghost {
     background-color: transparent;
-    color: var(--color-text-primary);
     border-color: var(--color-border);
+    color: var(--color-text-primary);
   }
 
   .button-ghost:hover:not(:disabled) {
@@ -154,8 +154,8 @@
 
   /* Only the outlined ghost toggle: on solid variants the accent text would vanish. */
   .button-ghost[aria-pressed='true'] {
-    color: var(--color-accent);
     border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 
   .full-width {

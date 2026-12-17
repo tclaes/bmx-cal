@@ -74,45 +74,45 @@
 <style>
   /* Confirm step */
   .confirm-container {
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
     padding: var(--spacing-lg);
-    background-color: var(--color-bg-secondary);
-    border-radius: var(--border-radius-lg);
   }
 
   .confirm-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .confirm-hint {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     margin: 0;
   }
 
   .confirm-summary {
+    background-color: var(--color-bg-primary);
+    border-radius: var(--border-radius-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
     padding: var(--spacing-md);
-    background-color: var(--color-bg-primary);
-    border-radius: var(--border-radius-md);
   }
 
   .confirm-summary-row {
     display: flex;
-    gap: var(--spacing-sm);
     font-size: var(--font-size-sm);
+    gap: var(--spacing-sm);
   }
 
   .confirm-label {
-    font-weight: var(--font-weight-semibold);
     color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
     min-width: 80px;
   }
 
@@ -125,8 +125,8 @@
   }
 
   .confirm-event-item {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
   }
 
@@ -141,22 +141,22 @@
 
   /* A <button>: set font and colour explicitly, buttons don't inherit them. */
   .confirm-event-row {
+    align-items: center;
+    background-color: var(--color-bg-primary);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: grid;
     flex: 1;
-    min-width: 0;
-    padding: var(--spacing-sm) var(--spacing-md);
     font: inherit;
     font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-primary);
-    border-radius: var(--border-radius-md);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
     gap: var(--spacing-md);
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: border-color 0.15s ease;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-width: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
     text-align: left;
+    transition: border-color 0.15s ease;
     width: 100%;
   }
 
@@ -194,8 +194,8 @@
   }
 
   .confirm-edit-hint {
-    font-size: var(--font-size-xs);
     color: var(--color-primary);
+    font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
     white-space: nowrap;
   }

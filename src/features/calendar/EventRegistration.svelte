@@ -34,46 +34,46 @@
 
 <style>
   .registration {
+    border-block-start: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding-block-start: var(--spacing-md);
-    border-block-start: 1px solid var(--color-border);
   }
 
   .registration h2 {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-xl);
+    margin: 0;
     text-transform: uppercase;
-    color: var(--color-text-primary);
   }
 
   .status {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
     color: var(--color-text-secondary);
+    display: flex;
+    gap: var(--spacing-sm);
   }
 
   .line {
-    margin: 0;
     color: var(--color-text-secondary);
+    margin: 0;
   }
 
   /* Same look as the not-found page's link back in EventDetailPage.svelte. */
   .register {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
-    border-radius: var(--border-radius-lg);
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-lg);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
     text-decoration: none;
     text-transform: uppercase;
   }

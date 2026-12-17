@@ -17,17 +17,17 @@
 
 <style>
   .event-type-badge {
-    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-full);
-    background-color: transparent;
     color: var(--color-text-primary);
+    display: inline-flex;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
+    gap: var(--spacing-xs);
     line-height: 1.2;
+    padding: var(--spacing-xs) var(--spacing-sm);
     white-space: nowrap;
   }
 
@@ -35,10 +35,10 @@
     /* Neutral fallback for an event type without a colour; the inline style overrides it. */
     --type-color: var(--color-text-secondary);
 
-    flex-shrink: 0;
-    inline-size: var(--event-type-dot-size);
+    background-color: var(--type-color);
     block-size: var(--event-type-dot-size);
     border-radius: var(--border-radius-full);
-    background-color: var(--type-color);
+    flex-shrink: 0;
+    inline-size: var(--event-type-dot-size);
   }
 </style>

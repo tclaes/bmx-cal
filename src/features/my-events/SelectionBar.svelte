@@ -168,28 +168,28 @@
 <style>
   /* One card on every width: count row on top, actions below, same padding on all sides */
   .selection {
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
     margin-block-end: var(--spacing-lg);
     padding: var(--spacing-md);
-    background-color: var(--color-bg-secondary);
-    border-radius: var(--border-radius-md);
   }
 
   .top {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    display: flex;
     gap: var(--spacing-sm);
+    justify-content: space-between;
   }
 
   .count {
-    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
+    display: inline-flex;
+    font-weight: var(--font-weight-semibold);
+    gap: var(--spacing-sm);
   }
 
   .count svg {
@@ -198,15 +198,15 @@
 
   .clear,
   .actions :global(.signin) {
-    display: inline-flex;
     align-items: center;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--font-size-sm);
     min-block-size: var(--touch-target-min);
     padding-inline: var(--spacing-sm);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
   }
 
   .clear:hover,
@@ -216,8 +216,8 @@
 
   .actions {
     display: grid;
-    grid-template-columns: 1fr;
     gap: var(--spacing-sm-plus);
+    grid-template-columns: 1fr;
   }
 
   .actions.account {
@@ -225,9 +225,9 @@
   }
 
   .reason {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .actions :global(.signin) {
@@ -236,37 +236,37 @@
 
   /* In the flow, where the selection bar was, so it is never hidden behind a banner */
   .undo {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    margin-block-end: var(--spacing-lg);
-    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
-    padding: 0 var(--spacing-xs) 0 var(--spacing-md);
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     color: var(--color-text-primary);
+    display: flex;
     font-size: var(--font-size-sm);
+    gap: var(--spacing-md);
+    justify-content: space-between;
+    margin-block-end: var(--spacing-lg);
+    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
+    padding: 0 var(--spacing-xs) 0 var(--spacing-md);
   }
 
   .undo-btn {
+    color: var(--color-primary-hover);
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
     min-block-size: var(--touch-target-min);
     padding-inline: var(--spacing-md);
-    color: var(--color-primary-hover);
-    font-weight: var(--font-weight-semibold);
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
   }
 
   @media (min-width: 768px) {
     /* Equal columns: both actions are as wide as the wider one */
     .actions {
+      align-items: center;
       grid-template-columns: repeat(2, 1fr);
       inline-size: max-content;
       max-inline-size: 100%;
-      align-items: center;
     }
 
     .act-save {

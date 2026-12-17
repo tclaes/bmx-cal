@@ -57,17 +57,17 @@
   }
 
   dt {
+    color: var(--color-text-muted);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-sm);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-text-muted);
   }
 
   dd {
-    margin: 0;
-    font-size: var(--font-size-lg);
     color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+    margin: 0;
   }
 
   dd a {
@@ -76,9 +76,9 @@
   }
 
   .description {
-    margin: 0;
     color: var(--color-text-secondary);
     line-height: var(--line-height-normal);
+    margin: 0;
     white-space: pre-line;
   }
 </style>

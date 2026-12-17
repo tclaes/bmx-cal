@@ -1,0 +1,6 @@
+# Commits that git blame skips. Enable locally with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file automatically.
+
+# Sort CSS declarations alphabetically (stylelint --fix, #211)
+0658bf10c0103a629a8fdb28f9f5c58eaea80ff3

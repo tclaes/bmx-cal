@@ -126,15 +126,15 @@
 <style>
   /* A bottom sheet on small screens, centred from 769px. */
   .install-prompt {
-    width: calc(100% - 2 * var(--spacing-md));
-    max-width: 500px;
-    margin: auto auto 0;
-    padding: 0;
-    border: none;
     background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    border: none;
     border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
     box-shadow: 0 -4px 20px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+    color: var(--color-text-primary);
+    margin: auto auto 0;
+    max-width: 500px;
+    padding: 0;
+    width: calc(100% - 2 * var(--spacing-md));
   }
 
   .install-prompt[open] {
@@ -142,8 +142,8 @@
   }
 
   .install-prompt::backdrop {
-    background-color: var(--color-overlay);
     animation: fade-in 0.2s ease-out;
+    background-color: var(--color-overlay);
   }
 
   .panel {
@@ -171,21 +171,21 @@
   }
 
   .close-button {
-    position: absolute;
-    top: var(--spacing-sm);
-    right: var(--spacing-sm);
-    width: 32px;
-    height: 32px;
-    display: flex;
     align-items: center;
-    justify-content: center;
     background: none;
     border: none;
-    font-size: 28px;
+    border-radius: var(--border-radius-md);
     color: var(--color-text-secondary);
     cursor: pointer;
-    border-radius: var(--border-radius-md);
+    display: flex;
+    font-size: 28px;
+    height: 32px;
+    justify-content: center;
+    position: absolute;
+    right: var(--spacing-sm);
+    top: var(--spacing-sm);
     transition: all var(--transition-base);
+    width: 32px;
   }
 
   .close-button:hover {
@@ -194,42 +194,42 @@
   }
 
   .prompt-content {
-    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-lg);
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
     gap: var(--spacing-md);
+    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-lg);
+    text-align: center;
   }
 
   .app-icon {
-    width: 80px;
-    height: 80px;
     border-radius: var(--border-radius-lg);
-    overflow: hidden;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow) 10%, transparent);
+    height: 80px;
+    overflow: hidden;
+    width: 80px;
   }
 
 
   h3 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
-    margin: 0;
+    font-size: var(--font-size-base);
     line-height: 1.5;
+    margin: 0;
   }
 
   .prompt-actions {
     display: flex;
     gap: var(--spacing-sm);
-    width: 100%;
     margin-top: var(--spacing-sm);
+    width: 100%;
   }
 
   .prompt-actions :global(button) {
@@ -238,15 +238,15 @@
 
   @media (min-width: 769px) {
     .install-prompt {
-      margin: auto;
       border-radius: var(--border-radius-lg);
+      margin: auto;
     }
   }
 
   @media (max-width: 768px) {
     .install-prompt {
-      width: 100%;
       max-width: 100%;
+      width: 100%;
     }
   }
 </style>

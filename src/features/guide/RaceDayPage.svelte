@@ -315,54 +315,54 @@
 
 <style>
   .raceday-page {
+    min-height: 60vh;
     padding-block: var(--spacing-2xl);
     padding-inline: var(--spacing-lg);
-    min-height: 60vh;
   }
 
   .container {
-    max-width: 800px;
-    margin-inline: auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xl);
+    margin-inline: auto;
+    max-width: 800px;
   }
 
   /* Header */
   .raceday-header {
-    text-align: center;
-    padding-block-end: var(--spacing-lg);
     border-block-end: 1px solid var(--color-border);
+    padding-block-end: var(--spacing-lg);
+    text-align: center;
   }
 
   .eyebrow {
+    background-color: var(--color-primary-light);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary);
     display: inline-block;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-primary);
-    background-color: var(--color-primary-light);
+    margin-block-end: var(--spacing-sm);
     padding-block: var(--spacing-xxs);
     padding-inline: var(--spacing-sm);
-    border-radius: var(--border-radius-full);
-    margin-block-end: var(--spacing-sm);
+    text-transform: uppercase;
   }
 
   .raceday-header h1 {
+    color: var(--color-text-primary);
     font-size: clamp(2rem, 4vw, 2.75rem);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     line-height: var(--line-height-tight);
     margin: 0 0 var(--spacing-md);
   }
 
   .lead {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: var(--line-height-relaxed);
-    max-width: 640px;
     margin-inline: auto;
+    max-width: 640px;
   }
 
   /* Table of Contents */
@@ -374,25 +374,25 @@
   }
 
   .toc-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin-block-end: var(--spacing-md);
   }
 
   .toc ol {
-    list-style: decimal;
-    padding-inline-start: var(--spacing-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    list-style: decimal;
+    padding-inline-start: var(--spacing-lg);
   }
 
   .toc a {
     color: var(--color-primary);
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
-    font-size: var(--font-size-sm);
   }
 
   .toc a:hover {
@@ -401,60 +401,60 @@
 
   /* Section headings */
   section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-md);
   }
 
   section h3 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-    margin-block: var(--spacing-lg) var(--spacing-sm);
     line-height: var(--line-height-tight);
+    margin-block: var(--spacing-lg) var(--spacing-sm);
   }
 
   /* Card headings (formerly h4, now h3 to keep the heading order) */
   .timeline-content h3,
   .format-card h3,
   .weather-card h3 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin-block: 0 var(--spacing-xs);
   }
 
   section p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-md);
   }
 
   /* Checklist */
   .checklist {
-    list-style: none;
-    padding-inline-start: 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    list-style: none;
     margin-block-end: var(--spacing-md);
+    padding-inline-start: 0;
   }
 
   .checklist li {
-    display: flex;
     align-items: flex-start;
-    gap: var(--spacing-sm);
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    display: flex;
+    font-size: var(--font-size-base);
+    gap: var(--spacing-sm);
     line-height: var(--line-height-relaxed);
   }
 
   .checklist-icon {
-    flex-shrink: 0;
     color: var(--color-primary);
+    flex-shrink: 0;
     font-size: var(--font-size-lg);
     line-height: 1.4;
   }
@@ -464,46 +464,46 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    padding-inline-start: var(--spacing-sm);
     margin-block: var(--spacing-lg);
+    padding-inline-start: var(--spacing-sm);
   }
 
   .timeline-item {
+    align-items: flex-start;
     display: flex;
     gap: var(--spacing-md);
-    align-items: flex-start;
     position: relative;
   }
 
   .timeline-item:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    inset-inline-start: 17px;
-    inset-block-start: 36px;
-    width: 2px;
-    height: calc(100% + var(--spacing-md));
     background-color: var(--color-primary-light);
+    content: '';
+    height: calc(100% + var(--spacing-md));
+    inset-block-start: 36px;
+    inset-inline-start: 17px;
+    position: absolute;
+    width: 2px;
   }
 
   .timeline-number {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 36px;
-    border-radius: var(--border-radius-full);
     background-color: var(--color-primary);
+    border-radius: var(--border-radius-full);
     color: var(--color-text-on-accent);
+    display: flex;
+    flex-shrink: 0;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
-    flex-shrink: 0;
+    height: 36px;
+    justify-content: center;
+    min-width: 36px;
     position: relative;
     z-index: 1;
   }
 
   .timeline-content {
-    padding-block-start: var(--spacing-xs);
     flex: 1;
+    padding-block-start: var(--spacing-xs);
   }
 
   .timeline-content h3 {
@@ -511,15 +511,15 @@
   }
 
   .timeline-content p {
-    margin-block-end: 0;
     font-size: var(--font-size-sm);
+    margin-block-end: 0;
   }
 
   /* Format grid */
   .format-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: var(--spacing-md);
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     margin-block: var(--spacing-lg);
   }
 
@@ -543,8 +543,8 @@
   /* Weather grid */
   .weather-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--spacing-md);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     margin-block: var(--spacing-lg);
   }
 
@@ -576,9 +576,9 @@
 
   .cta-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-md);
     justify-content: center;
-    flex-wrap: wrap;
     margin-block-start: var(--spacing-lg);
   }
 

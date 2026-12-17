@@ -62,9 +62,9 @@
   }
 
   p {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   /* The status region stays in the page so screen readers announce it; empty, it takes no room. */

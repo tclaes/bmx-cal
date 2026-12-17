@@ -261,8 +261,8 @@
 
 <style>
   .my-events-page {
-    max-width: 800px;
     margin: 0 auto;
+    max-width: 800px;
     padding: var(--spacing-xl) var(--spacing-md);
   }
 
@@ -271,11 +271,11 @@
   }
 
   h1 {
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
     margin: 0 0 var(--spacing-xs);
-    color: var(--color-text-primary);
   }
 
   .subtitle {
@@ -302,31 +302,31 @@
 
   .error {
     color: var(--color-danger);
-    text-align: center;
     margin: 0;
+    text-align: center;
   }
 
   .type-selector {
-    display: flex;
     align-items: center;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-sm-plus);
     margin-bottom: var(--spacing-md);
-    flex-wrap: wrap;
   }
 
   .type-selector-label {
+    color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
     letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
   .type-buttons {
     display: flex;
-    gap: var(--spacing-xs);
     flex-wrap: wrap;
+    gap: var(--spacing-xs);
   }
 
   .timeline {
@@ -335,8 +335,8 @@
   }
 
   .notif-hint {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     margin: 0 0 var(--spacing-lg);
   }
 
@@ -346,8 +346,8 @@
 
   @media (max-width: 640px) {
     .type-selector {
-      flex-direction: column;
       align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>

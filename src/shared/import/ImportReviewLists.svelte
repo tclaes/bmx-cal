@@ -59,35 +59,35 @@
 
 <style>
   .review-list {
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--border-radius-md);
     background-color: var(--color-bg-primary);
+    border-radius: var(--border-radius-md);
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   summary {
+    align-items: center;
     cursor: pointer;
+    display: flex;
     font-weight: var(--font-weight-medium);
     min-height: 44px;
-    display: flex;
-    align-items: center;
   }
 
   ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .review-item {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    display: flex;
     gap: var(--spacing-md);
+    justify-content: space-between;
   }
 
   .item-main {

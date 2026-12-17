@@ -32,16 +32,16 @@
 
 <style>
   .menu-button {
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: var(--spacing-xs);
-    width: var(--touch-target-min);
     height: var(--touch-target-min);
+    justify-content: center;
     padding: var(--spacing-sm);
-    cursor: pointer;
-    border-radius: var(--border-radius-md);
     transition: background-color var(--transition-base);
+    width: var(--touch-target-min);
   }
 
   .menu-button:hover {
@@ -49,13 +49,13 @@
   }
 
   .bar {
-    display: block;
-    width: 100%;
-    height: 2px;
     background-color: var(--color-text-primary);
     border-radius: 2px;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    display: block;
+    height: 2px;
     transform-origin: center;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    width: 100%;
   }
 
   .bar:nth-child(1).open {

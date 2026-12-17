@@ -111,7 +111,7 @@
     >
       <div class="modal-header">
         <h2 id="modal-title" class="modal-title">{title}</h2>
-        <button class="close-button" onclick={close} aria-label="Close modal" type="button" style="width: 44px; height: 44px;">×</button>
+        <button class="close-button" onclick={close} aria-label="Close modal" type="button" style="height: 44px; width: 44px;">×</button>
       </div>
       <div class="modal-body">
         {@render children?.()}
@@ -122,60 +122,60 @@
 
 <style>
   .modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    align-items: center;
     background-color: var(--color-overlay);
     display: flex;
-    align-items: center;
+    height: 100%;
     justify-content: center;
-    z-index: var(--z-index-modal);
+    left: 0;
     padding: var(--spacing-md);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: var(--z-index-modal);
   }
 
   .modal-content {
     background-color: var(--color-bg-primary);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-xl);
-    max-width: 600px;
-    width: 100%;
     max-height: 90vh;
+    max-width: 600px;
     overflow-y: auto;
+    width: 100%;
   }
 
   .modal-header {
-    display: flex;
     align-items: center;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
     justify-content: space-between;
     padding: var(--spacing-lg);
-    border-bottom: 1px solid var(--color-border);
   }
 
   .modal-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .close-button {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: var(--border-radius-full);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-3xl);
-    color: var(--color-text-secondary);
-    transition: background-color var(--transition-base);
-    line-height: 1;
     background: none;
     border: none;
+    border-radius: var(--border-radius-full);
+    color: var(--color-text-secondary);
     cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-3xl);
+    height: 44px;
+    justify-content: center;
+    line-height: 1;
+    min-height: 44px;
+    min-width: 44px;
     padding: 0;
+    transition: background-color var(--transition-base);
+    width: 44px;
   }
 
   .close-button:hover {

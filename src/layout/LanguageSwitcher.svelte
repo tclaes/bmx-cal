@@ -26,39 +26,39 @@
 
 <style>
   .select-wrap {
-    position: relative;
     display: inline-flex;
+    position: relative;
   }
 
   /* Chevron drawn with borders in the text colour; the native popup is kept. */
   .select-wrap::after {
-    content: '';
-    position: absolute;
-    inset-inline-end: var(--spacing-sm);
-    inset-block-start: 50%;
-    inline-size: calc(var(--spacing-xs) * 1.5);
     block-size: calc(var(--spacing-xs) * 1.5);
-    border-inline-end: 2px solid currentcolor;
     border-block-end: 2px solid currentcolor;
+    border-inline-end: 2px solid currentcolor;
     color: var(--color-text-muted);
-    transform: translateY(-75%) rotate(45deg);
+    content: '';
+    inline-size: calc(var(--spacing-xs) * 1.5);
+    inset-block-start: 50%;
+    inset-inline-end: var(--spacing-sm);
     pointer-events: none;
+    position: absolute;
+    transform: translateY(-75%) rotate(45deg);
   }
 
   .language-select {
     appearance: none;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-primary);
+    cursor: pointer;
     font: inherit;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
     letter-spacing: 0.04em;
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
+    min-block-size: 2rem;
     padding-block: var(--spacing-xxs);
     padding-inline: var(--spacing-sm) var(--spacing-xl);
-    min-block-size: 2rem;
-    cursor: pointer;
     transition: border-color var(--transition-base);
   }
 

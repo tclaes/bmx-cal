@@ -116,34 +116,34 @@
 
 <style>
   .filters-wrapper {
-    padding: var(--spacing-md);
+    background-color: var(--color-bg-tertiary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-lg);
-    background-color: var(--color-bg-tertiary);
+    padding: var(--spacing-md);
   }
 
   .toggle {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    inline-size: 100%;
-    min-block-size: var(--touch-target-min);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
+    inline-size: 100%;
+    justify-content: space-between;
     letter-spacing: 0.06em;
+    min-block-size: var(--touch-target-min);
     text-transform: uppercase;
-    color: var(--color-text-primary);
-    cursor: pointer;
   }
 
   .badge {
-    min-inline-size: 24px;
-    padding-inline: var(--spacing-xs);
-    border-radius: var(--border-radius-full);
     background-color: var(--color-primary);
+    border-radius: var(--border-radius-full);
     color: var(--color-text-on-accent);
     font-size: var(--font-size-sm);
+    min-inline-size: 24px;
+    padding-inline: var(--spacing-xs);
     text-align: center;
   }
 
@@ -163,12 +163,12 @@
   }
 
   .group-label {
+    color: var(--color-text-muted);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-text-muted);
   }
 
   .chips {
@@ -188,18 +188,18 @@
   }
 
   .check {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    min-block-size: var(--touch-target-min);
     color: var(--color-text-primary);
     cursor: pointer;
+    display: flex;
+    gap: var(--spacing-sm);
+    min-block-size: var(--touch-target-min);
   }
 
   .check input {
-    inline-size: 22px;
-    block-size: 22px;
     accent-color: var(--color-primary);
+    block-size: 22px;
+    inline-size: 22px;
   }
 
   .secondary {
@@ -213,11 +213,11 @@
 
   .more,
   .reset {
-    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
-    text-decoration: underline;
     cursor: pointer;
+    min-block-size: var(--touch-target-min);
     text-align: start;
+    text-decoration: underline;
   }
 
   @media (min-width: 1024px) {
