@@ -1,9 +1,5 @@
-import type { ConsentState } from './cookie-consent';
-
-/** AdSense publisher id; also in index.html's google-adsense-account meta tag. */
-export const ADSENSE_CLIENT = 'ca-pub-4950654000854684';
-export const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js';
+import type { ConsentState } from '@types';
+import { ADSENSE_SRC, GTAG_SRC } from '@config';
 
 /** Longest wait for an idle moment after load before loading anyway. */
 const IDLE_TIMEOUT_MS = 2000;

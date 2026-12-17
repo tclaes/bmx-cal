@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t } from '../i18n';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { isNavItemActive, isPlainLeftClick } from '@shared/utils';
+  import type { NavItem } from '@config';
   import NavLink from './NavLink.svelte';
-  import { isNavItemActive, type NavItem } from './nav-items';
 
   interface Props {
     /** Whether the menu is open. Bindable; the menu closes itself on Escape, desktop width and plain link clicks. */
@@ -48,9 +48,9 @@
 
 {#if open}
   <ul class="mobile-menu" {id} role="list">
-    {#each items as item (item.path)}
+    {#each items as item (item.id)}
       <li>
-        <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.path)}>
+        <NavLink variant="menu" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.href)}>
           {$t.nav[item.labelKey]}
         </NavLink>
       </li>

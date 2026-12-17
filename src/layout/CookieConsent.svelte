@@ -1,15 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Link from '@ui/Link.svelte';
   import {
     loadConsent,
     hasDecided,
     acceptAll,
     rejectAll,
     applyConsentToGoogle,
-  } from './cookie-consent';
-  import { startThirdPartyScripts, onConsentChange } from './third-party-scripts';
-  import Link from '@ui/Link.svelte';
-  import { isPlainLeftClick } from '@shared/utils';
+    startThirdPartyScripts,
+    onConsentChange,
+    isPlainLeftClick,
+    OPEN_COOKIE_SETTINGS_EVENT,
+  } from '@shared/utils';
 
   let visible = $state(false);
 
@@ -22,8 +24,8 @@
     const handler = () => {
       visible = true;
     };
-    window.addEventListener('open-cookie-settings', handler);
-    return () => window.removeEventListener('open-cookie-settings', handler);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, handler);
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, handler);
   });
 
   function onAccept() {

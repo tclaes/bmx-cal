@@ -2,7 +2,7 @@
   import Link from '@ui/Link.svelte';
   import { APP_VERSION, footerLinks } from '@config';
   import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
-  import { visibleLinks } from '@shared/utils';
+  import { visibleLinks, OPEN_COOKIE_SETTINGS_EVENT } from '@shared/utils';
   import { t, interpolate } from '../i18n';
 
   let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
@@ -10,7 +10,7 @@
   let highlightLinks = $derived(links.filter((link) => link.variant === 'highlight'));
 
   function openCookieSettings() {
-    window.dispatchEvent(new Event('open-cookie-settings'));
+    window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
   }
 
   let updateCheckMessage = $state('');

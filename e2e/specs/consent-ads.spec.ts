@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test';
 import type { Page } from '@playwright/test';
 
 // AdSense loads only after the visitor accepts ad cookies, and only once the page has loaded
-// (src/layout/third-party-scripts.ts). The fixture aborts every Google request, but the request
+// (src/shared/utils/third-party-scripts.ts). The fixture aborts every Google request, but the request
 // itself is still seen here.
 
 const ADSENSE = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/;

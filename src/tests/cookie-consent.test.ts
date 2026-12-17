@@ -6,7 +6,7 @@ import {
   acceptAll,
   rejectAll,
   applyConsentToGoogle,
-} from '../layout/cookie-consent';
+} from '@shared/utils';
 
 describe('cookie-consent', () => {
   beforeEach(() => {

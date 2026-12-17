@@ -5,6 +5,7 @@ vi.mock('@data', () => ({ supabase: {} }));
 
 import Footer from '../layout/Footer.svelte';
 import { footerLinks } from '@config';
+import { OPEN_COOKIE_SETTINGS_EVENT } from '@shared/utils';
 import { en } from '../i18n/locales/en';
 
 describe('Footer', () => {
@@ -34,7 +35,7 @@ describe('Footer', () => {
 
   it('keeps cookie settings and the version check as buttons between the page links and the support link', () => {
     const open = vi.fn();
-    window.addEventListener('open-cookie-settings', open);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
     render(Footer);
 
     const cookie = screen.getByRole('button', { name: en.footer.cookieSettings });
@@ -49,6 +50,6 @@ describe('Footer', () => {
 
     fireEvent.click(cookie);
     expect(open).toHaveBeenCalledOnce();
-    window.removeEventListener('open-cookie-settings', open);
+    window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
   });
 });
