@@ -8,7 +8,7 @@
 </script>
 
 <div class="spinner spinner-{size}" role="status" aria-live="polite">
-  <span class="sr-only" style=" border-width: 0; clip-path: inset(50%); height: 1px; overflow: hidden; padding: 0;position: absolute; white-space: nowrap; width: 1px;">{label}</span>
+  <span class="sr-only" style="border-width: 0; clip-path: inset(50%); height: 1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px;">{label}</span>
 </div>
 
 <style>

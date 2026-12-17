@@ -111,7 +111,7 @@
     >
       <div class="modal-header">
         <h2 id="modal-title" class="modal-title">{title}</h2>
-        <button class="close-button" onclick={close} aria-label="Close modal" type="button" style=" height: 44px;width: 44px;">×</button>
+        <button class="close-button" onclick={close} aria-label="Close modal" type="button" style="height: 44px; width: 44px;">×</button>
       </div>
       <div class="modal-body">
         {@render children?.()}

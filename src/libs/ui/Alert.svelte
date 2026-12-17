@@ -22,7 +22,7 @@
   >
     <span class="alert-message">{message}</span>
     {#if dismissible && onDismiss}
-      <button class="dismiss-button" onclick={onDismiss} aria-label="Dismiss alert" type="button" style=" height: 44px;width: 44px;">×</button>
+      <button class="dismiss-button" onclick={onDismiss} aria-label="Dismiss alert" type="button" style="height: 44px; width: 44px;">×</button>
     {/if}
   </div>
 {/if}
