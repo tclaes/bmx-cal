@@ -8,31 +8,31 @@
 </script>
 
 <div class="spinner spinner-{size}" role="status" aria-live="polite">
-  <span class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border-width: 0;">{label}</span>
+  <span class="sr-only" style=" border-width: 0; clip-path: inset(50%); height: 1px; overflow: hidden; padding: 0;position: absolute; white-space: nowrap; width: 1px;">{label}</span>
 </div>
 
 <style>
   .spinner {
-    position: relative;
-    border-radius: var(--border-radius-full);
-    border: 3px solid var(--color-border);
-    border-top-color: var(--color-primary);
     animation: spin 0.8s linear infinite;
+    border: 3px solid var(--color-border);
+    border-radius: var(--border-radius-full);
+    border-top-color: var(--color-primary);
+    position: relative;
   }
 
   .spinner-sm {
-    width: 20px;
     height: 20px;
+    width: 20px;
   }
 
   .spinner-md {
-    width: 40px;
     height: 40px;
+    width: 40px;
   }
 
   .spinner-lg {
-    width: 60px;
     height: 60px;
+    width: 60px;
   }
 
   @keyframes spin {
@@ -42,15 +42,15 @@
   }
 
   .sr-only {
-    position: absolute;
-    width: 1px;
+    border-width: 0;
+    clip-path: inset(50%);
     height: 1px;
-    padding: 0;
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- standard visually-hidden clip pattern */
     margin: -1px;
     overflow: hidden;
-    clip-path: inset(50%);
+    padding: 0;
+    position: absolute;
     white-space: nowrap;
-    border-width: 0;
+    width: 1px;
   }
 </style>

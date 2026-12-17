@@ -75,41 +75,41 @@
 
 <style>
   .news-page {
+    background: var(--color-bg-secondary);
     min-height: 60vh;
     padding: var(--spacing-xl) var(--spacing-md);
-    background: var(--color-bg-secondary);
   }
 
   .news-container {
-    max-width: 800px;
     margin: 0 auto;
+    max-width: 800px;
   }
 
   .news-header {
-    text-align: center;
     margin-bottom: var(--spacing-2xl);
+    text-align: center;
   }
 
   .news-eyebrow {
+    color: var(--color-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-primary);
-    text-transform: uppercase;
     letter-spacing: 0.08em;
     margin: 0 0 var(--spacing-xs);
+    text-transform: uppercase;
   }
 
   .news-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-sm);
     line-height: 1.2;
+    margin: 0 0 var(--spacing-sm);
   }
 
   .news-lead {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: 1.5;
     margin: 0 auto;
     max-width: 600px;
@@ -122,10 +122,10 @@
   }
 
   .news-empty {
-    text-align: center;
     color: var(--color-text-muted);
     font-size: var(--font-size-lg);
     padding: var(--spacing-3xl) 0;
+    text-align: center;
   }
 
   .articles-list {
@@ -135,18 +135,18 @@
   }
 
   .article-card {
-    position: relative;
     background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     cursor: pointer;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
 
   .article-card:hover {
-    box-shadow: var(--shadow-md);
     border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
     transform: translateY(-2px);
   }
 
@@ -158,8 +158,8 @@
   /* Stretched link: the whole card is the click target */
   .article-link::after {
     content: '';
-    position: absolute;
     inset: 0;
+    position: absolute;
   }
 
   .article-card:focus-within {
@@ -172,21 +172,21 @@
   }
 
   .article-meta {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
     margin-bottom: var(--spacing-sm);
   }
 
   .article-date {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
   }
 
   .article-author {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
   }
 
   .article-author::before {
@@ -195,24 +195,24 @@
   }
 
   .article-heading {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-sm);
     line-height: 1.3;
+    margin: 0 0 var(--spacing-sm);
   }
 
   .article-excerpt {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: 1.6;
     margin: 0 0 var(--spacing-md);
   }
 
   .article-readmore {
+    color: var(--color-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-primary);
   }
 
   @media (max-width: 640px) {

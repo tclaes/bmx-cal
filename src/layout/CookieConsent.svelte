@@ -75,74 +75,74 @@
 
 <style>
   .cookie-banner {
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline: 0;
+    animation: slide-up 0.25s ease;
     background-color: var(--color-bg-primary);
     border-block-start: 1px solid var(--color-border);
     box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-shadow) 8%, transparent);
+    inset-block-end: 0;
+    inset-inline: 0;
     padding-block: var(--spacing-md);
+    position: fixed;
     z-index: 9999;
-    animation: slide-up 0.25s ease;
   }
 
   @keyframes slide-up {
     from {
-      transform: translateY(100%);
       opacity: 0;
+      transform: translateY(100%);
     }
 
     to {
-      transform: translateY(0);
       opacity: 1;
+      transform: translateY(0);
     }
   }
 
   .banner-inner {
-    max-width: var(--layout-max-width);
-    margin-inline: auto;
-    padding-inline: var(--layout-gutter);
-    display: grid;
-    grid-template-columns: 1fr auto;
     align-items: center;
+    display: grid;
     gap: var(--spacing-lg);
+    grid-template-columns: 1fr auto;
+    margin-inline: auto;
+    max-width: var(--layout-max-width);
+    padding-inline: var(--layout-gutter);
   }
 
   .banner-text h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
     margin: 0 0 var(--spacing-xs);
-    color: var(--color-text-primary);
   }
 
   .banner-text p {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
     margin: 0;
   }
 
   .banner-actions {
     display: flex;
-    gap: var(--spacing-sm);
     flex-shrink: 0;
+    gap: var(--spacing-sm);
   }
 
   .btn {
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     padding-block: var(--spacing-sm);
     padding-inline: var(--spacing-md);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
     white-space: nowrap;
   }
 
   .primary {
     background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
     border: 1px solid var(--color-primary);
+    color: var(--color-text-on-accent);
   }
 
   .primary:hover {
@@ -151,8 +151,8 @@
 
   .ghost {
     background-color: transparent;
-    color: var(--color-text-secondary);
     border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
   }
 
   .ghost:hover {

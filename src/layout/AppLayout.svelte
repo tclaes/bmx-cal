@@ -77,10 +77,10 @@
 
 <style>
   .app {
-    min-height: 100vh;
+    background-color: var(--color-bg-primary);
     display: flex;
     flex-direction: column;
-    background-color: var(--color-bg-primary);
+    min-height: 100vh;
   }
 
   /* The header, not the nav inside it, is sticky: a sticky element only sticks

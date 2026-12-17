@@ -74,20 +74,20 @@
 
 <style>
   .mobile-menu {
+    animation: slide-down 0.15s ease;
+    background-color: var(--color-bg-primary);
+    border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     list-style: none;
     margin: 0;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-bg-primary);
-    animation: slide-down 0.15s ease;
 
     /* The menu opens inside the pinned header: keep it within the viewport and let
        it scroll on its own so the last items stay reachable on short screens. */
     max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
   }
 
   /* dvh follows the mobile address bar. Guarded with @supports because a

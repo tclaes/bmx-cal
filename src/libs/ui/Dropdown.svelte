@@ -61,32 +61,32 @@
 
 <style>
   .dropdown {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    position: relative;
   }
 
   .dropdown-label {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
   }
 
   .dropdown-button {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-base);
-    color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    transition: all var(--transition-base);
+    color: var(--color-text-primary);
     cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-base);
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
     text-align: start;
+    transition: all var(--transition-base);
+    width: 100%;
   }
 
   .dropdown-button:hover {
@@ -98,23 +98,23 @@
   }
 
   .dropdown-arrow {
-    margin-inline-start: var(--spacing-sm);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
+    margin-inline-start: var(--spacing-sm);
   }
 
   .dropdown-menu {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline: 0;
-    margin-block-start: var(--spacing-xs);
-    padding: var(--spacing-xs);
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     box-shadow: 0 4px 12px color-mix(in srgb, var(--color-shadow) 10%, transparent);
-    z-index: 1000;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    margin-block-start: var(--spacing-xs);
     max-height: 300px;
     overflow-y: auto;
+    padding: var(--spacing-xs);
+    position: absolute;
+    z-index: 1000;
   }
 </style>

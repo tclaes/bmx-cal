@@ -63,26 +63,26 @@
   }
 
   .label {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
   }
 
   .select {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-base);
+    background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
-    transition: border-color var(--transition-base);
     cursor: pointer;
+    font-size: var(--font-size-base);
+    padding: var(--spacing-sm) var(--spacing-md);
+    transition: border-color var(--transition-base);
+    width: 100%;
   }
 
   .select:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .select:disabled {
@@ -95,7 +95,7 @@
   }
 
   .error-message {
-    font-size: var(--font-size-sm);
     color: var(--color-danger);
+    font-size: var(--font-size-sm);
   }
 </style>

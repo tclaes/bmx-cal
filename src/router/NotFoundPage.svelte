@@ -9,19 +9,19 @@
 
 <style>
   .not-found {
+    align-items: center;
+    color: var(--color-text-secondary);
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
     min-height: 50vh;
     text-align: center;
-    color: var(--color-text-secondary);
   }
 
   .not-found h1 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin-bottom: var(--spacing-md);
   }
 

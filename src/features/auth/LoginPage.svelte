@@ -82,33 +82,33 @@
 
 <style>
   .login-container {
-    min-height: 100vh;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-md);
     background-color: var(--color-bg-secondary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
   }
 
   .login-content {
-    width: 100%;
-    max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    max-width: 400px;
+    width: 100%;
   }
 
   .login-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
     text-align: center;
   }
 
   .login-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     text-align: center;
   }
@@ -121,15 +121,15 @@
 
   .forgot-hint {
     font-size: 0.875rem;
-    text-align: center;
     margin: 0;
+    text-align: center;
   }
 
   .register-hint {
-    font-size: 0.875rem;
     color: var(--color-text-secondary);
-    text-align: center;
+    font-size: 0.875rem;
     margin: 0;
+    text-align: center;
   }
 
 </style>

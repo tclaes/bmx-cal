@@ -61,32 +61,32 @@
 
 <style>
   .footer {
-    border-top: 1px solid var(--color-border);
     background-color: var(--color-bg-secondary);
-    padding-block: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
     margin-top: auto;
+    padding-block: var(--spacing-md);
   }
 
   .footer-inner {
-    max-width: var(--layout-max-width);
-    margin: 0 auto;
-    padding-inline: var(--layout-gutter);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-md);
+    color: var(--color-text-muted);
+    display: flex;
     flex-wrap: wrap;
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin: 0 auto;
+    max-width: var(--layout-max-width);
+    padding-inline: var(--layout-gutter);
   }
 
   /* Cookie settings is an action, not a page: a button that looks like the footer links. */
   .action {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
     transition: color var(--transition-fast);
   }
 
@@ -96,10 +96,10 @@
 
   /* Highlighted links (Ko-fi) are Links rendered by the child component, so they are styled through :global. */
   .footer-inner :global(.highlight) {
-    color: var(--color-primary);
-    font-weight: var(--font-weight-medium);
     border: 1px solid var(--color-primary);
     border-radius: var(--border-radius-full);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-medium);
     padding: var(--spacing-xxs) var(--spacing-sm);
     transition: all var(--transition-base);
   }
@@ -110,35 +110,35 @@
   }
 
   .version {
-    font-size: var(--font-size-sm);
-    font-family: monospace;
-    color: var(--color-text-muted);
-    padding: var(--spacing-xxs) var(--spacing-xs);
-    border-radius: var(--border-radius-sm);
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-muted);
     cursor: pointer;
+    font-family: monospace;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-xxs) var(--spacing-xs);
     transition: all var(--transition-base);
   }
 
   .version:hover {
-    border-color: var(--color-primary);
     background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
   }
 
   .version:disabled {
-    opacity: 0.5;
     cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .update-message {
-    font-size: var(--font-size-sm);
-    color: var(--color-primary);
-    font-weight: var(--font-weight-medium);
-    padding: var(--spacing-xxs) var(--spacing-sm);
+    animation: fade-in 0.3s ease;
     background-color: var(--color-primary-light);
     border-radius: var(--border-radius-sm);
-    animation: fade-in 0.3s ease;
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    padding: var(--spacing-xxs) var(--spacing-sm);
   }
 
   @keyframes fade-in {

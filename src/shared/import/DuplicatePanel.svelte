@@ -65,46 +65,46 @@
 
 <style>
   .duplicate-panel {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--border-radius-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding: var(--spacing-md);
-    border: 1px solid var(--color-warning);
-    border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-primary);
   }
 
   .panel-title {
-    margin: 0;
     color: var(--color-text-primary);
+    margin: 0;
   }
 
   .panel-hint,
   .panel-status {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .candidates {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .candidate {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    padding: var(--spacing-sm);
     border: 1px solid transparent;
     border-radius: var(--border-radius-md);
     color: var(--color-text-primary);
+    display: flex;
     font-size: var(--font-size-sm);
+    gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-sm);
   }
 
   .candidate.chosen {
@@ -131,8 +131,8 @@
 
   @media (max-width: 640px) {
     .candidate {
-      flex-direction: column;
       align-items: stretch;
+      flex-direction: column;
     }
   }
 </style>

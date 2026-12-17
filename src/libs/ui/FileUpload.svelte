@@ -69,18 +69,18 @@
 
 <style>
   .file-upload {
-    display: block;
     border: 2px dashed var(--color-border);
     border-radius: var(--border-radius-lg);
+    cursor: pointer;
+    display: block;
     padding: var(--spacing-xl);
     text-align: center;
-    cursor: pointer;
     transition: all var(--transition-base);
   }
 
   .file-upload:hover:not(.disabled) {
-    border-color: var(--color-primary);
     background-color: var(--color-bg-secondary);
+    border-color: var(--color-primary);
   }
 
   .file-upload:focus-within {
@@ -89,28 +89,28 @@
   }
 
   .file-upload.dragging {
-    border-color: var(--color-primary);
     background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
   }
 
   .file-upload.disabled {
-    opacity: 0.5;
     cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .file-input {
-    position: absolute;
-    width: 1px;
+    clip-path: inset(50%);
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
+    position: absolute;
     white-space: nowrap;
+    width: 1px;
   }
 
   .upload-content {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-sm);
   }
 
@@ -119,13 +119,13 @@
   }
 
   .upload-text {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
   }
 
   .upload-hint {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
   }
 </style>

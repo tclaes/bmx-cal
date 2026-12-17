@@ -36,18 +36,18 @@
 
 <style>
   .calendar-view {
-    width: 100%;
-    max-width: var(--layout-max-width);
     margin: 0 auto;
+    max-width: var(--layout-max-width);
     padding: var(--spacing-md) var(--layout-gutter);
+    width: 100%;
   }
 
   .visually-hidden {
-    position: absolute;
-    inline-size: 1px;
     block-size: 1px;
-    overflow: hidden;
     clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
     white-space: nowrap;
   }
 
@@ -59,10 +59,10 @@
 
   /* Mobile: filters sit above the list, collapsed behind their toggle */
   .calendar-sidebar {
-    order: -1;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+    order: -1;
   }
 
   /* Below 1024px the list shows the sign-up card, under the next race. */
@@ -78,16 +78,16 @@
     .calendar-view { padding: var(--spacing-xl) var(--layout-gutter); }
 
     .calendar-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: var(--spacing-xl);
       align-items: start;
+      display: grid;
+      gap: var(--spacing-xl);
+      grid-template-columns: minmax(0, 1fr) 360px;
     }
 
     .calendar-sidebar {
-      order: 0;
       grid-column: 2;
       grid-row: 1;
+      order: 0;
       position: sticky;
       top: calc(var(--header-height) + var(--spacing-lg));
     }

@@ -22,43 +22,43 @@
   >
     <span class="alert-message">{message}</span>
     {#if dismissible && onDismiss}
-      <button class="dismiss-button" onclick={onDismiss} aria-label="Dismiss alert" type="button" style="width: 44px; height: 44px;">×</button>
+      <button class="dismiss-button" onclick={onDismiss} aria-label="Dismiss alert" type="button" style=" height: 44px;width: 44px;">×</button>
     {/if}
   </div>
 {/if}
 
 <style>
   .alert {
-    padding: var(--spacing-md) var(--spacing-lg);
+    align-items: center;
     border-radius: var(--border-radius-md);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
   }
 
   .alert-success {
     background-color: var(--color-success-light);
-    color: var(--color-success);
     border: 1px solid var(--color-success);
+    color: var(--color-success);
   }
 
   .alert-warning {
     background-color: var(--color-warning-light);
-    color: var(--color-warning);
     border: 1px solid var(--color-warning);
+    color: var(--color-warning);
   }
 
   .alert-danger {
     background-color: var(--color-danger-light);
-    color: var(--color-danger);
     border: 1px solid var(--color-danger);
+    color: var(--color-danger);
   }
 
   .alert-info {
     background-color: var(--color-primary-light);
-    color: var(--color-primary);
     border: 1px solid var(--color-primary);
+    color: var(--color-primary);
   }
 
   .alert-message {
@@ -68,22 +68,22 @@
   }
 
   .dismiss-button {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: var(--border-radius-full);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: var(--font-size-2xl);
-    transition: background-color var(--transition-base);
-    line-height: 1;
-    opacity: 0.7;
     background: none;
     border: none;
+    border-radius: var(--border-radius-full);
     cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-2xl);
+    height: 44px;
+    justify-content: center;
+    line-height: 1;
+    min-height: 44px;
+    min-width: 44px;
+    opacity: 0.7;
     padding: 0;
+    transition: background-color var(--transition-base);
+    width: 44px;
   }
 
   .dismiss-button:hover {
@@ -91,8 +91,8 @@
   }
 
   .dismiss-button:focus-visible {
+    opacity: 1;
     outline: 2px solid currentcolor;
     outline-offset: 2px;
-    opacity: 1;
   }
 </style>

@@ -132,24 +132,24 @@
   }
 
   .section-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0 0 var(--spacing-sm);
   }
 
   .notif-description,
   .notif-unsupported {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: 0;
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
+    margin: 0;
   }
 
   .notif-enabled {
+    color: var(--color-success);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-success);
     margin: 0;
   }
 
@@ -160,8 +160,8 @@
   }
 
   .notif-test-result {
-    font-size: var(--font-size-sm);
     color: var(--color-success);
+    font-size: var(--font-size-sm);
     margin: 0;
   }
 

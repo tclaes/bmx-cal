@@ -195,56 +195,56 @@
 
 <style>
   .legal-page {
+    min-height: 60vh;
     padding-block: var(--spacing-2xl);
     padding-inline: var(--spacing-lg);
-    min-height: 60vh;
   }
 
   .container {
-    max-width: 760px;
-    margin-inline: auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
+    margin-inline: auto;
+    max-width: 760px;
   }
 
   .legal-header {
-    padding-block-end: var(--spacing-lg);
     border-block-end: 1px solid var(--color-border);
+    padding-block-end: var(--spacing-lg);
   }
 
   .legal-header h1 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-sm);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-sm);
   }
 
   .meta {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
   }
 
   section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-md);
   }
 
   section h3 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin-block: var(--spacing-md) var(--spacing-sm);
   }
 
   section p,
   section li {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
   }
 
@@ -253,11 +253,11 @@
   }
 
   section ul {
-    padding-inline-start: var(--spacing-lg);
-    margin-block-end: var(--spacing-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    margin-block-end: var(--spacing-md);
+    padding-inline-start: var(--spacing-lg);
   }
 
   a {
@@ -271,10 +271,10 @@
   }
 
   code {
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius-sm);
     font-family: monospace;
     font-size: 0.95em;
-    background-color: var(--color-bg-secondary);
     padding-inline: var(--spacing-xs);
-    border-radius: var(--border-radius-sm);
   }
 </style>

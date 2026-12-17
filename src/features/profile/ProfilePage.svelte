@@ -226,17 +226,17 @@
 
 <style>
   .profile-container {
-    min-height: 100vh;
     background-color: var(--color-bg-secondary);
+    min-height: 100vh;
     padding: var(--spacing-2xl) var(--spacing-md);
   }
 
   .profile-content {
-    max-width: 560px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
+    margin: 0 auto;
+    max-width: 560px;
   }
 
   .profile-header {
@@ -244,15 +244,15 @@
   }
 
   .profile-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0 0 var(--spacing-xs);
   }
 
   .profile-email {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
   }
 
@@ -264,9 +264,9 @@
   }
 
   .section-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0 0 var(--spacing-sm);
   }
 
@@ -281,22 +281,22 @@
   }
 
   .delete-warning {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-sm);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
+    margin: 0 0 var(--spacing-sm);
   }
 
   .actions,
   .delete-actions {
     display: flex;
-    gap: var(--spacing-sm);
     flex-wrap: wrap;
+    gap: var(--spacing-sm);
   }
 
   .version-info {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     margin: 0 0 var(--spacing-sm);
   }
 

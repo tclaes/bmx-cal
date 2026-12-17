@@ -10,32 +10,32 @@
 
 <style>
   .load-error {
+    align-items: center;
+    color: var(--color-text-secondary);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: var(--spacing-md);
+    justify-content: center;
     min-height: 50vh;
     text-align: center;
-    color: var(--color-text-secondary);
   }
 
   .load-error h1 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
   }
 
   .load-error button {
-    min-height: var(--touch-target-min);
-    padding: 0 var(--spacing-lg);
+    background: var(--color-accent);
     border: none;
     border-radius: var(--radius-md);
-    background: var(--color-accent);
     color: var(--color-text-on-accent);
+    cursor: pointer;
     font: inherit;
     font-weight: var(--font-weight-semibold);
-    cursor: pointer;
+    min-height: var(--touch-target-min);
+    padding: 0 var(--spacing-lg);
   }
 
   .load-error button:hover {

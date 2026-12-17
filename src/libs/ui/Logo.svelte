@@ -48,8 +48,8 @@
 
 <style>
   .logo {
-    display: inline-flex;
     align-items: center;
+    display: inline-flex;
     gap: var(--spacing-sm-plus);
   }
 
@@ -87,23 +87,23 @@
   .wordmark {
     display: flex;
     flex-direction: column;
-    line-height: 1;
     font-family: var(--font-family);
+    line-height: 1;
     text-transform: uppercase;
   }
 
   .word-bmx {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: 800;
     letter-spacing: 0.12em;
-    color: var(--color-text-primary);
   }
 
   .word-kalender {
-    margin-block-start: var(--spacing-xs);
+    color: var(--color-primary-hover);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.3em;
-    color: var(--color-primary-hover);
+    margin-block-start: var(--spacing-xs);
   }
 </style>

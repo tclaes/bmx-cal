@@ -20,13 +20,13 @@
 
 <style>
   .checkbox-item {
-    display: flex;
     align-items: center;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    display: flex;
     gap: var(--spacing-sm);
     padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--border-radius-sm);
     transition: background-color var(--transition-base);
-    cursor: pointer;
   }
 
   .checkbox-item:hover {
@@ -35,13 +35,13 @@
 
   .checkbox-item input[type="checkbox"] {
     cursor: pointer;
-    width: 16px;
     height: 16px;
+    width: 16px;
   }
 
   .checkbox-label {
-    font-size: var(--font-size-base);
     color: var(--color-text-primary);
+    font-size: var(--font-size-base);
     user-select: none;
   }
 </style>

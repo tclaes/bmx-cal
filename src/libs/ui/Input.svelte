@@ -87,41 +87,41 @@
   }
 
   .label {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
   }
 
   /* Generated, so the asterisk is neither part of the label text nor read out; the field is already announced as required. */
   .label.required::after {
+    color: var(--color-danger);
     content: ' *';
     content: ' *' / '';
-    color: var(--color-danger);
   }
 
   .label.caps {
+    color: var(--color-text-muted);
     font-family: var(--font-family-heading);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--color-text-muted);
   }
 
   .input {
-    width: 100%;
-    min-block-size: var(--touch-target-min);
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-base);
+    background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-sm) var(--spacing-md);
     transition: border-color var(--transition-base);
+    width: 100%;
   }
 
   .input:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .input:focus-visible {
@@ -139,7 +139,7 @@
   }
 
   .error-message {
-    font-size: var(--font-size-sm);
     color: var(--color-danger);
+    font-size: var(--font-size-sm);
   }
 </style>

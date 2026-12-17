@@ -48,15 +48,15 @@
     --plate-rim-width: 0.2em;
     --plate-rake: 0.18em;
 
+    background: var(--plate-bg);
+    block-size: 2.2em;
+    box-sizing: border-box;
     display: inline-flex;
     flex: none;
-    box-sizing: border-box;
-    inline-size: 3.7em;
-    block-size: 2.2em;
-    padding: var(--plate-lip);
-    background: var(--plate-bg);
     font-size: 0.875rem;
+    inline-size: 3.7em;
     mask: var(--plate-shape) center / 100% 100% no-repeat;
+    padding: var(--plate-lip);
   }
 
   .size-sm { font-size: 0.75rem; }
@@ -69,16 +69,16 @@
   }
 
   .rim {
-    padding: var(--plate-rim-width);
     background: var(--plate-rim);
+    padding: var(--plate-rim-width);
   }
 
   .face {
     align-items: center;
-    justify-content: center;
-    padding-inline-end: var(--plate-rake);
     background: var(--plate-bg);
     color: var(--plate-fg);
+    justify-content: center;
+    padding-inline-end: var(--plate-rake);
   }
 
   .code {

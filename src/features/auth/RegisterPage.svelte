@@ -103,46 +103,46 @@
 
 <style>
   .register-container {
-    min-height: 100vh;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-md);
     background-color: var(--color-bg-secondary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
   }
 
   .register-content {
-    width: 100%;
-    max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    max-width: 400px;
+    width: 100%;
   }
 
   .beta-badge {
     align-self: flex-start;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-warning);
     background: var(--color-warning-light);
     border: 1px solid var(--color-warning);
     border-radius: 20px;
+    color: var(--color-warning);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     padding: var(--spacing-xs) var(--spacing-sm);
+    text-transform: uppercase;
   }
 
   .register-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
     text-align: center;
   }
 
   .register-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     text-align: center;
   }
@@ -154,10 +154,10 @@
   }
 
   .login-hint {
-    font-size: 0.875rem;
     color: var(--color-text-secondary);
-    text-align: center;
+    font-size: 0.875rem;
     margin: 0;
+    text-align: center;
   }
 
 </style>

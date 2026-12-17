@@ -77,13 +77,13 @@
 
 <style>
   .event-card {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
     padding: var(--spacing-lg);
-    background-color: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
   }
 
   .event-card.complete {
@@ -91,17 +91,17 @@
   }
 
   .event-card-header {
+    border-bottom: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid var(--color-border);
   }
 
   .event-card-dates {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-sm);
+    grid-template-columns: 1fr 1fr;
   }
 
   .event-card-body {
@@ -117,28 +117,28 @@
   }
 
   .field-label {
+    color: var(--color-text-secondary);
     display: block;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
   }
 
   .event-desc {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-sm-plus);
+    background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm, 4px);
+    box-sizing: border-box;
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-sm-plus);
     resize: vertical;
-    box-sizing: border-box;
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    width: 100%;
   }
 
   .event-desc:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   @media (max-width: 640px) {

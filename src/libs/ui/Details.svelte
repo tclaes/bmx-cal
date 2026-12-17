@@ -41,8 +41,8 @@
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    transition: border-color var(--transition-fast);
     interpolate-size: allow-keywords;
+    transition: border-color var(--transition-fast);
   }
 
   .details[open] {
@@ -50,17 +50,17 @@
   }
 
   summary {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    min-block-size: var(--touch-target-min);
-    padding: var(--spacing-sm) var(--spacing-lg);
     border-radius: inherit;
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    gap: var(--spacing-sm);
     list-style: none;
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-sm) var(--spacing-lg);
   }
 
   summary::-webkit-details-marker {
@@ -88,21 +88,21 @@
   }
 
   .default summary::after {
+    color: var(--color-text-muted);
     content: '+';
     flex-shrink: 0;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-muted);
   }
 
   .default[open] summary::after {
-    content: '\2212';
     color: var(--color-primary);
+    content: '\2212';
   }
 
   .default .content {
-    padding-block: var(--spacing-md) var(--spacing-lg);
     border-block-start: 1px solid var(--color-border);
+    padding-block: var(--spacing-md) var(--spacing-lg);
   }
 
   @media (max-width: 640px) {
@@ -119,9 +119,9 @@
   }
 
   .centered summary {
-    justify-content: center;
     font-family: var(--font-family-heading);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.04em;
   }
 

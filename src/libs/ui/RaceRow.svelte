@@ -102,44 +102,44 @@
 
 <style>
   .race-row {
-    position: relative;
-    container-type: inline-size;
-    padding-block: var(--spacing-md);
-
     /* Narrow row: room the title leaves for the type plate and for the save star, a touch
        target pulled spacing-sm outward. The plate is 3.7em wide at 0.875rem (TypeLabel md),
        a size of the plate's shape, not a design token, like the wide row's type column. */
     --row-type-width: 3.25rem;
     --row-star-space: calc(var(--touch-target-min) - var(--spacing-sm));
+
+    container-type: inline-size;
+    padding-block: var(--spacing-md);
+    position: relative;
   }
 
   .inner {
+    column-gap: var(--spacing-md);
     display: grid;
     grid-template-columns: 3.5rem 1.25rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: var(--spacing-md);
   }
 
   .when {
-    grid-column: 1;
-    grid-row: 1;
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-xs);
     font-family: var(--font-family-heading);
     font-style: italic;
     font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
+    gap: var(--spacing-xs);
+    grid-column: 1;
+    grid-row: 1;
     line-height: 1;
+    text-transform: uppercase;
   }
 
   /* Narrow row: the type label sits in the top-right corner of the content column, left of
      the save star when there is one. It shares the title's cell; the title keeps it clear. */
   .type {
+    display: inline-flex;
     grid-column: 3;
     grid-row: 1;
-    display: inline-flex;
     place-self: start end;
   }
 
@@ -149,18 +149,18 @@
   }
 
   .rail {
+    display: flex;
     grid-column: 2;
     grid-row: 1 / 3;
-    position: relative;
-    display: flex;
     justify-content: center;
+    position: relative;
   }
 
   .content {
     grid-column: 3;
     grid-row: 1 / 3;
-    position: relative;
     min-inline-size: 0;
+    position: relative;
   }
 
   .deadline {
@@ -169,34 +169,34 @@
   }
 
   .day {
-    font-size: var(--font-size-3xl);
     color: var(--color-text-primary);
+    font-size: var(--font-size-3xl);
   }
 
   .month {
+    color: var(--color-primary-hover);
     font-size: var(--font-size-sm);
     letter-spacing: 0.08em;
-    color: var(--color-primary-hover);
   }
 
   /* Timeline: a vertical line through the dots of consecutive rows */
 
   .rail::before {
-    content: '';
-    position: absolute;
-    inset-block: calc(var(--spacing-md) * -1);
-    inline-size: 3px;
     background-color: var(--color-border);
+    content: '';
+    inline-size: 3px;
+    inset-block: calc(var(--spacing-md) * -1);
+    position: absolute;
   }
 
   .dot {
-    position: relative;
-    margin-block-start: var(--spacing-xs);
-    inline-size: 14px;
-    block-size: 14px;
-    border-radius: var(--border-radius-full);
-    border: 3px solid var(--race-unknown-ring);
     background-color: var(--color-bg-primary);
+    block-size: 14px;
+    border: 3px solid var(--race-unknown-ring);
+    border-radius: var(--border-radius-full);
+    inline-size: 14px;
+    margin-block-start: var(--spacing-xs);
+    position: relative;
   }
 
   .race-custom .dot { border-color: var(--type-color); }
@@ -213,32 +213,32 @@
 
   /* Above the stretched link so it never opens the detail page */
   .save {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: calc((var(--touch-target-min) - 1.5em) / -2);
-    inset-inline-end: calc(var(--spacing-sm) * -1);
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-inline-size: var(--touch-target-min);
-    min-block-size: var(--touch-target-min);
+    border-radius: var(--border-radius-md);
     color: var(--color-text-secondary);
     cursor: pointer;
-    border-radius: var(--border-radius-md);
+    display: inline-flex;
+    inset-block-start: calc((var(--touch-target-min) - 1.5em) / -2);
+    inset-inline-end: calc(var(--spacing-sm) * -1);
+    justify-content: center;
+    min-block-size: var(--touch-target-min);
+    min-inline-size: var(--touch-target-min);
+    position: absolute;
+    z-index: 1;
   }
 
   .save:hover { color: var(--color-accent); }
   .save.saved { color: var(--color-accent); }
 
   .title {
-    margin: 0;
-    padding-inline-end: calc(var(--row-type-width) + var(--spacing-xs));
     font-family: var(--font-family-heading);
     font-size: clamp(var(--font-size-xl), 5.5vw, var(--font-size-2xl));
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-tight);
-    overflow-wrap: break-word;
     hyphens: auto;
+    line-height: var(--line-height-tight);
+    margin: 0;
+    overflow-wrap: break-word;
+    padding-inline-end: calc(var(--row-type-width) + var(--spacing-xs));
   }
 
   .row-link {
@@ -249,14 +249,14 @@
   /* Stretched link: the whole row is the click target */
   .row-link::after {
     content: '';
-    position: absolute;
     inset: 0;
+    position: absolute;
   }
 
   .row-link:focus-visible::after {
+    border-radius: var(--border-radius-md);
     outline: 2px solid var(--color-primary-hover);
     outline-offset: -2px;
-    border-radius: var(--border-radius-md);
   }
 
   .race-row:hover .title {
@@ -264,18 +264,18 @@
   }
 
   .meta {
-    margin: var(--spacing-xs) 0 0;
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    margin: var(--spacing-xs) 0 0;
   }
 
   .status {
-    display: flex;
     align-items: center;
+    color: var(--color-text-secondary);
+    display: flex;
+    font-size: var(--font-size-sm);
     gap: var(--spacing-sm);
     margin-block-start: var(--spacing-sm);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
   }
 
   .status-label {
@@ -283,24 +283,24 @@
   }
 
   .action {
+    margin-block-start: var(--spacing-sm);
     position: relative;
     z-index: 1;
-    margin-block-start: var(--spacing-sm);
   }
 
   .register {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-md);
-    border-radius: var(--border-radius-md);
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-md);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-md);
     text-decoration: none;
     text-transform: uppercase;
   }
@@ -310,15 +310,15 @@
   }
 
   .livestream {
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     color: var(--color-text-primary);
+    display: flex;
     font-weight: var(--font-weight-semibold);
+    justify-content: center;
+    min-block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-md);
     text-decoration: none;
   }
 
@@ -331,11 +331,12 @@
      desktop design. Driven by the row's own width, so narrow cards keep the stacked layout. */
   @container (min-width: 760px) {
     .inner {
+      align-items: center;
+      column-gap: var(--spacing-md);
+
       /* Fixed type and action columns keep the labels aligned across rows */
       grid-template-columns: 3.5rem 1.25rem minmax(10rem, 1fr) auto 3.5rem 12rem;
       grid-template-rows: auto auto;
-      column-gap: var(--spacing-md);
-      align-items: center;
       min-block-size: 4.5rem;
     }
 
@@ -344,14 +345,14 @@
     }
 
     .inner::after {
+      align-self: end;
+      background-color: var(--color-border-light);
+      block-size: 1px;
       content: '';
       grid-column: 3 / -1;
       grid-row: 2;
-      align-self: end;
-      block-size: 1px;
-      background-color: var(--color-border-light);
-      transform: translateY(var(--spacing-md));
       pointer-events: none;
+      transform: translateY(var(--spacing-md));
     }
 
     .content {
@@ -359,15 +360,15 @@
     }
 
     .when {
-      grid-row: 1 / 3;
       align-self: center;
+      grid-row: 1 / 3;
     }
 
     .rail {
+      align-items: center;
+      align-self: stretch;
       grid-column: 2;
       grid-row: 1 / 3;
-      align-self: stretch;
-      align-items: center;
     }
 
     .dot {
@@ -375,9 +376,9 @@
     }
 
     .title {
+      align-self: end;
       grid-column: 3;
       grid-row: 1;
-      align-self: end;
     }
 
     .title,
@@ -386,9 +387,9 @@
     }
 
     .meta {
+      align-self: start;
       grid-column: 3;
       grid-row: 2;
-      align-self: start;
       margin-block-start: 0;
     }
 
@@ -404,8 +405,8 @@
     .has-save .type {
       grid-column: 5;
       grid-row: 1 / 3;
-      place-self: center center;
       margin-inline-end: 0;
+      place-self: center center;
     }
 
     /* Next to a register button the deadline text is enough, as in the design */
@@ -418,10 +419,10 @@
     }
 
     .status.alone.soon {
-      min-block-size: var(--touch-target-min);
-      padding-inline: var(--spacing-md);
       border: 1px dashed var(--color-border);
       border-radius: var(--border-radius-md);
+      min-block-size: var(--touch-target-min);
+      padding-inline: var(--spacing-md);
     }
 
     .action {
@@ -437,10 +438,10 @@
     }
 
     .save {
-      position: relative;
-      inset: auto;
       grid-column: 7;
       grid-row: 1 / 3;
+      inset: auto;
+      position: relative;
     }
   }
 </style>
