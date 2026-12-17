@@ -43,7 +43,7 @@ npx playwright install chromium   # first run only
 The notes below apply to the mocked suite.
 
 - Use `test` from `e2e/fixtures/test.ts` and call `await backend({ tables, user })` before `page.goto()`.
-- `tables` supplies response data (RPCs as `rpc:<fn>`); unlisted tables and RPCs return `[]`. Only requests to endpoints the mock does not handle at all (e.g. a new auth or functions path) fail the test, so extend `mock-supabase.ts` for those. A test that never calls `backend()` also fails.
+- `tables` supplies response data (RPCs as `rpc:<fn>`; an RPC that returns a single value, such as a string, goes in `rpcValues` by function name); unlisted tables and RPCs return `[]`. Only requests to endpoints the mock does not handle at all (e.g. a new auth or functions path) fail the test, so extend `mock-supabase.ts` for those. A test that never calls `backend()` also fails.
 - Writes mutate a per-test copy of `tables`: inserts, `PATCH` and `DELETE` (with `id=eq.` / `in.(…)` filters) are visible to later reads, and `mock.writes` records `method`, `table`, `body` and the raw `query`.
 - Name a spec `*.mobile.spec.ts` to run it in the 375px `mobile` project instead of desktop Chromium; keep those to smoke checks. `e2e/specs/a11y.spec.ts` runs axe (WCAG A/AA) on public pages: add new public routes to `e2e/fixtures/pages.ts` so they get heading, axe and overflow checks.
 - `failingFunctions: ['send-contact-email']` makes an edge function answer 500, to test failure paths.

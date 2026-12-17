@@ -8,6 +8,8 @@ Build settings are in `netlify.toml`. Response headers are in `public/_headers` 
 
 `/calendar.ics` is a proxy line in `public/_redirects`, above the SPA fallback, to the `calendar-feed` edge function of the production Supabase project. People subscribe to `https://bmxkalender.be/calendar.ics` in their calendar app, so that address must keep working: if the backend moves, change the target of the line, never the path. Deploy previews proxy to the same production function, which only reads public data. The Vite dev server ignores `_redirects`.
 
+`/feed/:token/calendar.ics` proxies the same way to the `personal-calendar-feed` function, with the token as a query parameter (Netlify only binds placeholders to whole path segments). The same rule applies: people subscribe to these addresses, so keep the path.
+
 ### Production deploys
 
 Production deploys automatically when a release (or hotfix) is merged into `master`. There is no manual publish step.

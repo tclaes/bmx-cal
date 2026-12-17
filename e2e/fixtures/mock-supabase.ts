@@ -22,6 +22,8 @@ export interface MockData {
    * Writes mutate a per-test copy, so a later read sees inserts, updates and deletes.
    */
   tables?: Record<string, unknown[]>;
+  /** Results of RPCs that return a single value rather than rows, keyed by function name. */
+  rpcValues?: Record<string, unknown>;
   /** Already signed in when the page loads. */
   user?: SessionUser | null;
   /** Accounts that can sign in. Sign-ups are added to this list. */
@@ -210,7 +212,7 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
     }
 
     const rpc = path.match(/^\/rest\/v1\/rpc\/([^/]+)$/);
-    if (rpc) return json(route, tables[`rpc:${rpc[1]}`] ?? []);
+    if (rpc) return json(route, data.rpcValues?.[rpc[1]] ?? tables[`rpc:${rpc[1]}`] ?? []);
 
     const rest = path.match(/^\/rest\/v1\/([^/]+)$/);
     if (rest) {

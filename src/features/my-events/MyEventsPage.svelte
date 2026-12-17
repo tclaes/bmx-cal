@@ -11,6 +11,7 @@
   import SaveCalendarModal from './SaveCalendarModal.svelte';
   import SavedCalendarsList from './SavedCalendarsList.svelte';
   import SelectionBar from './SelectionBar.svelte';
+  import SubscribeMyCalendar from './SubscribeMyCalendar.svelte';
   import type { EventWithDetails, EventType } from '../../types';
   import { t } from '../../i18n';
 
@@ -143,6 +144,8 @@
   const notificationsFlag = featureEnabled('notifications');
   let isLoggedIn = $derived(!!$authStore.user);
   let showNotifHint = $derived($notificationsFlag && isLoggedIn);
+  const personalFeedFlag = featureEnabled('personal_calendar_feed');
+  let showPersonalFeed = $derived($personalFeedFlag && isLoggedIn);
   let sortedEvents = $derived([...events]
     .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
@@ -182,6 +185,10 @@
     onsave={handleSaveCalendar}
     onerror={(message) => showSelectionResult('selection-bar', message)}
   />
+
+  {#if showPersonalFeed}
+    <div class="personal-feed"><SubscribeMyCalendar /></div>
+  {/if}
 
   {#if selectionError}
     <div class="selection-error">
@@ -283,6 +290,7 @@
     margin: 0;
   }
 
+  .personal-feed,
   .selection-error {
     margin-block-end: var(--spacing-lg);
   }
