@@ -53,7 +53,7 @@ src/
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
 ├── layout/                  # App shell (smart), components only: AppLayout, Navigation, MobileMenu,
-│                            # NavLink, LanguageSwitcher, Footer, CookieConsent, InstallPrompt,
+│                            # NavLink, LanguageSwitcher, Footer, InstallPrompt,
 │                            # UpdatePrompt, UpdateRequired
 │
 ├── libs/                    # Reusable libraries
@@ -68,11 +68,11 @@ src/
 │   ├── import/             # Event import steps, ImportSession (state and actions) and its pure logic
 │   ├── LocationPicker.svelte
 │   ├── parsers/            # File import parsers (CSV, Excel, iCal, PDF, image), row mapper; see docs/file-import.md
-│   └── utils/              # Utilities (analytics, cookie consent, third-party script loading, nav active state,
+│   └── utils/              # Utilities (analytics, Google consent and ad gate helpers, third-party script loading, nav active state,
 │                           # iCal export, permissions, dates, chunk reload, version checker, etc.)
 │
 ├── data/                    # Supabase client and data layer
-├── types/                   # TypeScript type definitions (incl. generated database types, link and consent types)
+├── types/                   # TypeScript type definitions (incl. generated database types and link types)
 ├── router/                  # Client-side routing (Navaid): routes, RouteOutlet, not-found and load-error pages
 ├── i18n/                    # Internationalization (EN/NL/FR locales)
 ├── config/                  # Static app config: release definition (release.json → APP_VERSION, /version.json;
@@ -92,6 +92,7 @@ Svelte stores in `src/libs/core/stores/` hold global state:
 - **importStore** (`import.store.ts`) - Upload progress, import history
 - **selectedEventIds** and helpers (`selection.store.ts`) - User's selected events for the personal calendar
 - **updateStore**, **installPromptStore** (`pwa.store.ts`) - App update checks and the PWA install prompt
+- **homeAdSlots** (`ads.store.ts`) - The AdSense unit id per home page position, empty where no ad may show (see `docs/ads.md`)
 - **featureFlagsStore** (`feature-flags.store.ts`) - Feature flags, read with `featureEnabled(key)` / `isFeatureEnabled(key)`
 - **notificationPrefStore** (`notification-preference.store.ts`) - The user's notification preferences, such as preferred event types
 

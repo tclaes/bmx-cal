@@ -15,6 +15,8 @@ export interface Translations {
     language: string;
   };
   common: {
+    /** Label above an ad slot and its region name for screen readers. */
+    advertisement: string;
     checking: string;
     loading: string;
     cancel: string;

@@ -17,6 +17,7 @@ export const fr: Translations = {
     language: 'Langue',
   },
   common: {
+    advertisement: 'Publicité',
     checking: 'Vérification...',
     loading: 'Chargement...',
     cancel: 'Annuler',

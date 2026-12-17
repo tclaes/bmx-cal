@@ -1,16 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ADSENSE_SRC } from '@config';
-import type { ConsentState } from '@types';
-import { loadScript, onConsentChange, startThirdPartyScripts, whenPageLoaded } from '@shared/utils';
+import { ADSENSE_SRC, CONSENT_SRC } from '@config';
+import { loadAdSense, loadScript, startThirdPartyScripts, whenPageLoaded } from '@shared/utils';
 
 const GA_ID = 'G-TEST123';
 const GTAG_SRC = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-
-const consent = (ads: 'granted' | 'denied', decided = true): ConsentState => ({
-  analytics: ads,
-  ads,
-  decidedAt: decided ? '2026-12-07T00:00:00Z' : null,
-});
 
 const scriptSrcs = () => Array.from(document.head.querySelectorAll('script')).map((s) => s.src);
 
@@ -85,48 +78,40 @@ describe('loadScript', () => {
 
 describe('startThirdPartyScripts', () => {
   it('loads nothing before the page has loaded', async () => {
-    startThirdPartyScripts(consent('granted'), GA_ID);
+    startThirdPartyScripts(GA_ID, true);
     await vi.runAllTimersAsync();
     expect(scriptSrcs()).toEqual([]);
   });
 
-  it('loads GA after load for a visitor who has not chosen, but no AdSense', async () => {
-    startThirdPartyScripts(consent('denied', false), GA_ID);
+  it('loads GA and the consent message after load, never AdSense', async () => {
+    startThirdPartyScripts(GA_ID, true);
     await finishLoading();
-    expect(scriptSrcs()).toEqual([GTAG_SRC]);
+    expect(scriptSrcs()).toEqual([GTAG_SRC, CONSENT_SRC]);
   });
 
-  it('does not load AdSense for a visitor who rejected', async () => {
-    startThirdPartyScripts(consent('denied'), GA_ID);
-    await finishLoading();
-    expect(scriptSrcs()).not.toContain(ADSENSE_SRC);
+  it('loads the consent message from Google with the publisher id', () => {
+    expect(CONSENT_SRC).toBe('https://fundingchoicesmessages.google.com/i/pub-4950654000854684?ers=1');
   });
 
-  it('loads AdSense after load for a visitor who accepted ads', async () => {
-    startThirdPartyScripts(consent('granted'), GA_ID);
-    await finishLoading();
-    expect(scriptSrcs()).toEqual([GTAG_SRC, ADSENSE_SRC]);
-  });
-
-  it('loads no GA without a measurement id', async () => {
-    startThirdPartyScripts(consent('denied'), '');
+  it('loads no GA without a measurement id, and no consent message outside production', async () => {
+    startThirdPartyScripts('', false);
     await finishLoading();
     expect(scriptSrcs()).toEqual([]);
   });
 });
 
-describe('onConsentChange', () => {
-  it('loads AdSense when the visitor accepts', async () => {
-    readyState = 'complete';
-    onConsentChange(consent('granted'));
-    await vi.runAllTimersAsync();
-    expect(scriptSrcs()).toEqual([ADSENSE_SRC]);
+describe('loadAdSense', () => {
+  afterEach(() => {
+    delete window.adsbygoogle;
   });
 
-  it('loads nothing when the visitor rejects', async () => {
-    readyState = 'complete';
-    onConsentChange(consent('denied'));
-    await vi.runAllTimersAsync();
+  it('loads AdSense once after load, and queues one fill request per slot', async () => {
+    loadAdSense();
+    loadAdSense();
     expect(scriptSrcs()).toEqual([]);
+    expect(window.adsbygoogle).toHaveLength(2);
+
+    await finishLoading();
+    expect(scriptSrcs()).toEqual([ADSENSE_SRC]);
   });
 });

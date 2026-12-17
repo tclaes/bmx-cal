@@ -1,79 +1,92 @@
 import { test, expect } from '../fixtures/test';
+import { adsOnTables as adsOn, fakeConsent } from '../fixtures/consent';
 import type { Page } from '@playwright/test';
 
-// AdSense loads only after the visitor accepts ad cookies, and only once the page has loaded
-// (src/shared/utils/third-party-scripts.ts). The fixture aborts every Google request, but the request
-// itself is still seen here.
+// Ads show only on `/`, in the browser, for signed-out visitors who allowed ads, with the
+// `home_ads` flag on (src/libs/core/stores/ads.store.ts). The fixture aborts every Google
+// request, but the requests themselves are still seen here. Google's consent message is faked
+// (fixtures/consent.ts). The phone layout is covered in consent-ads.mobile.spec.ts.
 
 const ADSENSE = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/;
+const CONSENT = /fundingchoicesmessages\.google\.com\/i\/pub-4950654000854684/;
 
-function watchAdSense(page: Page) {
+const user = { id: 'u1', email: 'rider@example.test', role: 'user' as const };
+
+function watch(page: Page, pattern: RegExp) {
   const seen: string[] = [];
   page.on('request', (req) => {
-    if (ADSENSE.test(req.url())) seen.push(req.url());
+    if (pattern.test(req.url())) seen.push(req.url());
   });
   return seen;
 }
 
-/** Start without a stored choice, so the cookie banner shows. */
-async function openUndecided(page: Page) {
+const adSlots = (page: Page) => page.getByRole('complementary', { name: 'Advertisement' });
+
+test('a signed-out visitor who allowed ads sees one labelled ad in the sidebar on /', async ({ page, backend }) => {
+  await backend({ tables: adsOn });
+  await fakeConsent(page, true);
+  const adsense = watch(page, ADSENSE);
   await page.goto('/');
-  await page.evaluate(() => localStorage.removeItem('bmx-cookie-consent'));
-  await page.reload();
-  await page.waitForLoadState('load');
+
+  await expect(adSlots(page)).toHaveCount(1);
+  const slot = adSlots(page);
+  await expect(slot.getByText('Advertisement', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Sidebar' }).getByRole('complementary', { name: 'Advertisement' })).toBeVisible();
+  await expect(slot.locator('ins.adsbygoogle')).toHaveAttribute('data-ad-slot', '1111111111');
+  const box = (await slot.locator('ins.adsbygoogle').boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([300, 250]);
+  await expect.poll(() => adsense.length, { timeout: 5000 }).toBe(1);
+
+  // Leaving the home page removes the ad.
+  await page.getByRole('link', { name: 'Race 1' }).first().click();
+  await expect(page).not.toHaveURL(/\/$/);
+  await expect(adSlots(page)).toHaveCount(0);
+});
+
+test('without ad consent the consent message loads, but no ad and no AdSense', async ({ page, backend }) => {
+  await backend({ tables: adsOn });
+  await fakeConsent(page, false);
+  const consent = watch(page, CONSENT);
+  await page.goto('/');
+  await expect.poll(() => consent.length, { timeout: 5000 }).toBe(1);
+});
+
+const noAds = [
+  { name: 'without ad consent', consent: false },
+  { name: 'with the flag off', tables: { ...adsOn, feature_flags: [] } },
+  { name: 'for a signed-in user', user },
+  { name: 'on another page', url: '/about' },
+];
+
+for (const c of noAds) {
+  test(`no ad and no AdSense ${c.name}`, async ({ page, backend }) => {
+    await backend({ tables: c.tables ?? adsOn, user: c.user });
+    await fakeConsent(page, c.consent ?? true);
+    const adsense = watch(page, ADSENSE);
+    await page.goto(c.url ?? '/');
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    await expect(page.locator('main')).not.toBeEmpty();
+    // Give the idle-time loader the chance to (wrongly) fire before checking.
+    await page.waitForTimeout(2500);
+    await expect(adSlots(page)).toHaveCount(0);
+    expect(adsense).toEqual([]);
+  });
 }
 
-test('no AdSense before the visitor chooses, AdSense after Accept all', async ({ page, backend }) => {
+test('cookie settings in the footer reopen the consent message', async ({ page, backend }) => {
   await backend();
-  const seen = watchAdSense(page);
-  await openUndecided(page);
-
-  const banner = page.getByRole('dialog', { name: 'We value your privacy' });
-  await expect(banner).toBeVisible();
-  // Give an idle-time loader the chance to (wrongly) fire before checking.
-  await page.waitForTimeout(2500);
-  expect(seen).toEqual([]);
-
-  await banner.getByRole('button', { name: 'Accept all' }).click();
-
-  await expect(banner).toBeHidden();
-  await expect.poll(() => seen.length, { timeout: 5000 }).toBe(1);
-  expect(seen[0]).toContain('client=ca-pub-4950654000854684');
-});
-
-test('no AdSense after rejecting', async ({ page, backend }) => {
-  await backend();
-  const seen = watchAdSense(page);
-  await openUndecided(page);
-
-  await page.getByRole('button', { name: 'Reject non-essential' }).click();
-  await page.waitForTimeout(2500);
-  await page.reload();
-  await page.waitForLoadState('load');
-  await page.waitForTimeout(2500);
-
-  expect(seen).toEqual([]);
-});
-
-test('a returning visitor who accepted gets AdSense after load', async ({ page, backend }) => {
-  await backend();
-  const seen = watchAdSense(page);
+  await fakeConsent(page, false);
   await page.goto('/');
-  await page.evaluate(() =>
-    localStorage.setItem(
-      'bmx-cookie-consent',
-      JSON.stringify({ analytics: 'granted', ads: 'granted', decidedAt: '2026-12-07T00:00:00Z' }),
-    ),
-  );
-  await page.reload();
 
-  await expect.poll(() => seen.length, { timeout: 5000 }).toBe(1);
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
+  expect(await page.evaluate(() => (window as unknown as { __revocations: number }).__revocations)).toBe(1);
 });
 
 test('the page HTML loads no Google script up front', async ({ page, backend }) => {
   await backend();
   const response = await page.goto('/');
   const html = (await response?.text()) ?? '';
-  expect(html).not.toMatch(/adsbygoogle\.js|googletagmanager\.com\/gtag\/js/);
+  expect(html).not.toMatch(/adsbygoogle\.js|googletagmanager\.com\/gtag\/js|fundingchoicesmessages/);
   expect(html).toContain('name="google-adsense-account"');
 });

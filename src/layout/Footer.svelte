@@ -2,16 +2,12 @@
   import Link from '@ui/Link.svelte';
   import { APP_VERSION, footerLinks } from '@config';
   import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
-  import { visibleLinks, OPEN_COOKIE_SETTINGS_EVENT } from '@shared/utils';
+  import { visibleLinks, openPrivacySettings } from '@shared/utils';
   import { t, interpolate } from '../i18n';
 
   let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
   let pageLinks = $derived(links.filter((link) => link.variant !== 'highlight'));
   let highlightLinks = $derived(links.filter((link) => link.variant === 'highlight'));
-
-  function openCookieSettings() {
-    window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
-  }
 
   let updateCheckMessage = $state('');
   let showUpdateMessage = $state(false);
@@ -41,7 +37,7 @@
     {#each pageLinks as link (link.id)}
       <Link variant="footer" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
     {/each}
-    <button class="action" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
+    <button class="action" onclick={openPrivacySettings}>{$t.footer.cookieSettings}</button>
     <button
       class="version"
       onclick={handleCheckForUpdates}

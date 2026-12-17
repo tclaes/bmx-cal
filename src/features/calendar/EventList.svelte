@@ -10,10 +10,20 @@
   import CalendarHero from './CalendarHero.svelte';
   import CalendarRaceRow from './CalendarRaceRow.svelte';
   import AccountCTA from './AccountCTA.svelte';
+  import AdSlot from '@shared/AdSlot.svelte';
   import { isSignupDismissed, dismissSignup } from './signup-dismiss';
   import { calendarSplit } from './visible-events';
 
+  interface Props {
+    /** AdSense unit id for the ad in the list (narrow layout), or '' for no ad. */
+    listAdUnit?: string;
+  }
+
+  let { listAdUnit = '' }: Props = $props();
+
   let { hero, upcoming, pastByYear } = $derived($calendarSplit);
+  // The list ad follows the 5th upcoming race, or the last one when there are fewer.
+  let adAfter = $derived(Math.min(5, upcoming.length) - 1);
   let isEmpty = $derived(!hero && upcoming.length === 0 && pastByYear.length === 0);
 
   // Reactive so every count re-renders when the language changes.
@@ -154,7 +164,7 @@
       </div>
 
       <div class="timeline">
-        {#each upcoming as event (event.id)}
+        {#each upcoming as event, index (event.id)}
           <CalendarRaceRow
             {event}
             saved={$selectedEventIds.has(event.id)}
@@ -162,6 +172,9 @@
             onnavigate={navigate}
             onsave={() => save(event.id)}
           />
+          {#if listAdUnit && index === adAfter}
+            <AdSlot position="list" unitId={listAdUnit} />
+          {/if}
         {/each}
       </div>
     {/if}

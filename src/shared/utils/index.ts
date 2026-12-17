@@ -32,13 +32,6 @@ export { normalizeEventTitle, localizeEventTitle } from './event-title';
 export type { EventTitleLabels } from './event-title';
 export { cityName, preparePlaceNames } from './place-names';
 export { isNavItemActive } from './nav-active';
-export {
-  loadConsent,
-  saveConsent,
-  hasDecided,
-  acceptAll,
-  rejectAll,
-  applyConsentToGoogle,
-  OPEN_COOKIE_SETTINGS_EVENT,
-} from './cookie-consent';
-export { whenPageLoaded, loadScript, startThirdPartyScripts, onConsentChange } from './third-party-scripts';
+export { adConsent, allowsAds, openPrivacySettings, type TcData } from './google-consent';
+export { isInstalledApp } from './installed-app';
+export { whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
