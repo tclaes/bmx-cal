@@ -185,7 +185,7 @@
 
     <Card padding="lg" shadow="md">
       <div class="section">
-        <h2 class="section-title section-title--danger">{$t.profile.deleteAccount}</h2>
+        <h2 class="section-title danger">{$t.profile.deleteAccount}</h2>
         <p class="delete-warning">
           {$t.profile.deleteWarning}
         </p>
@@ -270,7 +270,7 @@
     margin: 0 0 var(--spacing-sm);
   }
 
-  .section-title--danger {
+  .danger {
     color: var(--color-danger);
   }
 

@@ -18,7 +18,7 @@
       <p>{$t.about.whatIsPara2}</p>
     </section>
 
-    <section class="section section--highlight">
+    <section class="section highlight">
       <div class="highlight-content">
         <div class="highlight-text">
           <h2>{$t.about.builtForTeamsTitle}</h2>
@@ -128,7 +128,7 @@
     margin-bottom: 0;
   }
 
-  .section--highlight {
+  .highlight {
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -199,7 +199,7 @@
       grid-template-columns: 1fr;
     }
 
-    .section--highlight {
+    .highlight {
       padding: var(--spacing-lg);
     }
 

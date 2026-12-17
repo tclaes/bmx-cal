@@ -38,7 +38,7 @@ describe('InstallPrompt', () => {
   it('stays open when the prompt\'s own content is clicked', async () => {
     const dialog = await showPrompt();
     await fireEvent.click(screen.getByRole('heading'));
-    await fireEvent.click(dialog.querySelector('.install-prompt__panel')!);
+    await fireEvent.click(dialog.querySelector('.panel')!);
     expect(dialog.open).toBe(true);
     expect(localStorage.getItem('pwa-install-dismissed')).toBeNull();
   });

@@ -140,7 +140,7 @@
       />
     </div>
 
-    <div class="form-group form-group--cols">
+    <div class="form-group cols">
       <Input
         label="Start Time"
         type="time"
@@ -204,7 +204,7 @@
       />
     </div>
 
-    <div class="form-group form-group--cols">
+    <div class="form-group cols">
       <Input
         label="Registration Opens"
         type="date"
@@ -251,7 +251,7 @@
     margin-bottom: var(--spacing-md);
   }
 
-  .form-group--cols {
+  .cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
@@ -301,7 +301,7 @@
   }
 
   @media (max-width: 480px) {
-    .form-group--cols {
+    .cols {
       grid-template-columns: 1fr;
     }
   }

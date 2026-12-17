@@ -62,10 +62,10 @@
         </p>
       </div>
       <div class="banner-actions">
-        <button type="button" class="btn btn--ghost" onclick={onReject}>
+        <button type="button" class="btn ghost" onclick={onReject}>
           Reject non-essential
         </button>
-        <button type="button" class="btn btn--primary" onclick={onAccept}>
+        <button type="button" class="btn primary" onclick={onAccept}>
           Accept all
         </button>
       </div>
@@ -139,23 +139,23 @@
     white-space: nowrap;
   }
 
-  .btn--primary {
+  .primary {
     background-color: var(--color-primary);
     color: var(--color-text-on-accent);
     border: 1px solid var(--color-primary);
   }
 
-  .btn--primary:hover {
+  .primary:hover {
     background-color: var(--color-primary-dark);
   }
 
-  .btn--ghost {
+  .ghost {
     background-color: transparent;
     color: var(--color-text-secondary);
     border: 1px solid var(--color-border);
   }
 
-  .btn--ghost:hover {
+  .ghost:hover {
     border-color: var(--color-text-muted);
     color: var(--color-text-primary);
   }

@@ -108,7 +108,7 @@
       <div class="form-row">
         <Input label="Name" bind:value={newLocationName} required placeholder="e.g. BMX Track Gent" />
       </div>
-      <div class="form-row form-row--cols">
+      <div class="form-row cols">
         <Input label="City" bind:value={newLocationCity} placeholder="e.g. Gent" />
         <Input label="Country" bind:value={newLocationCountry} placeholder="e.g. Belgium" />
       </div>
@@ -186,7 +186,7 @@
     flex-direction: column;
   }
 
-  .form-row--cols {
+  .cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);

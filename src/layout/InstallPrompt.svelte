@@ -98,7 +98,7 @@
   onclick={handleBackdropClick}
 >
   <!-- Always rendered (a closed dialog is hidden), so showModal() can focus its first button. -->
-  <div class="install-prompt__panel">
+  <div class="panel">
     <button class="close-button" onclick={handleDismiss} aria-label={$t.pwa.close} type="button">
       &times;
     </button>
@@ -146,7 +146,7 @@
     animation: fade-in 0.2s ease-out;
   }
 
-  .install-prompt__panel {
+  .panel {
     position: relative;
   }
 
