@@ -4,12 +4,12 @@
   import RouteOutlet from '../router/RouteOutlet.svelte';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
+  import { startThirdPartyScripts } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
   import UpdateRequired from './UpdateRequired.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
-  import CookieConsent from './CookieConsent.svelte';
   import SkipLink from './SkipLink.svelte';
   import { locale } from '../i18n';
 
@@ -22,6 +22,9 @@
   let loading = import.meta.env.MODE !== 'test';
 
   onMount(() => {
+    // GA and Google's consent message, after the page has loaded.
+    startThirdPartyScripts();
+
     try {
       locale.init();
     } catch (e) {
@@ -59,7 +62,6 @@
 <UpdateRequired />
 <UpdatePrompt />
 <InstallPrompt />
-<CookieConsent />
 
 <div class="app">
   <SkipLink />

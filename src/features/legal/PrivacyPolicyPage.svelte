@@ -5,7 +5,7 @@
     document.title = 'Privacy Policy - BMX Kalender';
   });
 
-  const lastUpdated = 'December 7, 2026';
+  const lastUpdated = 'December 17, 2026';
 </script>
 
 <article class="legal-page">
@@ -62,9 +62,10 @@
           approximate location at country level). IP addresses are truncated.
         </li>
         <li>
-          <strong>Advertising</strong>: we display ads through Google AdSense,
-          which may set cookies and use device identifiers for ad delivery,
-          frequency capping and measurement.
+          <strong>Advertising</strong>: on the home page, visitors without an
+          account may see ads from Google AdSense, which may set cookies and
+          use device identifiers for ad delivery, frequency capping and
+          measurement. Signed-in users and the installed app show no ads.
         </li>
         <li>
           <strong>Service logs</strong>: our hosting and database provider may
@@ -92,9 +93,12 @@
     <section>
       <h2>4. Cookies and similar technologies</h2>
       <p>
-        The first time you visit the site we ask you to accept or reject
-        non-essential cookies. You can change your choice at any time by
-        clicking <em>Cookie settings</em> in the footer.
+        The first time you visit the site, Google's consent message (a
+        consent management platform certified under the IAB Transparency
+        and Consent Framework) asks you to accept or reject non-essential
+        cookies. Your choice applies to both analytics and advertising. You
+        can change it at any time by clicking <em>Cookie settings</em> in the
+        footer.
       </p>
       <ul>
         <li>
@@ -109,8 +113,10 @@
           <strong>Advertising</strong>: Google AdSense and its partners may
           set cookies such as <code>__gads</code> and <code>IDE</code> for ad
           personalisation and measurement. AdSense is only loaded, and ads
-          are only shown, after you accept advertising cookies in the cookie
-          banner. If you reject them or do not choose, no AdSense code runs.
+          are only shown, on the home page, to visitors who are not signed in
+          and who accepted advertising cookies in the consent message. If you
+          reject them, do not choose, or are signed in, no AdSense code runs.
+          The consent message itself is served by Google on every page.
         </li>
       </ul>
       <p>

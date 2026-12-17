@@ -6,6 +6,7 @@
   // Plain-language descriptions for the known flags; unknown keys show the key only.
   const descriptions: Record<string, string> = {
     notifications: 'Deadline notifications block on My calendar (not finished yet).',
+    home_ads: 'AdSense ads on the home page, for signed-out visitors who allowed ads (docs/ads.md).',
   };
 
   let error = $state('');

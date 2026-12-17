@@ -17,6 +17,7 @@ export const nl: Translations = {
     language: 'Taal',
   },
   common: {
+    advertisement: 'Advertentie',
     checking: 'Controleren...',
     loading: 'Laden...',
     cancel: 'Annuleren',

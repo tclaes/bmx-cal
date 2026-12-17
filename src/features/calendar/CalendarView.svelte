@@ -4,12 +4,17 @@
   import ExportButton from './ExportButton.svelte';
   import SubscribeCalendar from './SubscribeCalendar.svelte';
   import AccountCTA from './AccountCTA.svelte';
-  import { authStore } from '@core/stores';
+  import AdSlot from '@shared/AdSlot.svelte';
+  import { MediaQuery } from 'svelte/reactivity';
+  import { authStore, homeAdSlots } from '@core/stores';
   import { t } from '../../i18n';
 
   let isAuthenticated = $derived($authStore.user !== null);
   // Not while the sign-in state is still loading, so members never see the card flash by.
   let isSignedOut = $derived(!$authStore.loading && !isAuthenticated);
+  // The sidebar ad only exists in the wide layout; the narrow one has its ad in the list.
+  // Same breakpoint as the sidebar layout in the styles below: only one ad may ever mount.
+  const wide = new MediaQuery('min-width: 1024px', false);
 </script>
 
 <div class="calendar-view">
@@ -25,10 +30,15 @@
         <div class="export"><ExportButton /></div>
       {/if}
       <div class="subscribe-sidebar"><SubscribeCalendar /></div>
+      {#if wide.current && $homeAdSlots.sidebar}
+        <div class="sidebar-ad">
+          <AdSlot position="sidebar" unitId={$homeAdSlots.sidebar} />
+        </div>
+      {/if}
     </aside>
 
     <div class="calendar-main">
-      <EventList />
+      <EventList listAdUnit={wide.current ? '' : $homeAdSlots.list} />
       <div class="subscribe-below"><SubscribeCalendar /></div>
     </div>
   </div>
@@ -102,5 +112,11 @@
     .subscribe-sidebar { display: block; }
 
     .subscribe-below { display: none; }
+  }
+
+  /* With the ad the sidebar is about 820px tall: on a lower screen a sticky sidebar would keep
+     the ad cut off, so it scrolls with the page there instead. */
+  @media (min-width: 1024px) and (max-height: 959px) {
+    .calendar-sidebar:has(.sidebar-ad) { position: static; }
   }
 </style>

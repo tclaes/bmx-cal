@@ -5,8 +5,8 @@ vi.mock('@data', () => ({ supabase: {} }));
 
 import Footer from '../layout/Footer.svelte';
 import { footerLinks } from '@config';
-import { OPEN_COOKIE_SETTINGS_EVENT } from '@shared/utils';
 import { en } from '../i18n/locales/en';
+import { fakeGoogleFc } from './fake-google-fc';
 
 describe('Footer', () => {
   it('renders one link per configured entry, in config order, with its URL', () => {
@@ -33,9 +33,9 @@ describe('Footer', () => {
     expect(about).toHaveClass('footer');
   });
 
-  it('keeps cookie settings and the version check as buttons between the page links and the support link', () => {
+  it('keeps cookie settings (the Google consent message) and the version check as buttons between the page links and the support link', () => {
     const open = vi.fn();
-    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
+    fakeGoogleFc(open);
     render(Footer);
 
     const cookie = screen.getByRole('button', { name: en.footer.cookieSettings });
@@ -50,6 +50,6 @@ describe('Footer', () => {
 
     fireEvent.click(cookie);
     expect(open).toHaveBeenCalledOnce();
-    window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, open);
+    delete window.googlefc;
   });
 });

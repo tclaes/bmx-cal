@@ -10,8 +10,8 @@
 - Privacy policy and terms of service
 - Multi-language support: English, Dutch, French (auto-detected, user-switchable)
 - PWA install prompt and update notifications
-- Cookie consent banner with granular settings
-- AdSense integration with route-level ad suppression on utility/auth screens. AdSense loads only after the visitor accepts ad cookies, and only once the page has loaded (`src/shared/utils/third-party-scripts.ts`); visitors who reject or have not chosen see no ads
+- Google's consent message (Privacy & messaging, an IAB TCF certified CMP) for analytics and ad cookies; the footer's Cookie settings reopens it
+- AdSense ads on the home page only, for signed-out visitors in the browser who allowed ads, behind the `home_ads` flag: one sidebar ad from 1024px, one ad in the race list below that. AdSense is not downloaded anywhere else. See `docs/ads.md`
 
 ### Authenticated Users
 
