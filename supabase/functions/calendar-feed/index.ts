@@ -3,17 +3,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildCorsHeaders, handlePreflight } from "../_shared/cors.ts";
-import { generateICalContent, type ICalEvent } from "../_shared/ical.ts";
+import { feedStartDate, generateICalContent, type ICalEvent } from "../_shared/ical.ts";
 
 const corsHeaders = buildCorsHeaders("GET, HEAD, OPTIONS");
 
 const EVENT_SELECT = "*, event_type:event_types!events_event_type_id_fkey(*), location_details:locations(*)";
-
-/** 1 January of the previous year, with the year as it is in Brussels. */
-function feedStartDate(now: Date): string {
-  const year = new Intl.DateTimeFormat("en", { timeZone: "Europe/Brussels", year: "numeric" }).format(now);
-  return `${Number(year) - 1}-01-01`;
-}
 
 function textResponse(body: string | null, status: number, headers: Record<string, string> = {}): Response {
   return new Response(body, {

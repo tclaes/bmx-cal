@@ -136,3 +136,62 @@ test.describe('signed in', () => {
     expect(mock.writes.filter((w) => w.table === 'user_calendars')).toEqual([]);
   });
 });
+
+test.describe('subscribe to my calendar', () => {
+  const TOKEN = 'e2e-token-'.padEnd(43, 'x');
+  const feedOn = { feature_flags: [{ key: 'personal_calendar_feed', enabled: true, updated_at: '', updated_by: null }] };
+  const feedTables = { ...tables, ...feedOn };
+  const rpcValues = { calendar_feed_token: TOKEN };
+  const block = (page: Page) => page.getByText('Subscribe to my calendar');
+
+  test('a signed-in user opens the block and copies their personal link', async ({ page, context, backend }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await backend({ tables: feedTables, rpcValues, user: rider });
+    await page.goto('/my-events');
+
+    await block(page).click();
+    await page.getByRole('button', { name: 'Copy link' }).click();
+
+    await expect(page.getByRole('status').filter({ hasText: 'Link copied.' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(`https://bmxkalender.be/feed/${TOKEN}/calendar.ics`);
+  });
+
+  test('resetting the link asks first, and Escape keeps the link', async ({ page, backend }) => {
+    await backend({ tables: feedTables, rpcValues: { ...rpcValues, reset_calendar_feed_token: 'new-token-'.padEnd(43, 'y') }, user: rider });
+    await page.goto('/my-events');
+    await block(page).click();
+
+    const resetCalls: string[] = [];
+    page.on('request', (req) => { if (req.url().includes('/rpc/reset_calendar_feed_token')) resetCalls.push(req.url()); });
+
+    await page.getByRole('button', { name: 'Reset link' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Reset your calendar link?' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Keep link' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    expect(resetCalls).toEqual([]);
+
+    await page.getByRole('button', { name: 'Reset link' }).click();
+    await dialog.getByRole('button', { name: 'Reset link' }).click();
+    await expect(page.getByText('New link made. Calendar apps subscribed to the old link must subscribe again.')).toBeVisible();
+    expect(resetCalls).toHaveLength(1);
+    await expect(page.getByRole('link', { name: 'Apple Calendar' }))
+      .toHaveAttribute('href', `webcal://bmxkalender.be/feed/${'new-token-'.padEnd(43, 'y')}/calendar.ics`);
+  });
+
+  test('is not shown to signed-out visitors', async ({ page, backend }) => {
+    await backend({ tables: feedTables, rpcValues });
+    await page.goto('/my-events');
+    await expect(row(page, 'Genk Euro Race')).toBeVisible();
+    await expect(block(page)).toHaveCount(0);
+  });
+
+  test('is not shown while the flag is off', async ({ page, backend }) => {
+    await backend({ tables: { ...feedTables, feature_flags: [{ ...feedOn.feature_flags[0], enabled: false }] }, rpcValues, user: rider });
+    await page.goto('/my-events');
+    await expect(row(page, 'Genk Euro Race')).toBeVisible();
+    await expect(block(page)).toHaveCount(0);
+  });
+});

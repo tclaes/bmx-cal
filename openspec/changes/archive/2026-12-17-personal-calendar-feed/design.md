@@ -35,16 +35,22 @@ calendar_feed_tokens (
 ```
 
 - One row per user; a reset replaces the token in place, so the old address stops working at once.
-- RLS: the owner can select their row. Insert, update and delete go only through the function `reset_calendar_feed_token()` (security definer, uses `auth.uid()`), which creates or replaces the row and returns the new token. The page calls it the first time the user opens the block, so users who never use the feature get no row.
-- `locale` is the language of the added text in the feed. It is set from the app language when the token is created or reset, and updated whenever the user opens the subscribe block in another language (`set_calendar_feed_locale(p_locale)`, security definer).
+- RLS: the owner can select their row. Insert, update and delete go only through two security definer functions that take the user from `auth.uid()`:
+  - `calendar_feed_token(p_locale)` returns the caller's token, creating the row on first use (one `insert … on conflict` statement, so two devices opening the block at once get the same token), and stores `p_locale`. The page calls it each time the user opens the block, so users who never use the feature get no row.
+  - `reset_calendar_feed_token(p_locale)` replaces the token and returns the new one.
+- `locale` is the language of the added text in the feed: the app language at the last open or reset of the block.
+- Implementation note: the original design had a separate `set_calendar_feed_locale(p_locale)` and let the page call the reset function on first use. One get-or-create function replaced both, so first use cannot race into two tokens and the page needs one call per open.
 - Account deletion removes the row through the cascade, so the address stops working.
 - The token is stored as is, readable only by its owner, so the page can show the same address again on another device. Storing only a hash would force a reset each time the user wants to see the link; the token only protects a race list, which a database leak would expose anyway.
 
 ### Reading: a security definer function, anon key in the edge function
 
-`personal_calendar_feed_events(p_token text, p_from date)` (security definer, `stable`, `search_path = ''`, executable by `anon`) looks up the token and returns the events in the user's selection dated on or after `p_from`, joined with the event type and location as the public feed selects them, ordered by date and id. An unknown token returns no rows, and the function also returns whether the token exists so the edge function can tell "unknown address" from "empty selection".
+Two functions, both security definer, `search_path = ''` and executable by `anon`:
 
-The edge function `personal-calendar-feed` (`verify_jwt = false`) keeps using the anon key: no service role key in a public endpoint. It pages through the function's rows (same keyset paging and 1000-row limit as the public feed) and calls `generateICalContent` with the texts of the token's locale (see Language). The function also returns the locale.
+- `personal_calendar_feed_locale(p_token text)` returns the token's locale, or null for an unknown token. This is how the edge function tells "unknown address" from "empty selection".
+- `personal_calendar_feed_events(p_token text, p_from date)` returns the events in the token owner's selection dated on or after `p_from`, as flat rows with the event type name and location fields the public feed uses (the type and location are joined inside the function, so a team event's type is not hidden by the anon role's RLS). An unknown token returns no rows.
+
+The edge function `personal-calendar-feed` (`verify_jwt = false`) keeps using the anon key: no service role key in a public endpoint. A token that is not 43 base64url characters gets a 404 without a database read. It reads the flag, then the locale, then pages through the events function's rows (filter, order by date and id, and limit applied by PostgREST: same keyset paging and 1000-row limit as the public feed) and calls `generateICalContent` with the texts of the token's locale (see Language). `generateICalContent` got a `calendarName` option for this; the public feed keeps `BMX Kalender`.
 
 Alternative considered: the edge function with the service role key reading the tables directly. Rejected: one bug would expose every user's data; the function keeps the query narrow.
 
@@ -77,11 +83,11 @@ The added text follows the token's locale (Tom, 2026-12-16), unlike the public f
 | Cancelled prefix | `AFGELAST: ` | `ANNULÉ : ` | `CANCELLED: ` |
 | Description | BMX-wedstrijden van bmxkalender.be | Courses BMX de bmxkalender.be | BMX races from bmxkalender.be |
 
-The type line uses the event type's name in that language where one exists, else as stored. Titles, locations and descriptions stay as stored. The edge function keeps these texts in a small table next to it (Deno cannot import the app's i18n modules); a test checks that every locale has every text. Final wording to check by Tom in review.
+The type line uses the event type's name as stored: event types have no translated names. Titles, locations and descriptions stay as stored. The edge function keeps these texts in a small table next to it (Deno cannot import the app's i18n modules); a test checks that every locale has every text. Final wording to check by Tom in review.
 
 ### Page
 
-A new `SubscribeMyCalendar.svelte` next to the selection bar on the personal calendar page, for signed-in users only and only while `personal_calendar_feed` is on. It reuses the layout and copy states of `SubscribeCalendar.svelte` (Google link, webcal link, copy link with fallback field) and adds "Reset link" with a confirmation, because a reset breaks the subscription on every device. Texts in nl, fr and en. The calendar app delay note is the same as for the public feed.
+A new `SubscribeMyCalendar.svelte` next to the selection bar on the personal calendar page, for signed-in users only and only while `personal_calendar_feed` is on. It reuses the layout and copy states of `SubscribeCalendar.svelte` (Google link, webcal link, copy link with fallback field) and adds "Reset link" with a confirmation in a native modal `<dialog>` (the safe "Keep link" has focus first), because a reset breaks the subscription on every device. The block asks for the token when it is opened, not when the page loads. Texts in nl, fr and en. The calendar app delay note is the same as for the public feed.
 
 ### Feature flag
 
@@ -96,7 +102,7 @@ A new `SubscribeMyCalendar.svelte` next to the selection bar on the personal cal
 
 ## Migration Plan
 
-1. Migration: table, RLS, the two functions, the feature flag row (off).
+1. Migration (`20261217220000_create_personal_calendar_feed.sql`): table, RLS, the four functions, the feature flag row (off).
 2. Deploy the edge function, add the redirect.
 3. Ship the page block (hidden by the flag).
 4. Tom tests with the flag on in production with his own account in Google and Apple Calendar, then leaves it on.

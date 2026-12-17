@@ -96,6 +96,19 @@ export interface Translations {
     howTo: string;
     delay: string;
   };
+  mySubscribe: {
+    title: string;
+    intro: string;
+    personal: string;
+    loadFailed: string;
+    reset: string;
+    resetTitle: string;
+    resetBody: string;
+    resetConfirm: string;
+    resetCancel: string;
+    resetDone: string;
+    resetFailed: string;
+  };
   filters: {
     title: string;
     searchLocation: string;

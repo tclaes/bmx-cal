@@ -1,2 +1,3 @@
 /calendar.ics    https://wateawaecktywtlfhomn.supabase.co/functions/v1/calendar-feed   200
+/feed/:token/calendar.ics    https://wateawaecktywtlfhomn.supabase.co/functions/v1/personal-calendar-feed?token=:token   200
 /*    /index.html   200
