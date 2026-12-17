@@ -58,9 +58,10 @@ Run through this list before every pull request (the PR template repeats it):
 
 1. Before writing or changing HTML, CSS or client-side JS/TS (also inside `.svelte` files), run `/modern-web-guidance` and follow it. Styles are scoped per Svelte component; no BEM, no Tailwind.
 2. Run the gates: `npm run check`, `npm run sheriff`, `npm run stylelint`, the unit tests (`npm test`, or `npm run test:affected -- origin/development` plus `npm run test:scan`) and `npm run build`.
-3. Run the repo's `/code-review-and-quality` skill (not the built-in `/code-review`), fix every Critical and required finding (or record why one is deferred), and say in the PR body that it was run.
-4. Archive the OpenSpec change (`/opsx:archive`) in the same PR, if there is one.
-5. Open a normal (not draft) PR into `development` (release, hotfix and release-fix PRs: see "Branches and pull requests" below).
+3. Run `/simplify` on the change, keep only the simplifications that keep behaviour the same, then re-run the gates. Say in the PR body that it was run.
+4. Run the repo's `/code-review-and-quality` skill (not the built-in `/code-review`), fix every Critical and required finding (or record why one is deferred), and say in the PR body that it was run.
+5. Archive the OpenSpec change (`/opsx:archive`) in the same PR, if there is one.
+6. Open a normal (not draft) PR into `development` (release, hotfix and release-fix PRs: see "Branches and pull requests" above).
 
 See `docs/coding-styles.md` and `docs/contribute.md` for the details.
 
