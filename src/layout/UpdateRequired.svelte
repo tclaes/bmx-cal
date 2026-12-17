@@ -45,10 +45,10 @@
   onclose={reopenIfRequired}
 >
   <!-- Always rendered (a closed dialog is hidden), so showModal() can focus the button. -->
-  <div class="update-required__panel">
-    <h2 id="update-required-title" class="update-required__title">{$t.pwa.updateRequiredTitle}</h2>
-    <p id="update-required-body" class="update-required__body">{message ?? $t.pwa.updateRequiredBody}</p>
-    <button class="update-required__button" onclick={update} disabled={updating}>
+  <div class="panel">
+    <h2 id="update-required-title" class="title">{$t.pwa.updateRequiredTitle}</h2>
+    <p id="update-required-body" class="body">{message ?? $t.pwa.updateRequiredBody}</p>
+    <button class="action" onclick={update} disabled={updating}>
       {$t.pwa.updateNow}
     </button>
   </div>
@@ -74,7 +74,7 @@
     background-color: var(--color-bg-primary);
   }
 
-  .update-required__panel {
+  .panel {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
@@ -89,21 +89,21 @@
     text-align: center;
   }
 
-  .update-required__title {
+  .title {
     margin: 0;
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     color: var(--color-text-primary);
   }
 
-  .update-required__body {
+  .body {
     margin: 0;
     font-size: var(--font-size-base);
     color: var(--color-text-secondary);
     overflow-wrap: anywhere;
   }
 
-  .update-required__button {
+  .action {
     min-height: var(--touch-target-min);
     padding: var(--spacing-sm) var(--spacing-md);
     font-size: var(--font-size-base);
@@ -114,11 +114,11 @@
     cursor: pointer;
   }
 
-  .update-required__button:hover:not(:disabled) {
+  .action:hover:not(:disabled) {
     background-color: var(--color-primary-hover);
   }
 
-  .update-required__button:disabled {
+  .action:disabled {
     cursor: progress;
   }
 </style>

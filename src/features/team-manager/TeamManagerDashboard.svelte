@@ -508,11 +508,11 @@
           <div class="form-row">
             <Input label="Title" bind:value={formData.title} required placeholder="Event title" />
           </div>
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Input label="Date" type="date" bind:value={formData.date} required />
             <Input label="End Date" type="date" bind:value={formData.end_date} />
           </div>
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Input label="Start Time" type="time" bind:value={formData.start_time} />
             <Input label="End Time" type="time" bind:value={formData.end_time} />
           </div>
@@ -541,7 +541,7 @@
             </div>
           {/if}
 
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Select
               label="Status"
               bind:value={formData.status}
@@ -968,7 +968,7 @@
     flex-direction: column;
   }
 
-  .form-row--cols {
+  .cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
@@ -1008,7 +1008,7 @@
   }
 
   @media (max-width: 600px) {
-    .form-row--cols {
+    .cols {
       grid-template-columns: 1fr;
     }
 
