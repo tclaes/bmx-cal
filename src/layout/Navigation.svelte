@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { authStore, selectedEventIds } from '@core/stores';
+  import { authStore, enabledFeatureFlags, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
   import { selectionService } from '@core/services';
   import { currentRoute, navigate } from '../router';
   import { t } from '../i18n';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { isNavItemActive, isPlainLeftClick, visibleLinks } from '@shared/utils';
+  import { navItems } from '@config';
   import Logo from '@ui/Logo.svelte';
   import MenuButton from '@ui/MenuButton.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import MobileMenu from './MobileMenu.svelte';
   import NavLink from './NavLink.svelte';
-  import { visibleNavItems, isNavItemActive } from './nav-items';
   import { onMount } from 'svelte';
 
   let menuOpen = $state(false);
@@ -55,7 +55,7 @@
   }
 
   let user = $derived($authStore.user);
-  let items = $derived(visibleNavItems(user));
+  let items = $derived(visibleLinks(navItems, user, $enabledFeatureFlags));
   let route = $derived($currentRoute);
 </script>
 
@@ -66,9 +66,9 @@
     </a>
 
     <ul class="nav-links" role="list">
-      {#each items as item (item.path)}
+      {#each items as item (item.id)}
         <li>
-          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+          <NavLink variant="nav" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.href)}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>

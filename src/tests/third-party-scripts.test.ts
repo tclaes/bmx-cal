@@ -1,12 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  ADSENSE_SRC,
-  loadScript,
-  onConsentChange,
-  startThirdPartyScripts,
-  whenPageLoaded,
-} from '../layout/third-party-scripts';
-import type { ConsentState } from '../layout/cookie-consent';
+import { ADSENSE_SRC } from '@config';
+import type { ConsentState } from '@types';
+import { loadScript, onConsentChange, startThirdPartyScripts, whenPageLoaded } from '@shared/utils';
 
 const GA_ID = 'G-TEST123';
 const GTAG_SRC = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;

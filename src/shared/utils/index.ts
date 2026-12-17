@@ -31,3 +31,14 @@ export { localizeArticle } from './news';
 export { normalizeEventTitle, localizeEventTitle } from './event-title';
 export type { EventTitleLabels } from './event-title';
 export { cityName, preparePlaceNames } from './place-names';
+export { isNavItemActive } from './nav-active';
+export {
+  loadConsent,
+  saveConsent,
+  hasDecided,
+  acceptAll,
+  rejectAll,
+  applyConsentToGoogle,
+  OPEN_COOKIE_SETTINGS_EVENT,
+} from './cookie-consent';
+export { whenPageLoaded, loadScript, startThirdPartyScripts, onConsentChange } from './third-party-scripts';

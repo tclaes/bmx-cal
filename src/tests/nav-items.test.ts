@@ -4,13 +4,14 @@ import { describe, it, expect, vi } from 'vitest';
 // stub the page so routes.ts can load on its own.
 vi.mock('@features/calendar/CalendarView.svelte', () => ({ default: {} }));
 
-import { navItems, visibleNavItems, isNavItemActive } from '../layout/nav-items';
+import { navItems } from '@config';
+import { isNavItemActive, visibleLinks, type AccessUser } from '@shared/utils';
 import { routes } from '../router/routes';
 
-const labels = (user: Parameters<typeof visibleNavItems>[0]) => visibleNavItems(user).map((i) => i.labelKey);
+const labels = (user: AccessUser) => visibleLinks(navItems, user, new Set()).map((i) => i.labelKey);
 const byLabel = (key: string) => navItems.find((i) => i.labelKey === key)!;
 
-describe('visibleNavItems', () => {
+describe('visible nav items', () => {
   it('shows only public links to a signed-out visitor', () => {
     expect(labels(null)).toEqual(['events', 'myCalendar', 'news']);
   });
@@ -58,7 +59,7 @@ describe('isNavItemActive', () => {
 });
 
 describe('navItems', () => {
-  it.each(navItems.map((i) => [i.path, i] as const))('%s has the same access rule as its route', (path, item) => {
+  it.each(navItems.map((i) => [i.href, i] as const))('%s has the same access rule as its route', (path, item) => {
     const route = routes.find((r) => r.path === path);
     expect(route).toBeDefined();
     expect(item.access ?? 'public').toBe(route!.access ?? 'public');

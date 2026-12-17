@@ -1,10 +1,7 @@
-export type ConsentStatus = 'granted' | 'denied';
+import type { ConsentState, ConsentStatus } from '@types';
 
-export interface ConsentState {
-  analytics: ConsentStatus;
-  ads: ConsentStatus;
-  decidedAt: string | null;
-}
+/** Window event that reopens the cookie banner (sent by the footer's cookie settings button). */
+export const OPEN_COOKIE_SETTINGS_EVENT = 'open-cookie-settings';
 
 const STORAGE_KEY = 'bmx-cookie-consent';
 

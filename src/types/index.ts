@@ -22,3 +22,4 @@ export type {
   NewsTranslation,
 } from './database.types';
 export type { AccessRule, LinkItem } from './links';
+export type { ConsentState, ConsentStatus } from './consent';
