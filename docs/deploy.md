@@ -4,6 +4,7 @@ The frontend is a static SvelteKit build (`build/`, `@sveltejs/adapter-static`) 
 
 Build settings are in `netlify.toml`. Response headers are in `static/_headers` and the redirects in `static/_redirects`. Both use Netlify's own file formats and are copied into `build/` by the build.
 
+- Prerendered pages are HTML files (`faq.html`), which Netlify serves at their address (`/faq`) before any redirect rule applies.
 - Every address without a file of its own gets `/200.html` (the last line of `_redirects`), which starts the app in the browser. It is `200.html`, not `index.html`, so it can never clash with a prerendered home page.
 - `/_app/immutable/*` holds the hashed JavaScript and CSS and is cached for a year; `/200.html`, `/version.json`, `/_app/version.json`, `/sw.js` and `/service-worker.js` are never cached (`_headers`).
 - The service worker is registered at `/sw.js`, the address installed apps have used since before SvelteKit, so their registration and push subscriptions carry over. `/sw.js` is a prerendered one-liner (`src/routes/sw.js/+server.ts`) that loads SvelteKit's `/service-worker.js` with the release version in its query, so every release changes `/sw.js`.

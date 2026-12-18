@@ -1,6 +1,6 @@
 ## Environment Variables
 
-All variables are stored in `.env` (gitignored).
+All variables are stored in `.env` (gitignored). The build needs the two Supabase variables too: prerendering runs the app's modules (CI builds with dummy values).
 
 | Variable | Required | Purpose |
 |----------|----------|---------|

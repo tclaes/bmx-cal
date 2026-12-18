@@ -318,7 +318,6 @@ export const fr: Translations = {
     loadFailedDescription: 'Vérifiez votre connexion et rechargez la page.',
   },
   guide: {
-    docTitle: 'Guide BMX Racing - BMX Kalender',
     eyebrow: 'Guide du débutant',
     heading: 'Votre guide complet des courses BMX en Belgique',
     lead: 'Tout ce que vous devez savoir sur les compétitions BMX : types d\'épreuves, catégories de pilotes, comment s\'inscrire et quel équipement est nécessaire.',
@@ -390,7 +389,6 @@ export const fr: Translations = {
     ctaCreate: 'Créer mon calendrier',
   },
   faq: {
-    docTitle: 'FAQ BMX Racing - BMX Kalender',
     eyebrow: 'Questions fréquentes',
     heading: 'FAQ BMX Racing',
     lead: 'Réponses aux questions les plus courantes sur les courses BMX en Belgique — des premiers pas à la logistique du jour de course.',
@@ -438,7 +436,6 @@ export const fr: Translations = {
     ctaGuide: 'Lire le guide',
   },
   raceDay: {
-    docTitle: 'Checklist jour de course - BMX Kalender',
     eyebrow: 'Conseils jour de course',
     heading: 'Votre checklist jour de course BMX',
     lead: 'Tout ce dont vous avez besoin pour préparer, survivre et profiter d\'une journée de course BMX — de la veille au retour à la maison.',
@@ -531,7 +528,6 @@ export const fr: Translations = {
     ctaGuide: 'Lire le guide',
   },
   tracks: {
-    docTitle: 'Pistes BMX en Belgique - BMX Kalender',
     eyebrow: 'Répertoire des pistes',
     heading: 'Pistes BMX en Belgique',
     lead: 'Découvrez les pistes BMX à travers la Belgique — des circuits de club locaux aux installations de supercross de niveau international.',
@@ -625,5 +621,62 @@ export const fr: Translations = {
     round: 'Manche',
     regionalRace: 'Course régionale',
     regionalRaceIndoor: 'Course régionale indoor',
+  },
+  meta: {
+    '/': {
+      title: 'BMX Kalender - Événements, courses et compétitions BMX en Belgique',
+      description:
+        'Découvrez les prochaines courses, coupes et shows BMX en Belgique. Parcourez le calendrier partagé par date, club ou type, composez votre programme et exportez-le vers votre agenda.',
+    },
+    '/my-events': {
+      title: 'Créer mon calendrier BMX - BMX Kalender',
+      description:
+        'Composez votre calendrier de saison BMX : choisissez vos courses, exportez-les vers Apple, Google ou Outlook et ne ratez plus aucune date limite d’inscription.',
+    },
+    '/about': {
+      title: 'À propos - BMX Kalender',
+      description:
+        'Découvrez BMX Kalender, un projet communautaire pour les événements BMX en Belgique.',
+    },
+    '/guide': {
+      title: 'Guide BMX Racing - BMX Kalender',
+      description:
+        'Un guide complet pour débuter le BMX racing en Belgique : types d’événements, catégories, inscription, équipement et liens utiles.',
+    },
+    '/faq': {
+      title: 'FAQ BMX Racing - BMX Kalender',
+      description:
+        'Questions fréquentes sur le BMX racing en Belgique : âge, coûts, licences, déroulement des courses et classements.',
+    },
+    '/race-day': {
+      title: 'Checklist jour de course - BMX Kalender',
+      description:
+        'Tout ce qu’il faut pour un jour de course BMX : checklist de préparation, déroulement, conseils d’alimentation et météo.',
+    },
+    '/tracks': {
+      title: 'Pistes BMX en Belgique - BMX Kalender',
+      description:
+        'Découvrez les pistes BMX en Belgique : emplacements, caractéristiques des pistes et informations sur les clubs pour plus de 15 circuits.',
+    },
+    '/news': {
+      title: 'Actualités et nouveautés - BMX Kalender',
+      description:
+        'Restez informé des nouvelles fonctionnalités, améliorations et annonces de BMX Kalender.',
+    },
+    '/get-in-touch': {
+      title: 'Contact - BMX Kalender',
+      description:
+        'Contactez l’équipe BMX Kalender pour vos questions, remarques ou partenariats.',
+    },
+    '/privacy-policy': {
+      title: 'Politique de confidentialité - BMX Kalender',
+      description:
+        'Comment BMX Kalender traite vos données personnelles, les cookies et la publicité.',
+    },
+    '/terms': {
+      title: 'Conditions d’utilisation - BMX Kalender',
+      description:
+        'Les conditions d’utilisation de BMX Kalender.',
+    },
   },
 };

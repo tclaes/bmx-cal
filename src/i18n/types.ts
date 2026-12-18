@@ -318,7 +318,6 @@ export interface Translations {
     loadFailedDescription: string;
   };
   guide: {
-    docTitle: string;
     eyebrow: string;
     heading: string;
     lead: string;
@@ -390,7 +389,6 @@ export interface Translations {
     ctaCreate: string;
   };
   faq: {
-    docTitle: string;
     eyebrow: string;
     heading: string;
     lead: string;
@@ -421,7 +419,6 @@ export interface Translations {
     ctaGuide: string;
   };
   raceDay: {
-    docTitle: string;
     eyebrow: string;
     heading: string;
     lead: string;
@@ -475,7 +472,6 @@ export interface Translations {
     ctaGuide: string;
   };
   tracks: {
-    docTitle: string;
     eyebrow: string;
     heading: string;
     lead: string;
@@ -533,4 +529,25 @@ export interface Translations {
     regionalRace: string;
     regionalRaceIndoor: string;
   };
+  /** Title and meta description of the pages that have their own (rendered by PageMeta), by path. */
+  meta: Record<MetaPath, PageMetaText>;
+}
+
+/** Pages with their own title, meta description and canonical link. */
+export type MetaPath =
+  | '/'
+  | '/my-events'
+  | '/about'
+  | '/guide'
+  | '/faq'
+  | '/race-day'
+  | '/tracks'
+  | '/news'
+  | '/get-in-touch'
+  | '/privacy-policy'
+  | '/terms';
+
+export interface PageMetaText {
+  title: string;
+  description: string;
 }

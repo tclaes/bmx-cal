@@ -42,8 +42,9 @@ export const sheriffConfig = {
     'supabase/functions/_shared': tag('edge-shared'),
   },
   depRules: {
-    // src/hooks.client.ts and src/hooks.server.ts: app start, update checks, built HTML.
-    root: ['stores', 'shared', 'layout'],
+    // src/hooks.client.ts and src/hooks.server.ts: app start (language included), update checks,
+    // built HTML.
+    root: ['stores', 'shared', 'layout', 'i18n'],
     about: featureDeps,
     calendar: featureDeps,
     // The admin dashboard embeds team-manager's TeamMemberManager.

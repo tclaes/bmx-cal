@@ -96,7 +96,11 @@ jobs:
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.full != 'false' }}
         run: npm test
 
+      # Prerendering runs the app's modules, which need the Supabase settings (dummy values do).
       - name: Build
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY: ci-dummy-key
         run: npm run build
 
   e2e-mocked:

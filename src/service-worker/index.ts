@@ -2,18 +2,35 @@
 // (src/routes/sw.js/+server.ts), the address installed apps registered it at.
 import { self } from '$app/service-worker';
 import { version } from '$app/env';
-import { APP_SHELL, cacheFirst, cacheName, isNetworkOnly, networkFirstNavigation, removeOldCaches } from './caching';
+import { prerendered } from '$app/manifest';
+import {
+  APP_SHELL,
+  cacheFirst,
+  cacheName,
+  isNetworkOnly,
+  networkFirstNavigation,
+  prerenderedPages,
+  removeOldCaches,
+} from './caching';
 import { openNotificationTarget, showPushNotification } from './push';
 
 const CACHE_NAME = cacheName(version);
-const PRECACHE = [APP_SHELL, '/bmx-calendar.png', '/favicon.ico'];
+const PAGES = prerenderedPages(prerendered);
+// The prerendered pages too, so they open offline before their first visit.
+const PRECACHE = [APP_SHELL, ...PAGES, '/bmx-calendar.png', '/favicon.ico'];
+const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
-      .catch((error) => console.warn('[sw] Could not cache the app shell.', error)),
+      // One file at a time: a page that fails to load must not cost the offline shell.
+      .then((cache) =>
+        Promise.all(
+          PRECACHE.map((url) => cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error))),
+        ),
+      )
+      .catch((error) => console.warn('[sw] Could not open the cache.', error)),
   );
   void self.skipWaiting();
 });
@@ -29,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   if (isNetworkOnly(url.pathname)) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstNavigation(event, CACHE_NAME));
+    event.respondWith(networkFirstNavigation(event, CACHE_NAME, PAGE_SET));
     return;
   }
   event.respondWith(cacheFirst(event, CACHE_NAME));

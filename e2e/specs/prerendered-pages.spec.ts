@@ -1,0 +1,69 @@
+import { test, expect } from '../fixtures/test';
+import { nl } from '../../src/i18n/locales/nl';
+import { fr } from '../../src/i18n/locales/fr';
+
+// Pages prerendered at build time (src/routes/*/+page.ts with `prerender = true`): their HTML
+// carries the content and meta in Dutch, so crawlers and clients without JavaScript get them.
+
+const PRERENDERED = [
+  { path: '/guide', heading: nl.guide.heading },
+  { path: '/faq', heading: nl.faq.heading },
+  { path: '/race-day', heading: nl.raceDay.heading },
+  { path: '/tracks', heading: nl.tracks.heading },
+] as const;
+
+test.describe('prerendered pages without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { path, heading } of PRERENDERED) {
+    test(`${path} is served as Dutch HTML with its meta`, async ({ page }) => {
+      const meta = nl.meta[path];
+      await page.goto(path);
+
+      await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(meta.title);
+      await expect(page.locator('title')).toHaveCount(1);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', meta.description);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://bmxkalender.be${path}`);
+      // Signed-out navigation only: the HTML never depends on the visitor.
+      await expect(page.getByRole('link', { name: nl.nav.signIn })).toBeVisible();
+      await expect(page.getByRole('button', { name: nl.nav.signOut })).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('prerendered pages in the browser', () => {
+  test('a Dutch visitor sees the page without a language switch', async ({ page, backend }) => {
+    await backend();
+    await page.addInitScript(() => localStorage.setItem('bmx-locale', 'nl'));
+    await page.goto('/faq');
+
+    await expect(page.locator('html')).not.toHaveClass(/lang-pending/);
+    await expect(page.getByRole('heading', { level: 1, name: nl.faq.heading })).toBeVisible();
+  });
+
+  test('a French visitor sees the page in French once the app has started', async ({ page, backend }) => {
+    await backend();
+    const hydrationWarnings: string[] = [];
+    page.on('console', (message) => {
+      if (/hydrat/i.test(message.text())) hydrationWarnings.push(message.text());
+    });
+    await page.addInitScript(() => localStorage.setItem('bmx-locale', 'fr'));
+    await page.goto('/guide');
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('html')).not.toHaveClass(/lang-pending/);
+    await expect(page.getByRole('heading', { level: 1, name: fr.guide.heading })).toBeVisible();
+    await expect(page).toHaveTitle(fr.meta['/guide'].title);
+    expect(hydrationWarnings).toEqual([]);
+  });
+
+  test('the fallback page has one default title', async ({ page, backend }) => {
+    await backend();
+    const html = await (await page.request.get('/login')).text();
+
+    expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html).toContain(`<title>${nl.meta['/'].title}</title>`);
+  });
+});

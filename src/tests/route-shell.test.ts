@@ -59,6 +59,17 @@ describe('PageMeta', () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/faq');
   });
 
+  it("follows the visitor's language", () => {
+    locale.setLocale('fr');
+    try {
+      render(PageMeta, { path: '/tracks' });
+      expect(document.title).toBe('Pistes BMX en Belgique - BMX Kalender');
+      expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(/^Découvrez/);
+    } finally {
+      locale.setLocale('en');
+    }
+  });
+
   it('gives the home page the site root as canonical address', () => {
     render(PageMeta, { path: '/' });
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/');

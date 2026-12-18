@@ -5,6 +5,7 @@ import {
   cacheName,
   isNetworkOnly,
   networkFirstNavigation,
+  prerenderedPages,
   removeOldCaches,
 } from '../service-worker/caching';
 import { openNotificationTarget } from '../service-worker/push';
@@ -57,29 +58,54 @@ describe('service worker caching', () => {
     expect(CACHE).toBe('bmx-calendar-9.9.9');
   });
 
-  it('loads pages from the network first and keeps HTML as the offline shell', async () => {
-    const fresh = response('text/html; charset=UTF-8');
-    vi.stubGlobal('fetch', vi.fn(async () => fresh));
-    cached[APP_SHELL] = { stale: true };
-    const event = fetchEvent('/news', 'navigate');
-    expect(await networkFirstNavigation(event, CACHE)).toBe(fresh);
-    await event.waitUntil.mock.calls[0][0];
-    expect(cache.put).toHaveBeenCalledWith('/200.html', expect.anything());
+  const pages = new Set(['/faq']);
+
+  it('finds the prerendered pages among the prerendered files', () => {
+    expect(prerenderedPages([{ path: '/faq' }, { path: '/version.json' }, { path: '/sw.js' }, { path: '/' }])).toEqual([
+      '/faq',
+      '/',
+    ]);
   });
 
-  it('does not store a non-HTML navigation as the shell', async () => {
+  it('loads a prerendered page from the network first and keeps it under its address', async () => {
+    const fresh = response('text/html; charset=UTF-8');
+    vi.stubGlobal('fetch', vi.fn(async () => fresh));
+    const event = fetchEvent('/faq?utm_source=x', 'navigate');
+    expect(await networkFirstNavigation(event, CACHE, pages)).toBe(fresh);
+    await event.waitUntil.mock.calls[0][0];
+    expect(cache.put).toHaveBeenCalledWith('/faq', expect.anything());
+  });
+
+  it('keeps any other page as the offline shell', async () => {
+    const fresh = response('text/html');
+    vi.stubGlobal('fetch', vi.fn(async () => fresh));
+    const event = fetchEvent('/events/abc', 'navigate');
+    await networkFirstNavigation(event, CACHE, pages);
+    await event.waitUntil.mock.calls[0][0];
+    expect(cache.put).toHaveBeenCalledWith(APP_SHELL, expect.anything());
+  });
+
+  it('does not store a non-HTML navigation', async () => {
     const xml = response('application/xml');
     vi.stubGlobal('fetch', vi.fn(async () => xml));
     const event = fetchEvent('/sitemap.xml', 'navigate');
-    expect(await networkFirstNavigation(event, CACHE)).toBe(xml);
+    expect(await networkFirstNavigation(event, CACHE, pages)).toBe(xml);
     expect(event.waitUntil).not.toHaveBeenCalled();
   });
 
-  it('falls back to the cached shell when offline', async () => {
+  it('serves the cached prerendered page when offline', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
+    const faq = { faq: true };
+    cached['/faq'] = faq;
+    cached[APP_SHELL] = { shell: true };
+    expect(await networkFirstNavigation(fetchEvent('/faq', 'navigate'), CACHE, pages)).toBe(faq);
+  });
+
+  it('falls back to the cached shell for any other page when offline', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
     const shell = { shell: true };
     cached[APP_SHELL] = shell;
-    expect(await networkFirstNavigation(fetchEvent('/news', 'navigate'), CACHE)).toBe(shell);
+    expect(await networkFirstNavigation(fetchEvent('/news', 'navigate'), CACHE, pages)).toBe(shell);
   });
 
   it('serves hashed files from the cache first', async () => {

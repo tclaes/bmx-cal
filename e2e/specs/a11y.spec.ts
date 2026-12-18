@@ -17,7 +17,11 @@ const axeViolations = async (page: Page, exclude: string[] = []) => {
   // The footer's version button is dimmed while the startup update check runs and fades back
   // in; measure the colours once that is over, not halfway through the fade.
   await expect(page.getByTitle(/Current version:/)).toBeEnabled();
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  // Poll the play state: a transition's `finished` promise sometimes never settles in Chromium,
+  // even once the transition shows as finished.
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length))
+    .toBe(0);
   const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
   for (const selector of exclude) builder.exclude(selector);
   const { violations } = await builder.analyze();
