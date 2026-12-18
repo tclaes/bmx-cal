@@ -6,7 +6,7 @@
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **Supabase** - PostgreSQL database, Auth, Edge Functions, and storage
-- **Navaid** - Lightweight client-side router
+- **SvelteKit** - Routing and build (`@sveltejs/adapter-static`, SPA mode: `ssr = false`, `200.html` fallback)
 - **Sheriff** - Module boundary enforcement
 - **PapaParse** - CSV parsing
 - **SheetJS** - Excel parsing

@@ -95,7 +95,7 @@
     {#if token}
       <p class="personal">{$t.mySubscribe.personal}</p>
       <Button variant="ghost" href={googleUrl} external fullWidth>{$t.subscribe.google}</Button>
-      <!-- external: the router would otherwise take this same-host link as a page of the app. -->
+      <!-- external: SvelteKit would otherwise take a same-host link as a page of the app. -->
       <Button variant="ghost" href={webcalUrl} external fullWidth>{$t.subscribe.apple}</Button>
       <Button variant="ghost" fullWidth onclick={copyLink}>{$t.subscribe.copy}</Button>
       <Button variant="ghost" fullWidth disabled={resetting} onclick={() => dialog?.showModal()}>

@@ -88,7 +88,7 @@ When the platform has an element or API for something, use it instead of rebuild
 Split components into two kinds: smart components that decide *what* happens, and dumb components that decide *how it looks*. Also called container and presentational components.
 
 - **Smart components** know about the app. They read stores, call services, navigate, check access and keep state that matters beyond themselves. They pass data down as props and handle the events coming back. Pages and feature components in `src/features/` and layout components such as `Navigation.svelte` are smart.
-- **Dumb components** only render what they are given. Everything comes in through `$props()` (data, flags, snippets), and anything the user does goes out through a callback prop (`onclick`, `onselect`). They hold at most local UI state, such as whether a dropdown is open. They do not import stores, services, the router or Supabase themselves. They may call shared helpers that take all their inputs as arguments, such as `getRaceTypeKey` or `canRegister`, even when the barrel they come from (`@shared/utils`) loads the i18n `locale` store on import. Helpers that read a store themselves, such as `formatDate`, which reads `locale`, are not for `src/libs/ui/`: format in the parent and pass the result as a prop. Components in `src/libs/ui/` are dumb.
+- **Dumb components** only render what they are given. Everything comes in through `$props()` (data, flags, snippets), and anything the user does goes out through a callback prop (`onclick`, `onselect`). They hold at most local UI state, such as whether a dropdown is open. They do not import stores, services, the router (`$app/navigation`, `$app/state`) or Supabase themselves. They may call shared helpers that take all their inputs as arguments, such as `getRaceTypeKey` or `canRegister`, even when the barrel they come from (`@shared/utils`) loads the i18n `locale` store on import. Helpers that read a store themselves, such as `formatDate`, which reads `locale`, are not for `src/libs/ui/`: format in the parent and pass the result as a prop. Components in `src/libs/ui/` are dumb.
 
 A dumb component is easy to reuse and to test: render it with props and check the output, with nothing to mock. When a component starts mixing data work and markup, move the markup into a dumb child and keep the data work in the parent.
 
@@ -96,10 +96,10 @@ For example, `Navigation.svelte` is smart: it reads `authStore`, decides which l
 
 ```svelte
 <!-- Avoid: the link checks the route and navigates itself -->
-<a class:active={$currentRoute === item.path} href={item.path} onclick={() => navigate(item.path)}>…</a>
+<a class:active={page.url.pathname === item.path} href={item.path} onclick={() => goto(item.path)}>…</a>
 
 <!-- Prefer: the parent decides; the link only renders -->
-<NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+<NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={handleNav}>
   {$t.nav[item.labelKey]}
 </NavLink>
 ```
@@ -114,7 +114,7 @@ Keep it proportional (see KISS and YAGNI): a small component that is used once a
 - Touch targets are at least 44px (`--touch-target-min`). Mobile comes first.
 - All user-facing text goes through i18n (`nl`, `fr`, `en`).
 - Module boundaries are enforced by Sheriff; see `docs/architecture.md` and `docs/contribute.md`.
-- Components use Svelte 5 runes; `svelte.config.js` compiles every component outside `node_modules` in runes mode. `export let`, `$:` and `<slot>` then fail the build; `on:` directives and `createEventDispatcher` only give a deprecation warning, so keep the build free of Svelte warnings. Props come from `$props()`, local state from `$state`, computed values from `$derived`, and side effects from `$effect`. A component tells its parent about something with a callback prop named `on<event>` (`onsave`, `onclose`), not `createEventDispatcher`, and takes content as snippets (`children`, `{@render …}`), not slots. Wrap work that an effect only triggers in `untrack(...)`, so what that work reads does not re-run the effect.
+- Components use Svelte 5 runes; the `sveltekit()` plugin in `vite.config.ts` compiles every component outside `node_modules` in runes mode (`dynamicCompileOptions`). `export let`, `$:` and `<slot>` then fail the build; `on:` directives and `createEventDispatcher` only give a deprecation warning, so keep the build free of Svelte warnings. Props come from `$props()`, local state from `$state`, computed values from `$derived`, and side effects from `$effect`. A component tells its parent about something with a callback prop named `on<event>` (`onsave`, `onclose`), not `createEventDispatcher`, and takes content as snippets (`children`, `{@render …}`), not slots. Wrap work that an effect only triggers in `untrack(...)`, so what that work reads does not re-run the effect.
 
 ### Review with the `/code-review-and-quality` skill when the implementation is done
 

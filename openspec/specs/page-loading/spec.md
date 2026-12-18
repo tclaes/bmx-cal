@@ -85,11 +85,15 @@ AdSense SHALL load only for signed-out visitors who have accepted ad cookies, an
 - **THEN** AdSense is not requested
 
 ### Requirement: Hashed assets are cached long-term
-Files under `/assets/`, whose names contain a content hash, SHALL be served with a cache lifetime of one year and marked immutable. `index.html`, `sw.js` and `version.json` SHALL keep their no-cache headers.
+Build files whose names contain a content hash (SvelteKit's immutable folder, `/_app/immutable/`) SHALL be served with a cache lifetime of one year and marked immutable. HTML pages (prerendered pages and the `200.html` fallback), the service worker and `version.json` SHALL keep no-cache headers.
 
 #### Scenario: Repeat visit
 - **WHEN** a visitor returns after a deploy that changed no chunk
-- **THEN** the browser reuses the cached `/assets/` files without revalidating them
+- **THEN** the browser reuses the cached `/_app/immutable/` files without revalidating them
+
+#### Scenario: New release
+- **WHEN** a visitor opens the site after a new release
+- **THEN** the HTML page, the service worker and `version.json` are fetched fresh
 
 ### Requirement: CI guards the performance score
 Every pull request SHALL run Lighthouse (mobile preset, median of three runs) against the built calendar page and fail when the performance score is below 90.

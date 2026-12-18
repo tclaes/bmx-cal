@@ -82,7 +82,12 @@ test.describe('news', () => {
     await page.goto('/news/missing');
     await expect(page.getByText('Article not found.')).toBeVisible();
 
-    await page.evaluate(() => history.pushState({}, '', '/news/season-opener'));
+    // An in-app link to another article: SvelteKit keeps the same page component.
+    await page.evaluate(() => {
+      const link = Object.assign(document.createElement('a'), { href: '/news/season-opener' });
+      document.body.append(link);
+      link.click();
+    });
 
     await expect(page.getByRole('heading', { level: 1, name: 'Season opener announced' })).toBeVisible();
   });

@@ -40,11 +40,14 @@ export class EventsService {
     return data as EventWithDetails[];
   }
 
-  static async getAllEvents(): Promise<EventWithDetails[]> {
-    const { data, error } = await supabase
+  /** `signal` lets the build give up on an unreachable database (src/routes/+page.server.ts). */
+  static async getAllEvents(signal?: AbortSignal): Promise<EventWithDetails[]> {
+    let query = supabase
       .from('events')
       .select(EVENT_SELECT)
       .order('date', { ascending: true });
+    if (signal) query = query.abortSignal(signal);
+    const { data, error } = await query;
     if (error) throw error;
     return data as EventWithDetails[];
   }
@@ -108,11 +111,14 @@ export class EventsService {
     if (error) throw error;
   }
 
-  static async getEventTypes(): Promise<EventType[]> {
-    const { data, error } = await supabase
+  /** `signal`: see getAllEvents(). */
+  static async getEventTypes(signal?: AbortSignal): Promise<EventType[]> {
+    let query = supabase
       .from('event_types')
       .select('*')
       .order('name', { ascending: true });
+    if (signal) query = query.abortSignal(signal);
+    const { data, error } = await query;
     if (error) throw error;
     return data;
   }

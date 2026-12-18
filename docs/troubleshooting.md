@@ -4,7 +4,7 @@
 
 - Check TypeScript errors: `npm run check`
 - Verify Sheriff boundaries: `npm run sheriff`
-- Clear cache: `rm -rf node_modules dist && npm install`
+- Clear cache: `rm -rf node_modules build .svelte-kit && npm install`
 
 ### Runtime Errors
 

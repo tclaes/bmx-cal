@@ -1,12 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
-
-// routes.ts imports the calendar page, whose tree imports the router index, which reads routes:
-// stub the page so routes.ts can load on its own.
-vi.mock('@features/calendar/CalendarView.svelte', () => ({ default: {} }));
+import { describe, it, expect } from 'vitest';
 
 import { footerLinks, type FooterLink } from '@config';
 import { isAccessGranted, visibleLinks } from '../shared/utils/permissions';
-import { isAccessGranted as routerIsAccessGranted, routes } from '../router/routes';
 import { en } from '../i18n/locales/en';
 import { nl } from '../i18n/locales/nl';
 import { fr } from '../i18n/locales/fr';
@@ -46,13 +41,6 @@ describe('footerLinks', () => {
       expect(locale.footer[link.labelKey], `${link.id}`).toEqual(expect.any(String));
       expect(locale.footer[link.labelKey].trim()).not.toBe('');
     }
-  });
-
-  const internal = footerLinks.filter((l) => !l.external);
-  it.each(internal.map((l) => [l.href, l] as const))('%s is a route with the same access rule', (href, link) => {
-    const route = routes.find((r) => r.path === href);
-    expect(route).toBeDefined();
-    expect(link.access ?? 'public').toBe(route!.access ?? 'public');
   });
 
   it('opens external links in a new tab with an absolute https URL', () => {
@@ -105,10 +93,6 @@ describe('visibleLinks', () => {
 });
 
 describe('isAccessGranted', () => {
-  it('is the same function the router uses', () => {
-    expect(routerIsAccessGranted).toBe(isAccessGranted);
-  });
-
   it.each([
     [undefined, guest, true],
     ['public', guest, true],

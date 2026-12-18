@@ -1,4 +1,15 @@
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+import { locale } from '../i18n';
+
+// SvelteKit's runtime modules need a running app; components get small stand-ins instead.
+vi.mock('$app/navigation', () => import('./stubs/app-navigation'));
+vi.mock('$app/state', () => import('./stubs/app-state.svelte'));
+
+// The app starts in the prerender language (Dutch) and src/hooks.client.ts switches to the
+// visitor's; jsdom's visitor is English, as the tests expect. Node-environment tests have no
+// browser language.
+if (typeof window !== 'undefined') locale.init();
 
 if (!import.meta.env.VITE_SUPABASE_URL) {
   import.meta.env.VITE_SUPABASE_URL = 'https://mock-supabase-project.supabase.co';

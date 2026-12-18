@@ -4,7 +4,7 @@
   import { authStore, updateStore } from '@core/stores';
   import { AuthService } from '@core/services';
   import { supabase } from '@data';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import { APP_VERSION } from '@config';
   import { t, interpolate } from '../../i18n';
   import NotificationSettings from './NotificationSettings.svelte';
@@ -105,7 +105,7 @@
 
       await AuthService.logout();
       authStore.logout();
-      navigate('/');
+      goto('/');
     } catch (err) {
       deleteError = toUserMessage(err, $t.profile.failedToDelete);
     } finally {

@@ -1,14 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-
-  onMount(() => {
-    document.title = 'Privacy Policy - BMX Kalender';
-  });
-
   const lastUpdated = 'December 17, 2026';
 </script>
 
-<article class="legal-page">
+<!-- The text exists in English only; the rest of the page follows the visitor's language. -->
+<article class="legal-page" lang="en">
   <div class="container">
     <header class="legal-header">
       <h1>Privacy Policy</h1>

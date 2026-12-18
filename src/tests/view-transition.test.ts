@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { swapPage } from '../router/view-transition';
+import { transitionPage, type PageNavigation } from '../layout/view-transition';
 
 type Transition = Pick<ViewTransition, 'ready' | 'finished' | 'updateCallbackDone'>;
 
@@ -7,8 +7,8 @@ function mockReducedMotion(reduce: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({ matches: reduce }) as unknown as typeof window.matchMedia;
 }
 
-function mockStartViewTransition(make: (update: () => unknown) => Transition) {
-  const start = vi.fn((update: () => unknown) => make(update));
+function mockStartViewTransition(make: (update: () => Promise<void>) => Transition) {
+  const start = vi.fn((update: () => Promise<void>) => make(update));
   Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true, writable: true });
   return start;
 }
@@ -19,7 +19,13 @@ const resolved = (): Transition => ({
   updateCallbackDone: Promise.resolve(),
 });
 
-describe('swapPage', () => {
+const nav = (from: string | null, to: string, complete = Promise.resolve()): PageNavigation => ({
+  from: from === null ? null : { url: new URL(from, 'https://bmxkalender.be') },
+  to: { url: new URL(to, 'https://bmxkalender.be') },
+  complete,
+});
+
+describe('transitionPage', () => {
   beforeEach(() => mockReducedMotion(false));
 
   afterEach(() => {
@@ -27,67 +33,56 @@ describe('swapPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('swaps directly when the browser has no view transitions', () => {
+  it('does nothing when the browser has no view transitions', () => {
     delete (document as Partial<Document>).startViewTransition;
-    const update = vi.fn();
-    swapPage(update, true);
-    expect(update).toHaveBeenCalledOnce();
+    expect(transitionPage(nav('/', '/news'))).toBeUndefined();
   });
 
-  it('runs the swap inside a view transition when supported', () => {
-    const start = mockStartViewTransition((update) => {
-      update();
-      return resolved();
-    });
-    const update = vi.fn();
-    swapPage(update, true);
-    expect(start).toHaveBeenCalledWith(update);
-    expect(update).toHaveBeenCalledOnce();
-  });
-
-  it('swaps without a transition when the user prefers reduced motion', () => {
+  it('does nothing when the user prefers reduced motion', () => {
     mockReducedMotion(true);
     const start = mockStartViewTransition(() => resolved());
-    const update = vi.fn();
-    swapPage(update, true);
+    expect(transitionPage(nav('/', '/news'))).toBeUndefined();
     expect(start).not.toHaveBeenCalled();
-    expect(update).toHaveBeenCalledOnce();
   });
 
-  it('swaps without a transition when the swap should not animate', () => {
+  it('does not animate a navigation within the same page', () => {
     const start = mockStartViewTransition(() => resolved());
-    const update = vi.fn();
-    swapPage(update, false);
+    expect(transitionPage(nav('/news', '/news?page=2'))).toBeUndefined();
     expect(start).not.toHaveBeenCalled();
-    expect(update).toHaveBeenCalledOnce();
   });
 
-  it('does not leave unhandled rejections when a transition is skipped', async () => {
-    const skipped = new DOMException('Transition was skipped', 'AbortError');
-    const unhandled = vi.fn();
-    process.on('unhandledRejection', unhandled);
+  it('resolves once the old page is captured and keeps the transition open until the page is shown', async () => {
+    let finishNavigation!: () => void;
+    const complete = new Promise<void>((resolve) => (finishNavigation = resolve));
+    let updateDone: Promise<void> | undefined;
     mockStartViewTransition((update) => {
-      update();
-      return { ready: Promise.reject(skipped), finished: Promise.reject(skipped), updateCallbackDone: Promise.resolve() };
+      updateDone = update();
+      return resolved();
     });
-    const update = vi.fn();
-    swapPage(update, true);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    process.off('unhandledRejection', unhandled);
-    expect(update).toHaveBeenCalledOnce();
-    expect(unhandled).not.toHaveBeenCalled();
+
+    await transitionPage(nav('/', '/news', complete));
+    let settled = false;
+    void updateDone!.then(() => (settled = true));
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    finishNavigation();
+    await updateDone;
+    expect(settled).toBe(true);
   });
 
-  it('logs an error when the page update itself fails', async () => {
+  it('logs a failed page change and ignores a skipped transition', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const failure = new Error('boom');
-    mockStartViewTransition(() => ({
-      ready: Promise.reject(failure),
-      finished: Promise.reject(failure),
-      updateCallbackDone: Promise.reject(failure),
-    }));
-    swapPage(vi.fn(), true);
+    const failure = new Error('navigation failed');
+    mockStartViewTransition((update) => {
+      void update();
+      return {
+        updateCallbackDone: Promise.reject(failure),
+        ready: Promise.reject(new DOMException('Skipped', 'AbortError')),
+        finished: Promise.reject(new DOMException('Skipped', 'AbortError')),
+      };
+    });
+    await transitionPage(nav('/', '/news'));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(error).toHaveBeenCalledWith('[router] Could not show the page.', failure);
+    expect(error).toHaveBeenCalledWith('[navigation] Could not show the page.', failure);
   });
 });

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- supabase-preconnect: filled from VITE_SUPABASE_URL by src/hooks.server.ts -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#14171c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BMX Kalender" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Title, description and canonical link come from each page (src/routes/**/+page.svelte, PageMeta).
+         Pages without a title of their own (200.html) get the home page's title here, from
+         src/hooks.server.ts. -->
+    <!-- default-title -->
+    <meta name="keywords" content="BMX, BMX calendar, BMX Belgium, BMX races, Belgian Cycling, UEC BMX, BMX kalender, calendrier BMX" />
+    <meta name="author" content="BMX Kalender" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BMX Kalender" />
+    <meta property="og:title" content="BMX Kalender - BMX events in Belgium" />
+    <meta property="og:description" content="The shared BMX events calendar for Belgium. Browse races, cups and shows, then export a personal schedule." />
+    <meta property="og:image" content="https://bmxkalender.be/bmx-calendar.png" />
+    <meta property="og:url" content="https://bmxkalender.be/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BMX Kalender" />
+    <meta name="twitter:description" content="The shared BMX events calendar for Belgium." />
+    <meta name="twitter:image" content="https://bmxkalender.be/bmx-calendar.png" />
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500
+      });
+      gtag('js', new Date());
+    </script>
+    <!-- ga:start (kept only when VITE_GA_MEASUREMENT_ID is set, see src/hooks.server.ts) -->
+    <script>gtag('config', '__GA_MEASUREMENT_ID__', { send_page_view: false });</script>
+    <!-- ga:end -->
+    <!-- gtag.js and Google's consent message load after the page has loaded; AdSense only for an
+         ad slot on the home page (docs/ads.md, src/shared/utils/third-party-scripts.ts).
+         The meta tag keeps the AdSense site verification. -->
+    <meta name="google-adsense-account" content="ca-pub-4950654000854684" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "BMX Kalender",
+        "url": "https://bmxkalender.be/",
+        "description": "The shared BMX events calendar for Belgium.",
+        "inLanguage": ["en", "nl", "fr"]
+      }
+    </script>
+    <!-- Prerendered pages are in Dutch (URLs carry no language yet). For a visitor with another
+         language the text would change once the app starts, so the page stays hidden until then:
+         src/layout/AppLayout.svelte removes the class once the app runs in the visitor's language,
+         and the animation shows the page anyway if the app has not started after 4 seconds. Same rule as
+         detectLocale() in src/i18n/index.ts. -->
+    <style>
+      html.lang-pending body { animation: lang-reveal 0s 4s forwards; visibility: hidden; }
+      @keyframes lang-reveal { to { visibility: visible; } }
+    </style>
+    <script>
+      try {
+        var savedLocale = localStorage.getItem('bmx-locale');
+        var visitorLocale = ['en', 'nl', 'fr'].indexOf(savedLocale) >= 0
+          ? savedLocale
+          : navigator.language.slice(0, 2).toLowerCase();
+        if (visitorLocale !== 'nl') document.documentElement.classList.add('lang-pending');
+      } catch (error) {
+        // No storage access: the page shows in Dutch first, then switches.
+      }
+    </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div id="app" style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

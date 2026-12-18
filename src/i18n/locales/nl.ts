@@ -318,7 +318,6 @@ export const nl: Translations = {
     loadFailedDescription: 'Controleer je verbinding en herlaad de pagina.',
   },
   guide: {
-    docTitle: 'BMX Wedstrijdgids - BMX Kalender',
     eyebrow: 'Beginnersgids',
     heading: 'Jouw complete gids voor BMX-wedstrijden in België',
     lead: 'Alles wat je moet weten over BMX-wedstrijden: types competities, rijderscategorieën, hoe je je inschrijft en welke uitrusting je nodig hebt.',
@@ -390,7 +389,6 @@ export const nl: Translations = {
     ctaCreate: 'Mijn kalender maken',
   },
   faq: {
-    docTitle: 'BMX Racing FAQ - BMX Kalender',
     eyebrow: 'Veelgestelde vragen',
     heading: 'BMX Racing FAQ',
     lead: 'Antwoorden op de meest gestelde vragen over BMX-wedstrijden in België — van starten tot racedag logistiek.',
@@ -438,7 +436,6 @@ export const nl: Translations = {
     ctaGuide: 'Lees de gids',
   },
   raceDay: {
-    docTitle: 'Racedag Checklist - BMX Kalender',
     eyebrow: 'Racedag tips',
     heading: 'Jouw BMX racedag checklist',
     lead: 'Alles wat je nodig hebt om je voor te bereiden op een BMX-racedag — van de avond ervoor tot de rit naar huis.',
@@ -531,7 +528,6 @@ export const nl: Translations = {
     ctaGuide: 'Lees de gids',
   },
   tracks: {
-    docTitle: 'BMX-banen in België - BMX Kalender',
     eyebrow: 'Banenoverzicht',
     heading: 'BMX-banen in België',
     lead: 'Ontdek de BMX-banen in heel België — van lokale clubparcoursen tot internationale supercross-faciliteiten.',
@@ -625,5 +621,62 @@ export const nl: Translations = {
     round: 'Ronde',
     regionalRace: 'Regionale wedstrijd',
     regionalRaceIndoor: 'Regionale wedstrijd Indoor',
+  },
+  meta: {
+    '/': {
+      title: 'BMX Kalender - BMX-evenementen, wedstrijden en competities in België',
+      description:
+        'Ontdek de komende BMX-wedstrijden, bekers en shows in heel België. Blader door de gedeelde kalender per datum, club of type, stel je eigen planning samen en zet ze in je agenda-app.',
+    },
+    '/my-events': {
+      title: 'Mijn BMX-kalender maken - BMX Kalender',
+      description:
+        'Stel je eigen BMX-seizoenskalender samen: kies je wedstrijden, zet ze in Apple, Google of Outlook en mis nooit meer een inschrijvingsdeadline.',
+    },
+    '/about': {
+      title: 'Over ons - BMX Kalender',
+      description:
+        'Lees meer over BMX Kalender, een communityproject voor Belgische BMX-evenementen.',
+    },
+    '/guide': {
+      title: 'BMX Wedstrijdgids - BMX Kalender',
+      description:
+        'Een volledige gids voor beginners in BMX racing in België: soorten wedstrijden, categorieën, inschrijven, materiaal en nuttige links.',
+    },
+    '/faq': {
+      title: 'BMX Racing FAQ - BMX Kalender',
+      description:
+        'Veelgestelde vragen over BMX racing in België: leeftijd, kosten, licenties, wedstrijdverloop en klassementen.',
+    },
+    '/race-day': {
+      title: 'Racedag Checklist - BMX Kalender',
+      description:
+        'Alles wat je nodig hebt voor een BMX-wedstrijddag: checklist om je voor te bereiden, wedstrijdverloop, voedingstips en weeradvies.',
+    },
+    '/tracks': {
+      title: 'BMX-banen in België - BMX Kalender',
+      description:
+        'Ontdek BMX-banen in heel België: locaties, kenmerken van de baan en clubinformatie voor meer dan 15 circuits.',
+    },
+    '/news': {
+      title: 'Nieuws & updates - BMX Kalender',
+      description:
+        'Blijf op de hoogte van de nieuwste functies, verbeteringen en aankondigingen van BMX Kalender.',
+    },
+    '/get-in-touch': {
+      title: 'Contact - BMX Kalender',
+      description:
+        'Neem contact op met het BMX Kalender-team voor vragen, feedback of samenwerkingen.',
+    },
+    '/privacy-policy': {
+      title: 'Privacybeleid - BMX Kalender',
+      description:
+        'Hoe BMX Kalender omgaat met je persoonsgegevens, cookies en advertenties.',
+    },
+    '/terms': {
+      title: 'Gebruiksvoorwaarden - BMX Kalender',
+      description:
+        'De voorwaarden voor het gebruik van BMX Kalender.',
+    },
   },
 };

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { NewsService } from '@core/services';
-  import { navigate, routeParams } from '../../router';
+  import { page } from '$app/state';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert, Button } from '@ui';
@@ -60,7 +60,7 @@
     return html;
   }
 
-  let slug = $derived($routeParams.slug);
+  let slug = $derived(page.params.slug);
 
   // The component is reused between articles, so load on every change of slug.
   $effect(() => {

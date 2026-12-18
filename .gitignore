@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+build
 dist-ssr
 *.local
 
@@ -39,3 +40,4 @@ supabase/.temp/
 
 # Lighthouse CI output (npm run lighthouse)
 .lighthouseci/
+.svelte-kit

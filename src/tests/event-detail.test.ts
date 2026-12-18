@@ -9,8 +9,7 @@ vi.mock('@core/services', async (orig) => {
 });
 
 import EventDetailPage from '../features/calendar/EventDetailPage.svelte';
-import { findRoute } from '../router/routes';
-import { routeParams } from '../router';
+import { page } from '$app/state';
 import { eventsStore, authStore } from '@core/stores';
 import { selectionService } from '@core/services';
 import { supabase } from '@data';
@@ -30,21 +29,13 @@ beforeEach(() => {
   getEventById.mockReset();
   eventsStore.setEvents([]);
   authStore.setUser(null);
-  routeParams.set({});
-});
-
-describe('/events/:id route', () => {
-  it('matches as a prefix route', () => {
-    const r = findRoute('/events/abc');
-    expect(r?.path).toBe('/events/:id');
-    expect(r?.prefix).toBe(true);
-  });
+  page.params = {};
 });
 
 describe('EventDetailPage', () => {
   it('uses the store when the event is already loaded', async () => {
     eventsStore.setEvents([ev('1')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
     expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
     expect(getEventById).not.toHaveBeenCalled();
@@ -54,7 +45,7 @@ describe('EventDetailPage', () => {
 
   it('offers the save control only while a user is signed in', async () => {
     eventsStore.setEvents([ev('1')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
     const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
     try {
@@ -75,7 +66,7 @@ describe('EventDetailPage', () => {
 
   it('falls back to the service when opened directly', async () => {
     getEventById.mockResolvedValue(ev('9'));
-    routeParams.set({ id: '9' });
+    page.params = { id: '9' };
     render(EventDetailPage);
     expect(await screen.findByRole('heading', { name: 'Race 9' })).toBeInTheDocument();
     expect(getEventById).toHaveBeenCalledWith('9');
@@ -83,7 +74,7 @@ describe('EventDetailPage', () => {
 
   it('shows a translated error when the account rejects a save', async () => {
     eventsStore.setEvents([ev('1')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
     // Signed in, the page reads the account's selection on mount: keep that off the network.
@@ -97,7 +88,7 @@ describe('EventDetailPage', () => {
 
       // Opening another race does not carry the message over.
       eventsStore.setEvents([ev('1'), ev('2')]);
-      routeParams.set({ id: '2' });
+      page.params = { id: '2' };
       expect(await screen.findByRole('heading', { name: 'Race 2' })).toBeInTheDocument();
       expect(screen.queryByText('Je selectie bijwerken mislukt. Probeer opnieuw.')).not.toBeInTheDocument();
     } finally {
@@ -109,7 +100,7 @@ describe('EventDetailPage', () => {
 
   it('ignores a save result that arrives after another race opened', async () => {
     eventsStore.setEvents([ev('1'), ev('2')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
     // Signed in, the page reads the account's selection on mount: keep that off the network.
@@ -120,7 +111,7 @@ describe('EventDetailPage', () => {
     try {
       render(EventDetailPage);
       await fireEvent.click(await screen.findByRole('button', { name: 'Wedstrijd bewaren' }));
-      routeParams.set({ id: '2' });
+      page.params = { id: '2' };
       expect(await screen.findByRole('heading', { name: 'Race 2' })).toBeInTheDocument();
       rejectSave(new Error('denied'));
       await new Promise(r => setTimeout(r, 0));
@@ -134,7 +125,7 @@ describe('EventDetailPage', () => {
 
   it('ignores a save result from before the user signed out and back in', async () => {
     eventsStore.setEvents([ev('1')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     const user = { id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any;
     authStore.setUser(user);
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
@@ -160,7 +151,7 @@ describe('EventDetailPage', () => {
 
   it('does not show a failure from the previous race while the next race is still loading', async () => {
     eventsStore.setEvents([ev('1')]); // race 2 is not cached: the page keeps race 1 while it loads
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: { id: 'u1' } } } as any);
     const getRemote = vi.spyOn(selectionService, 'getRemoteSelections').mockResolvedValue([]);
@@ -172,7 +163,7 @@ describe('EventDetailPage', () => {
     try {
       render(EventDetailPage);
       await fireEvent.click(await screen.findByRole('button', { name: 'Wedstrijd bewaren' }));
-      routeParams.set({ id: '2' });
+      page.params = { id: '2' };
       rejectSave(new Error('denied')); // race 2 is still loading
       await new Promise(r => setTimeout(r, 0));
       finishLoad(ev('2'));
@@ -190,9 +181,9 @@ describe('EventDetailPage', () => {
     getEventById
       .mockImplementationOnce(() => new Promise((resolve) => { finishFirst = resolve; }))
       .mockResolvedValueOnce(ev('2'));
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
-    routeParams.set({ id: '2' });
+    page.params = { id: '2' };
     expect(await screen.findByRole('heading', { name: 'Race 2' })).toBeInTheDocument();
     finishFirst(ev('1'));
     await new Promise(r => setTimeout(r, 0));
@@ -206,12 +197,12 @@ describe('EventDetailPage', () => {
       .mockImplementationOnce(() => new Promise((_, reject) => { rejectOlderA = reject; })) // A, slow
       .mockImplementationOnce(() => new Promise(() => {})) // B, never answers
       .mockResolvedValueOnce(ev('1')); // A again, fast
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
     await waitFor(() => expect(getEventById).toHaveBeenCalledTimes(1));
-    routeParams.set({ id: '2' });
+    page.params = { id: '2' };
     await waitFor(() => expect(getEventById).toHaveBeenCalledTimes(2));
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     await waitFor(() => expect(getEventById).toHaveBeenCalledTimes(3));
     expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
     rejectOlderA(new Error('network down')); // the older request for the same race fails last
@@ -222,7 +213,7 @@ describe('EventDetailPage', () => {
 
   it('shows not found with a link back', async () => {
     getEventById.mockResolvedValue(null);
-    routeParams.set({ id: 'nope' });
+    page.params = { id: 'nope' };
     render(EventDetailPage);
     expect(await screen.findByText('Wedstrijd niet gevonden')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Terug naar de kalender/ }).length).toBeGreaterThan(0);
@@ -230,7 +221,7 @@ describe('EventDetailPage', () => {
 
   it('shows no register button when registration is closed', async () => {
     eventsStore.setEvents([ev('1', { registration_deadline: '2000-01-01' })]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
     await screen.findByRole('heading', { name: 'Race 1' });
     expect(screen.queryByRole('link', { name: 'Inschrijven' })).not.toBeInTheDocument();
@@ -238,7 +229,7 @@ describe('EventDetailPage', () => {
 
   it('shows the edit action only to permitted users', async () => {
     eventsStore.setEvents([ev('1')]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     const { unmount } = render(EventDetailPage);
     await screen.findByRole('heading', { name: 'Race 1' });
     expect(screen.queryByRole('button', { name: 'Evenement bewerken' })).not.toBeInTheDocument();
@@ -258,7 +249,7 @@ describe('EventDetailPage', () => {
         location_details: { maps_url: 'https://maps.example/dessel' } as any,
       }),
     ]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     const { container } = render(EventDetailPage);
     await screen.findByRole('heading', { level: 1, name: 'Race 1' });
 
@@ -284,7 +275,7 @@ describe('EventDetailPage', () => {
 
   it('links the location to a map search when the location has no map URL', async () => {
     eventsStore.setEvents([ev('1', { end_time: null })]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
     await screen.findByRole('heading', { level: 1, name: 'Race 1' });
     const map = screen.getByTitle('Bekijken op Google Maps');
@@ -294,7 +285,7 @@ describe('EventDetailPage', () => {
 
   it('shows the registration heading, opening date and deadline', async () => {
     eventsStore.setEvents([ev('1', { registration_opens: '2099-03-01' })]);
-    routeParams.set({ id: '1' });
+    page.params = { id: '1' };
     render(EventDetailPage);
     expect(await screen.findByRole('heading', { level: 2, name: 'Inschrijving' })).toBeInTheDocument();
     expect(screen.getByText(/^Inschrijving opent: .*2099/)).toBeInTheDocument();
@@ -312,14 +303,14 @@ describe('EventDetailPage', () => {
       ev('live', { date: day(-1), end_date: day(1), livestream_url: 'https://live.example' }),
       ev('later', { livestream_url: 'https://live.example' }),
     ]);
-    routeParams.set({ id: 'live' });
+    page.params = { id: 'live' };
     const { unmount } = render(EventDetailPage);
     await screen.findByRole('heading', { level: 1, name: 'Race live' });
     expect(screen.getByText('Bezig')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Livestream bekijken' })).toHaveAttribute('href', 'https://live.example');
     unmount();
 
-    routeParams.set({ id: 'later' });
+    page.params = { id: 'later' };
     render(EventDetailPage);
     await screen.findByRole('heading', { level: 1, name: 'Race later' });
     expect(screen.queryByText('Bezig')).not.toBeInTheDocument();

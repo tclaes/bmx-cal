@@ -6,7 +6,7 @@
   import { eventsStore, filtersStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { t, interpolate } from '../../i18n';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import CalendarHero from './CalendarHero.svelte';
   import CalendarRaceRow from './CalendarRaceRow.svelte';
   import AccountCTA from './AccountCTA.svelte';
@@ -81,9 +81,14 @@
     }
   }
 
-  async function loadAll(failMessage: string) {
+  /**
+   * `keepShown`: races already on screen (from the build, or an earlier visit) stay while the
+   * current list loads, and stay if it fails, instead of a spinner or an error.
+   */
+  async function loadAll(failMessage: string, keepShown = false) {
+    const keep = keepShown && $eventsStore.events.length > 0;
     try {
-      eventsStore.setLoading(true);
+      if (!keep) eventsStore.setLoading(true);
       const [events, eventTypes, locations] = await Promise.all([
         EventsService.getAllEvents(),
         EventsService.getEventTypes(),
@@ -93,7 +98,8 @@
       eventsStore.setEventTypes(eventTypes);
       eventsStore.setLocations(locations);
     } catch (error) {
-      eventsStore.setError(toUserMessage(error, failMessage));
+      if (keep) console.warn('[calendar] Could not refresh the races; showing the loaded list.', error);
+      else eventsStore.setError(toUserMessage(error, failMessage));
     } finally {
       eventsStore.setLoading(false);
     }
@@ -115,7 +121,7 @@
 
   onMount(() => {
     loadUserSelections();
-    loadAll('Failed to load events');
+    loadAll('Failed to load events', true);
   });
 </script>
 
@@ -152,7 +158,7 @@
         saved={$selectedEventIds.has(hero.id)}
         {canSave}
         onsave={() => hero && save(hero.id)}
-        onnavigate={navigate}
+        onnavigate={goto}
       />
       {@render signup()}
     {/if}
@@ -169,7 +175,7 @@
             {event}
             saved={$selectedEventIds.has(event.id)}
             {canSave}
-            onnavigate={navigate}
+            onnavigate={goto}
             onsave={() => save(event.id)}
           />
           {#if listAdUnit && index === adAfter}
@@ -194,7 +200,7 @@
                 headingLevel={4}
                 saved={$selectedEventIds.has(event.id)}
                 {canSave}
-                onnavigate={navigate}
+                onnavigate={goto}
                 onsave={() => save(event.id)}
               />
             {/each}

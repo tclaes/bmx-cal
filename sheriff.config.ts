@@ -2,10 +2,12 @@ import { noDependencies } from '@sheriff-arch/sheriff-core';
 
 const tag = (name: string) => [name];
 
-const featureDeps = ['ui', 'shared', 'services', 'stores', 'data', 'types', 'i18n', 'router'];
+const featureDeps = ['ui', 'shared', 'services', 'stores', 'data', 'types', 'i18n'];
 
 export const sheriffConfig = {
-  entryFile: 'src/main.ts',
+  // The app starts in SvelteKit's client hooks; the routes are reached through .svelte files,
+  // which the ESLint rules below check.
+  entryFile: 'src/hooks.client.ts',
   // Modules are only the folders below. Deep imports inside the project are allowed,
   // so folders with their own index.ts are no separate (untagged) modules.
   enableBarrelLess: true,
@@ -34,14 +36,15 @@ export const sheriffConfig = {
     'src/data': tag('data'),
     'src/types': tag('types'),
     'src/config': tag('config'),
-    'src/router': tag('router'),
+    'src/routes': tag('routes'),
     'src/i18n': tag('i18n'),
     // Pure code the app shares with the edge functions, such as the iCal generator.
     'supabase/functions/_shared': tag('edge-shared'),
   },
   depRules: {
-    // src/main.ts is the app entry: it wires up the update check and stores.
-    root: ['stores', 'shared', 'layout'],
+    // src/hooks.client.ts and src/hooks.server.ts: app start (language included), update checks,
+    // built HTML.
+    root: ['stores', 'shared', 'layout', 'i18n'],
     about: featureDeps,
     calendar: featureDeps,
     // The admin dashboard embeds team-manager's TeamMemberManager.
@@ -56,7 +59,7 @@ export const sheriffConfig = {
     'team-manager': featureDeps,
     // shared/DocumentUpload and its parsers talk to supabase.
     shared: ['shared', 'ui', 'stores', 'services', 'data', 'types', 'i18n', 'config', 'edge-shared'],
-    layout: ['shared', 'ui', 'services', 'stores', 'types', 'config', 'router', 'i18n'],
+    layout: ['shared', 'ui', 'services', 'stores', 'types', 'config', 'i18n'],
     ui: ['types', 'shared'],
     services: ['data', 'types'],
     // The update store compares the bundled APP_VERSION with the published release.
@@ -65,8 +68,10 @@ export const sheriffConfig = {
     types: noDependencies,
     // Static app configuration; type-only imports of link types and translation keys.
     config: ['types', 'i18n'],
-    // The router lazy-loads the feature pages.
-    router: ['shared', 'types', 'i18n', 'stores', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
+    // One folder per page (SvelteKit): each renders a feature page inside the layout.
+    // version.json reads the release definition from config.
+    // services: build-time loads of public data (news).
+    routes: ['layout', 'shared', 'types', 'config', 'services', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
     i18n: noDependencies,
     'edge-shared': noDependencies,
   },

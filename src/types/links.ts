@@ -1,4 +1,4 @@
-/** Who may see a route or a link. Routes and links share this rule; the router re-exports it. */
+/** Who may see a route or a link. Routes and links share this rule (RequireAccess for pages). */
 export type AccessRule = 'public' | 'authenticated' | 'admin' | 'teamManager';
 
 /** One link in a configurable link list, such as the footer. */

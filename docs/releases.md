@@ -28,7 +28,7 @@ If `/version.json` cannot be fetched or is not valid JSON (offline, or the SPA f
 - `minVersion`: users below this version get the blocking screen. It must be ≤ `version`.
 - `notes`: a short summary of the release. Only `notes.en` is used, as the text of the GitHub Release. The app does not show it; users read about a release in its news article.
 
-The build (`vite.config.ts`, plugin `release-manifest`) writes `dist/version.json` and stamps the version into `dist/sw.js`. The service worker cache is therefore renamed on every release and old caches are deleted.
+The build writes `build/version.json` from it (`src/routes/version.json/+server.ts`, prerendered) and passes `version` to SvelteKit as `version.name` (`vite.config.ts`). The service worker names its cache after that version and `/sw.js` carries it, so every release gets a new worker and cache, and old caches are deleted.
 
 ### Release branches
 
@@ -134,7 +134,7 @@ curl -s https://bmxkalender.be/version.json
 curl -sI https://bmxkalender.be/version.json | grep -i -E "content-type|cache-control"
 ```
 
-Expect the new version, `content-type: application/json` and `cache-control: no-cache, no-store, must-revalidate` (from `public/_headers`). If the response is HTML, the file is missing from the build.
+Expect the new version, `content-type: application/json` and `cache-control: no-cache, no-store, must-revalidate` (from `static/_headers`). If the response is HTML, the file is missing from the build.
 
 ### Rollback
 

@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import type { EventWithDetails } from '@types';
+import { goto } from '$app/navigation';
 
 const events = vi.hoisted(() => ({ list: [] as any[] }));
 const push = vi.hoisted(() => ({ isSupported: vi.fn(() => true), isSubscribed: vi.fn(async () => false) }));
-const nav = vi.hoisted(() => vi.fn());
 const flagsSvc = vi.hoisted(() => ({ getAll: vi.fn(async () => [] as any[]), setFlag: vi.fn() }));
 
 vi.mock('@core/services', async (orig) => {
@@ -17,11 +17,6 @@ vi.mock('@core/services', async (orig) => {
     FeatureFlagService: flagsSvc,
     CalendarService: { getUserCalendars: vi.fn(async () => []), getCalendarEventIds: vi.fn(async () => []) },
   };
-});
-
-vi.mock('../router', async (orig) => {
-  const actual = await orig<typeof import('../router')>();
-  return { ...actual, navigate: nav };
 });
 
 vi.mock('@core/stores', async (orig) => {
@@ -130,12 +125,12 @@ describe('MyEventsPage notifications hint', () => {
     flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
     signIn();
-    nav.mockClear();
+    vi.mocked(goto).mockClear();
     render(MyEventsPage);
     const link = await screen.findByRole('link', { name: 'Zet ze aan in je profiel.' });
     expect(link).toHaveAttribute('href', '/profile');
     await fireEvent.click(link);
-    expect(nav).toHaveBeenCalledWith('/profile');
+    expect(goto).toHaveBeenCalledWith('/profile');
   });
 
   it('shows no hint while the flag is off', async () => {

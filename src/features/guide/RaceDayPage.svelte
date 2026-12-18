@@ -1,11 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { onMount } from 'svelte';
   import { t } from '../../i18n';
-
-  onMount(() => {
-    document.title = $t.raceDay.docTitle;
-  });
 </script>
 
 <article class="raceday-page">

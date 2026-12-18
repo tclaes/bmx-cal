@@ -1,27 +1,30 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { NewsService } from '@core/services';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let articles = $state<NewsArticle[]>([]);
-  let loading = $state(true);
+  // The articles of the last build (prerendered /news). The page shows them at once and swaps in
+  // the current list once it has loaded; without them it shows a spinner while loading.
+  let { initialArticles = [] }: { initialArticles?: NewsArticle[] } = $props();
+
+  let loaded = $state<NewsArticle[] | null>(null);
   let failure = $state<{ cause: unknown } | null>(null);
+  let articles = $derived(loaded ?? initialArticles);
+  let loading = $derived(loaded === null && !failure && initialArticles.length === 0);
   let error = $derived(failure ? toUserMessage(failure.cause, $t.news.listFailed) : '');
   let localized = $derived(articles.map((article) => localizeArticle(article, $locale)));
 
   async function loadArticles() {
-    loading = true;
-    failure = null;
     try {
-      articles = await NewsService.getPublishedArticles();
+      loaded = await NewsService.getPublishedArticles();
     } catch (err) {
-      failure = { cause: err };
-    } finally {
-      loading = false;
+      // Articles from the build stay readable; the error shows only when there is nothing to show.
+      if (initialArticles.length === 0) failure = { cause: err };
+      else console.warn('[news] Could not refresh the articles; showing those from the last build.', err);
     }
   }
 
@@ -29,7 +32,7 @@
     // Modified clicks (new tab or window) are left to the browser.
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    navigate(`/news/${slug}`);
+    goto(`/news/${slug}`);
   }
 
   onMount(() => {

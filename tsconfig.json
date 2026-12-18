@@ -1,5 +1,8 @@
 {
   "compilerOptions": {
+    "types": ["$app/types"],
+    "rootDirs": [".", "./.svelte-kit/types"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ESNext",
@@ -54,15 +57,15 @@
       "@config/*": [
         "./src/config/*"
       ],
+      "@layout/*": [
+        "./src/layout/*"
+      ],
       "@edge-shared/*": [
         "./supabase/functions/_shared/*"
       ]
     },
     "noEmit": true
   },
-  "include": [
-    "./src/**/*.ts",
-    "./src/**/*.js",
-    "./src/**/*.svelte"
-  ]
+  "include": ["src"],
+  "exclude": ["src/service-worker", "src/tests/service-worker.test.ts"]
 }
