@@ -60,11 +60,10 @@ describe('service worker caching', () => {
 
   const pages = new Set(['/faq']);
 
-  it('finds the prerendered pages among the prerendered files', () => {
-    expect(prerenderedPages([{ path: '/faq' }, { path: '/version.json' }, { path: '/sw.js' }, { path: '/' }])).toEqual([
-      '/faq',
-      '/',
-    ]);
+  it('finds the prerendered pages among the prerendered files, as pathnames', () => {
+    // $app/manifest lists paths relative to the base path, the home page as an empty string.
+    const files = [{ path: 'faq' }, { path: 'version.json' }, { path: 'sw.js' }, { path: '' }, { path: 'news/__data.json' }];
+    expect(prerenderedPages(files)).toEqual(['/faq', '/']);
   });
 
   it('loads a prerendered page from the network first and keeps it under its address', async () => {
