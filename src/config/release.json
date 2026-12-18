@@ -1,9 +1,9 @@
 {
-  "version": "1.3.1",
+  "version": "1.4.0",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "Namen van wedstrijden verschijnen nu in je eigen taal, bijvoorbeeld \"Europese Beker Ronde 3\" in plaats van \"European Cup Round 3\".",
-    "fr": "Les noms des courses s’affichent maintenant dans votre langue, par exemple « Coupe d’Europe Manche 3 » au lieu de « European Cup Round 3 ».",
-    "en": "Race names are now shown in your language, for example \"Coupe d’Europe Manche 3\" in French."
+    "nl": "Landen en steden in je eigen taal, meldingen instellen op je profiel per toestel, en vlottere overgangen tussen pagina's.",
+    "fr": "Pays et villes dans votre langue, notifications réglées depuis votre profil et par appareil, et transitions plus fluides entre les pages.",
+    "en": "Countries and cities in your language, notification settings on your profile (per device), smoother page transitions, and links you can open in a new tab."
   }
 }
