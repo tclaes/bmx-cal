@@ -24,8 +24,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
-      .catch((error) => console.warn('[sw] Could not cache the app shell.', error)),
+      // One file at a time: a page that fails to load must not cost the offline shell.
+      .then((cache) =>
+        Promise.all(
+          PRECACHE.map((url) => cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error))),
+        ),
+      )
+      .catch((error) => console.warn('[sw] Could not open the cache.', error)),
   );
   void self.skipWaiting();
 });

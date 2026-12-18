@@ -19,8 +19,18 @@ export function isLocale(value: unknown): value is Locale {
   return SUPPORTED_LOCALES.includes(value as Locale);
 }
 
+function savedLocale(): string | null {
+  try {
+    return localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch (error) {
+    // Storage can be blocked (privacy settings); the browser language still applies.
+    console.warn('[i18n] Could not read the saved language.', error);
+    return null;
+  }
+}
+
 function detectLocale(): Locale {
-  const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+  const stored = savedLocale();
   if (isLocale(stored)) return stored;
 
   const browser = navigator.language.slice(0, 2).toLowerCase();
