@@ -76,6 +76,6 @@ A workflow `.github/workflows/scheduled-deploy.yml` runs at 04:00 Europe/Brussel
 
 ## Open questions
 
-1. How far back should race pages be prerendered: 12 months (recommended), all past races, or upcoming only?
+1. How far back should race pages be prerendered? **Decided 2026-12-18 (Tom): upcoming races plus the past 12 months.**
 2. Daily rebuild at 04:00 (recommended), or only on release?
 3. Should race pages ever show ads? Not in this change (recommended); decide after approval.
