@@ -15,13 +15,6 @@ An address that is neither a prerendered page, a static file, a proxied feed nor
 - **WHEN** a route that is not prerendered is added without a line in `static/_redirects`
 - **THEN** the unit tests fail
 
-### Requirement: Baked HTML stays fresh
-Production SHALL be rebuilt from `master` once a day, so race lists and race pages in the HTML are at most one day old. The rebuild SHALL NOT merge, tag or change any branch.
-
-#### Scenario: Daily rebuild
-- **WHEN** the scheduled workflow runs
-- **THEN** Netlify builds and publishes the current `master`
-
 ### Requirement: Generated sitemap
 `/sitemap.xml` SHALL be generated at build time and list every prerendered public page, including every prerendered race page with its last change date.
 

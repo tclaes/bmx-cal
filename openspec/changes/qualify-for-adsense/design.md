@@ -25,7 +25,7 @@ Checked on 2026-12-18: the AdSense site page, production (1.4.0, `master`) and `
 
 After start, the page loads the race again in the browser (signed-in extras: save star, edit action), as `NewsPage` does with its baked list.
 
-Alternative: `adapter-netlify` with on-request rendering. Rejected for the same reasons as in `migrate-to-sveltekit` (functions to run and pay for); the daily rebuild below covers freshness.
+Alternative: `adapter-netlify` with on-request rendering. Rejected for the same reasons as in `migrate-to-sveltekit` (functions to run and pay for).
 
 ### Related content from data the site already has
 
@@ -53,9 +53,9 @@ A short block above the list in `CalendarView`, part of the prerendered home (2.
 
 `homeAdSlots` (or `CalendarView`) gets one more condition: the events store has finished loading without error and the list shows at least one race. The in-list slot already needs five races. Routes without publisher content (sign-in, register, password reset, profile, admin, team manager, report bug, not-found) set `noindex` through their page meta; they never had slots and keep none.
 
-### Daily rebuild
+### No scheduled rebuild
 
-A workflow `.github/workflows/scheduled-deploy.yml` runs at 04:00 Europe/Brussels on `master` and POSTs to a Netlify build hook (`NETLIFY_BUILD_HOOK_URL` secret). It only rebuilds `master`; it never merges or tags. Netlify build minutes: one build a day, roughly 2 to 3 minutes.
+Production is rebuilt only on a release, as today (decided by Tom, 2026-12-18). Baked race lists and race pages can therefore lag the database until the next release; the browser reload fixes that for visitors, not for crawlers. Races created after the last release have no HTML file and are served by the app.
 
 ### Generated sitemap
 
@@ -69,7 +69,7 @@ A workflow `.github/workflows/scheduled-deploy.yml` runs at 04:00 Europe/Brussel
 
 ## Risks / Trade-offs
 
-- **Stale race pages** up to a day (rebuild) → the browser reload replaces them for visitors; crawlers may see yesterday's data.
+- **Stale race pages** until the next release (no scheduled rebuild) → the browser reload replaces them for visitors; crawlers may see old dates or miss cancellations. Releasing regularly keeps this small.
 - **Build depends on Supabase** for more data → same warn-and-continue rule as 2.5/2.6.
 - **Forgotten route in `_redirects`** turns into a 404 → the scan test.
 - **AdSense may still say "low value"** after the code: approval also weighs traffic and how actively the site is kept up. That part is not code (tasks section 6).
@@ -77,5 +77,5 @@ A workflow `.github/workflows/scheduled-deploy.yml` runs at 04:00 Europe/Brussel
 ## Open questions
 
 1. How far back should race pages be prerendered? **Decided 2026-12-18 (Tom): upcoming races plus the past 12 months.**
-2. Daily rebuild at 04:00 (recommended), or only on release?
+2. Daily rebuild or only on release? **Decided 2026-12-18 (Tom): only on release.**
 3. Should race pages ever show ads? Not in this change (recommended); decide after approval.

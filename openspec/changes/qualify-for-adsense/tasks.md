@@ -28,19 +28,17 @@ Start after `migrate-to-sveltekit` is archived (2.6 home list merged). One PR pe
 - [ ] 4.3 `noindex` on sign-in, register, password reset, profile, admin, team manager, report bug and not-found screens
 - [ ] 4.4 Ad slots only when the race list has loaded with at least one race (sidebar and in-list)
 
-## 5. Freshness and sitemap
+## 5. Sitemap and checks
 
 - [ ] 5.1 Generated, prerendered `sitemap.xml` with content pages and race pages; remove `static/sitemap.xml`
-- [ ] 5.2 `scheduled-deploy.yml` calling the Netlify build hook daily on `master`; document the secret in `docs/deploy.md`
-- [ ] 5.3 e2e with JavaScript disabled: race page content and JSON-LD, home intro, unknown address returns 404
+- [ ] 5.2 e2e with JavaScript disabled: race page content and JSON-LD, home intro, unknown address returns 404
 
 ## 6. Outside the repo (Tom)
 
 - [ ] 6.1 Release `development` to production (phase 2 prerendering and this change)
-- [ ] 6.2 Add `NETLIFY_BUILD_HOOK_URL` (Netlify build hook for `master`) as a GitHub Actions secret
-- [ ] 6.3 Search Console: submit the new sitemap, check that race pages get indexed
-- [ ] 6.4 Content: fill race descriptions where possible, publish news regularly
-- [ ] 6.5 Wait a few weeks of traffic and indexing, then in AdSense tick "I confirm I have fixed the issues" and click "Request review"
+- [ ] 6.2 Search Console: submit the new sitemap, check that race pages get indexed
+- [ ] 6.3 Content: fill race descriptions where possible, publish news regularly
+- [ ] 6.4 Wait a few weeks of traffic and indexing, then in AdSense tick "I confirm I have fixed the issues" and click "Request review"
 
 ## 7. Close
 
