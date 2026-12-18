@@ -39,14 +39,19 @@ export function prerenderedPages(prerendered: ReadonlyArray<{ path: string }>): 
   return prerendered.map(({ path }) => path).filter((path) => !/\.\w+$/.test(path));
 }
 
+/** `/faq/` and `/faq.html` are the same page as `/faq`, so they never pass for the shell. */
+function pagePath(pathname: string): string {
+  return pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+}
+
 /**
  * Pages: network first, so a reload always loads the deployed release. A prerendered page is
  * cached under its address, any other page as the app shell. Offline: that cached copy (the
  * shell for an address that has no page of its own).
  */
 export function networkFirstNavigation(event: FetchEvent, name: string, pages: ReadonlySet<string>): Promise<Response> {
-  const { pathname } = new URL(event.request.url);
-  const key = pages.has(pathname) ? pathname : APP_SHELL;
+  const path = pagePath(new URL(event.request.url).pathname);
+  const key = pages.has(path) ? path : APP_SHELL;
   return fetch(event.request)
     .then((response) => {
       // Only HTML: a direct visit to /sitemap.xml or /robots.txt is a navigation too.

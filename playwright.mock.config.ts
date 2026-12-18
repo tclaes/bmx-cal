@@ -27,9 +27,10 @@ export default defineConfig({
   ],
   webServer: {
     // The built site, as Netlify serves it: SvelteKit's preview serves the prerendered files and
-    // starts the app from the fallback page for every other address.
+    // starts the app from the fallback page for every other address. The build reads its public
+    // data (news) from a stand-in backend (e2e/build-with-backend.ts).
     // Mode ads-e2e: the ad gate treats this build as a production build (src/config/third-party.ts).
-    command: `npx vite build --mode ads-e2e && npx vite preview --port ${PORT} --strictPort --mode ads-e2e`,
+    command: `node e2e/build-with-backend.ts --mode ads-e2e && npx vite preview --port ${PORT} --strictPort --mode ads-e2e`,
     url: `http://localhost:${PORT}`,
     // Never attach to an existing server: it would not have the dummy Supabase env.
     reuseExistingServer: false,

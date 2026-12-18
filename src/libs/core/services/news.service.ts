@@ -2,12 +2,11 @@ import { supabase } from '@data';
 import type { NewsArticle } from '@types';
 
 export class NewsService {
-  static async getPublishedArticles(): Promise<NewsArticle[]> {
-    const { data, error } = await supabase
-      .from('news')
-      .select('*')
-      .eq('published', true)
-      .order('published_at', { ascending: false });
+  /** `signal` lets the build give up on an unreachable database (src/routes/news/+page.server.ts). */
+  static async getPublishedArticles(signal?: AbortSignal): Promise<NewsArticle[]> {
+    let query = supabase.from('news').select('*').eq('published', true).order('published_at', { ascending: false });
+    if (signal) query = query.abortSignal(signal);
+    const { data, error } = await query;
     if (error) throw error;
     return data;
   }

@@ -76,6 +76,14 @@ describe('service worker caching', () => {
     expect(cache.put).toHaveBeenCalledWith('/faq', expect.anything());
   });
 
+  it.each(['/faq/', '/faq.html'])('keeps %s as the prerendered page, not as the shell', async (path) => {
+    vi.stubGlobal('fetch', vi.fn(async () => response('text/html')));
+    const event = fetchEvent(path, 'navigate');
+    await networkFirstNavigation(event, CACHE, pages);
+    await event.waitUntil.mock.calls[0][0];
+    expect(cache.put).toHaveBeenCalledWith('/faq', expect.anything());
+  });
+
   it('keeps any other page as the offline shell', async () => {
     const fresh = response('text/html');
     vi.stubGlobal('fetch', vi.fn(async () => fresh));

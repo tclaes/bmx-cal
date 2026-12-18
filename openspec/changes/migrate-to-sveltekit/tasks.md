@@ -25,14 +25,14 @@
 
 ## 2. Phase 2: prerender public pages (one PR per route)
 
-- [ ] 2.1 Guard browser-only code (`window`, `document`, `navigator`, `localStorage`) in the layout, stores and the pages below so they render at build time (layout, stores and the pages of 2.3 and 2.4 done)
+- [ ] 2.1 Guard browser-only code (`window`, `document`, `navigator`, `localStorage`) in the layout, stores and the pages below so they render at build time (layout, stores and the pages of 2.3, 2.4 and 2.5 done)
 - [x] 2.1a Service worker: cache prerendered pages per address (precached from `$app/manifest`) and fall back to `/200.html` offline (phase 1 caches only the shell, as before)
 - [x] 2.2 Prerender in Dutch (`lang="nl"`), switch to the visitor's language after start without layout shift
 - [x] 2.3 Prerender `/guide`, `/faq`, `/race-day`, `/tracks`
 - [x] 2.4 Prerender `/about`, `/privacy-policy`, `/terms`
-- [ ] 2.5 Prerender `/news` (list in the HTML, refreshed in the browser)
+- [x] 2.5 Prerender `/news` (list in the HTML, refreshed in the browser)
 - [ ] 2.6 Prerender `/` with the public race list from a build-time `load` (anon key, default filters, Dutch), replaced by the live list after start; build warning and empty list when Supabase is unreachable
-- [ ] 2.7 e2e per route: content, title and description present with JavaScript disabled; no signed-in content in the HTML (`e2e/specs/prerendered-pages.spec.ts`; 2.3 and 2.4 done)
+- [ ] 2.7 e2e per route: content, title and description present with JavaScript disabled; no signed-in content in the HTML (`e2e/specs/prerendered-pages.spec.ts`; 2.3, 2.4 and 2.5 done)
 - [ ] 2.8 Sitemap and canonical check; Lighthouse ≥ 90
 
 ## 3. Close

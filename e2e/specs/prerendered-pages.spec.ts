@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/test';
 import { nl } from '../../src/i18n/locales/nl';
 import { fr } from '../../src/i18n/locales/fr';
+import { BUILD_ARTICLE } from '../fixtures/build-data';
 
 // Pages prerendered at build time (src/routes/*/+page.ts with `prerender = true`): their HTML
 // carries the content and meta in Dutch, so crawlers and clients without JavaScript get them.
@@ -14,6 +15,7 @@ const PRERENDERED = [
   // The legal texts exist in English only.
   { path: '/privacy-policy', heading: 'Privacy Policy' },
   { path: '/terms', heading: 'Terms of Service' },
+  { path: '/news', heading: nl.news.title },
 ] as const;
 
 test.describe('prerendered pages without JavaScript', () => {
@@ -35,6 +37,23 @@ test.describe('prerendered pages without JavaScript', () => {
       await expect(page.getByRole('button', { name: nl.nav.signOut })).toHaveCount(0);
     });
   }
+});
+
+test.describe('news list', () => {
+  test('carries the articles of the build without JavaScript', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto('/news');
+
+    await expect(page.getByRole('link', { name: BUILD_ARTICLE.title })).toHaveAttribute('href', `/news/${BUILD_ARTICLE.slug}`);
+  });
+
+  test('replaces them with the current articles in the browser', async ({ page, backend }) => {
+    await backend({ tables: { news: [{ ...BUILD_ARTICLE, id: 'news-live', title: 'Published after the build' }] } });
+    await page.goto('/news');
+
+    await expect(page.getByRole('link', { name: 'Published after the build' })).toBeVisible();
+    await expect(page.getByRole('link', { name: BUILD_ARTICLE.title })).toHaveCount(0);
+  });
 });
 
 test.describe('legal pages', () => {
