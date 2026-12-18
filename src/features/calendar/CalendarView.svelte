@@ -5,9 +5,23 @@
   import SubscribeCalendar from './SubscribeCalendar.svelte';
   import AccountCTA from './AccountCTA.svelte';
   import AdSlot from '@shared/AdSlot.svelte';
+  import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
-  import { authStore, homeAdSlots } from '@core/stores';
+  import { authStore, eventsStore, homeAdSlots } from '@core/stores';
+  import type { EventType, EventWithDetails } from '@types';
   import { t } from '../../i18n';
+
+  interface Props {
+    /** The public races and race types the build read (src/routes/+page.server.ts). */
+    built?: { events: EventWithDetails[]; eventTypes: EventType[] };
+  }
+
+  let { built }: Props = $props();
+
+  // They fill the empty store before the first render, so the browser's first render matches the
+  // prerendered HTML; EventList then loads the current races. Once, on purpose: later changes
+  // come from that load, not from the build.
+  untrack(() => built && eventsStore.seed(built.events, built.eventTypes));
 
   let isAuthenticated = $derived($authStore.user !== null);
   // Not while the sign-in state is still loading, so members never see the card flash by.

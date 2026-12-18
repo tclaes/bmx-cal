@@ -53,7 +53,10 @@ test.describe('save controls', () => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await page.goto('/');
 
+    // Measure the loaded hero with its star, not the race list of the build that shows first.
     const hero = page.locator('section.hero');
+    await expect(hero.getByRole('link', { name: 'Genk Cup' })).toBeVisible();
+    await expect(hero.locator('.save')).toBeVisible();
     const card = (await hero.boundingBox())!;
     const star = (await hero.locator('.save').boundingBox())!;
     const label = (await hero.locator('.label').boundingBox())!;

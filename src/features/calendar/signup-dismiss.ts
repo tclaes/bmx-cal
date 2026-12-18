@@ -11,6 +11,8 @@ const withinWindow = (closedAt: number, now: number) =>
 /** Whether the visitor closed the sign-up card on this device less than 30 days ago. */
 export function isSignupDismissed(now = Date.now()): boolean {
   if (withinWindow(sessionClosedAt, now)) return true;
+  // No storage while prerendering; the card is hidden then anyway (sign-in state still loading).
+  if (typeof localStorage === 'undefined') return false;
   try {
     return withinWindow(Number(localStorage.getItem(KEY)), now);
   } catch (error) {

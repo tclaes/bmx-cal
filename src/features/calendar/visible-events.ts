@@ -14,7 +14,7 @@ export function todayIso(now: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-function isPast(event: EventWithDetails, today: string): boolean {
+export function isPast(event: EventWithDetails, today: string): boolean {
   return (event.end_date || event.date) < today;
 }
 

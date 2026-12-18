@@ -13,6 +13,8 @@ test('the card sits below the next race and stays closed after a reload', async 
 
   const card = page.getByRole('complementary', { name: 'Your personal BMX calendar' });
   await expect(card).toBeVisible();
+  // The loaded list, not the races of the build that show first.
+  await expect(page.locator('section.hero').getByText('Genk Cup')).toBeVisible();
   const hero = (await page.locator('section.hero').boundingBox())!;
   expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(hero.y + hero.height);
 
@@ -30,6 +32,7 @@ test('without a next race the card sits above the empty state', async ({ page, b
 
   const card = page.getByRole('complementary', { name: 'Your personal BMX calendar' });
   await expect(card).toBeVisible();
+  await expect(page.getByText('No events found')).toBeVisible();
   const empty = (await page.getByText('No events found').boundingBox())!;
   expect((await card.boundingBox())!.y).toBeLessThan(empty.y);
 });
