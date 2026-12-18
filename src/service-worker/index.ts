@@ -9,6 +9,7 @@ import {
   cacheName,
   isNetworkOnly,
   networkFirstNavigation,
+  precacheMissing,
   prerenderedPages,
   removeOldCaches,
 } from './caching';
@@ -21,19 +22,12 @@ const PRECACHE = [APP_SHELL, ...PAGES, ...immutable.map(({ path }) => `/${path}`
 const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      // One file at a time: a page that fails to load must not cost the offline shell.
-      .then((cache) =>
-        Promise.all(
-          PRECACHE.map((url) => cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error))),
-        ),
-      )
-      .catch((error) => console.warn('[sw] Could not open the cache.', error)),
-  );
+  event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
   void self.skipWaiting();
 });
+
+// Once per start of the worker, fetch what the install could not (for example offline halfway).
+let precacheChecked = false;
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(removeOldCaches(CACHE_NAME).then(() => self.clients.claim()));
@@ -46,6 +40,10 @@ self.addEventListener('fetch', (event) => {
   if (isNetworkOnly(url.pathname)) return;
 
   if (request.mode === 'navigate') {
+    if (!precacheChecked) {
+      precacheChecked = true;
+      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
+    }
     event.respondWith(networkFirstNavigation(event, CACHE_NAME, PAGE_SET));
     return;
   }

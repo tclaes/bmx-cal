@@ -5,6 +5,7 @@ import {
   cacheName,
   isNetworkOnly,
   networkFirstNavigation,
+  precacheMissing,
   prerenderedPages,
   removeOldCaches,
 } from '../service-worker/caching';
@@ -33,13 +34,17 @@ function fetchEvent(path: string, mode: RequestMode = 'no-cors') {
 }
 
 let cached: Record<string, unknown>;
-let cache: { put: ReturnType<typeof vi.fn> };
+let cache: { put: ReturnType<typeof vi.fn>; add: ReturnType<typeof vi.fn>; match: ReturnType<typeof vi.fn> };
 let deleted: string[];
 
 beforeEach(() => {
   cached = {};
   deleted = [];
-  cache = { put: vi.fn().mockResolvedValue(undefined) };
+  cache = {
+    put: vi.fn().mockResolvedValue(undefined),
+    add: vi.fn().mockResolvedValue(undefined),
+    match: vi.fn(async (url: string) => cached[url]),
+  };
   vi.stubGlobal('caches', {
     open: vi.fn().mockResolvedValue(cache),
     match: vi.fn(async (req: Request | string) => cached[typeof req === 'string' ? req : new URL(req.url).pathname]),
@@ -138,6 +143,20 @@ describe('service worker caching', () => {
 
   it('caches other files', () => {
     expect(isNetworkOnly('/favicon.ico')).toBe(false);
+  });
+
+  it('precaches only the files the cache does not hold yet', async () => {
+    cached['/faq'] = { faq: true };
+    await precacheMissing(CACHE, ['/faq', '/_app/immutable/a.js']);
+    expect(cache.add).toHaveBeenCalledTimes(1);
+    expect(cache.add).toHaveBeenCalledWith('/_app/immutable/a.js');
+  });
+
+  it('keeps precaching the other files when one fails', async () => {
+    cache.add.mockRejectedValueOnce(new TypeError('offline'));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(precacheMissing(CACHE, ['/a.js', '/b.js'])).resolves.toBeUndefined();
+    expect(cache.add).toHaveBeenCalledWith('/b.js');
   });
 
   it('removes the caches of earlier releases', async () => {
