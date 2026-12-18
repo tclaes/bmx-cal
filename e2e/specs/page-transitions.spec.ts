@@ -1,11 +1,13 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/test';
 
-// Page changes run as a view transition (src/router/view-transition.ts) in Chromium, unless the
+// Page changes run as a view transition (src/layout/view-transition.ts) in Chromium, unless the
 // visitor prefers reduced motion. The mock config emulates reduced motion by default.
 
 const calendarHeading = (page: Page) => page.getByRole('heading', { level: 1, name: 'BMX Events Calendar' });
 const newsHeading = (page: Page) => page.getByRole('heading', { level: 1, name: 'News & Updates' });
+// A page's code: SvelteKit loads one node file per route on the first visit.
+const PAGE_CODE = /\/_app\/immutable\/nodes\//;
 const navLink = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name, exact: true });
 
@@ -63,15 +65,16 @@ test.describe('with motion allowed', () => {
     const { errors, transitions } = await instrument(page);
     let release!: () => void;
     const held = new Promise<void>((resolve) => (release = resolve));
-    await page.route(/NewsPage\.svelte/, async (route) => {
+    await page.goto('/');
+    await expect(calendarHeading(page)).toBeVisible();
+    await page.route(PAGE_CODE, async (route) => {
       await held;
       await route.continue();
     });
-    await page.goto('/');
-    await expect(calendarHeading(page)).toBeVisible();
 
+    const requested = page.waitForRequest(PAGE_CODE);
     await navLink(page, 'News').click();
-    await expect(page).toHaveURL(/\/news$/);
+    await requested;
     // The page code has not arrived: no transition yet, the calendar is still on screen and usable.
     await expect(calendarHeading(page)).toBeVisible();
     expect(await transitions()).toBe(0);
@@ -79,6 +82,7 @@ test.describe('with motion allowed', () => {
 
     release();
     await expect(newsHeading(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/news$/);
     expect(await transitions()).toBe(1);
     expect(errors).toEqual([]);
   });
@@ -87,19 +91,28 @@ test.describe('with motion allowed', () => {
     await backend();
     const { errors } = await instrument(page);
     // The news page's code arrives after the visitor has already moved on.
-    await page.route(/NewsPage\.svelte/, async (route) => {
+    await page.goto('/faq');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.route(PAGE_CODE, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 500));
       await route.continue();
     });
-    await page.goto('/faq');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
+    // Page code requested from here on; the test waits until all of it has arrived.
+    const pending = new Set<string>();
+    let requested = 0;
+    page.on('request', (request) => {
+      if (!PAGE_CODE.test(request.url())) return;
+      requested++;
+      pending.add(request.url());
+    });
+    page.on('requestfinished', (request) => pending.delete(request.url()));
     await navLink(page, 'News').click();
     await navLink(page, 'Events').click();
 
     await expect(page).toHaveURL(/\/$/);
     await expect(calendarHeading(page)).toBeVisible();
-    await page.waitForResponse(/NewsPage\.svelte/);
+    await expect.poll(() => requested > 0 && pending.size === 0).toBe(true);
     await page.waitForTimeout(300);
     await expect(calendarHeading(page)).toBeVisible();
     await expect(newsHeading(page)).toHaveCount(0);

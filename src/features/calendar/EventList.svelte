@@ -6,7 +6,7 @@
   import { eventsStore, filtersStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { t, interpolate } from '../../i18n';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import CalendarHero from './CalendarHero.svelte';
   import CalendarRaceRow from './CalendarRaceRow.svelte';
   import AccountCTA from './AccountCTA.svelte';
@@ -152,7 +152,7 @@
         saved={$selectedEventIds.has(hero.id)}
         {canSave}
         onsave={() => hero && save(hero.id)}
-        onnavigate={navigate}
+        onnavigate={goto}
       />
       {@render signup()}
     {/if}
@@ -169,7 +169,7 @@
             {event}
             saved={$selectedEventIds.has(event.id)}
             {canSave}
-            onnavigate={navigate}
+            onnavigate={goto}
             onsave={() => save(event.id)}
           />
           {#if listAdUnit && index === adAfter}
@@ -194,7 +194,7 @@
                 headingLevel={4}
                 saved={$selectedEventIds.has(event.id)}
                 {canSave}
-                onnavigate={navigate}
+                onnavigate={goto}
                 onsave={() => save(event.id)}
               />
             {/each}

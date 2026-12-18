@@ -26,7 +26,7 @@ Browsers that installed the service worker of the app before the migration SHALL
 
 #### Scenario: Installed app updates across the migration
 - **WHEN** a user with the old installed app opens it after the migration release
-- **THEN** the old worker is removed, its caches are deleted, the new worker is installed and the app shows the new release
+- **THEN** the new worker replaces the old one in the same registration (`/sw.js`), the old caches are deleted and the app shows the new release
 
 #### Scenario: Push after the migration
 - **WHEN** a user who had push notifications on before the migration release opens the app once after it

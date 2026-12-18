@@ -4,7 +4,7 @@
   import { AuthService } from '@core/services';
   import { authStore, adoptLocalSelections } from '@core/stores';
   import { supabase } from '@data';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import { t } from '../../i18n';
 
   let email = $state('');
@@ -40,7 +40,7 @@
       const user = await AuthService.getCurrentUser();
       authStore.setUser(user);
       await adoptLocalSelections();
-      navigate('/my-events');
+      goto('/my-events');
     } catch (err) {
       error = toUserMessage(err, $t.auth.registrationFailed);
     } finally {

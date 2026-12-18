@@ -2,7 +2,8 @@
   import { authStore, enabledFeatureFlags, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
   import { selectionService } from '@core/services';
-  import { currentRoute, navigate } from '../router';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
   import { t } from '../i18n';
   import { isNavItemActive, isPlainLeftClick, visibleLinks } from '@shared/utils';
   import { navItems } from '@config';
@@ -36,12 +37,10 @@
     };
   });
 
-  function handleNav(e: MouseEvent, path: string) {
-    // Modified clicks (new tab or window) are left to the browser.
-    if (!isPlainLeftClick(e)) return;
-    e.preventDefault();
-    menuOpen = false;
-    navigate(path);
+  // SvelteKit follows the link itself; a plain click also closes the mobile menu.
+  // Modified clicks (new tab or window) are left to the browser.
+  function handleNav(e: MouseEvent) {
+    if (isPlainLeftClick(e)) menuOpen = false;
   }
 
   async function handleLogout(e: MouseEvent) {
@@ -51,24 +50,24 @@
     authStore.logout();
     selectionService.clearLocalSelections();
     selectedEventIds.set(new Set());
-    navigate('/');
+    goto('/');
   }
 
   let user = $derived($authStore.user);
   let items = $derived(visibleLinks(navItems, user, $enabledFeatureFlags));
-  let route = $derived($currentRoute);
+  let route = $derived(page.url.pathname);
 </script>
 
 <nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
-    <a class="nav-brand" href="/" onclick={(e) => handleNav(e, '/')} aria-label={$t.nav.home}>
+    <a class="nav-brand" href="/" onclick={handleNav} aria-label={$t.nav.home}>
       <Logo size={48} />
     </a>
 
     <ul class="nav-links" role="list">
       {#each items as item (item.id)}
         <li>
-          <NavLink variant="nav" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.href)}>
+          <NavLink variant="nav" href={item.href} active={isNavItemActive(item, route)} onclick={handleNav}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>
@@ -82,7 +81,7 @@
         </li>
       {:else}
         <li>
-          <NavLink variant="nav" tone="signin" href="/login" onclick={(e) => handleNav(e, '/login')}>
+          <NavLink variant="nav" tone="signin" href="/login" onclick={handleNav}>
             {$t.nav.signIn}
           </NavLink>
         </li>

@@ -26,12 +26,14 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Mode ads-e2e: the ad gate treats this dev server as a production build (src/config/third-party.ts).
-    command: `npm run dev:remote -- --port ${PORT} --strictPort --mode ads-e2e`,
+    // The built site, as Netlify serves it: SvelteKit's preview serves the prerendered files and
+    // starts the app from the fallback page for every other address.
+    // Mode ads-e2e: the ad gate treats this build as a production build (src/config/third-party.ts).
+    command: `npx vite build --mode ads-e2e && npx vite preview --port ${PORT} --strictPort --mode ads-e2e`,
     url: `http://localhost:${PORT}`,
     // Never attach to an existing server: it would not have the dummy Supabase env.
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: 180_000,
     // Dummy values: the app needs them to boot, and every request to this origin is mocked.
     env: {
       VITE_SUPABASE_URL: SUPABASE_URL,

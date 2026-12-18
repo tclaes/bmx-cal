@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { startRouter } from '../router';
-  import RouteOutlet from '../router/RouteOutlet.svelte';
+  import { onMount, type Snippet } from 'svelte';
+  import { afterNavigate, onNavigate } from '$app/navigation';
+  import { page } from '$app/state';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
-  import { startThirdPartyScripts } from '@shared/utils';
+  import { clearChunkReload, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
   import UpdateRequired from './UpdateRequired.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
   import SkipLink from './SkipLink.svelte';
+  import { transitionPage } from './view-transition';
   import { locale } from '../i18n';
+
+  let { children }: { children: Snippet } = $props();
 
   $effect(() => {
     if (typeof document !== 'undefined') {
@@ -19,7 +22,18 @@
     }
   });
 
-  let loading = import.meta.env.MODE !== 'test';
+  // Every page view, the first one included.
+  afterNavigate(({ to }) => {
+    if (!to) return;
+    trackPageView(to.url.pathname);
+    // The page's code loaded, so an earlier reload after a failed chunk for this path no longer
+    // counts. Not on the error page: that would undo its marker and could reload forever.
+    if (!page.error) clearChunkReload(to.url.pathname);
+  });
+
+  onNavigate(transitionPage);
+
+  let suppressAds = $derived(shouldSuppressAds(page.url.pathname));
 
   onMount(() => {
     // GA and Google's consent message, after the page has loaded.
@@ -29,12 +43,6 @@
       locale.init();
     } catch (e) {
       console.error('Locale initialization failed:', e);
-    }
-
-    try {
-      startRouter();
-    } catch (e) {
-      console.error('Router starting failed:', e);
     }
 
     try {
@@ -52,12 +60,19 @@
         authStore.setUser(user);
       } catch (e) {
         console.error('Fetching current user failed:', e);
-      } finally {
-        loading = false;
+        // Pages behind an access rule wait for this; the listener may still set a user later.
+        authStore.setLoading(false);
       }
     })();
   });
 </script>
+
+<svelte:head>
+  {#if suppressAds}
+    <!-- Tell AdSense not to serve ads on utility/auth screens that have no publisher content -->
+    <meta name="google" content="noad" />
+  {/if}
+</svelte:head>
 
 <UpdateRequired />
 <UpdatePrompt />
@@ -71,7 +86,7 @@
 
   <!-- tabindex="-1": the skip link can move focus here without adding a tab stop. -->
   <main id="main-content" class="main-content" tabindex="-1">
-    <RouteOutlet />
+    {@render children()}
   </main>
 
   <Footer />

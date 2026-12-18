@@ -14,6 +14,10 @@ const events = [
 const PAGES = [{ path: '/', heading: 'BMX Events Calendar' }, { path: '/login', heading: 'Sign in' }, { path: '/register', heading: 'Create an account' }, ...PUBLIC_PAGES];
 
 const axeViolations = async (page: Page, exclude: string[] = []) => {
+  // The footer's version button is dimmed while the startup update check runs and fades back
+  // in; measure the colours once that is over, not halfway through the fade.
+  await expect(page.getByTitle(/Current version:/)).toBeEnabled();
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
   const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
   for (const selector of exclude) builder.exclude(selector);
   const { violations } = await builder.analyze();

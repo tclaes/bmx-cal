@@ -1,12 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
-
-// routes.ts imports the calendar page, whose tree imports the router index, which reads routes:
-// stub the page so routes.ts can load on its own.
-vi.mock('@features/calendar/CalendarView.svelte', () => ({ default: {} }));
+import { describe, it, expect } from 'vitest';
 
 import { navItems } from '@config';
 import { isNavItemActive, visibleLinks, type AccessUser } from '@shared/utils';
-import { routes } from '../router/routes';
 
 const labels = (user: AccessUser) => visibleLinks(navItems, user, new Set()).map((i) => i.labelKey);
 const byLabel = (key: string) => navItems.find((i) => i.labelKey === key)!;
@@ -55,13 +50,5 @@ describe('isNavItemActive', () => {
 
   it('marks no link active on a page without one', () => {
     expect(navItems.filter((i) => isNavItemActive(i, '/about'))).toEqual([]);
-  });
-});
-
-describe('navItems', () => {
-  it.each(navItems.map((i) => [i.href, i] as const))('%s has the same access rule as its route', (path, item) => {
-    const route = routes.find((r) => r.path === path);
-    expect(route).toBeDefined();
-    expect(item.access ?? 'public').toBe(route!.access ?? 'public');
   });
 });

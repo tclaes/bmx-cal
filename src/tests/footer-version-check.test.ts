@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import App from '../App.svelte';
+import { createRawSnippet } from 'svelte';
+import AppLayout from '../layout/AppLayout.svelte';
+
+const children = createRawSnippet(() => ({ render: () => '<p>Page</p>' }));
+const App = { component: AppLayout, props: { children } };
 vi.mock('@config/version', () => ({
   APP_VERSION: '0.0.2',
   MIN_VERSION: '0.0.1',
@@ -45,7 +49,7 @@ describe('Footer version check', () => {
   });
 
   it('should display version number in footer', async () => {
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       const versionButton = screen.getByTitle(/Current version:/);
@@ -55,7 +59,7 @@ describe('Footer version check', () => {
   });
 
   it('should be clickable for non-logged-in users', async () => {
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       const versionButton = screen.getByTitle(/Current version:/);
@@ -64,7 +68,7 @@ describe('Footer version check', () => {
   });
 
   it('should show checking state when clicked', async () => {
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       const versionButton = screen.getByTitle(/Current version:/);
@@ -78,7 +82,7 @@ describe('Footer version check', () => {
   });
 
   it('shows "latest version" when up to date, without a banner', async () => {
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       fireEvent.click(screen.getByTitle(/Current version:/));
@@ -92,7 +96,7 @@ describe('Footer version check', () => {
 
   it('shows the optional banner when a newer version is deployed', async () => {
     deployed = '0.0.3';
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       fireEvent.click(screen.getByTitle(/Current version:/));
@@ -105,7 +109,7 @@ describe('Footer version check', () => {
 
   it('reports a failed check when the release information is unavailable', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
-    render(App);
+    render(App.component, App.props);
 
     await waitFor(() => {
       fireEvent.click(screen.getByTitle(/Current version:/));

@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+
+// SvelteKit's runtime modules need a running app; components get small stand-ins instead.
+vi.mock('$app/navigation', () => import('./stubs/app-navigation'));
+vi.mock('$app/state', () => import('./stubs/app-state.svelte'));
 
 if (!import.meta.env.VITE_SUPABASE_URL) {
   import.meta.env.VITE_SUPABASE_URL = 'https://mock-supabase-project.supabase.co';

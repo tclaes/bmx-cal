@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { followInternalLink } from './link';
 
   interface Props {
     variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -30,13 +29,6 @@
     onclick,
     children
   }: Props = $props();
-
-  // An in-app href is followed client-side, like Link; modified clicks still open a new tab.
-  function handleLinkClick(e: MouseEvent) {
-    onclick?.(e);
-    if (external || !href) return;
-    followInternalLink(e, href);
-  }
 </script>
 
 {#if href && disabled}
@@ -51,7 +43,7 @@
     rel={external ? 'noopener noreferrer' : undefined}
     class="button button-{variant} button-{size}"
     class:full-width={fullWidth}
-    onclick={handleLinkClick}
+    {onclick}
   >
     {@render children?.()}
   </a>

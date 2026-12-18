@@ -4,7 +4,7 @@
   import { EventsService } from '@core/services';
   import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
   import { RaceRow, TypeChip, Alert } from '@ui';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import LoadingSpinner from '@ui/LoadingSpinner.svelte';
   import { authStore, featureEnabled } from '@core/stores';
 
@@ -92,7 +92,7 @@
   function openDetail(e: MouseEvent, href: string) {
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    navigate(href);
+    goto(href);
   }
 
   function handleToggle(eventId: string) {

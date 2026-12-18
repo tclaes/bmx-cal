@@ -1,0 +1,50 @@
+// The app's service worker, built by SvelteKit as /service-worker.js and loaded by /sw.js
+// (src/routes/sw.js/+server.ts), the address installed apps registered it at.
+import { self } from '$app/service-worker';
+import { version } from '$app/env';
+import { APP_SHELL, cacheFirst, cacheName, isNetworkOnly, networkFirstNavigation, removeOldCaches } from './caching';
+import { openNotificationTarget, showPushNotification } from './push';
+
+const CACHE_NAME = cacheName(version);
+const PRECACHE = [APP_SHELL, '/bmx-calendar.png', '/favicon.ico'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE))
+      .catch((error) => console.warn('[sw] Could not cache the app shell.', error)),
+  );
+  void self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(removeOldCaches(CACHE_NAME).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || request.method !== 'GET') return;
+  if (isNetworkOnly(url.pathname)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstNavigation(event, CACHE_NAME));
+    return;
+  }
+  event.respondWith(cacheFirst(event, CACHE_NAME));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
+});
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(showPushNotification(self.registration, event.data));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  if (event.action === 'close') return;
+  event.waitUntil(openNotificationTarget(self.clients, self.location.origin, event.notification.data?.url || '/'));
+});

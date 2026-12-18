@@ -38,7 +38,7 @@ The root `+layout.ts` sets `ssr = false`, so phase 1 runs nothing on the server 
 One folder per current route under `src/routes/`, e.g. `faq/+page.svelte` that renders `FaqPage` from `@features/guide`. Dynamic routes become `events/[id]` and `news/[slug]`. The page components stay in `src/features/`, so Sheriff's feature boundaries keep their meaning; `src/routes` becomes a module that may import features, like `src/router` today.
 
 - `navigate(path)` → `goto(path)`; `routeParams` → `page.params` from `$app/state`; `currentRoute` → `page.url.pathname`.
-- Page meta (title, description, canonical) moves from the route table into `<svelte:head>` in each `+page.svelte`, so prerendered HTML carries it.
+- Page meta (title, description, canonical) moves from the route table into `<svelte:head>`: each `+page.svelte` renders `<PageMeta path="/faq" />`, which reads the page's entry in `src/config/page-meta.ts`, so prerendered HTML carries it. `app.html` keeps a default title but no description or canonical link, so a page never has two.
 - `/privacy` → `/privacy-policy`: a redirect line in `_redirects` (works before JavaScript) and a `+page.ts` redirect for in-app navigation.
 - Not found → `+error.svelte` rendering `NotFoundPage`; chunk load errors → SvelteKit's version handling plus the existing one-time reload helper.
 - Page views: `afterNavigate` in the root layout calls `trackPageView`.
@@ -64,25 +64,27 @@ The baked list is as fresh as the last deploy, and deploys only happen on releas
 
 | Today | After |
 | --- | --- |
-| `analyticsTag` (`transformIndexHtml`) | GA block in `src/app.html` with `%sveltekit.env.VITE_GA_MEASUREMENT_ID%`, stripped by `transformPageChunk` in `hooks.server.ts` when empty, or a small Vite plugin on the built HTML files |
-| `supabasePreconnect` | `%sveltekit.env.VITE_SUPABASE_URL%`-based `<link rel="preconnect">` in `app.html` |
+| `analyticsTag` (`transformIndexHtml`) | GA block in `src/app.html`, filled from `VITE_GA_MEASUREMENT_ID` or removed by `transformPageChunk` in `src/hooks.server.ts` (runs at build time for `200.html` and prerendered pages) |
+| `supabasePreconnect` | A placeholder comment in `app.html`, replaced with the preconnect by the same hook |
 | `releaseManifest` | `version.json` emitted by a prerendered `src/routes/version.json/+server.ts`; the SW stamp is gone (SvelteKit's `version` is set to the release version via the `version.name` option) |
 | `devServiceWorker` | Kept as a dev-only Vite plugin until no developer machine has the old worker, then removed |
 
-Env vars keep their `VITE_*` names (Tom's decision) and code keeps reading `import.meta.env`. Where `app.html` needs a value (GA id, Supabase origin), SvelteKit's public env prefix is set to `VITE_` so `%sveltekit.env.VITE_*%` works; if that option is unavailable, a small Vite plugin fills the built HTML instead.
+Env vars keep their `VITE_*` names (Tom's decision) and code keeps reading `import.meta.env`. SvelteKit 3 has no option for the public env prefix, so `%sveltekit.env.VITE_*%` is not available in `app.html`; the server hook fills those values instead (Vite inlines `import.meta.env.VITE_*` there too).
+
+Path aliases (`@features`, `@core`, …) stay in Vite's `resolve.alias` and `tsconfig.json` `paths`: the `alias` option of `sveltekit()` is deprecated in SvelteKit 3 in favour of subpath imports, which would rename every import. `tsconfig.json` does not extend `$app/tsconfig`, because Sheriff follows `extends` and would take `node_modules/$app` as the project root; it repeats the few options that config adds.
 
 ### Service worker and handover
 
 `src/service-worker.ts` keeps today's strategy: network-first navigations, cache-first hashed files, never cache `/version.json` or `/calendar.ics`, plus the push and notification click handlers unchanged. The offline shell becomes `/200.html`; prerendered pages are cached as they are visited. The cache name uses `version` from `$app/env`.
 
-Handover: the new worker is registered at the same path (`/service-worker.js` instead of `/sw.js`), so a static `/sw.js` is kept that unregisters itself and deletes the old caches, as the dev worker does today. Push subscriptions belong to the registration scope (`/`); the new registration must re-subscribe with the same VAPID key, which the existing push service already does when a subscription is missing. This is checked on a real Android phone and iPhone with an installed app before release (the 3-day push test plan).
+Handover (changed during phase 1): push subscriptions belong to the service worker registration, and the push service does not re-subscribe on its own, so a new registration would silently end push for every installed app. The registration therefore stays at `/sw.js`. `/sw.js` is a prerendered endpoint (`src/routes/sw.js/+server.ts`) whose whole body is `importScripts('/service-worker.js?v=<version>')`: browsers update the worker in place (the version makes `/sw.js` byte-different per release, and imported scripts are checked for changes too), the new worker deletes the old caches on activate, and the subscription is kept. SvelteKit's own registration is off (`serviceWorker.register: false`); `src/hooks.client.ts` registers `/sw.js` as `main.ts` did. The dev server still answers `/sw.js` with the self-removing worker. This is checked on a real Android phone and iPhone with an installed app before release (the 3-day push test plan).
 
 ### Tests
 
 - Vitest: services, stores and most component tests stay. Router tests (`route-outlet`, `nav-link`, `chunk-reload`, `my-events-page`, `event-detail`) are rewritten; `$app/*` imports get mocks in `src/tests/setup.ts`.
 - Playwright: Supabase stays mocked in the browser. The web server becomes `vite build && vite preview` so prerendered HTML and the fallback are tested as deployed. New scenarios check that prerendered pages contain their content without JavaScript.
 - Lighthouse CI points at the built home page as before.
-- Sheriff: new entry file (the root layout or `hooks.client.ts`) and a `routes` tag; `docs/architecture.md` updated.
+- Sheriff: new entry file `src/hooks.client.ts` (app start: feature flags, update checks, service worker registration) and a `routes` tag; `docs/architecture.md` updated.
 
 ### Delivery
 

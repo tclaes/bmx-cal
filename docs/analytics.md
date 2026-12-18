@@ -8,7 +8,7 @@ Nothing is sent in development or when `VITE_GA_MEASUREMENT_ID` is empty (previe
 
 | Event | When | Parameters | Code |
 |-------|------|------------|------|
-| `page_view` | Every route change | `page_path` | `trackPageView` in `src/router/index.ts` |
+| `page_view` | Every route change | `page_path` | `trackPageView` in `afterNavigate` (`src/layout/AppLayout.svelte`) |
 | `sign_up` | An account was created on `/register` | `method`: `email` | `trackSignUp` in `src/features/auth/RegisterPage.svelte` |
 
 `sign_up` is GA4's recommended event name, so GA shows it in its standard reports. No user id, email or other personal data is sent with it.

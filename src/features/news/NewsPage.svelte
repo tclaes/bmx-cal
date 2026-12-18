@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { NewsService } from '@core/services';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
@@ -29,7 +29,7 @@
     // Modified clicks (new tab or window) are left to the browser.
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    navigate(`/news/${slug}`);
+    goto(`/news/${slug}`);
   }
 
   onMount(() => {

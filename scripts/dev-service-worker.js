@@ -1,5 +1,5 @@
 // Served as /sw.js by the dev server only (see devServiceWorker in vite.config.ts).
-// The real worker (public/sw.js) is cache-first, so on localhost it kept serving old source
+// The real worker (src/service-worker, loaded by /sw.js in a build) is cache-first, so on localhost it kept serving old source
 // files after a code or branch change. Browsers that still have it installed fetch /sw.js on
 // the next visit, get this one, and are cleaned up: caches gone, worker gone, page reloaded.
 self.addEventListener('install', () => self.skipWaiting());
