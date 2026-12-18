@@ -33,10 +33,16 @@ function putInCache(name: string, key: RequestInfo, response: Response): Promise
     .catch((error) => console.warn('[sw] Could not write to the cache.', error));
 }
 
-/** Prerendered pages are files of their own; every other address serves the app shell. */
+/**
+ * Prerendered pages are files of their own; every other address serves the app shell.
+ * `$app/manifest` gives their paths relative to the base path (`faq`, and `` for the home page),
+ * so they get a leading slash to match a request's pathname.
+ */
 export function prerenderedPages(prerendered: ReadonlyArray<{ path: string }>): string[] {
-  // The list includes endpoints such as /version.json and /sw.js; pages have no extension.
-  return prerendered.map(({ path }) => path).filter((path) => !/\.\w+$/.test(path));
+  // The list includes endpoints such as version.json and sw.js; pages have no extension.
+  return prerendered
+    .map(({ path }) => `/${path.replace(/^\//, '')}`)
+    .filter((path) => !/\.\w+$/.test(path));
 }
 
 /** `/faq/` and `/faq.html` are the same page as `/faq`, so they never pass for the shell. */
