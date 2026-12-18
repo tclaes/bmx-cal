@@ -65,11 +65,11 @@ A skeleton is shown immediately and replaced as soon as data arrives. A skeleton
 | Race detail (`EventDetailPage`, `loader.loading`) | back link stays; a card with header block (type plate + title lines) and two fact lines, same card padding as `.card` |
 | News article (`NewsArticlePage`, no built article) | title line, date line, 4 paragraph lines |
 | My races (`MyEventsPage`, `loading`) | 4 race-row skeletons in the row grid |
-| Saved calendars (`SavedCalendarsList`) | first load: section title + 2 item skeletons; refresh: keep the current list (no `loading = true` on refresh) |
+| Saved calendars (`SavedCalendarsList`) | always rendered: section title, then 2 item skeletons on first load, then the list or a translated empty text; refresh keeps the current list (no `loading = true` on refresh) |
 
 ## Risks / Trade-offs
 
-- Saved calendars for a user who has none: the placeholder shows, then the block disappears (a small shift at the end of the page). See open question 1.
+- Saved calendars: the section is always shown (open question 1), so it takes space on My races also for users who never save a calendar.
 - Prerendered article HTML can be up to one release old; the browser refresh fixes the visible text, crawlers see the release's version. Same rule as the news list.
 - Build time: one more query and a few extra HTML files (there are few articles).
 
@@ -81,5 +81,5 @@ Lands with no data migration. Release as part of the next release; no flag.
 
 Asked one at a time.
 
-1. **Saved calendars with none saved.** While loading we do not know whether there are any. Options: (a) placeholder, then hide when empty (small shift for users without saved calendars), (b) always show the section with an empty text ("No saved calendars yet"), so the size is stable, (c) keep rendering nothing until loaded (shift for users who have some). Recommendation: (b).
+1. **Saved calendars with none saved.** While loading we do not know whether there are any. Options: (a) placeholder, then hide when empty (small shift for users without saved calendars), (b) always show the section with an empty text ("No saved calendars yet"), so the size is stable, (c) keep rendering nothing until loaded (shift for users who have some). Recommendation: (b). **Answer (Tom, 2026-12-18): (b)**, always show the section, with a placeholder while loading and a translated empty text when there are none.
 2. **Order with `qualify-for-adsense`.** Build this before or after that change's race pages and `_redirects` rework? Recommendation: before; it is small, and the race skeleton then only covers races added after a release.

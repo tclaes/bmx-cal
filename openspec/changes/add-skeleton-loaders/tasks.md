@@ -20,7 +20,7 @@
 - [ ] 3.1 Race detail: skeleton card while `loader.loading`, `aria-busy` + status
 - [ ] 3.2 News article: skeleton when there is no built article
 - [ ] 3.3 My races: race-row skeletons while loading
-- [ ] 3.4 Saved calendars: skeleton on first load, keep the list on refresh; empty state per open question 1
+- [ ] 3.4 Saved calendars: section always shown; skeleton on first load, translated empty text (nl/fr/en) when there are none, keep the list on refresh
 - [ ] 3.5 Remove `LoadingSpinner` imports that are no longer used
 
 ## 4. Verify
