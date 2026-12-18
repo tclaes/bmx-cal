@@ -37,7 +37,7 @@
   <div class="panel">
     <p>{$t.subscribe.intro}</p>
     <Button variant="ghost" href={GOOGLE_URL} external fullWidth>{$t.subscribe.google}</Button>
-    <!-- external: the router would otherwise take this same-host link as a page of the app. -->
+    <!-- external: SvelteKit would otherwise take a same-host link as a page of the app. -->
     <Button variant="ghost" href={WEBCAL_URL} external fullWidth>{$t.subscribe.apple}</Button>
     <Button variant="ghost" fullWidth onclick={copyLink}>{$t.subscribe.copy}</Button>
 

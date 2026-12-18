@@ -6,17 +6,17 @@ Sheriff enforces import boundaries between modules, so features stay independent
 
 | Module (tag) | Folder | May import |
 | --- | --- | --- |
-| Features (`about`, `admin`, `auth`, `bug-report`, `calendar`, `guide`, `legal`, `my-events`, `news`, `profile`, `team-manager`) | `src/features/<name>` | `ui`, `shared`, `services`, `stores`, `data`, `types`, `i18n`, `router` |
-| `layout` | `src/layout` | `shared`, `ui`, `services`, `stores`, `types`, `config`, `router`, `i18n` |
+| Features (`about`, `admin`, `auth`, `bug-report`, `calendar`, `guide`, `legal`, `my-events`, `news`, `profile`, `team-manager`) | `src/features/<name>` | `ui`, `shared`, `services`, `stores`, `data`, `types`, `i18n` |
+| `layout` | `src/layout` | `shared`, `ui`, `services`, `stores`, `types`, `config`, `i18n` |
 | `shared` | `src/shared` (incl. `utils/`, `parsers/`) | `shared`, `ui`, `stores`, `services`, `data`, `types`, `i18n`, `config` |
 | `ui` | `src/libs/ui` | `types`, `shared` |
 | `services` | `src/libs/core/services` | `data`, `types` |
 | `stores` | `src/libs/core/stores` | `services`, `shared`, `types`, `data`, `config` |
 | `data` | `src/data` | `types` |
-| `router` | `src/router` | `shared`, `i18n`, `stores`, and every feature (it lazy-loads the pages) |
+| `routes` | `src/routes` | `layout`, `shared`, `types`, `config`, and every feature (one folder per page) |
 | `config` | `src/config` | `types`, `i18n` (type-only: link types and translation keys) |
 | `types`, `i18n` | `src/types`, `src/i18n` | nothing |
-| entry (`src/main.ts`) | | `stores`, `shared`, `layout` |
+| root (`src/hooks.client.ts`, `src/hooks.server.ts`) | | `stores`, `shared`, `layout` |
 
 Exceptions recorded in the config:
 
@@ -24,7 +24,9 @@ Exceptions recorded in the config:
 - `profile` may also import `config`.
 - Features do not import each other otherwise.
 
-Sheriff cannot resolve `.svelte` files, so it skips imports of them. The local ESLint rule `local/svelte-boundaries` (`eslint-rules/svelte-boundaries.js`) applies the same `depRules` to those imports. Run `npm run sheriff` (Sheriff plus ESLint) to verify both.
+Sheriff starts at `src/hooks.client.ts`. It cannot resolve `.svelte` files, so it skips imports of them. The local ESLint rule `local/svelte-boundaries` (`eslint-rules/svelte-boundaries.js`) applies the same `depRules` to those imports. Run `npm run sheriff` (Sheriff plus ESLint) to verify both.
+
+Feature code may import SvelteKit's `$app/*` modules (`goto` from `$app/navigation`, `page` from `$app/state`); they are not a Sheriff module. `tsconfig.json` repeats what SvelteKit's generated `$app/tsconfig` adds (`types`, `rootDirs`, `lib`) instead of extending it, because Sheriff follows `extends` and would then take `node_modules/$app` as the project root. SvelteKit prints a one-time `tsconfig_extends_missing` warning about this after `tsconfig.json` changes; it is expected. `src/service-worker/tsconfig.json` does the same with the worker's types.
 
 ### Design Principles
 
@@ -36,9 +38,13 @@ Sheriff cannot resolve `.svelte` files, so it skips imports of them. The local E
 
 ```
 src/
-├── main.ts                  # App entry: mounts App.svelte, starts update checks and feature flags
-├── App.svelte               # Root component: renders AppLayout
+├── app.html                 # Page template (meta, JSON-LD, consent defaults, GA block); SvelteKit fills it
+├── hooks.client.ts          # App start in the browser: feature flags, update checks, service worker
+├── hooks.server.ts          # Build time only: fills the GA block and the Supabase preconnect in the HTML
 ├── app.css                  # Global styles; imports src/styles/
+├── routes/                  # SvelteKit routes: one folder per page, +layout.svelte (fonts, AppLayout),
+│                            # +error.svelte, /privacy redirect, prerendered /version.json and /sw.js
+├── service-worker/          # The service worker (caching, push), built as /service-worker.js
 ├── features/                # Feature modules (smart components), one Sheriff tag each
 │   ├── about/              # About and get-in-touch pages
 │   ├── admin/              # Admin dashboard, login, bug reports panel, feature flags panel
@@ -52,9 +58,9 @@ src/
 │   ├── profile/            # User profile page
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
-├── layout/                  # App shell (smart), components only: AppLayout, Navigation, MobileMenu,
-│                            # NavLink, LanguageSwitcher, Footer, InstallPrompt,
-│                            # UpdatePrompt, UpdateRequired
+├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
+│                            # LanguageSwitcher, Footer, InstallPrompt, UpdatePrompt, UpdateRequired,
+│                            # RequireAccess, PageMeta, NotFoundPage, PageLoadError, view transitions
 │
 ├── libs/                    # Reusable libraries
 │   ├── ui/                 # Dumb/presentational components (Button, Input, Modal, MenuButton, RaceRow, etc.)
@@ -73,10 +79,10 @@ src/
 │
 ├── data/                    # Supabase client and data layer
 ├── types/                   # TypeScript type definitions (incl. generated database types and link types)
-├── router/                  # Client-side routing (Navaid): routes, RouteOutlet, not-found and load-error pages
 ├── i18n/                    # Internationalization (EN/NL/FR locales)
 ├── config/                  # Static app config: release definition (release.json → APP_VERSION, /version.json;
-│                            # see docs/releases.md), nav and footer links, third-party script URLs
+│                            # see docs/releases.md), nav and footer links, page titles and descriptions,
+│                            # third-party script URLs
 ├── styles/                  # CSS system (palette, colors, variables, reset, layout, utilities)
 ├── tests/                   # Vitest unit and component tests, fixtures and stubs
 └── assets/                  # Static assets (PDF calendar)
@@ -98,16 +104,25 @@ Svelte stores in `src/libs/core/stores/` hold global state:
 
 ### Routing
 
-Client-side routing via Navaid. The route table is `src/router/routes.ts`; `src/router/index.ts` registers each path with Navaid. `src/router/RouteOutlet.svelte` checks the route's access rule (authentication or role) and renders the page, or the route's sign-in fallback.
+SvelteKit, with `@sveltejs/adapter-static`, in SPA mode: the root `src/routes/+layout.ts` sets `ssr = false`, so every page renders in the browser, as before the move to SvelteKit. The build writes `build/200.html`, which Netlify serves for every address that has no file of its own (`static/_redirects`); only `/version.json` and `/sw.js` are prerendered. Configuration is in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`).
 
-Pages are code-split: every route has a `load` loader (`() => import(...)`), so a page's code downloads on its first visit. The calendar (`/`) is the exception and stays in the main bundle, because it is the landing page. If a page's chunk fails to load (usually an open tab after a deploy), `src/shared/utils/chunk-reload.ts` reloads the page once; if it fails again, `PageLoadError.svelte` asks the visitor to reload. The event-import file parsers load the same way, per file type, so only an import downloads papaparse or xlsx, and a parser chunk that fails to load gets the same reload-once recovery (`importOrReload`); a second failure shows the import error.
+Each page is a folder in `src/routes/` whose `+page.svelte` renders the feature page, such as `src/routes/faq/+page.svelte` rendering `FaqPage`. Dynamic pages are `events/[id]` and `news/[slug]`; their components read `page.params` from `$app/state`. Code navigates with `goto()` from `$app/navigation`; plain `<a href>` links to in-app pages are followed by SvelteKit without a page load (the `Link` and `Button` components render plain links).
+
+- **Access:** pages behind a rule wrap their content in `RequireAccess` (`src/layout/RequireAccess.svelte`), with the sign-in screen as `fallback` at the same address. Sign-in lives in the browser, so the check runs there; nothing shows while the session is restored. A unit test (`route-access.scan.test.ts`) keeps the nav and footer links' `access` in step with the pages.
+- **Meta:** title, description and canonical link come from `PageMeta` with the page's entry in `src/config/page-meta.ts`.
+- **Page views and ads:** `AppLayout` calls `trackPageView` in `afterNavigate` and adds `<meta name="google" content="noad">` on the pages `shouldSuppressAds` lists.
+- **Transitions:** `onNavigate` runs the page change in a view transition (`src/layout/view-transition.ts`).
+- **Errors:** `src/routes/+error.svelte` shows `NotFoundPage` for an unknown address. Any other error means the page's code did not load (usually an open tab after a deploy): it reloads once (`src/shared/utils/chunk-reload.ts`), and shows `PageLoadError` if it fails again. SvelteKit itself also falls back to a full page load when it sees a new deploy.
+- `/privacy` redirects to `/privacy-policy` in `static/_redirects` and in `src/routes/privacy/+page.ts`.
+
+SvelteKit splits the code per page, so a page's code downloads on its first visit. The event-import file parsers load on demand per file type, so only an import downloads papaparse or xlsx, and a parser chunk that fails to load gets the same reload-once recovery (`importOrReload`); a second failure shows the import error.
 
 ### Styling
 
 - CSS custom properties defined in `src/styles/palette.css` (color palette, the only raw color values), `src/styles/colors.css` (role-based color tokens built on the palette) and `src/styles/variables.css` (spacing scale, typography, border radii, shadows, transitions)
 - Mobile-first responsive design with breakpoints at 768px and 1024px
 - Scoped styles per Svelte component; no Tailwind or BEM
-- Fonts are self-hosted with Fontsource and imported in `src/main.ts`: Barlow 400/500/600 for body text, Barlow Condensed 600/700 for headings (`--font-family`, `--font-family-heading`) and Barlow Condensed 800 italic for the race type code on the side plate (TypeLabel). The upright weights are the ones the old Google Fonts link loaded. Body text set in bold (`--font-weight-bold`, 700) and the logo's 800 have no font file, so the browser synthesizes them from the nearest loaded weight; this is deliberate, to keep the first load small. To get a true weight, import its Fontsource file in `src/main.ts` and list it here. Do not add third-party font stylesheets: they block the first render.
+- Fonts are self-hosted with Fontsource and imported in `src/routes/+layout.svelte`: Barlow 400/500/600 for body text, Barlow Condensed 600/700 for headings (`--font-family`, `--font-family-heading`) and Barlow Condensed 800 italic for the race type code on the side plate (TypeLabel). The upright weights are the ones the old Google Fonts link loaded. Body text set in bold (`--font-weight-bold`, 700) and the logo's 800 have no font file, so the browser synthesizes them from the nearest loaded weight; this is deliberate, to keep the first load small. To get a true weight, import its Fontsource file in `src/routes/+layout.svelte` and list it here. Do not add third-party font stylesheets: they block the first render.
 
 ### Internationalization
 

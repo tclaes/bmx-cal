@@ -4,7 +4,7 @@
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName } from '@shared/utils';
-  import { routeParams } from '../../router';
+  import { page } from '$app/state';
   import { t } from '../../i18n';
   import EventEditor from './EventEditor.svelte';
   import EventDetailHeader from './EventDetailHeader.svelte';
@@ -33,7 +33,7 @@
     loadUserSelections();
   });
 
-  let id = $derived($routeParams.id as string | undefined);
+  let id = $derived(page.params.id);
   $effect(() => {
     if (id && id !== loader.requestedId) {
       const next = id;

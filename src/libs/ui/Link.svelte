@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
-  import { followInternalLink, isExternalHref } from './link';
+  import { isExternalHref } from './link';
 
   interface Props extends Omit<HTMLAnchorAttributes, 'href' | 'onclick' | 'class' | 'target' | 'rel'> {
     href: string;
@@ -13,7 +13,7 @@
     variant?: 'inline' | 'footer' | 'primary' | 'secondary' | 'plain';
     /** Opens in a new tab, without opener or referrer. Absolute URLs always do. */
     external?: boolean;
-    /** Runs before the link is followed, such as closing a banner. It does not change modified clicks. */
+    /** Runs before the link is followed, such as closing a banner. SvelteKit follows in-app links without a page load. */
     onclick?: (event: MouseEvent) => void;
     class?: string;
     children: Snippet;
@@ -22,12 +22,6 @@
   let { href, variant = 'inline', external = false, onclick, class: className, children, ...rest }: Props = $props();
 
   let leavesApp = $derived(external || isExternalHref(href));
-
-  function handleClick(e: MouseEvent) {
-    onclick?.(e);
-    if (leavesApp) return;
-    followInternalLink(e, href);
-  }
 </script>
 
 <a
@@ -36,7 +30,7 @@
   target={leavesApp ? '_blank' : undefined}
   rel={leavesApp ? 'noopener noreferrer' : undefined}
   class={['link', variant, className]}
-  onclick={handleClick}
+  {onclick}
 >
   {@render children()}
 </a>

@@ -30,7 +30,7 @@ describe('brand name', () => {
     expect(all.some((s) => s.includes('BMX Kalender'))).toBe(true);
   });
 
-  it.each(['src/router/routes.ts', 'index.html', 'public/manifest.json', 'supabase/functions/_shared/ical.ts'])(
+  it.each(['src/config/page-meta.ts', 'src/app.html', 'static/manifest.json', 'supabase/functions/_shared/ical.ts'])(
     '%s names the app "BMX Kalender"',
     (file) => {
       const text = readFileSync(file, 'utf8');

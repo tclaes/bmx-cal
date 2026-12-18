@@ -3,7 +3,7 @@
   import { toUserMessage } from '@shared/utils';
   import { AuthService } from '@core/services';
   import { authStore, adoptLocalSelections } from '@core/stores';
-  import { navigate } from '../../router';
+  import { goto } from '$app/navigation';
   import { t } from '../../i18n';
 
   let email = $state('');
@@ -25,7 +25,7 @@
       const user = await AuthService.getCurrentUser();
       authStore.setUser(user);
       await adoptLocalSelections();
-      navigate('/my-events');
+      goto('/my-events');
     } catch (err) {
       error = toUserMessage(err, 'Login failed');
     } finally {

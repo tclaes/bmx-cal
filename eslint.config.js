@@ -16,7 +16,7 @@ const local = {
 // Sheriff cannot resolve imports OF .svelte files (skipped in sheriff.config.ts); the local
 // `svelte-boundaries` rule applies the same depRules to those imports.
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'supabase/**', 'public/**', 'src/tests/**'] },
+  { ignores: ['build/**', '.svelte-kit/**', 'node_modules/**', 'supabase/**', 'static/**', 'src/tests/**'] },
   {
     files: ['**/*.ts', '**/*.js'],
     ignores: ['sheriff.config.ts'],

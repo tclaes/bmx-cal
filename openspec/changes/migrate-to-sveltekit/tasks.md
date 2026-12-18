@@ -6,26 +6,27 @@
 
 ## 1. Phase 1: SvelteKit in SPA mode (one branch, released alone)
 
-- [ ] 1.1 Add `@sveltejs/kit` 3 and `@sveltejs/adapter-static` (`fallback: '200.html'`); move config and aliases into `sveltekit()` in `vite.config.ts`; remove `svelte.config.js` (runes option moves along)
-- [ ] 1.2 `src/app.html` from `index.html` (meta, JSON-LD, consent defaults, GA block, AdSense meta); preconnect and GA handling as in the design
-- [ ] 1.3 Root `+layout.ts` (`ssr = false`) and `+layout.svelte` from `AppLayout` (locale init, auth listener, prompts, consent, `noad` meta, page views in `afterNavigate`)
-- [ ] 1.4 One route folder per current route rendering the existing page component, with `<svelte:head>` meta; `events/[id]`, `news/[slug]`
-- [ ] 1.5 `RequireAccess` component for admin, team-manager and authenticated routes (sign-in fallback at the same address)
-- [ ] 1.6 Replace `navigate()` with `goto()`, `routeParams`/`currentRoute` with `page` from `$app/state`; remove navaid and `src/router/` (move `NotFoundPage`, `PageLoadError`, `shouldSuppressAds`, `isAccessGranted` to their new homes)
-- [ ] 1.7 `+error.svelte` with the not-found page; chunk error reload kept
-- [ ] 1.8 `/privacy` redirect in `_redirects` and in the app
-- [ ] 1.9 `version.json` as prerendered endpoint; SvelteKit `version.name` = release version; update checks unchanged
-- [ ] 1.10 `src/service-worker.ts` with today's strategies and push handlers; offline shell `/200.html`; self-removing `static/sw.js` for the handover; registration in the root layout
-- [ ] 1.11 `public/` → `static/`; `_redirects` fallback to `/200.html` below the feed proxy; `_headers` for `/_app/immutable/*`, HTML, worker and `version.json`; `netlify.toml` publish `build`
-- [ ] 1.12 Unit tests: rewrite router-related tests, mock `$app/*` in the setup file, all green
-- [ ] 1.13 e2e: web server on the built site (`vite preview`), all specs green on chromium and mobile
-- [ ] 1.14 Sheriff entry and `routes` tag, ESLint boundary rule, `npm run check`, stylelint, Lighthouse ≥ 90
-- [ ] 1.15 Docs: `architecture.md`, `deploy.md`, `test-env.md`, `coding-styles.md`, AGENTS.md, openspec config context
+- [x] 1.1 Add `@sveltejs/kit` 3 and `@sveltejs/adapter-static` (`fallback: '200.html'`); move config into `sveltekit()` in `vite.config.ts` (aliases stay in Vite's `resolve.alias`, see design); remove `svelte.config.js` (runes option moves along)
+- [x] 1.2 `src/app.html` from `index.html` (meta, JSON-LD, consent defaults, GA block, AdSense meta); preconnect and GA handling as in the design
+- [x] 1.3 Root `+layout.ts` (`ssr = false`) and `+layout.svelte` from `AppLayout` (locale init, auth listener, prompts, consent, `noad` meta, page views in `afterNavigate`)
+- [x] 1.4 One route folder per current route rendering the existing page component, with `<svelte:head>` meta (`PageMeta`); `events/[id]`, `news/[slug]`
+- [x] 1.5 `RequireAccess` component for admin, team-manager and authenticated routes (sign-in fallback at the same address)
+- [x] 1.6 Replace `navigate()` with `goto()`, `routeParams`/`currentRoute` with `page` from `$app/state`; remove navaid and `src/router/` (move `NotFoundPage`, `PageLoadError`, `shouldSuppressAds`, `isAccessGranted` to their new homes)
+- [x] 1.7 `+error.svelte` with the not-found page; chunk error reload kept
+- [x] 1.8 `/privacy` redirect in `_redirects` and in the app
+- [x] 1.9 `version.json` as prerendered endpoint; SvelteKit `version.name` = release version; update checks unchanged
+- [x] 1.10 `src/service-worker/` with today's strategies and push handlers; offline shell `/200.html`; registration kept at `/sw.js` (prerendered loader for `/service-worker.js`, see design) from `src/hooks.client.ts`
+- [x] 1.11 `public/` → `static/`; `_redirects` fallback to `/200.html` below the feed proxy; `_headers` for `/_app/immutable/*`, HTML, worker and `version.json`; `netlify.toml` publish `build`
+- [x] 1.12 Unit tests: rewrite router-related tests, mock `$app/*` in the setup file, all green
+- [x] 1.13 e2e: web server on the built site (`vite preview`), all specs green on chromium and mobile
+- [x] 1.14 Sheriff entry and `routes` tag, ESLint boundary rule, `npm run check`, stylelint, Lighthouse ≥ 90
+- [x] 1.15 Docs: `architecture.md`, `deploy.md`, `test-env.md`, `coding-styles.md`, AGENTS.md, openspec config context
 - [ ] 1.16 Deploy preview checks by Tom: install the PWA from the old release, update to the preview, push still arrives (push test plan), offline open, update prompt, consent and GA, `/calendar.ics`
 
 ## 2. Phase 2: prerender public pages (one PR per route)
 
 - [ ] 2.1 Guard browser-only code (`window`, `document`, `navigator`, `localStorage`) in the layout, stores and the pages below so they render at build time
+- [ ] 2.1a Service worker: cache prerendered pages per address and fall back to `/200.html` offline (phase 1 caches only the shell, as before)
 - [ ] 2.2 Prerender in Dutch (`lang="nl"`), switch to the visitor's language after start without layout shift
 - [ ] 2.3 Prerender `/guide`, `/faq`, `/race-day`, `/tracks`
 - [ ] 2.4 Prerender `/about`, `/privacy-policy`, `/terms`

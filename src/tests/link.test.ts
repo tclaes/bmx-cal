@@ -25,53 +25,26 @@ describe('Link', () => {
     expect(link).not.toHaveAttribute('rel');
   });
 
-  it('follows an in-app link client-side on a plain left click', async () => {
-    render(Link, { href: '/about', children: label('About') });
-    const link = screen.getByRole('link', { name: 'About' });
-    const notPrevented = await fireEvent.click(link, { button: 0 });
-    expect(notPrevented).toBe(false);
-    expect(pushState).toHaveBeenCalledWith('/about', '', '/about');
-  });
-
+  // SvelteKit follows in-app links itself (it listens for clicks on the document), so the
+  // link only renders a plain <a> and never prevents the click.
   it.each([
-    ['Cmd', { metaKey: true }],
-    ['Ctrl', { ctrlKey: true }],
-    ['Shift', { shiftKey: true }],
-    ['Alt', { altKey: true }],
-  ])('leaves a %s-click to the browser', async (_key, modifier) => {
+    ['a plain click', { button: 0 }],
+    ['a Cmd-click', { button: 0, metaKey: true }],
+    ['a middle click', { button: 1 }],
+  ])('leaves %s to the browser and SvelteKit', async (_name, init) => {
     render(Link, { href: '/about', children: label('About') });
-    const notPrevented = await fireEvent.click(screen.getByRole('link', { name: 'About' }), { button: 0, ...modifier });
+    const notPrevented = await fireEvent.click(screen.getByRole('link', { name: 'About' }), init);
     expect(notPrevented).toBe(true);
     expect(pushState).not.toHaveBeenCalled();
   });
 
-  it('leaves a middle click to the browser', async () => {
-    render(Link, { href: '/about', children: label('About') });
-    const notPrevented = await fireEvent.click(screen.getByRole('link', { name: 'About' }), { button: 1 });
-    expect(notPrevented).toBe(true);
-    expect(pushState).not.toHaveBeenCalled();
-  });
-
-  it('replaces the history entry for a link to the current page', async () => {
-    window.history.replaceState(null, '', '/about');
-    const replaceState = vi.spyOn(window.history, 'replaceState');
-    render(Link, { href: '/about', children: label('About') });
-    await fireEvent.click(screen.getByRole('link', { name: 'About' }), { button: 0 });
-    expect(replaceState).toHaveBeenCalledWith('/about', '', '/about');
-    expect(pushState).not.toHaveBeenCalled();
-    replaceState.mockRestore();
-  });
-
-  it('runs onclick first, also on a modified click', async () => {
+  it('runs onclick on every click', async () => {
     const onclick = vi.fn();
     render(Link, { href: '/privacy-policy', onclick, children: label('Privacy') });
     const link = screen.getByRole('link', { name: 'Privacy' });
     await fireEvent.click(link, { button: 0, metaKey: true });
-    expect(onclick).toHaveBeenCalledTimes(1);
-    expect(pushState).not.toHaveBeenCalled();
     await fireEvent.click(link, { button: 0 });
     expect(onclick).toHaveBeenCalledTimes(2);
-    expect(pushState).toHaveBeenCalledWith('/privacy-policy', '', '/privacy-policy');
   });
 
   it('does not navigate when onclick prevents the click', async () => {
@@ -109,15 +82,11 @@ describe('Link', () => {
 });
 
 describe('Button with href', () => {
-  it('follows an in-app href client-side and leaves modified clicks to the browser', async () => {
-    window.history.replaceState(null, '', '/');
-    const pushState = vi.spyOn(window.history, 'pushState');
+  it('renders a plain in-app link that SvelteKit follows', async () => {
     render(Button, { href: '/register', children: label('Create account') });
     const link = screen.getByRole('link', { name: 'Create account' });
-    await fireEvent.click(link, { button: 0, ctrlKey: true });
-    expect(pushState).not.toHaveBeenCalled();
-    await fireEvent.click(link, { button: 0 });
-    expect(pushState).toHaveBeenCalledWith('/register', '', '/register');
-    pushState.mockRestore();
+    expect(link).toHaveAttribute('href', '/register');
+    expect(link).not.toHaveAttribute('target');
+    expect(await fireEvent.click(link, { button: 0 })).toBe(true);
   });
 });

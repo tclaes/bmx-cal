@@ -1,0 +1,6 @@
+/calendar.ics    https://wateawaecktywtlfhomn.supabase.co/functions/v1/calendar-feed   200
+/feed/:token/calendar.ics    https://wateawaecktywtlfhomn.supabase.co/functions/v1/personal-calendar-feed?token=:token   200
+# The canonical address of the privacy policy (src/routes/privacy/+page.ts does the same in the app).
+/privacy    /privacy-policy    301
+# Every other address that has no file of its own starts the app (adapter-static's fallback).
+/*    /200.html   200

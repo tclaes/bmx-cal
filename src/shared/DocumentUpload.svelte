@@ -17,7 +17,7 @@
 
   // False once this upload is no longer shown: a parser that fails to load after the user
   // moved to another page must not reload that page. Unmounting is not enough on its own:
-  // the router keeps the old page mounted while the next one loads, so the path counts too.
+  // SvelteKit keeps the old page mounted while the next one loads, so the path counts too.
   const pagePath = location.pathname;
   let mounted = true;
   $effect(() => () => {

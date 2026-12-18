@@ -2,12 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 
-const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@core/services', async (orig) => ({
   ...(await orig<typeof import('@core/services')>()),
   EventsService: { getAllEvents: vi.fn(async () => []), getEventTypes: vi.fn(async () => []), getLocations: vi.fn(async () => []) },
 }));
-vi.mock('../router', async (orig) => ({ ...(await orig<typeof import('../router')>()), navigate }));
 
 import AccountCTA from '../features/calendar/AccountCTA.svelte';
 import CalendarView from '../features/calendar/CalendarView.svelte';
@@ -24,7 +22,6 @@ beforeEach(() => {
   locale.setLocale('en');
   filtersStore.reset();
   authStore.setUser(null);
-  navigate.mockClear();
 });
 
 afterEach(() => vi.restoreAllMocks());
