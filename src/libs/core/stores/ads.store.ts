@@ -27,9 +27,11 @@ const noSlots: Record<AdPosition, string> = { sidebar: '', list: '' };
 
 function createHomeAdSlots(): Readable<Record<AdPosition, string>> {
   // Neither changes during a visit: without them no ad can show, so nothing needs watching.
+  // No ads in prerendered HTML either: consent is only known in the visitor's browser.
   const productionBuild = GOOGLE_ADS_BUILD;
+  if (!productionBuild || typeof window === 'undefined') return readable(noSlots);
   const installedApp = isInstalledApp();
-  if (!productionBuild || installedApp) return readable(noSlots);
+  if (installedApp) return readable(noSlots);
 
   const allowed = derived(
     [authStore, adConsent, featureEnabled('home_ads')],

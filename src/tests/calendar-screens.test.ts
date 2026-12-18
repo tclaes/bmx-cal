@@ -92,6 +92,19 @@ describe('EventFilters', () => {
 });
 
 describe('EventList', () => {
+  it('keeps the races already shown (e.g. from the build) when loading them again fails', async () => {
+    const { EventsService } = await import('@core/services');
+    vi.mocked(EventsService.getAllEvents).mockRejectedValueOnce(new Error('offline'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    eventsStore.reset();
+    eventsStore.seed([base('built')], []);
+    render(EventList);
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('[calendar]'), expect.any(Error)));
+    expect(screen.getByRole('link', { name: 'Race built' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    warn.mockRestore();
+  });
+
   it('shows the hero once and the rest in the list with a count', async () => {
     eventsStore.setLoading(false);
     loaded.events = [base('1', { date: '2099-03-15' }), base('2', { date: '2099-04-19' }), base('3', { date: '2099-05-02' })];
@@ -251,6 +264,15 @@ describe('EventList', () => {
 });
 
 describe('CalendarView', () => {
+  it('renders the races of the build at once, then the loaded ones', async () => {
+    eventsStore.reset();
+    loaded.events = [base('live')];
+    render(CalendarView, { props: { built: { events: [base('built')], eventTypes: [] } } });
+    expect(screen.getByRole('link', { name: 'Race built' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Race live' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Race built' })).not.toBeInTheDocument();
+  });
+
   it('shows the export button only while a user is signed in', async () => {
     loaded.events = [base('1')];
     const getUser = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({ data: { user: null } } as any);

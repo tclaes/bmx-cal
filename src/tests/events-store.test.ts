@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import { eventsStore } from '../libs/core/stores/events.store';
-import type { EventType, Location } from '../types';
+import type { EventType, EventWithDetails, Location } from '../types';
 
 const eventType1: EventType = { id: 'et-1', name: 'Team Race', team_id: 'team-1' } as EventType;
 const eventType2: EventType = { id: 'et-2', name: 'Public Race', team_id: null } as EventType;
@@ -23,6 +23,17 @@ describe('eventsStore', () => {
   it('setEventTypes updates eventTypes', () => {
     eventsStore.setEventTypes([eventType1, eventType2]);
     expect(get(eventsStore).eventTypes).toEqual([eventType1, eventType2]);
+  });
+
+  it('seed fills an empty store but never replaces loaded races', () => {
+    const built = { id: 'built' } as EventWithDetails;
+    eventsStore.seed([built], [eventType2]);
+    expect(get(eventsStore).events).toEqual([built]);
+    expect(get(eventsStore).eventTypes).toEqual([eventType2]);
+
+    eventsStore.seed([{ id: 'other' } as EventWithDetails], [eventType1]);
+    expect(get(eventsStore).events).toEqual([built]);
+    expect(get(eventsStore).eventTypes).toEqual([eventType2]);
   });
 
   it('setLocations updates locations', () => {

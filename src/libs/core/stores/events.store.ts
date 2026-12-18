@@ -26,6 +26,9 @@ function createEventsStore() {
       update(state => ({ ...state, events })),
     setEventTypes: (eventTypes: EventType[]) =>
       update(state => ({ ...state, eventTypes })),
+    /** Fills an empty store, e.g. with the races of the build; a loaded list is never replaced. */
+    seed: (events: EventWithDetails[], eventTypes: EventType[]) =>
+      update(state => (state.events.length > 0 ? state : { ...state, events, eventTypes })),
     setLocations: (locations: Location[]) =>
       update(state => ({ ...state, locations })),
     setLoading: (loading: boolean) =>

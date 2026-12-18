@@ -1,4 +1,5 @@
 import type { NewsArticle } from '../../src/types';
+import { futureDate, makeEvent, makeEventType } from './factories.ts';
 
 // Public data the build reads while prerendering (e2e/build-with-backend.ts serves it), so the
 // no-JavaScript checks can find it in the HTML. Browser requests are mocked per test as usual.
@@ -16,7 +17,23 @@ export const BUILD_ARTICLE: NewsArticle = {
   updated_at: '2025-02-01T10:00:00Z',
 };
 
+export const BUILD_EVENT_TYPE = makeEventType({ id: 'build-type-1', name: 'Cycling Vlaanderen' });
+
+export const BUILD_EVENT = makeEvent({
+  id: 'build-event-1',
+  title: 'Race of the build',
+  location: 'Zolder',
+  date: futureDate(10),
+  event_type_id: BUILD_EVENT_TYPE.id,
+  event_type: BUILD_EVENT_TYPE,
+});
+
+/** Past races are left out of the home page's HTML. */
+export const BUILD_PAST_EVENT = makeEvent({ id: 'build-event-past', title: 'Race before the build', date: futureDate(-30) });
+
 /** Rows per table, as Supabase's REST API returns them. */
 export const BUILD_TABLES: Record<string, unknown[]> = {
   news: [BUILD_ARTICLE],
+  events: [BUILD_PAST_EVENT, BUILD_EVENT],
+  event_types: [BUILD_EVENT_TYPE],
 };

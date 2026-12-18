@@ -15,7 +15,7 @@ function prerenderedPaths(dir = routesDir): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return prerenderedPaths(path);
-    if (entry.name !== '+page.ts') return [];
+    if (entry.name !== '+page.ts' && entry.name !== '+page.server.ts') return [];
     if (!/export const prerender = true/.test(readFileSync(path, 'utf8'))) return [];
     return [dir.slice(routesDir.length) || '/'];
   });
@@ -40,6 +40,13 @@ describe('page meta', () => {
       expect(Object.keys(nl.meta), path).toContain(path);
       const page = join(routesDir, path, '+page.svelte');
       expect(readFileSync(page, 'utf8'), page).toContain(`<PageMeta path="${path}" />`);
+    }
+  });
+
+  it('lists every prerendered page in the sitemap', () => {
+    const sitemap = readFileSync('static/sitemap.xml', 'utf8');
+    for (const path of prerenderedPaths()) {
+      expect(sitemap, path).toContain(`<loc>https://bmxkalender.be${path}</loc>`);
     }
   });
 });

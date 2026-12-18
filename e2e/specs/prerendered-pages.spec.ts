@@ -1,12 +1,14 @@
 import { test, expect } from '../fixtures/test';
 import { nl } from '../../src/i18n/locales/nl';
 import { fr } from '../../src/i18n/locales/fr';
-import { BUILD_ARTICLE } from '../fixtures/build-data';
+import { BUILD_ARTICLE, BUILD_EVENT, BUILD_PAST_EVENT } from '../fixtures/build-data';
 
 // Pages prerendered at build time (src/routes/*/+page.ts with `prerender = true`): their HTML
 // carries the content and meta in Dutch, so crawlers and clients without JavaScript get them.
 
 const PRERENDERED = [
+  // The home page's h1 is visually hidden; the calendar is the page.
+  { path: '/', heading: nl.calendar.title },
   { path: '/guide', heading: nl.guide.heading },
   { path: '/faq', heading: nl.faq.heading },
   { path: '/race-day', heading: nl.raceDay.heading },
@@ -53,6 +55,36 @@ test.describe('news list', () => {
 
     await expect(page.getByRole('link', { name: 'Published after the build' })).toBeVisible();
     await expect(page.getByRole('link', { name: BUILD_ARTICLE.title })).toHaveCount(0);
+  });
+});
+
+test.describe('home page race list', () => {
+  test('carries the upcoming races of the build without JavaScript', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: BUILD_EVENT.title })).toBeVisible();
+    await expect(page.getByText(BUILD_EVENT.location)).toBeVisible();
+    await expect(page.getByText(BUILD_PAST_EVENT.title)).toHaveCount(0);
+  });
+
+  test('replaces them with the current races in the browser', async ({ page, backend }) => {
+    await backend({ tables: { events: [{ ...BUILD_EVENT, id: 'event-live', title: 'Race added after the build' }] } });
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'Race added after the build' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: BUILD_EVENT.title })).toHaveCount(0);
+  });
+
+  test('keeps the races of the build when the refresh fails', async ({ page, backend }) => {
+    await backend();
+    await page.route(/\/rest\/v1\/events\b/, route => route.fulfill({ status: 500, json: { message: 'down' } }));
+    const refresh = page.waitForResponse(/\/rest\/v1\/events\b/);
+    await page.goto('/');
+    expect((await refresh).status()).toBe(500);
+
+    await expect(page.getByRole('heading', { name: BUILD_EVENT.title })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 });
 
