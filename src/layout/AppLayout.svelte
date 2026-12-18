@@ -4,13 +4,13 @@
   import RouteOutlet from '../router/RouteOutlet.svelte';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
+  import { startThirdPartyScripts } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
   import UpdateRequired from './UpdateRequired.svelte';
-  import WhatsNew from './WhatsNew.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
-  import CookieConsent from './CookieConsent.svelte';
+  import SkipLink from './SkipLink.svelte';
   import { locale } from '../i18n';
 
   $effect(() => {
@@ -22,6 +22,9 @@
   let loading = import.meta.env.MODE !== 'test';
 
   onMount(() => {
+    // GA and Google's consent message, after the page has loaded.
+    startThirdPartyScripts();
+
     try {
       locale.init();
     } catch (e) {
@@ -58,13 +61,11 @@
 
 <UpdateRequired />
 <UpdatePrompt />
-<WhatsNew />
 <InstallPrompt />
-<CookieConsent />
 
 <div class="app">
-  <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header>
+  <SkipLink />
+  <header class="site-header">
     <Navigation />
   </header>
 
@@ -78,10 +79,10 @@
 
 <style>
   .app {
-    min-height: 100vh;
+    background-color: var(--color-bg-primary);
     display: flex;
     flex-direction: column;
-    background-color: var(--color-bg-primary);
+    min-height: 100vh;
   }
 
   /* The header, not the nav inside it, is sticky: a sticky element only sticks
@@ -90,22 +91,6 @@
     position: sticky;
     top: 0;
     z-index: var(--z-index-header);
-  }
-
-  .skip-link {
-    position: absolute;
-    top: -40px;
-    left: 0;
-    background: var(--color-primary);
-    color: var(--color-text-on-accent);
-    padding: var(--spacing-sm);
-    text-decoration: none;
-    z-index: 10000;
-    border-radius: 0 0 var(--border-radius-sm) 0;
-  }
-
-  .skip-link:focus {
-    top: 0;
   }
 
   .main-content {

@@ -140,4 +140,8 @@
   --color-status-opens-soon: var(--palette-amber-700);
   --color-status-open: var(--palette-emerald-700);
   --color-status-register-now: var(--palette-blue-700);
+
+  /* The app is dark-only: native controls (date/time picker icons and popups,
+     select menus, checkboxes, scrollbars) use their dark-scheme rendering. */
+  color-scheme: dark;
 }

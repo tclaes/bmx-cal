@@ -15,6 +15,8 @@ export interface Translations {
     language: string;
   };
   common: {
+    /** Label above an ad slot and its region name for screen readers. */
+    advertisement: string;
     checking: string;
     loading: string;
     cancel: string;
@@ -36,6 +38,7 @@ export interface Translations {
     copyright: string;
     about: string;
     guide: string;
+    news: string;
     getInTouch: string;
     reportBug: string;
     support: string;
@@ -92,6 +95,19 @@ export interface Translations {
     linkLabel: string;
     howTo: string;
     delay: string;
+  };
+  mySubscribe: {
+    title: string;
+    intro: string;
+    personal: string;
+    loadFailed: string;
+    reset: string;
+    resetTitle: string;
+    resetBody: string;
+    resetConfirm: string;
+    resetCancel: string;
+    resetDone: string;
+    resetFailed: string;
   };
   filters: {
     title: string;
@@ -182,21 +198,17 @@ export interface Translations {
     failedToUpdate: string;
     newPasswordMinLength: string;
     newPasswordsDoNotMatch: string;
-    notificationsTitle: string;
-    notificationsDescription: string;
-    notificationsEnable: string;
-    notificationsEnabled: string;
-    notificationsDisabled: string;
-    notificationsEnabling: string;
-    notificationsDisabling: string;
-    notificationsUnsupported: string;
-    notificationsPermissionDenied: string;
-    notificationsError: string;
-    notificationsInfo: string;
-    notificationsSendTest: string;
-    notificationsTestSending: string;
-    notificationsTestSent: string;
-    notificationsTestFailed: string;
+    notifTitle: string;
+    notifDescription: string;
+    notifEnablePush: string;
+    notifPushEnabled: string;
+    notifDisablePush: string;
+    notifTestPush: string;
+    notifTesting: string;
+    notifTestFailed: string;
+    notifTestResult: string;
+    notifTestNoDevices: string;
+    notifPushUnsupported: string;
   };
   myEvents: {
     title: string;
@@ -223,17 +235,8 @@ export interface Translations {
     clearFailed: string;
     restoreFailed: string;
     loadCalendarFailed: string;
-    notifTitle: string;
-    notifDescription: string;
-    notifEnablePush: string;
-    notifPushEnabled: string;
-    notifDisablePush: string;
-    notifTestPush: string;
-    notifTesting: string;
-    notifTestFailed: string;
-    notifPushUnsupported: string;
-    notifSelectTypes: string;
-    notifNoTypes: string;
+    notifHint: string;
+    notifHintLink: string;
   };
   about: {
     title: string;
@@ -301,8 +304,6 @@ export interface Translations {
     close: string;
     updateRequiredTitle: string;
     updateRequiredBody: string;
-    whatsNewTitle: string;
-    whatsNewVersion: string;
     newVersion: string;
     updateNow: string;
     reload: string;

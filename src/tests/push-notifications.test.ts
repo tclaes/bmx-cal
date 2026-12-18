@@ -32,6 +32,8 @@ Object.defineProperty(globalThis, 'PushManager', {
   writable: true,
 });
 
+const mockDeleteEq = vi.fn((_column: string, _value: string) => Promise.resolve({ data: null, error: null }));
+
 vi.mock('@data', () => ({
   supabase: {
     from: vi.fn(() => ({
@@ -45,6 +47,7 @@ vi.mock('@data', () => ({
       })),
       delete: vi.fn(() => ({
         in: vi.fn(() => Promise.resolve({ data: null, error: null })),
+        eq: mockDeleteEq,
       })),
     })),
   },
@@ -104,10 +107,42 @@ describe('PushService', () => {
   describe('unsubscribe', () => {
     it('calls unsubscribe on the browser subscription', async () => {
       mockGetSubscription.mockResolvedValueOnce({
+        endpoint: 'https://push.example/this-device',
         unsubscribe: mockUnsubscribe,
       });
       await PushService.unsubscribe();
       expect(mockUnsubscribe).toHaveBeenCalled();
+    });
+
+    it('deletes only the stored row of this device, keeping the other devices', async () => {
+      const stored = [
+        { id: '1', endpoint: 'https://push.example/this-device' },
+        { id: '2', endpoint: 'https://push.example/other-device' },
+      ];
+      mockDeleteEq.mockImplementationOnce((column: string, value: string) => {
+        const kept = stored.filter((row) => row[column as 'endpoint'] !== value);
+        stored.splice(0, stored.length, ...kept);
+        return Promise.resolve({ data: null, error: null });
+      });
+      mockGetSubscription.mockResolvedValueOnce({
+        endpoint: 'https://push.example/this-device',
+        unsubscribe: mockUnsubscribe,
+      });
+
+      await PushService.unsubscribe();
+
+      expect(mockDeleteEq).toHaveBeenCalledTimes(1);
+      expect(mockDeleteEq).toHaveBeenCalledWith('endpoint', 'https://push.example/this-device');
+      expect(stored).toEqual([{ id: '2', endpoint: 'https://push.example/other-device' }]);
+    });
+
+    it('deletes nothing when this browser has no subscription', async () => {
+      mockGetSubscription.mockResolvedValueOnce(null);
+
+      await PushService.unsubscribe();
+
+      expect(mockUnsubscribe).not.toHaveBeenCalled();
+      expect(mockDeleteEq).not.toHaveBeenCalled();
     });
   });
 });

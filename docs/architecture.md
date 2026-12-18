@@ -14,7 +14,8 @@ Sheriff enforces import boundaries between modules, so features stay independent
 | `stores` | `src/libs/core/stores` | `services`, `shared`, `types`, `data`, `config` |
 | `data` | `src/data` | `types` |
 | `router` | `src/router` | `shared`, `i18n`, `stores`, and every feature (it lazy-loads the pages) |
-| `types`, `config`, `i18n` | `src/types`, `src/config`, `src/i18n` | nothing |
+| `config` | `src/config` | `types`, `i18n` (type-only: link types and translation keys) |
+| `types`, `i18n` | `src/types`, `src/i18n` | nothing |
 | entry (`src/main.ts`) | | `stores`, `shared`, `layout` |
 
 Exceptions recorded in the config:
@@ -51,9 +52,9 @@ src/
 │   ├── profile/            # User profile page
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
-├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
-│                            # LanguageSwitcher, Footer, CookieConsent, InstallPrompt,
-│                            # UpdatePrompt, UpdateRequired, WhatsNew, nav-items.ts
+├── layout/                  # App shell (smart), components only: AppLayout, Navigation, MobileMenu,
+│                            # NavLink, LanguageSwitcher, Footer, InstallPrompt,
+│                            # UpdatePrompt, UpdateRequired
 │
 ├── libs/                    # Reusable libraries
 │   ├── ui/                 # Dumb/presentational components (Button, Input, Modal, MenuButton, RaceRow, etc.)
@@ -67,13 +68,15 @@ src/
 │   ├── import/             # Event import steps, ImportSession (state and actions) and its pure logic
 │   ├── LocationPicker.svelte
 │   ├── parsers/            # File import parsers (CSV, Excel, iCal, PDF, image), row mapper; see docs/file-import.md
-│   └── utils/              # Utilities (analytics, iCal export, permissions, dates, chunk reload, version checker, etc.)
+│   └── utils/              # Utilities (analytics, Google consent and ad gate helpers, third-party script loading, nav active state,
+│                           # iCal export, permissions, dates, chunk reload, version checker, etc.)
 │
 ├── data/                    # Supabase client and data layer
-├── types/                   # TypeScript type definitions (incl. generated database types)
+├── types/                   # TypeScript type definitions (incl. generated database types and link types)
 ├── router/                  # Client-side routing (Navaid): routes, RouteOutlet, not-found and load-error pages
 ├── i18n/                    # Internationalization (EN/NL/FR locales)
-├── config/                  # Release definition (release.json → APP_VERSION, /version.json); see docs/releases.md
+├── config/                  # Static app config: release definition (release.json → APP_VERSION, /version.json;
+│                            # see docs/releases.md), nav and footer links, third-party script URLs
 ├── styles/                  # CSS system (palette, colors, variables, reset, layout, utilities)
 ├── tests/                   # Vitest unit and component tests, fixtures and stubs
 └── assets/                  # Static assets (PDF calendar)
@@ -89,6 +92,7 @@ Svelte stores in `src/libs/core/stores/` hold global state:
 - **importStore** (`import.store.ts`) - Upload progress, import history
 - **selectedEventIds** and helpers (`selection.store.ts`) - User's selected events for the personal calendar
 - **updateStore**, **installPromptStore** (`pwa.store.ts`) - App update checks and the PWA install prompt
+- **homeAdSlots** (`ads.store.ts`) - The AdSense unit id per home page position, empty where no ad may show (see `docs/ads.md`)
 - **featureFlagsStore** (`feature-flags.store.ts`) - Feature flags, read with `featureEnabled(key)` / `isFeatureEnabled(key)`
 - **notificationPrefStore** (`notification-preference.store.ts`) - The user's notification preferences, such as preferred event types
 

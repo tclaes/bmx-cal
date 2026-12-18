@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { authStore, selectedEventIds } from '@core/stores';
+  import { authStore, enabledFeatureFlags, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
   import { selectionService } from '@core/services';
   import { currentRoute, navigate } from '../router';
   import { t } from '../i18n';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { isNavItemActive, isPlainLeftClick, visibleLinks } from '@shared/utils';
+  import { navItems } from '@config';
   import Logo from '@ui/Logo.svelte';
   import MenuButton from '@ui/MenuButton.svelte';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
   import MobileMenu from './MobileMenu.svelte';
   import NavLink from './NavLink.svelte';
-  import { visibleNavItems, isNavItemActive } from './nav-items';
   import { onMount } from 'svelte';
 
   let menuOpen = $state(false);
@@ -55,7 +55,7 @@
   }
 
   let user = $derived($authStore.user);
-  let items = $derived(visibleNavItems(user));
+  let items = $derived(visibleLinks(navItems, user, $enabledFeatureFlags));
   let route = $derived($currentRoute);
 </script>
 
@@ -66,9 +66,9 @@
     </a>
 
     <ul class="nav-links" role="list">
-      {#each items as item (item.path)}
+      {#each items as item (item.id)}
         <li>
-          <NavLink variant="nav" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.path)}>
+          <NavLink variant="nav" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => handleNav(e, item.href)}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>
@@ -116,12 +116,12 @@
   }
 
   .nav-container {
-    max-width: var(--layout-max-width);
-    margin: 0 auto;
-    padding: var(--spacing-md) var(--layout-gutter) 0;
-    display: flex;
     align-items: flex-end;
+    display: flex;
     justify-content: space-between;
+    margin: 0 auto;
+    max-width: var(--layout-max-width);
+    padding: var(--spacing-md) var(--layout-gutter) 0;
   }
 
   .nav-brand {
@@ -129,8 +129,8 @@
   }
 
   .nav-links {
-    display: flex;
     align-items: flex-end;
+    display: flex;
     gap: var(--spacing-md);
     list-style: none;
     margin: 0 0 0 auto;
@@ -145,10 +145,10 @@
      set apart from them by a thin divider. */
   .nav-language {
     align-self: center;
-    margin-inline-start: var(--spacing-lg);
-    padding-inline-start: var(--spacing-lg);
     border-inline-start: 1px solid var(--color-border);
     flex-shrink: 0;
+    margin-inline-start: var(--spacing-lg);
+    padding-inline-start: var(--spacing-lg);
   }
 
   /* A signed-in admin has the most links: tighten the spacing on narrow desktops so
@@ -175,9 +175,9 @@
 
     /* Next to the menu button: no divider, the logo keeps the left edge. */
     .nav-language {
+      border-inline-start: none;
       margin-inline: auto var(--spacing-sm);
       padding-inline-start: 0;
-      border-inline-start: none;
     }
 
     .menu-toggle {

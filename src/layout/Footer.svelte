@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { navigate } from '../router';
-  import { APP_VERSION } from '@config';
-  import { updateStore } from '@core/stores';
+  import Link from '@ui/Link.svelte';
+  import { APP_VERSION, footerLinks } from '@config';
+  import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
+  import { visibleLinks, openPrivacySettings } from '@shared/utils';
   import { t, interpolate } from '../i18n';
 
-  function openCookieSettings() {
-    window.dispatchEvent(new Event('open-cookie-settings'));
-  }
+  let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
+  let pageLinks = $derived(links.filter((link) => link.variant !== 'highlight'));
+  let highlightLinks = $derived(links.filter((link) => link.variant === 'highlight'));
 
   let updateCheckMessage = $state('');
   let showUpdateMessage = $state(false);
@@ -33,16 +34,12 @@
 <footer class="footer">
   <div class="footer-inner">
     <span>{interpolate($t.footer.copyright, { year: new Date().getFullYear() })}</span>
-    <button class="footer-link" onclick={() => navigate('/about')}>{$t.footer.about}</button>
-    <button class="footer-link" onclick={() => navigate('/guide')}>{$t.footer.guide}</button>
-    <button class="footer-link" onclick={() => navigate('/news')}>{$t.nav.news}</button>
-    <button class="footer-link" onclick={() => navigate('/get-in-touch')}>{$t.footer.getInTouch}</button>
-    <button class="footer-link" onclick={() => navigate('/report-bug')}>{$t.footer.reportBug}</button>
-    <button class="footer-link" onclick={() => navigate('/privacy-policy')}>{$t.footer.privacy}</button>
-    <button class="footer-link" onclick={() => navigate('/terms')}>{$t.footer.terms}</button>
-    <button class="footer-link" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
+    {#each pageLinks as link (link.id)}
+      <Link variant="footer" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+    {/each}
+    <button class="action" onclick={openPrivacySettings}>{$t.footer.cookieSettings}</button>
     <button
-      class="footer-link footer-link--version"
+      class="version"
       onclick={handleCheckForUpdates}
       disabled={$updateStore.checking}
       title={interpolate($t.profile.currentVersion, { version: APP_VERSION })}
@@ -52,93 +49,92 @@
     {#if showUpdateMessage}
       <span class="update-message">{updateCheckMessage}</span>
     {/if}
-    <a
-      class="footer-link footer-link--kofi"
-      href="https://ko-fi.com/bmxcalendar"
-      target="_blank"
-      rel="noopener noreferrer"
-    >{$t.footer.support}</a>
+    {#each highlightLinks as link (link.id)}
+      <Link variant="plain" class="highlight" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+    {/each}
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--color-border);
     background-color: var(--color-bg-secondary);
-    padding-block: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
     margin-top: auto;
+    padding-block: var(--spacing-md);
   }
 
   .footer-inner {
-    max-width: var(--layout-max-width);
-    margin: 0 auto;
-    padding-inline: var(--layout-gutter);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-md);
+    color: var(--color-text-muted);
+    display: flex;
     flex-wrap: wrap;
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin: 0 auto;
+    max-width: var(--layout-max-width);
+    padding-inline: var(--layout-gutter);
   }
 
-  .footer-link {
-    font-size: var(--font-size-sm);
+  /* Cookie settings is an action, not a page: a button that looks like the footer links. */
+  .action {
     color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
-    transition: color 0.15s ease;
+    transition: color var(--transition-fast);
   }
 
-  .footer-link:hover {
+  .action:hover {
     color: var(--color-text-secondary);
   }
 
-  .footer-link--kofi {
-    color: var(--color-primary);
-    text-decoration: none;
-    font-weight: var(--font-weight-medium);
+  /* Highlighted links (Ko-fi) are Links rendered by the child component, so they are styled through :global. */
+  .footer-inner :global(.highlight) {
     border: 1px solid var(--color-primary);
     border-radius: var(--border-radius-full);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-medium);
     padding: var(--spacing-xxs) var(--spacing-sm);
     transition: all var(--transition-base);
   }
 
-  .footer-link--kofi:hover {
+  .footer-inner :global(.highlight:hover) {
     background-color: var(--color-primary);
     color: var(--color-text-on-accent);
   }
 
-  .footer-link--version {
-    font-family: monospace;
-    padding: var(--spacing-xxs) var(--spacing-xs);
-    border-radius: var(--border-radius-sm);
+  .version {
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
-    text-decoration: none;
-    font-weight: var(--font-weight-normal);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-family: monospace;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-xxs) var(--spacing-xs);
     transition: all var(--transition-base);
   }
 
-  .footer-link--version:hover {
-    border-color: var(--color-primary);
+  .version:hover {
     background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
   }
 
-  .footer-link--version:disabled {
-    opacity: 0.5;
+  .version:disabled {
     cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .update-message {
-    font-size: var(--font-size-sm);
-    color: var(--color-primary);
-    font-weight: var(--font-weight-medium);
-    padding: var(--spacing-xxs) var(--spacing-sm);
+    animation: fade-in 0.3s ease;
     background-color: var(--color-primary-light);
     border-radius: var(--border-radius-sm);
-    animation: fade-in 0.3s ease;
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    padding: var(--spacing-xxs) var(--spacing-sm);
   }
 
   @keyframes fade-in {

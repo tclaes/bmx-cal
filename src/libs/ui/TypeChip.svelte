@@ -65,29 +65,29 @@
 
 <style>
   .chip {
-    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-md);
+    background-color: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    background-color: transparent;
     color: var(--color-text-primary);
+    cursor: pointer;
+    display: inline-flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
+    gap: var(--spacing-xs);
     letter-spacing: 0.04em;
+    min-block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-md);
     text-transform: uppercase;
-    cursor: pointer;
   }
 
   .chip:hover { border-color: var(--color-primary); }
 
   .chip.on,
   .chip.partial {
-    border-color: var(--color-primary);
     background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
   }
 
   .chip.plain.on {
@@ -98,11 +98,11 @@
   .plate { display: inline-flex; }
 
   .count {
-    padding-inline: var(--spacing-xs);
-    border-radius: var(--border-radius-full);
     background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius-full);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
+    padding-inline: var(--spacing-xs);
   }
 
   .mark { color: var(--color-primary-hover); }

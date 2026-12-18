@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/svelte';
 import MobileMenu from '../layout/MobileMenu.svelte';
-import { visibleNavItems } from '../layout/nav-items';
+import { navItems } from '@config';
+import { visibleLinks } from '@shared/utils';
 
 function setup(overrides: Record<string, unknown> = {}) {
   const onnavigate = vi.fn();
@@ -9,7 +10,7 @@ function setup(overrides: Record<string, unknown> = {}) {
   const result = render(MobileMenu, {
     open: true,
     id: 'mobile-menu',
-    items: visibleNavItems(null),
+    items: visibleLinks(navItems, null, new Set()),
     route: '/news',
     signedIn: false,
     onnavigate,

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { navigate } from '../../router';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { Link } from '@ui';
   import { t } from '../../i18n';
 
   interface Props {
@@ -9,13 +8,6 @@
   }
 
   let { onclose }: Props = $props();
-
-  function signIn(e: MouseEvent) {
-    // Modified clicks (new tab or window) are left to the browser.
-    if (!isPlainLeftClick(e)) return;
-    e.preventDefault();
-    navigate('/login');
-  }
 </script>
 
 <aside class="account-cta" aria-label={$t.cta.title}>
@@ -30,86 +22,88 @@
     {/if}
   </div>
   <p class="cta-description">{$t.cta.description}</p>
-  <button type="button" class="cta-create" onclick={() => navigate('/register')}>{$t.cta.createAccount}</button>
+  <Link variant="plain" class="cta-create" href="/register">{$t.cta.createAccount}</Link>
   <p class="cta-sign-in">
     {$t.cta.haveAccount}
-    <a href="/login" onclick={signIn}>{$t.cta.signIn}</a>
+    <Link variant="plain" href="/login">{$t.cta.signIn}</Link>
   </p>
 </aside>
 
 <style>
   .account-cta {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding: var(--spacing-md);
-    border: 1px solid var(--color-primary);
-    border-radius: var(--border-radius-lg);
-    background-color: var(--color-bg-secondary);
   }
 
   .cta-head {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    display: flex;
     gap: var(--spacing-sm);
+    justify-content: space-between;
   }
 
   .cta-title {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
-    color: var(--color-text-primary);
+    margin: 0;
   }
 
   .cta-close {
-    display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    justify-content: center;
-    min-inline-size: var(--touch-target-min);
-    min-block-size: var(--touch-target-min);
-    margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
     color: var(--color-text-secondary);
     cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    justify-content: center;
+    margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
+    min-block-size: var(--touch-target-min);
+    min-inline-size: var(--touch-target-min);
   }
 
   .cta-close:hover { color: var(--color-text-primary); }
 
   .cta-description,
   .cta-sign-in {
-    margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
-  .cta-create {
-    min-block-size: var(--touch-target-min);
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--border-radius-md);
+  .account-cta :global(.cta-create) {
+    align-items: center;
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-md);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-sm) var(--spacing-md);
     text-transform: uppercase;
-    cursor: pointer;
   }
 
-  .cta-create:hover { background-color: var(--color-accent-hover); }
+  .account-cta :global(.cta-create:hover) { background-color: var(--color-accent-hover); }
 
   .cta-sign-in {
     text-align: center;
   }
 
-  .cta-sign-in a {
-    display: inline-flex;
+  .cta-sign-in :global(a) {
     align-items: center;
-    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
+    display: inline-flex;
+    min-block-size: var(--touch-target-min);
     text-decoration: underline;
   }
 </style>

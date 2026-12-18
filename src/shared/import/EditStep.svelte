@@ -47,55 +47,55 @@
 
 <style>
   .editor-container {
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
     padding: var(--spacing-lg);
-    background-color: var(--color-bg-secondary);
-    border-radius: var(--border-radius-lg);
   }
 
   .editor-header {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-md);
+    justify-content: space-between;
   }
 
   .editor-header-left {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
   }
 
   .editor-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .progress-pill {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
     background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: 20px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
     padding: var(--spacing-xxs) var(--spacing-sm);
     white-space: nowrap;
   }
 
   .progress-bar {
-    height: 4px;
     background: var(--color-bg-primary);
     border-radius: 2px;
+    height: 4px;
     overflow: hidden;
   }
 
   .progress-bar-fill {
-    height: 100%;
     background: var(--color-primary);
+    height: 100%;
     transition: width 0.3s ease;
   }
 

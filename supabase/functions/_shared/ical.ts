@@ -1,4 +1,4 @@
-// iCal generator shared by the app's file export and the public calendar-feed function.
+// iCal generator shared by the app's file export and the calendar-feed and personal-calendar-feed functions.
 // No imports and no Deno globals, so both the frontend build and Node tests can load it.
 
 export interface ICalEvent {
@@ -22,6 +22,8 @@ export interface ICalEvent {
 }
 
 export interface ICalOptions {
+  /** Name calendar apps show for the calendar. */
+  calendarName?: string;
   /** Text of the calendar's description. */
   calendarDescription?: string;
   /** Put before the title of a cancelled event. */
@@ -30,8 +32,15 @@ export interface ICalOptions {
 
 const MAX_LINE_OCTETS = 75;
 
+/** First day the subscription feeds hold: 1 January of the previous year, with the year as it is in Brussels. */
+export function feedStartDate(now: Date): string {
+  const year = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Brussels', year: 'numeric' }).format(now);
+  return `${Number(year) - 1}-01-01`;
+}
+
 export function generateICalContent(events: ICalEvent[], options: ICalOptions = {}): string {
   const {
+    calendarName = 'BMX Kalender',
     calendarDescription = 'BMX events, competitions, and shows',
     cancelledPrefix = '',
   } = options;
@@ -42,7 +51,7 @@ export function generateICalContent(events: ICalEvent[], options: ICalOptions = 
     'PRODID:-//BMX Kalender//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:BMX Kalender',
+    `X-WR-CALNAME:${escapeICalText(calendarName)}`,
     'X-WR-TIMEZONE:Europe/Brussels',
     `X-WR-CALDESC:${escapeICalText(calendarDescription)}`,
     'BEGIN:VTIMEZONE',

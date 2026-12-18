@@ -154,7 +154,7 @@ test.describe('reset password', () => {
     await page.goto('/reset-password?token_hash=old-token&type=recovery');
 
     await expect(page.getByText('This reset link has expired. Please request a new one.')).toBeVisible();
-    await page.getByRole('button', { name: 'Request new link' }).click();
+    await page.getByRole('link', { name: 'Request new link' }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
   });
 

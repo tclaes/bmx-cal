@@ -3,7 +3,6 @@
   import { toUserMessage } from '@shared/utils';
   import { Card, Input, Button, Alert } from '@ui';
   import { supabase } from '@data';
-  import { navigate } from '../../router';
   import { t } from '../../i18n';
 
   let password = $state('');
@@ -101,7 +100,7 @@
       {#if sessionError}
         <div class="error-state">
           <Alert type="danger" message={sessionError} />
-          <Button variant="secondary" onclick={() => navigate('/forgot-password')}>{$t.auth.requestNewLink}</Button>
+          <Button variant="secondary" href="/forgot-password">{$t.auth.requestNewLink}</Button>
         </div>
       {:else if success}
         <div class="success-state">
@@ -113,7 +112,7 @@
           </div>
           <h2 class="success-title">{$t.auth.passwordUpdated}</h2>
           <p class="success-message">{$t.auth.passwordUpdatedMessage}</p>
-          <Button variant="primary" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</Button>
+          <Button variant="primary" href="/login">{$t.auth.signInTitle}</Button>
         </div>
       {:else if sessionReady}
         {#if error}
@@ -154,33 +153,33 @@
 
 <style>
   .reset-container {
-    min-height: 100vh;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-md);
     background-color: var(--color-bg-secondary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
   }
 
   .reset-content {
-    width: 100%;
-    max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    max-width: 400px;
+    width: 100%;
   }
 
   .reset-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
     text-align: center;
   }
 
   .reset-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     text-align: center;
   }
@@ -198,37 +197,37 @@
   }
 
   .success-state {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-md);
-    text-align: center;
     padding: var(--spacing-lg) 0;
+    text-align: center;
   }
 
   .success-icon {
-    display: flex;
     align-items: center;
+    display: flex;
     justify-content: center;
   }
 
   .success-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .success-message {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
-    margin: 0;
+    font-size: var(--font-size-base);
     line-height: 1.6;
+    margin: 0;
   }
 
   .loading-state {
-    text-align: center;
     padding: var(--spacing-lg) 0;
+    text-align: center;
   }
 
   .loading-text {

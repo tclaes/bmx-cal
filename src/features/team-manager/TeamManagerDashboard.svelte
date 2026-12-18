@@ -508,11 +508,11 @@
           <div class="form-row">
             <Input label="Title" bind:value={formData.title} required placeholder="Event title" />
           </div>
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Input label="Date" type="date" bind:value={formData.date} required />
             <Input label="End Date" type="date" bind:value={formData.end_date} />
           </div>
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Input label="Start Time" type="time" bind:value={formData.start_time} />
             <Input label="End Time" type="time" bind:value={formData.end_time} />
           </div>
@@ -541,7 +541,7 @@
             </div>
           {/if}
 
-          <div class="form-row form-row--cols">
+          <div class="form-row cols">
             <Select
               label="Status"
               bind:value={formData.status}
@@ -585,48 +585,48 @@
 
 <style>
   .tm-container {
-    min-height: 100vh;
     background-color: var(--color-bg-secondary);
+    min-height: 100vh;
     padding: var(--spacing-2xl) var(--spacing-md);
   }
 
   .tm-header {
-    max-width: 860px;
-    margin: 0 auto var(--spacing-xl);
-    display: flex;
     align-items: center;
+    display: flex;
     justify-content: space-between;
+    margin: 0 auto var(--spacing-xl);
+    max-width: 860px;
   }
 
   .tm-header-left {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-md);
   }
 
   .tm-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .team-badge {
+    background: var(--color-primary-100);
+    border: 1px solid var(--color-primary-200);
+    border-radius: 20px;
+    color: var(--color-primary-700);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    background: var(--color-primary-100);
-    color: var(--color-primary-700);
-    border-radius: 20px;
     padding: var(--spacing-xs) var(--spacing-sm-plus);
-    border: 1px solid var(--color-primary-200);
   }
 
   .tm-content {
-    max-width: 860px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+    margin: 0 auto;
+    max-width: 860px;
   }
 
   .loading-wrap {
@@ -642,27 +642,27 @@
   }
 
   .empty-state {
-    text-align: center;
     color: var(--color-text-muted);
-    padding: var(--spacing-2xl) 0;
     font-size: var(--font-size-base);
     margin: 0;
+    padding: var(--spacing-2xl) 0;
+    text-align: center;
   }
 
   .empty-state-inline {
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
-    padding: var(--spacing-sm) 0 var(--spacing-xs);
     margin: 0;
+    padding: var(--spacing-sm) 0 var(--spacing-xs);
   }
 
   /* Team group */
   .team-group {
-    position: relative;
     background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg, 12px);
     overflow: hidden;
+    position: relative;
   }
 
   .team-details {
@@ -679,12 +679,12 @@
   }
 
   .team-summary {
-    display: flex;
     align-items: center;
+    cursor: pointer;
+    display: flex;
     justify-content: space-between;
     min-block-size: calc(var(--touch-target-min) + var(--spacing-md));
     padding: var(--spacing-md) calc(var(--spacing-3xl) * 2.5) var(--spacing-md) var(--spacing-lg);
-    cursor: pointer;
     transition: background 0.15s ease;
     user-select: none;
   }
@@ -694,23 +694,23 @@
   }
 
   .team-summary-left {
-    display: flex;
     align-items: center;
+    display: flex;
+    flex: 1;
     gap: var(--spacing-sm);
     min-width: 0;
-    flex: 1;
   }
 
   .team-summary-action {
-    position: absolute;
     inset-block-start: var(--spacing-sm);
     inset-inline-end: var(--spacing-lg);
+    position: absolute;
   }
 
   .team-chevron {
     color: var(--color-text-muted);
-    transition: transform 0.2s ease;
     flex-shrink: 0;
+    transition: transform 0.2s ease;
   }
 
   .team-details[open] > .team-summary .team-chevron {
@@ -718,27 +718,27 @@
   }
 
   .team-name {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .event-count {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: 20px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
     padding: var(--spacing-xxs) var(--spacing-sm);
     white-space: nowrap;
   }
 
   .team-group-body {
     border-top: 1px solid var(--color-border);
-    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
   }
 
   /* Events */
@@ -749,14 +749,14 @@
   }
 
   .event-row {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
+    display: flex;
     gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   .event-info {
@@ -767,23 +767,23 @@
   }
 
   .event-title {
-    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
-    white-space: nowrap;
+    font-weight: var(--font-weight-medium);
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .event-meta {
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
   }
 
   .event-actions {
     display: flex;
-    gap: var(--spacing-xs);
     flex-shrink: 0;
+    gap: var(--spacing-xs);
   }
 
   /* Members details */
@@ -800,13 +800,13 @@
   }
 
   .members-summary {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
+    color: var(--color-text-secondary);
     cursor: pointer;
+    display: flex;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
+    gap: var(--spacing-xs);
     padding: var(--spacing-xs) 0;
     transition: color 0.15s;
     user-select: none;
@@ -819,8 +819,8 @@
 
   .members-chevron {
     color: currentcolor;
-    transition: transform 0.2s ease;
     flex-shrink: 0;
+    transition: transform 0.2s ease;
   }
 
   .members-details[open] > .members-summary .members-chevron {
@@ -831,9 +831,9 @@
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: 20px;
+    color: var(--color-text-muted);
     font-size: var(--font-size-xs);
     padding: var(--spacing-xxs) var(--spacing-sm);
-    color: var(--color-text-muted);
   }
 
   .members-section {
@@ -847,14 +847,14 @@
   }
 
   .member-row {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-xs) var(--spacing-md);
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
+    display: flex;
     gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-xs) var(--spacing-md);
   }
 
   .member-info {
@@ -865,17 +865,17 @@
   }
 
   .member-email {
-    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
-    white-space: nowrap;
+    font-weight: var(--font-weight-medium);
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .member-since {
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
   }
 
   /* Admin section */
@@ -900,11 +900,11 @@
   }
 
   .admin-summary {
-    display: flex;
     align-items: center;
+    cursor: pointer;
+    display: flex;
     justify-content: space-between;
     padding: var(--spacing-md) var(--spacing-lg);
-    cursor: pointer;
     transition: background-color 0.15s ease;
     user-select: none;
   }
@@ -914,15 +914,15 @@
   }
 
   .admin-section-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .admin-chevron {
     color: var(--color-text-secondary);
-    transition: transform 0.2s ease;
     flex-shrink: 0;
+    transition: transform 0.2s ease;
   }
 
   .admin-details[open] > .admin-summary .admin-chevron {
@@ -930,30 +930,30 @@
   }
 
   .admin-section-body {
-    padding: var(--spacing-lg);
     border-top: 1px solid var(--color-border);
+    padding: var(--spacing-lg);
   }
 
   /* Form */
   .section-header {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--spacing-lg);
+    display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-sm);
+    justify-content: space-between;
+    margin-bottom: var(--spacing-lg);
   }
 
   .form-header-left {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
   }
 
   .section-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
@@ -968,53 +968,53 @@
     flex-direction: column;
   }
 
-  .form-row--cols {
+  .cols {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
+    grid-template-columns: 1fr 1fr;
   }
 
   .field-label {
+    color: var(--color-text-secondary);
     display: block;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
     margin-bottom: var(--spacing-xs);
   }
 
   textarea {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-sm-plus);
+    background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm, 4px);
+    box-sizing: border-box;
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-sm-plus);
     resize: vertical;
-    box-sizing: border-box;
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    width: 100%;
   }
 
   textarea:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .form-actions {
     display: flex;
-    justify-content: flex-end;
     gap: var(--spacing-sm);
+    justify-content: flex-end;
     margin-top: var(--spacing-sm);
   }
 
   @media (max-width: 600px) {
-    .form-row--cols {
+    .cols {
       grid-template-columns: 1fr;
     }
 
     .team-summary {
-      padding-inline-end: var(--spacing-lg);
       padding-block-end: calc(var(--touch-target-min) + var(--spacing-md) + var(--spacing-sm));
+      padding-inline-end: var(--spacing-lg);
     }
 
     .team-summary-action {
@@ -1027,18 +1027,18 @@
     }
 
     .event-row {
-      flex-direction: column;
       align-items: flex-start;
+      flex-direction: column;
     }
 
     .event-actions {
-      width: 100%;
       justify-content: flex-end;
+      width: 100%;
     }
 
     .member-row {
-      flex-direction: column;
       align-items: flex-start;
+      flex-direction: column;
     }
   }
 
@@ -1056,15 +1056,15 @@
   }
 
   .collapsible-header {
-    width: 100%;
-    display: flex;
     align-items: center;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: flex;
     justify-content: space-between;
     padding: var(--spacing-lg);
-    cursor: pointer;
     transition: background-color 0.15s ease;
-    border-radius: var(--border-radius-md);
     user-select: none;
+    width: 100%;
   }
 
   .collapsible-header:hover {
@@ -1072,15 +1072,15 @@
   }
 
   .collapsible-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .collapsible-chevron {
     color: var(--color-text-secondary);
-    transition: transform 0.2s ease;
     flex-shrink: 0;
+    transition: transform 0.2s ease;
   }
 
   details[open] .collapsible-chevron {
@@ -1088,7 +1088,7 @@
   }
 
   .collapsible-body {
-    padding: 0 var(--spacing-lg) var(--spacing-lg);
     border-top: 1px solid var(--color-border);
+    padding: 0 var(--spacing-lg) var(--spacing-lg);
   }
 </style>

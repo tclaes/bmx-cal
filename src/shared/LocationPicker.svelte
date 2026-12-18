@@ -108,7 +108,7 @@
       <div class="form-row">
         <Input label="Name" bind:value={newLocationName} required placeholder="e.g. BMX Track Gent" />
       </div>
-      <div class="form-row form-row--cols">
+      <div class="form-row cols">
         <Input label="City" bind:value={newLocationCity} placeholder="e.g. Gent" />
         <Input label="Country" bind:value={newLocationCountry} placeholder="e.g. Belgium" />
       </div>
@@ -135,10 +135,10 @@
   }
 
   .field-label {
+    color: var(--color-text-secondary);
     display: block;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
     margin-bottom: var(--spacing-xs);
   }
 
@@ -148,36 +148,36 @@
   }
 
   .location-select {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-sm-plus);
+    background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm, 4px);
-    font-size: var(--font-size-sm);
-    background: var(--color-bg-primary);
+    box-sizing: border-box;
     color: var(--color-text-primary);
     cursor: pointer;
-    box-sizing: border-box;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-sm-plus);
+    width: 100%;
   }
 
   .location-select:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .add-location-panel {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md, 8px);
-    padding: var(--spacing-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    padding: var(--spacing-md);
   }
 
   .add-location-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0 0 var(--spacing-xs);
   }
 
@@ -186,16 +186,16 @@
     flex-direction: column;
   }
 
-  .form-row--cols {
+  .cols {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
+    grid-template-columns: 1fr 1fr;
   }
 
   .add-location-actions {
     display: flex;
-    justify-content: flex-end;
     gap: var(--spacing-xs);
+    justify-content: flex-end;
     margin-top: var(--spacing-xs);
   }
 </style>

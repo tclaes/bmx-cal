@@ -1,20 +1,18 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
   import { EventsService } from '@core/services';
-  import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick } from '@shared/utils';
-  import Button from '@ui/Button.svelte';
+  import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
   import { RaceRow, TypeChip, Alert } from '@ui';
   import { navigate } from '../../router';
   import LoadingSpinner from '@ui/LoadingSpinner.svelte';
   import { authStore, featureEnabled } from '@core/stores';
 
-  import { PushService } from '@core/services';
   import SaveCalendarModal from './SaveCalendarModal.svelte';
   import SavedCalendarsList from './SavedCalendarsList.svelte';
   import SelectionBar from './SelectionBar.svelte';
+  import SubscribeMyCalendar from './SubscribeMyCalendar.svelte';
   import type { EventWithDetails, EventType } from '../../types';
-  import { supabase } from '@data';
   import { t } from '../../i18n';
 
   let events = $state<EventWithDetails[]>([]);
@@ -23,10 +21,6 @@
   let exporting = $state(false);
   let showSaveModal = $state(false);
   let savedCalendarsRefresh = $state(0);
-  let pushSupported = $state(false);
-  let pushEnabled = $state(false);
-  let enablingPush = $state(false);
-  let sendingTestPush = $state(false);
 
   function isTypeFullySelected(ids: string[], selected: Set<string>): boolean {
     return ids.length > 0 && ids.every(id => selected.has(id));
@@ -84,21 +78,6 @@
     );
   }
 
-  // The notification block is behind the `notifications` flag. The flag may load after
-  // this page mounts, so the push check runs once, as soon as the block is allowed.
-  const notificationsFlag = featureEnabled('notifications');
-  let pushChecked = false;
-
-  async function checkPush() {
-    try {
-      pushSupported = PushService.isSupported();
-      pushEnabled = pushSupported && await PushService.isSubscribed();
-    } catch (error) {
-      console.warn('[push] Could not read the push subscription; showing push as off.', error);
-      pushEnabled = false;
-    }
-  }
-
   onMount(async () => {
     try {
       events = await EventsService.getAllEvents();
@@ -139,45 +118,6 @@
     return runSelectionWrite('load-calendar', () => replaceSelection(eventIds), $t.myEvents.loadCalendarFailed);
   }
 
-  async function handleEnablePush() {
-    enablingPush = true;
-    try {
-      await PushService.subscribe();
-      pushEnabled = true;
-    } catch (error) {
-      // Includes the user declining the permission prompt; the toggle stays off.
-      console.warn('[push] Could not turn on push notifications.', error);
-      pushEnabled = false;
-    } finally {
-      enablingPush = false;
-    }
-  }
-
-  async function handleDisablePush() {
-    enablingPush = true;
-    try {
-      await PushService.unsubscribe();
-      pushEnabled = false;
-    } finally {
-      enablingPush = false;
-    }
-  }
-
-  async function handleTestPush() {
-    sendingTestPush = true;
-    try {
-      const { error: invokeError } = await supabase.functions.invoke('send-push-notifications', {
-        body: { test: true },
-      });
-      if (invokeError) throw invokeError;
-      error = '';
-    } catch (e) {
-      error = e instanceof Error ? e.message : $t.myEvents.notifTestFailed;
-    } finally {
-      sendingTestPush = false;
-    }
-  }
-
   function exportToCalendar() {
     if (!isLoggedIn) return;
     if ($selectedCount === 0) {
@@ -200,7 +140,12 @@
       exporting = false;
     }
   }
+  // Deadline notifications are set on the profile page; a short hint points there.
+  const notificationsFlag = featureEnabled('notifications');
   let isLoggedIn = $derived(!!$authStore.user);
+  let showNotifHint = $derived($notificationsFlag && isLoggedIn);
+  const personalFeedFlag = featureEnabled('personal_calendar_feed');
+  let showPersonalFeed = $derived($personalFeedFlag && isLoggedIn);
   let sortedEvents = $derived([...events]
     .filter(e => new Date(e.date) >= new Date(new Date().toDateString()))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
@@ -225,13 +170,6 @@
     }
     previousUserId = currentUserId;
   });
-  let showNotifications = $derived($notificationsFlag && isLoggedIn);
-  $effect(() => {
-    if (showNotifications && !pushChecked) {
-      pushChecked = true;
-      untrack(checkPush);
-    }
-  });
 </script>
 
 <div class="my-events-page">
@@ -248,6 +186,10 @@
     onerror={(message) => showSelectionResult('selection-bar', message)}
   />
 
+  {#if showPersonalFeed}
+    <div class="personal-feed"><SubscribeMyCalendar /></div>
+  {/if}
+
   {#if selectionError}
     <div class="selection-error">
       <Alert type="danger" message={selectionError} />
@@ -263,30 +205,11 @@
     />
   {/if}
 
-  {#if showNotifications && !loading}
-    <div class="notif-section">
-      <h2 class="notif-title">{$t.myEvents.notifTitle}</h2>
-      <p class="notif-description">{$t.myEvents.notifDescription}</p>
-
-      {#if !pushSupported}
-        <p class="notif-unsupported">{$t.myEvents.notifPushUnsupported}</p>
-      {:else if !pushEnabled}
-        <Button variant="secondary" onclick={handleEnablePush} disabled={enablingPush}>
-          {$t.myEvents.notifEnablePush}
-        </Button>
-      {:else}
-        <p class="notif-enabled">{$t.myEvents.notifPushEnabled}</p>
-        <p class="notif-description">{$t.myEvents.notifDescription}</p>
-        <div class="notif-actions">
-          <Button variant="secondary" onclick={handleTestPush} disabled={sendingTestPush || enablingPush}>
-            {sendingTestPush ? $t.myEvents.notifTesting : $t.myEvents.notifTestPush}
-          </Button>
-          <Button variant="secondary" onclick={handleDisablePush} disabled={enablingPush || sendingTestPush}>
-            {$t.myEvents.notifDisablePush}
-          </Button>
-        </div>
-      {/if}
-    </div>
+  {#if showNotifHint}
+    <p class="notif-hint">
+      {$t.myEvents.notifHint}
+      <a href="/profile" onclick={(e) => openDetail(e, '/profile')}>{$t.myEvents.notifHintLink}</a>
+    </p>
   {/if}
 
   {#if loading}
@@ -320,7 +243,7 @@
 
     <div class="timeline">
       {#each sortedEvents as event (event.id)}
-        {@const view = getRaceView(event, $t)}
+        {@const view = getRaceView(event, $t, $cityName)}
         {@const selected = $selectedEventIds.has(event.id)}
         <RaceRow
           {event}
@@ -345,8 +268,8 @@
 
 <style>
   .my-events-page {
-    max-width: 800px;
     margin: 0 auto;
+    max-width: 800px;
     padding: var(--spacing-xl) var(--spacing-md);
   }
 
@@ -355,11 +278,11 @@
   }
 
   h1 {
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
     margin: 0 0 var(--spacing-xs);
-    color: var(--color-text-primary);
   }
 
   .subtitle {
@@ -367,6 +290,7 @@
     margin: 0;
   }
 
+  .personal-feed,
   .selection-error {
     margin-block-end: var(--spacing-lg);
   }
@@ -386,31 +310,31 @@
 
   .error {
     color: var(--color-danger);
-    text-align: center;
     margin: 0;
+    text-align: center;
   }
 
   .type-selector {
-    display: flex;
     align-items: center;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-sm-plus);
     margin-bottom: var(--spacing-md);
-    flex-wrap: wrap;
   }
 
   .type-selector-label {
+    color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
     letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
   .type-buttons {
     display: flex;
-    gap: var(--spacing-xs);
     flex-wrap: wrap;
+    gap: var(--spacing-xs);
   }
 
   .timeline {
@@ -418,46 +342,20 @@
     flex-direction: column;
   }
 
-  .notif-section {
-    margin-top: var(--spacing-xl);
-    margin-bottom: var(--spacing-xl);
-    padding: var(--spacing-lg);
-    background: var(--color-bg-primary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-  }
-
-  .notif-title {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-sm) 0;
-  }
-
-  .notif-description {
-    font-size: var(--font-size-sm);
+  .notif-hint {
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-md) 0;
-    line-height: 1.5;
+    font-size: var(--font-size-sm);
+    margin: 0 0 var(--spacing-lg);
   }
 
-  .notif-enabled {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-success);
-    margin: 0 0 var(--spacing-sm) 0;
-  }
-
-  .notif-unsupported {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin: 0;
+  .notif-hint a {
+    color: var(--color-primary);
   }
 
   @media (max-width: 640px) {
     .type-selector {
-      flex-direction: column;
       align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>

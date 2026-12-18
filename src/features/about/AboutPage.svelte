@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { navigate } from '../../router';
+  import { Link } from '@ui';
   import { t } from '../../i18n';
 </script>
 
@@ -18,15 +18,17 @@
       <p>{$t.about.whatIsPara2}</p>
     </section>
 
-    <section class="section section--highlight">
+    <section class="section highlight">
       <div class="highlight-content">
         <div class="highlight-text">
           <h2>{$t.about.builtForTeamsTitle}</h2>
           <p>{$t.about.builtForTeamsPara1}</p>
           <p>{$t.about.builtForTeamsPara2}</p>
-          <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
-            {$t.about.getInTouchCta}
-          </button>
+          <div class="cta-row">
+            <Link variant="primary" href="/get-in-touch">
+              {$t.about.getInTouchCta}
+            </Link>
+          </div>
         </div>
         <div class="highlight-visual">
           <div class="feature-list">
@@ -60,12 +62,12 @@
       <h2>{$t.about.questionsTitle}</h2>
       <p>{$t.about.questionsPara}</p>
       <div class="cta-row">
-        <button class="btn-primary" onclick={() => navigate('/get-in-touch')}>
+        <Link variant="primary" href="/get-in-touch">
           {$t.about.contactUs}
-        </button>
-        <button class="btn-secondary" onclick={() => navigate('/report-bug')}>
+        </Link>
+        <Link variant="secondary" href="/report-bug">
           {$t.about.reportBug}
-        </button>
+        </Link>
       </div>
     </section>
   </div>
@@ -73,51 +75,51 @@
 
 <style>
   .about-page {
-    padding: var(--spacing-2xl) var(--spacing-lg);
     min-height: 60vh;
+    padding: var(--spacing-2xl) var(--spacing-lg);
   }
 
   .container {
-    max-width: 860px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xl);
+    margin: 0 auto;
+    max-width: 860px;
   }
 
   .hero {
-    text-align: center;
-    padding-bottom: var(--spacing-lg);
     border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--spacing-lg);
+    text-align: center;
   }
 
   .hero h1 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-bottom: var(--spacing-md);
   }
 
   .lead {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: var(--line-height-relaxed);
-    max-width: 640px;
     margin: 0 auto;
+    max-width: 640px;
   }
 
   .section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-bottom: var(--spacing-md);
   }
 
   .section p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
     margin-bottom: var(--spacing-md);
   }
@@ -126,7 +128,7 @@
     margin-bottom: 0;
   }
 
-  .section--highlight {
+  .highlight {
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -134,10 +136,10 @@
   }
 
   .highlight-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-xl);
     align-items: start;
+    display: grid;
+    gap: var(--spacing-xl);
+    grid-template-columns: 1fr 1fr;
   }
 
   .highlight-text p {
@@ -151,15 +153,15 @@
   }
 
   .feature-item {
+    align-items: flex-start;
     display: flex;
     gap: var(--spacing-md);
-    align-items: flex-start;
   }
 
   .feature-icon {
-    font-size: var(--font-size-xl);
     color: var(--color-primary);
     flex-shrink: 0;
+    font-size: var(--font-size-xl);
     margin-top: var(--spacing-xxs);
   }
 
@@ -170,59 +172,22 @@
   }
 
   .feature-item strong {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
   }
 
   .feature-item span {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
   }
 
   .cta-row {
     display: flex;
-    gap: var(--spacing-md);
     flex-wrap: wrap;
+    gap: var(--spacing-md);
     margin-top: var(--spacing-lg);
-  }
-
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-    margin-top: var(--spacing-lg);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
   }
 
   @media (max-width: 640px) {
@@ -234,18 +199,12 @@
       grid-template-columns: 1fr;
     }
 
-    .section--highlight {
+    .highlight {
       padding: var(--spacing-lg);
     }
 
     .cta-row {
       flex-direction: column;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      width: 100%;
-      justify-content: center;
     }
   }
 </style>

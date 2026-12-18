@@ -140,7 +140,7 @@
       />
     </div>
 
-    <div class="form-group form-group--cols">
+    <div class="form-group cols">
       <Input
         label="Start Time"
         type="time"
@@ -204,7 +204,7 @@
       />
     </div>
 
-    <div class="form-group form-group--cols">
+    <div class="form-group cols">
       <Input
         label="Registration Opens"
         type="date"
@@ -251,57 +251,57 @@
     margin-bottom: var(--spacing-md);
   }
 
-  .form-group--cols {
+  .cols {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-md);
+    grid-template-columns: 1fr 1fr;
   }
 
   .field-label {
+    color: var(--color-text-secondary);
     display: block;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
     margin-bottom: var(--spacing-xs);
   }
 
   textarea {
-    width: 100%;
-    padding: var(--spacing-sm) var(--spacing-sm-plus);
+    background: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
+    box-sizing: border-box;
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-sm-plus);
     resize: vertical;
-    box-sizing: border-box;
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    width: 100%;
   }
 
   textarea:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .error-message {
-    padding: var(--spacing-sm-plus);
     background-color: var(--color-danger-light);
     border: 1px solid var(--color-danger-hover);
     border-radius: var(--border-radius-sm);
     color: var(--color-danger-hover);
     font-size: var(--font-size-sm);
     margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm-plus);
   }
 
   .form-actions {
     display: flex;
-    justify-content: flex-end;
     gap: var(--spacing-sm-plus);
+    justify-content: flex-end;
     margin-top: var(--spacing-lg);
   }
 
   @media (max-width: 480px) {
-    .form-group--cols {
+    .cols {
       grid-template-columns: 1fr;
     }
   }

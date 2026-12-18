@@ -164,17 +164,39 @@ Clearing the selection SHALL remove all selected races at once without a confirm
 - **WHEN** the account rejects saving or removing a race (on select, deselect, clear or undo, from My Events, the race list or a race's detail page)
 - **THEN** this device keeps showing what the account has and a translated error is shown above the races, which stay visible
 
-### Requirement: Notification settings behind a flag
-The deadline notification settings SHALL only be shown to signed-in users while the `notifications` feature flag is on. While it is off, the settings block SHALL NOT be shown and no push subscription calls SHALL be made from the page.
+### Requirement: Notification settings hint
+My calendar SHALL NOT show the deadline notification settings and SHALL make no push subscription calls. While the `notifications` feature flag is on, a signed-in user SHALL see one line that links to the profile page, where the settings are.
+
+#### Scenario: Flag on, signed in
+- **WHEN** the flag is on and a signed-in user opens My calendar
+- **THEN** the page shows a link to the profile page and no notification settings
+
+#### Scenario: Flag off or signed out
+- **WHEN** the flag is off, or the visitor is signed out
+- **THEN** no hint is shown
+
+### Requirement: Subscribe to my calendar
+While the `personal_calendar_feed` feature flag is on, the personal calendar page SHALL show signed-in users a "Subscribe to my calendar" block with a Google Calendar action, an Apple Calendar (webcal) action, a copy link action and a reset link action, in the selected language, and it SHALL say that the link is personal. Copying SHALL behave as in the public subscribe block, including the fallback field when copying fails. Every control SHALL have a touch target of at least 44px.
+
+#### Scenario: Signed in, flag on
+- **WHEN** a signed-in user opens the personal calendar page while the flag is on
+- **THEN** the subscribe block for their own calendar is shown
+
+#### Scenario: Signed out
+- **WHEN** a signed-out visitor opens the personal calendar page
+- **THEN** no personal subscribe block is shown
 
 #### Scenario: Flag off
-- **WHEN** the notifications flag is off
-- **THEN** the page shows no notification block and makes no push subscription check
+- **WHEN** the flag is off
+- **THEN** no personal subscribe block is shown and no feed address is created
 
-#### Scenario: Flag on
-- **WHEN** the flag is on and a signed-in user opens the page
-- **THEN** the notification block is shown and behaves as before
+### Requirement: Reset my calendar link
+Resetting the personal feed address from the page SHALL ask for confirmation first, because it breaks the subscription on every device.
 
-#### Scenario: Signed out with flag on
-- **WHEN** the flag is on and the visitor is signed out
-- **THEN** no notification block is shown
+#### Scenario: Reset with confirmation
+- **WHEN** the user taps reset link and confirms
+- **THEN** the block shows the new address, and a translated message says that calendar apps subscribed to the old link must subscribe again
+
+#### Scenario: Reset cancelled
+- **WHEN** the user taps reset link and cancels
+- **THEN** the address stays the same

@@ -1,4 +1,4 @@
-import sheriff from '@softarc/eslint-plugin-sheriff';
+import sheriff from '@sheriff-arch/eslint-plugin-sheriff';
 import svelteParser from 'svelte-eslint-parser';
 import tseslint from 'typescript-eslint';
 import { createJiti } from 'jiti';
@@ -21,10 +21,10 @@ export default [
     files: ['**/*.ts', '**/*.js'],
     ignores: ['sheriff.config.ts'],
     languageOptions: { parser: tseslint.parser, sourceType: 'module' },
-    plugins: { '@softarc/sheriff': { rules: sheriff.rules }, local },
+    plugins: { '@sheriff-arch/sheriff': { rules: sheriff.rules }, local },
     rules: {
-      '@softarc/sheriff/dependency-rule': 'error',
-      '@softarc/sheriff/encapsulation': 'error',
+      '@sheriff-arch/sheriff/dependency-rule': 'error',
+      '@sheriff-arch/sheriff/encapsulation': 'error',
       'local/svelte-boundaries': 'error',
       'local/no-swallowed-errors': 'error',
     },
@@ -35,10 +35,10 @@ export default [
       parser: svelteParser,
       parserOptions: { parser: tseslint.parser, sourceType: 'module' },
     },
-    plugins: { '@softarc/sheriff': { rules: sheriff.rules }, local },
+    plugins: { '@sheriff-arch/sheriff': { rules: sheriff.rules }, local },
     rules: {
-      '@softarc/sheriff/dependency-rule': 'error',
-      '@softarc/sheriff/encapsulation': 'error',
+      '@sheriff-arch/sheriff/dependency-rule': 'error',
+      '@sheriff-arch/sheriff/encapsulation': 'error',
       'local/svelte-boundaries': 'error',
       'local/no-swallowed-errors': 'error',
     },

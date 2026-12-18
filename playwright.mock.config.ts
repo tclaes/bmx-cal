@@ -26,7 +26,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run dev:remote -- --port ${PORT} --strictPort`,
+    // Mode ads-e2e: the ad gate treats this dev server as a production build (src/config/third-party.ts).
+    command: `npm run dev:remote -- --port ${PORT} --strictPort --mode ads-e2e`,
     url: `http://localhost:${PORT}`,
     // Never attach to an existing server: it would not have the dummy Supabase env.
     reuseExistingServer: false,
@@ -36,6 +37,8 @@ export default defineConfig({
       VITE_SUPABASE_URL: SUPABASE_URL,
       VITE_SUPABASE_ANON_KEY: SUPABASE_ANON_KEY,
       VITE_GA_MEASUREMENT_ID: '',
+      VITE_ADSENSE_SLOT_HOME_SIDEBAR: '1111111111',
+      VITE_ADSENSE_SLOT_HOME_LIST: '2222222222',
     },
   },
 });

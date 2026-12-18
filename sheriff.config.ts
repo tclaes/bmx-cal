@@ -1,4 +1,4 @@
-import { noDependencies } from '@softarc/sheriff-core';
+import { noDependencies } from '@sheriff-arch/sheriff-core';
 
 const tag = (name: string) => [name];
 
@@ -63,9 +63,10 @@ export const sheriffConfig = {
     stores: ['services', 'shared', 'types', 'data', 'config'],
     data: ['types'],
     types: noDependencies,
-    config: noDependencies,
+    // Static app configuration; type-only imports of link types and translation keys.
+    config: ['types', 'i18n'],
     // The router lazy-loads the feature pages.
-    router: ['shared', 'i18n', 'stores', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
+    router: ['shared', 'types', 'i18n', 'stores', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
     i18n: noDependencies,
     'edge-shared': noDependencies,
   },

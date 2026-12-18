@@ -17,6 +17,10 @@ When adding new features:
 
 Every `margin*`, `padding*`, `gap`, `row-gap` and `column-gap` value (and the legacy `grid-*gap` aliases) uses the `--spacing-*` tokens from `src/styles/variables.css` (`--spacing-xxs` 2px up to `--spacing-3xl` 64px), or a `calc()` of them. `0`, `auto`, `inherit` and percentages are fine, and so is a `calc()` that mixes spacing tokens with other design tokens. Snap an off-scale value to the nearest token instead of adding a new one. `npm run stylelint` fails on any `px`, `rem` or `em` literal in these properties. When a literal really is needed (for example the visually-hidden `margin: -1px`), put `/* stylelint-disable-next-line declaration-property-value-disallowed-list -- <reason> */` above it.
 
+### Property order
+
+Declarations inside a rule are sorted alphabetically (`stylelint-config-alphabetical-order`): custom properties (`--foo`) first, then the other declarations A to Z, then nested rules and at-rules. Shorthands stay before their longhands, and a repeated property used as a fallback keeps its order. `npm run stylelint` fails on an out-of-order declaration and `npm run stylelint:fix` sorts them for you. Selectors and rule blocks keep their hand-written order, because that order affects the cascade. The one-off reorder commit is listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it (GitHub's blame view does this automatically).
+
 ## Colors
 
 Colors have two layers. `src/styles/palette.css` is the palette: `--palette-*` primitives named after the color (`--palette-cyan-500`), each raw hex value once. It is the only file allowed to contain raw color values. `src/styles/colors.css` defines the role-based tokens and builds them only from the palette (`var(--palette-*)`, `color-mix()` for alpha). Components, other stylesheets and non-test `.ts` files use `var(--color-*)` (or the `--race-*`, `--badge-*`, `--hero-*` groups). Allowed keywords: `transparent`, `currentColor`, `inherit`, `none`. For a translucent variant use `color-mix(in srgb, var(--color-primary) 10%, transparent)`. Never use `--palette-*` outside `colors.css`. If no token fits, add a semantic token to `colors.css` (and a primitive to `palette.css` for a new color) instead of writing a literal.
@@ -39,7 +43,7 @@ npx playwright install chromium   # first run only
 The notes below apply to the mocked suite.
 
 - Use `test` from `e2e/fixtures/test.ts` and call `await backend({ tables, user })` before `page.goto()`.
-- `tables` supplies response data (RPCs as `rpc:<fn>`); unlisted tables and RPCs return `[]`. Only requests to endpoints the mock does not handle at all (e.g. a new auth or functions path) fail the test, so extend `mock-supabase.ts` for those. A test that never calls `backend()` also fails.
+- `tables` supplies response data (RPCs as `rpc:<fn>`; an RPC that returns a single value, such as a string, goes in `rpcValues` by function name); unlisted tables and RPCs return `[]`. Only requests to endpoints the mock does not handle at all (e.g. a new auth or functions path) fail the test, so extend `mock-supabase.ts` for those. A test that never calls `backend()` also fails.
 - Writes mutate a per-test copy of `tables`: inserts, `PATCH` and `DELETE` (with `id=eq.` / `in.(…)` filters) are visible to later reads, and `mock.writes` records `method`, `table`, `body` and the raw `query`.
 - Name a spec `*.mobile.spec.ts` to run it in the 375px `mobile` project instead of desktop Chromium; keep those to smoke checks. `e2e/specs/a11y.spec.ts` runs axe (WCAG A/AA) on public pages: add new public routes to `e2e/fixtures/pages.ts` so they get heading, axe and overflow checks.
 - `failingFunctions: ['send-contact-email']` makes an edge function answer 500, to test failure paths.

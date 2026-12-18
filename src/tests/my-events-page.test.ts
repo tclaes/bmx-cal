@@ -104,9 +104,10 @@ describe('MyEventsPage', () => {
   });
 });
 
-describe('MyEventsPage notifications flag', () => {
+describe('MyEventsPage notifications hint', () => {
   const flag = (enabled: boolean) => ({ key: 'notifications', enabled, updated_at: '', updated_by: null });
   const signIn = () => authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+  const hintLink = () => screen.queryByRole('link', { name: 'Zet ze aan in je profiel.' });
 
   beforeEach(() => {
     push.isSupported.mockClear();
@@ -114,8 +115,8 @@ describe('MyEventsPage notifications flag', () => {
     authStore.setUser(null);
   });
 
-  it('shows no block and makes no push call while the flag is off', async () => {
-    flagsSvc.getAll.mockResolvedValue([flag(false)]);
+  it('shows no settings on this page and makes no push call, even with the flag on', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
     signIn();
     render(MyEventsPage);
@@ -125,32 +126,33 @@ describe('MyEventsPage notifications flag', () => {
     expect(push.isSubscribed).not.toHaveBeenCalled();
   });
 
-  it('shows the block and checks push once the flag is on and the user is signed in', async () => {
+  it('links signed-in users to the profile page while the flag is on', async () => {
     flagsSvc.getAll.mockResolvedValue([flag(true)]);
     await featureFlagsStore.load();
     signIn();
+    nav.mockClear();
     render(MyEventsPage);
-    expect(await screen.findByText('Deadline meldingen')).toBeInTheDocument();
-    expect(push.isSupported).toHaveBeenCalledTimes(1);
-    expect(push.isSubscribed).toHaveBeenCalledTimes(1);
+    const link = await screen.findByRole('link', { name: 'Zet ze aan in je profiel.' });
+    expect(link).toHaveAttribute('href', '/profile');
+    await fireEvent.click(link);
+    expect(nav).toHaveBeenCalledWith('/profile');
   });
 
-  it('never shows the block to signed-out visitors, even with the flag on', async () => {
-    flagsSvc.getAll.mockResolvedValue([flag(true)]);
-    await featureFlagsStore.load();
-    render(MyEventsPage);
-    await screen.findByText('Race 1');
-    expect(screen.queryByText('Deadline meldingen')).not.toBeInTheDocument();
-    expect(push.isSupported).not.toHaveBeenCalled();
-  });
-
-  it('stays hidden when the flags cannot be read', async () => {
-    flagsSvc.getAll.mockRejectedValue(new Error('network'));
+  it('shows no hint while the flag is off', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(false)]);
     await featureFlagsStore.load();
     signIn();
     render(MyEventsPage);
     await screen.findByText('Race 1');
-    expect(screen.queryByText('Deadline meldingen')).not.toBeInTheDocument();
+    expect(hintLink()).not.toBeInTheDocument();
+  });
+
+  it('shows no hint to signed-out visitors', async () => {
+    flagsSvc.getAll.mockResolvedValue([flag(true)]);
+    await featureFlagsStore.load();
+    render(MyEventsPage);
+    await screen.findByText('Race 1');
+    expect(hintLink()).not.toBeInTheDocument();
   });
 });
 
@@ -181,8 +183,7 @@ describe('MyEventsPage selection bar', () => {
     expect(screen.getByRole('button', { name: 'Kalender opslaan' })).toBeInTheDocument();
   });
 
-  it('signed out: count and clear, but no export or save; account action opens registration', async () => {
-    nav.mockClear();
+  it('signed out: count and clear, but no export or save; account action links to registration', async () => {
     selectedEventIds.set(new Set(['1']));
     render(MyEventsPage);
     await screen.findByText('Race 1');
@@ -191,8 +192,7 @@ describe('MyEventsPage selection bar', () => {
     expect(screen.queryByRole('button', { name: /Exporteren/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kalender opslaan' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Aanmelden' })).toHaveAttribute('href', '/login');
-    await fireEvent.click(screen.getByRole('button', { name: 'Maak een account om te exporteren' }));
-    expect(nav).toHaveBeenCalledWith('/register');
+    expect(screen.getByRole('link', { name: 'Maak een account om te exporteren' })).toHaveAttribute('href', '/register');
   });
 });
 

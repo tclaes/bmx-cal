@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t } from '../i18n';
-  import { isPlainLeftClick } from '@shared/utils';
+  import { isNavItemActive, isPlainLeftClick } from '@shared/utils';
+  import type { NavItem } from '@config';
   import NavLink from './NavLink.svelte';
-  import { isNavItemActive, type NavItem } from './nav-items';
 
   interface Props {
     /** Whether the menu is open. Bindable; the menu closes itself on Escape, desktop width and plain link clicks. */
@@ -48,9 +48,9 @@
 
 {#if open}
   <ul class="mobile-menu" {id} role="list">
-    {#each items as item (item.path)}
+    {#each items as item (item.id)}
       <li>
-        <NavLink variant="menu" href={item.path} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.path)}>
+        <NavLink variant="menu" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.href)}>
           {$t.nav[item.labelKey]}
         </NavLink>
       </li>
@@ -74,20 +74,20 @@
 
 <style>
   .mobile-menu {
+    animation: slide-down 0.15s ease;
+    background-color: var(--color-bg-primary);
+    border-top: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
     list-style: none;
     margin: 0;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-bg-primary);
-    animation: slide-down 0.15s ease;
 
     /* The menu opens inside the pinned header: keep it within the viewport and let
        it scroll on its own so the last items stay reachable on short screens. */
     max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
   }
 
   /* dvh follows the mobile address bar. Guarded with @supports because a

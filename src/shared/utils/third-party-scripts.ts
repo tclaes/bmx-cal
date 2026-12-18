@@ -1,9 +1,4 @@
-import type { ConsentState } from './cookie-consent';
-
-/** AdSense publisher id; also in index.html's google-adsense-account meta tag. */
-export const ADSENSE_CLIENT = 'ca-pub-4950654000854684';
-export const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js';
+import { ADSENSE_SRC, CONSENT_SRC, GOOGLE_ADS_BUILD, GTAG_SRC } from '@config';
 
 /** Longest wait for an idle moment after load before loading anyway. */
 const IDLE_TIMEOUT_MS = 2000;
@@ -44,22 +39,32 @@ function gaMeasurementId(): string {
   return String(import.meta.env.VITE_GA_MEASUREMENT_ID ?? '');
 }
 
-function loadAds(): void {
-  whenPageLoaded(() => loadScript(ADSENSE_SRC, { crossOrigin: 'anonymous' }));
-}
-
 /**
- * Load Google's scripts after the page has loaded. GA loads for everyone (Consent Mode keeps it
- * cookieless until analytics consent); AdSense only for visitors who accepted ad cookies.
+ * Load Google's scripts after the page has loaded, for every visitor: GA (Consent Mode keeps it
+ * cookieless until analytics consent) and the consent message (Privacy & messaging CMP).
+ * AdSense is not loaded here: only an ad slot loads it (`loadAdSense`).
  */
-export function startThirdPartyScripts(consent: ConsentState, measurementId: string = gaMeasurementId()): void {
+export function startThirdPartyScripts(
+  measurementId: string = gaMeasurementId(),
+  consentMessage: boolean = GOOGLE_ADS_BUILD,
+): void {
   if (measurementId) {
     whenPageLoaded(() => loadScript(`${GTAG_SRC}?id=${encodeURIComponent(measurementId)}`));
   }
-  if (consent.ads === 'granted') loadAds();
+  if (consentMessage) whenPageLoaded(() => loadScript(CONSENT_SRC));
 }
 
-/** Called after the visitor answers the cookie banner: accepting ads loads AdSense without a reload. */
-export function onConsentChange(consent: ConsentState): void {
-  if (consent.ads === 'granted') loadAds();
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+  }
+}
+
+/**
+ * Load AdSense (once, after the page has loaded) and ask it to fill one `<ins class="adsbygoogle">`.
+ * The request is queued, so it works before the script has arrived.
+ */
+export function loadAdSense(): void {
+  whenPageLoaded(() => loadScript(ADSENSE_SRC, { crossOrigin: 'anonymous' }));
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Link } from '@ui';
   import { onMount } from 'svelte';
-  import { navigate } from '../../router';
   import { t } from '../../i18n';
 
   onMount(() => {
@@ -120,18 +120,18 @@
     <section class="related-section">
       <h2>{$t.guide.relatedTitle}</h2>
       <div class="related-links">
-        <a href="/faq" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/faq'); }}>
+        <Link variant="plain" class="related-card" href="/faq">
           <strong>{$t.guide.relatedFaq}</strong>
           <span>{$t.guide.relatedFaqDesc}</span>
-        </a>
-        <a href="/race-day" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/race-day'); }}>
+        </Link>
+        <Link variant="plain" class="related-card" href="/race-day">
           <strong>{$t.guide.relatedRaceDay}</strong>
           <span>{$t.guide.relatedRaceDayDesc}</span>
-        </a>
-        <a href="/tracks" class="related-card" onclick={(e) => { e.preventDefault(); navigate('/tracks'); }}>
+        </Link>
+        <Link variant="plain" class="related-card" href="/tracks">
           <strong>{$t.guide.relatedTracks}</strong>
           <span>{$t.guide.relatedTracksDesc}</span>
-        </a>
+        </Link>
       </div>
     </section>
 
@@ -139,8 +139,8 @@
       <h2>{$t.guide.ctaTitle}</h2>
       <p>{$t.guide.ctaBody}</p>
       <div class="cta-actions">
-        <button class="btn-primary" onclick={() => navigate('/')}>{$t.guide.ctaBrowse}</button>
-        <button class="btn-secondary" onclick={() => navigate('/my-events')}>{$t.guide.ctaCreate}</button>
+        <Link variant="primary" href="/">{$t.guide.ctaBrowse}</Link>
+        <Link variant="secondary" href="/my-events">{$t.guide.ctaCreate}</Link>
       </div>
     </section>
   </div>
@@ -148,53 +148,53 @@
 
 <style>
   .guide-page {
+    min-height: 60vh;
     padding-block: var(--spacing-2xl);
     padding-inline: var(--spacing-lg);
-    min-height: 60vh;
   }
 
   .container {
-    max-width: 800px;
-    margin-inline: auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xl);
+    margin-inline: auto;
+    max-width: 800px;
   }
 
   .guide-header {
-    text-align: center;
-    padding-block-end: var(--spacing-lg);
     border-block-end: 1px solid var(--color-border);
+    padding-block-end: var(--spacing-lg);
+    text-align: center;
   }
 
   .eyebrow {
+    background-color: var(--color-primary-light);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary);
     display: inline-block;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-primary);
-    background-color: var(--color-primary-light);
+    margin-block-end: var(--spacing-sm);
     padding-block: var(--spacing-xxs);
     padding-inline: var(--spacing-sm);
-    border-radius: var(--border-radius-full);
-    margin-block-end: var(--spacing-sm);
+    text-transform: uppercase;
   }
 
   .guide-header h1 {
+    color: var(--color-text-primary);
     font-size: clamp(2rem, 4vw, 2.75rem);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     line-height: var(--line-height-tight);
     margin: 0 0 var(--spacing-md);
   }
 
   .lead {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: var(--line-height-relaxed);
-    max-width: 640px;
     margin-inline: auto;
+    max-width: 640px;
   }
 
   .toc {
@@ -205,25 +205,25 @@
   }
 
   .toc-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin-block-end: var(--spacing-md);
   }
 
   .toc ol {
-    list-style: decimal;
-    padding-inline-start: var(--spacing-lg);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    list-style: decimal;
+    padding-inline-start: var(--spacing-lg);
   }
 
   .toc a {
     color: var(--color-primary);
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
-    font-size: var(--font-size-sm);
   }
 
   .toc a:hover {
@@ -231,32 +231,32 @@
   }
 
   section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
-    margin-block-end: var(--spacing-md);
     line-height: var(--line-height-tight);
+    margin-block-end: var(--spacing-md);
   }
 
   section p {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-md);
   }
 
   section ul,
   section ol {
-    padding-inline-start: var(--spacing-lg);
-    margin-block-end: var(--spacing-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
+    margin-block-end: var(--spacing-md);
+    padding-inline-start: var(--spacing-lg);
   }
 
   section li {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     line-height: var(--line-height-relaxed);
   }
 
@@ -266,19 +266,19 @@
   }
 
   .definition-list dt {
-    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
   }
 
   .definition-list dd {
-    margin-inline-start: 0;
-    padding-inline-start: var(--spacing-md);
     border-inline-start: 3px solid var(--color-primary-light);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
     margin-block-end: var(--spacing-sm);
+    margin-inline-start: 0;
+    padding-inline-start: var(--spacing-md);
   }
 
   .steps-list {
@@ -296,44 +296,44 @@
   }
 
   .related-section h2 {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin-block-end: var(--spacing-md);
   }
 
   .related-links {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--spacing-md);
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
 
-  .related-card {
+  .related-links :global(.related-card) {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
     padding: var(--spacing-lg);
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
     text-decoration: none;
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
 
-  .related-card:hover {
+  .related-links :global(.related-card:hover) {
     border-color: var(--color-primary);
     box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 8%, transparent);
   }
 
-  .related-card strong {
+  .related-links strong {
+    color: var(--color-primary);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-primary);
   }
 
-  .related-card span {
-    font-size: var(--font-size-sm);
+  .related-links span {
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
   }
 
@@ -347,42 +347,10 @@
 
   .cta-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-md);
     justify-content: center;
-    flex-wrap: wrap;
     margin-block-start: var(--spacing-lg);
-  }
-
-  .btn-primary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: var(--color-primary);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: background-color var(--transition-fast);
-  }
-
-  .btn-primary:hover {
-    background-color: var(--color-primary-hover);
-  }
-
-  .btn-secondary {
-    padding: var(--spacing-sm) var(--spacing-lg);
-    background-color: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-text-muted);
-    color: var(--color-text-primary);
   }
 
   @media (max-width: 640px) {
@@ -392,11 +360,6 @@
 
     .cta-actions {
       flex-direction: column;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      width: 100%;
     }
   }
 </style>

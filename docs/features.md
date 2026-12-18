@@ -10,14 +10,15 @@
 - Privacy policy and terms of service
 - Multi-language support: English, Dutch, French (auto-detected, user-switchable)
 - PWA install prompt and update notifications
-- Cookie consent banner with granular settings
-- AdSense integration with route-level ad suppression on utility/auth screens. AdSense loads only after the visitor accepts ad cookies, and only once the page has loaded (`src/layout/third-party-scripts.ts`); visitors who reject or have not chosen see no ads
+- Google's consent message (Privacy & messaging, an IAB TCF certified CMP) for analytics and ad cookies; the footer's Cookie settings reopens it
+- AdSense ads on the home page only, for signed-out visitors in the browser who allowed ads, behind the `home_ads` flag: one sidebar ad from 1024px, one ad in the race list below that. AdSense is not downloaded anywhere else. See `docs/ads.md`
 
 ### Authenticated Users
 
 - Build a personal BMX season calendar ("My Events") by selecting races from the shared calendar
 - Export personal calendar to iCal for Apple, Google, or Outlook
 - Save and manage multiple named calendars
+- Subscribe to my calendar (signed in, behind the `personal_calendar_feed` flag): a private feed address `https://bmxkalender.be/feed/<token>/calendar.ics` with only the selected races, for Google or Apple Calendar or to copy. It follows the selection as it changes, includes team events while the user is in the team, and its added text is in the app language (stored each time the block is opened). Reset link (after a confirmation) makes the old address stop working at once
 - User profile page
 
 ### Team Managers
@@ -34,4 +35,4 @@
 - Bulk import events from CSV, Excel, iCal, or PDF files
 - View import history and sync logs
 - Bug report triage with GitHub issue integration
-- Turn feature flags on and off from the admin dashboard ("Feature flags"). Flags live in the `feature_flags` table, are readable by everyone, and a feature is off while its flag is missing, not loaded yet or unreadable. A change reaches visitors on their next load. Currently: `notifications` (deadline notifications block on My calendar, off by default).
+- Turn feature flags on and off from the admin dashboard ("Feature flags"). Flags live in the `feature_flags` table, are readable by everyone, and a feature is off while its flag is missing, not loaded yet or unreadable. A change reaches visitors on their next load. Currently: `notifications` (deadline notification settings on the profile page and a link to them on My calendar, off by default) and `personal_calendar_feed` (Subscribe to my calendar on My calendar, and the feed itself, off by default).

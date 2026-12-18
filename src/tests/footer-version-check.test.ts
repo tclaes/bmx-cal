@@ -4,7 +4,6 @@ import App from '../App.svelte';
 vi.mock('@config/version', () => ({
   APP_VERSION: '0.0.2',
   MIN_VERSION: '0.0.1',
-  RELEASE_NOTES: {},
 }));
 
 let deployed = '0.0.2';

@@ -12,6 +12,7 @@
 | `team_members` | Links users to teams they belong to |
 | `user_event_selections` | Events a user has selected for their personal calendar |
 | `user_calendars` | Named saved calendars belonging to a user |
+| `calendar_feed_tokens` | One secret token per user for their private calendar feed, with the language of the feed's text. Readable by its owner only; written only through `calendar_feed_token()` and `reset_calendar_feed_token()`, and read by the feed through `personal_calendar_feed_locale()` / `personal_calendar_feed_events()` (security definer, anon) |
 | `import_logs` | File import history with success/error details |
 | `sync_logs` | Cron job sync history |
 | `bug_reports` | User-submitted bug reports with optional GitHub issue link |

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { noDependencies } from '@softarc/sheriff-core';
+import { noDependencies } from '@sheriff-arch/sheriff-core';
 
 /**
  * Sheriff cannot resolve imports of .svelte files, so its dependency rules never see

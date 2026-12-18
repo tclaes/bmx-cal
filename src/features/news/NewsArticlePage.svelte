@@ -76,11 +76,11 @@
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {:else if article}
       <div class="article-back">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
 
       <header class="article-header">
@@ -99,7 +99,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" onclick={() => navigate('/news')}>{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {/if}
   </div>
@@ -107,14 +107,14 @@
 
 <style>
   .article-page {
+    background: var(--color-bg-secondary);
     min-height: 60vh;
     padding: var(--spacing-xl) var(--spacing-md);
-    background: var(--color-bg-secondary);
   }
 
   .article-container {
-    max-width: 720px;
     margin: 0 auto;
+    max-width: 720px;
   }
 
   .article-loading {
@@ -128,27 +128,27 @@
   }
 
   .article-header {
+    border-bottom: 1px solid var(--color-border);
     margin-bottom: var(--spacing-xl);
     padding-bottom: var(--spacing-lg);
-    border-bottom: 1px solid var(--color-border);
   }
 
   .article-meta {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
     margin-bottom: var(--spacing-sm);
   }
 
   .article-date {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
   }
 
   .article-author {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
   }
 
   .article-author::before {
@@ -157,16 +157,16 @@
   }
 
   .article-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-4xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    margin: 0 0 var(--spacing-sm);
     line-height: 1.2;
+    margin: 0 0 var(--spacing-sm);
   }
 
   .article-excerpt {
-    font-size: var(--font-size-lg);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
     line-height: 1.5;
     margin: 0;
   }
@@ -179,55 +179,55 @@
   .article-content :global(.md-h1) {
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    margin: var(--spacing-2xl) 0 var(--spacing-md);
     line-height: 1.2;
+    margin: var(--spacing-2xl) 0 var(--spacing-md);
   }
 
   .article-content :global(.md-h2) {
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-semibold);
-    margin: var(--spacing-xl) 0 var(--spacing-sm);
     line-height: 1.3;
+    margin: var(--spacing-xl) 0 var(--spacing-sm);
   }
 
   .article-content :global(.md-h3) {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    margin: var(--spacing-lg) 0 var(--spacing-sm);
     line-height: 1.3;
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
   }
 
   .article-content :global(.md-p) {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0 0 var(--spacing-md);
   }
 
   .article-content :global(.md-li) {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
-    margin: 0 0 var(--spacing-xs);
+    font-size: var(--font-size-base);
     list-style: none;
+    margin: 0 0 var(--spacing-xs);
     padding-left: var(--spacing-md);
     position: relative;
   }
 
   .article-content :global(.md-li)::before {
-    content: '—';
-    position: absolute;
-    left: 0;
     color: var(--color-text-muted);
+    content: '—';
+    left: 0;
+    position: absolute;
   }
 
   .article-content :global(strong) {
-    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
   }
 
   .article-footer {
+    border-top: 1px solid var(--color-border);
     margin-top: var(--spacing-2xl);
     padding-top: var(--spacing-lg);
-    border-top: 1px solid var(--color-border);
   }
 
   @media (max-width: 640px) {

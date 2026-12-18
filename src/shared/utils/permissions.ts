@@ -1,4 +1,35 @@
-import type { EventWithDetails, AdminUser, Team } from '../../types';
+import type { EventWithDetails, AdminUser, Team, AccessRule, LinkItem } from '../../types';
+
+/** The parts of a user that access rules look at. */
+export type AccessUser = { role?: string | null; managedTeams?: string[] | { id: string }[] } | null;
+
+/** Does the user match a route's or link's access rule? No rule means public. */
+export function isAccessGranted(access: AccessRule | undefined, user: AccessUser): boolean {
+  if (!access || access === 'public') return true;
+  if (!user) return false;
+  switch (access) {
+    case 'authenticated':
+      return true;
+    case 'admin':
+      return user.role === 'admin';
+    case 'teamManager':
+      return user.role === 'admin' || (user.managedTeams?.length ?? 0) > 0;
+  }
+}
+
+/**
+ * The links this user may see, in list order: hidden by access rule, and by feature flag unless
+ * the flag's key is in `enabledFlags` (so flags that are off, unknown or not loaded hide the link).
+ */
+export function visibleLinks<T extends LinkItem>(
+  links: readonly T[],
+  user: AccessUser,
+  enabledFlags: ReadonlySet<string>,
+): T[] {
+  return links.filter(
+    (link) => isAccessGranted(link.access, user) && (!link.featureFlag || enabledFlags.has(link.featureFlag)),
+  );
+}
 
 /**
  * Can the current user access the "Create my calendar" feature?

@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { Card, Input, Button, Alert } from '@ui';
+  import { Card, Input, Button, Alert, Link } from '@ui';
   import { toUserMessage } from '@shared/utils';
-  import { navigate } from '../../router';
   import { supabase } from '@data';
   import { t, interpolate } from '../../i18n';
 
@@ -71,7 +70,7 @@
           </div>
           <h2 class="success-title">{$t.auth.checkEmail}</h2>
           <p class="success-message">{@html interpolate($t.auth.resetLinkSent, { email: `<strong>${escapeHtml(email)}</strong>` })}</p>
-          <Button variant="secondary" onclick={() => navigate('/login')}>{$t.auth.backToSignIn}</Button>
+          <Button variant="secondary" href="/login">{$t.auth.backToSignIn}</Button>
         </div>
       {:else}
         {#if error}
@@ -95,7 +94,7 @@
 
         <p class="back-hint">
           {$t.auth.rememberPassword}
-          <button class="link-btn" onclick={() => navigate('/login')}>{$t.auth.signInTitle}</button>
+          <Link href="/login">{$t.auth.signInTitle}</Link>
         </p>
       {/if}
     </div>
@@ -104,33 +103,33 @@
 
 <style>
   .forgot-container {
-    min-height: 100vh;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--spacing-md);
     background-color: var(--color-bg-secondary);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--spacing-md);
   }
 
   .forgot-content {
-    width: 100%;
-    max-width: 400px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    max-width: 400px;
+    width: 100%;
   }
 
   .forgot-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
     text-align: center;
   }
 
   .forgot-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
     text-align: center;
   }
@@ -142,53 +141,38 @@
   }
 
   .back-hint {
-    font-size: 0.875rem;
     color: var(--color-text-secondary);
-    text-align: center;
+    font-size: 0.875rem;
     margin: 0;
-  }
-
-  .link-btn {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: inherit;
-  }
-
-  .link-btn:hover {
-    opacity: 0.8;
+    text-align: center;
   }
 
   .success-state {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-md);
-    text-align: center;
     padding: var(--spacing-lg) 0;
+    text-align: center;
   }
 
   .success-icon {
-    display: flex;
     align-items: center;
+    display: flex;
     justify-content: center;
   }
 
   .success-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .success-message {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
-    margin: 0;
+    font-size: var(--font-size-base);
     line-height: 1.6;
+    margin: 0;
   }
 </style>

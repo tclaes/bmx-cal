@@ -15,7 +15,7 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === 'tests' ? [] : sourceFiles(path);
-    // JSON too: src/config/release.json holds release notes shown in the app.
+    // JSON too: src/config/release.json holds the release notes published on GitHub.
     return /\.(ts|svelte|json)$/.test(entry.name) ? [path] : [];
   });
 

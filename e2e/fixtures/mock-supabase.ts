@@ -22,6 +22,8 @@ export interface MockData {
    * Writes mutate a per-test copy, so a later read sees inserts, updates and deletes.
    */
   tables?: Record<string, unknown[]>;
+  /** Results of RPCs that return a single value rather than rows, keyed by function name. */
+  rpcValues?: Record<string, unknown>;
   /** Already signed in when the page loads. */
   user?: SessionUser | null;
   /** Accounts that can sign in. Sign-ups are added to this list. */
@@ -115,16 +117,12 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
   const recoveryToken = data.recoveryToken ?? 'valid-token';
   let current: SessionUser | null = data.user ?? null;
 
-  // Consent, locale and session are seeded once per tab: init scripts re-run on every
+  // Locale and session are seeded once per tab: init scripts re-run on every
   // navigation, which would otherwise resurrect a session the app just signed out of.
   await page.addInitScript(
     ({ key, session }) => {
       if (sessionStorage.getItem('e2e-seeded')) return;
       sessionStorage.setItem('e2e-seeded', 'true');
-      localStorage.setItem(
-        'bmx-cookie-consent',
-        JSON.stringify({ analytics: 'denied', ads: 'denied', decidedAt: '2025-01-01T00:00:00Z' }),
-      );
       localStorage.setItem('pwa-install-dismissed', 'true');
       if (!localStorage.getItem('bmx-locale')) localStorage.setItem('bmx-locale', 'en');
       if (session) localStorage.setItem(key, JSON.stringify(session));
@@ -134,6 +132,11 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
 
   // Third-party scripts are never needed.
   await page.route(/googletagmanager|google-analytics|googlesyndication|doubleclick/, (r) => r.abort());
+  // Google's consent message loads on every page: answer with an empty script, so it shows
+  // nothing and no visitor has ad consent unless a test fakes it (fixtures/consent.ts).
+  await page.route(/fundingchoicesmessages\.google\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
+  );
 
   await page.route(`${SUPABASE_URL}/**`, async (route) => {
     const req = route.request();
@@ -210,7 +213,7 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
     }
 
     const rpc = path.match(/^\/rest\/v1\/rpc\/([^/]+)$/);
-    if (rpc) return json(route, tables[`rpc:${rpc[1]}`] ?? []);
+    if (rpc) return json(route, data.rpcValues?.[rpc[1]] ?? tables[`rpc:${rpc[1]}`] ?? []);
 
     const rest = path.match(/^\/rest\/v1\/([^/]+)$/);
     if (rest) {

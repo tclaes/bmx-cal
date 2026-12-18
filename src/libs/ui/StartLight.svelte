@@ -19,19 +19,19 @@
 
 <style>
   .start-light {
-    display: inline-flex;
     align-items: center;
+    background-color: var(--color-bg-tertiary);
+    border-radius: var(--border-radius-full);
+    display: inline-flex;
     gap: var(--spacing-xs);
     padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-bg-tertiary);
   }
 
   .lamp {
-    inline-size: 10px;
+    background-color: var(--color-border);
     block-size: 10px;
     border-radius: var(--border-radius-full);
-    background-color: var(--color-border);
+    inline-size: 10px;
   }
 
   /* open / register: green lamp lit */

@@ -162,17 +162,17 @@
 
 <style>
   .page-wrapper {
-    min-height: calc(100vh - 120px);
     background-color: var(--color-bg-secondary);
+    min-height: calc(100vh - 120px);
     padding: var(--spacing-2xl) var(--spacing-lg);
   }
 
   .page-container {
-    max-width: 640px;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
+    margin: 0 auto;
+    max-width: 640px;
   }
 
   .page-header {
@@ -180,15 +180,15 @@
   }
 
   .page-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
     margin: 0 0 var(--spacing-sm);
   }
 
   .page-subtitle {
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
     margin: 0;
   }
 
@@ -205,9 +205,9 @@
   }
 
   .field-label {
+    color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
   }
 
   .required {
@@ -215,53 +215,53 @@
   }
 
   .optional {
-    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
   }
 
   .textarea {
-    width: 100%;
-    padding: var(--spacing-sm-plus);
-    font-size: var(--font-size-sm);
-    font-family: inherit;
-    color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm, 4px);
+    box-sizing: border-box;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-sm-plus);
     resize: vertical;
     transition: border-color 0.15s ease;
-    box-sizing: border-box;
+    width: 100%;
   }
 
   .textarea:focus {
-    outline: none;
     border-color: var(--color-primary);
+    outline: none;
   }
 
   .textarea:disabled {
-    opacity: 0.6;
     cursor: not-allowed;
+    opacity: 0.6;
   }
 
   .field-hint {
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
     margin: 0;
   }
 
   .file-input-wrapper {
-    position: relative;
     cursor: pointer;
+    position: relative;
   }
 
   .file-input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
     cursor: pointer;
+    height: 100%;
+    inset: 0;
+    opacity: 0;
+    position: absolute;
+    width: 100%;
     z-index: 1;
   }
 
@@ -270,73 +270,73 @@
   }
 
   .file-input-display {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-sm, 4px);
-    background-color: var(--color-bg-secondary);
     color: var(--color-text-secondary);
+    display: flex;
     font-size: var(--font-size-sm);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
   .file-input-wrapper:hover .file-input-display {
-    border-color: var(--color-primary);
     background-color: var(--color-bg-primary);
+    border-color: var(--color-primary);
   }
 
   .upload-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
     color: var(--color-text-muted);
+    flex-shrink: 0;
+    height: 20px;
+    width: 20px;
   }
 
   .file-input-text {
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .form-actions {
+    border-top: 1px solid var(--color-border);
     display: flex;
     justify-content: flex-end;
     padding-top: var(--spacing-sm);
-    border-top: 1px solid var(--color-border);
   }
 
   .success-state {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--spacing-md);
     padding: var(--spacing-2xl) var(--spacing-lg);
     text-align: center;
   }
 
   .success-icon {
-    width: 56px;
-    height: 56px;
     color: var(--color-success);
+    height: 56px;
+    width: 56px;
   }
 
   .success-icon svg {
-    width: 100%;
     height: 100%;
+    width: 100%;
   }
 
   .success-title {
+    color: var(--color-text-primary);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-primary);
     margin: 0;
   }
 
   .success-desc {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     margin: 0;
   }
 

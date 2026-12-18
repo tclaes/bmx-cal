@@ -2,7 +2,7 @@
   import { TypeLabel, StartLight } from '@ui';
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
-  import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE } from '@shared/utils';
+  import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE, cityName } from '@shared/utils';
 
   interface Props {
     event: EventWithDetails;
@@ -16,7 +16,7 @@
 
   let { event, saved = false, canSave = false, onsave, onnavigate }: Props = $props();
 
-  let view = $derived(getRaceView(event, $t));
+  let view = $derived(getRaceView(event, $t, $cityName));
   let canRegister = $derived(canRegisterFor(event, view.status));
   let showOpens = $derived(!canRegister && view.status?.state === REGISTRATION_STATE.soon && !!view.opensLabel);
 
@@ -108,23 +108,23 @@
 
 <style>
   .hero {
-    position: relative;
-    container-type: inline-size;
-    overflow: hidden;
-    padding: var(--spacing-lg);
-    border-radius: var(--hero-radius);
     background-color: var(--hero-bg);
     background-image: var(--hero-stripe);
+    border-radius: var(--hero-radius);
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+    overflow: hidden;
+    padding: var(--spacing-lg);
+    position: relative;
   }
 
   .top {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    display: flex;
     gap: var(--spacing-md);
+    justify-content: space-between;
     min-block-size: var(--touch-target-min);
   }
 
@@ -134,25 +134,25 @@
   }
 
   .label {
-    margin: 0;
+    color: var(--color-primary-hover);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.2em;
+    margin: 0;
     text-transform: uppercase;
-    color: var(--color-primary-hover);
   }
 
   .light {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: var(--spacing-sm);
   }
 
   .light-text {
+    color: var(--color-text-secondary);
     display: none;
     font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
   }
 
   .main {
@@ -162,20 +162,20 @@
   }
 
   .date {
-    display: flex;
     align-items: flex-end;
-    gap: var(--spacing-md);
+    display: flex;
     font-family: var(--font-family-heading);
     font-style: italic;
     font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
+    gap: var(--spacing-md);
     line-height: 0.9;
+    text-transform: uppercase;
   }
 
   .day {
+    color: var(--color-text-primary);
     font-size: 88px;
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-primary);
   }
 
   .date-text {
@@ -185,28 +185,28 @@
   }
 
   .month {
-    font-size: var(--font-size-3xl);
     color: var(--color-accent);
+    font-size: var(--font-size-3xl);
   }
 
   .weekday {
+    color: var(--color-text-secondary);
     font-family: var(--font-family);
-    font-style: normal;
     font-size: var(--font-size-lg);
+    font-style: normal;
     font-weight: var(--font-weight-normal);
     text-transform: none;
-    color: var(--color-text-secondary);
   }
 
   .title {
-    margin: 0;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-style: italic;
     font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
     line-height: var(--line-height-tight);
+    margin: 0;
     overflow-wrap: break-word;
+    text-transform: uppercase;
   }
 
   .title a {
@@ -217,18 +217,18 @@
   .title a:hover { color: var(--color-primary-hover); }
 
   .where {
+    color: var(--color-text-secondary);
     display: flex;
     flex-direction: column;
+    font-size: var(--font-size-lg);
     gap: var(--spacing-md);
     margin-block-start: var(--spacing-sm);
-    font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
   }
 
   .where-row {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: var(--spacing-sm);
     margin: 0;
   }
@@ -236,17 +236,17 @@
   .pin { color: var(--color-primary); }
 
   .map {
-    color: var(--color-text-primary);
-    text-decoration: underline;
-    display: inline-flex;
     align-items: center;
+    color: var(--color-text-primary);
+    display: inline-flex;
     min-block-size: var(--touch-target-min);
+    text-decoration: underline;
   }
 
   .actions {
+    align-items: stretch;
     display: flex;
     gap: var(--spacing-md);
-    align-items: stretch;
   }
 
   /* The star sits in the card's corner (absolute), so with the star alone the row would be
@@ -257,16 +257,16 @@
 
   .register,
   .opens {
-    flex: 1;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    min-block-size: calc(var(--touch-target-min) + 8px);
     border-radius: var(--border-radius-lg);
+    display: flex;
+    flex: 1;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: calc(var(--touch-target-min) + 8px);
     text-decoration: none;
     text-transform: uppercase;
   }
@@ -285,32 +285,32 @@
   }
 
   .save {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-
-    /* Top-right corner of the card, level with the label */
-    position: absolute;
-    inset-block-start: var(--spacing-lg);
-    inset-inline-end: var(--spacing-lg);
-    min-inline-size: var(--touch-target-min);
-    min-block-size: var(--touch-target-min);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-lg);
     color: var(--color-text-primary);
     cursor: pointer;
+    display: inline-flex;
+    inset-block-start: var(--spacing-lg);
+    inset-inline-end: var(--spacing-lg);
+    justify-content: center;
+    min-block-size: var(--touch-target-min);
+    min-inline-size: var(--touch-target-min);
+
+    /* Top-right corner of the card, level with the label */
+    position: absolute;
   }
 
   .save:hover,
   .save.saved {
-    color: var(--color-accent);
     border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 
   .deadline {
-    margin: 0;
-    font-size: var(--font-size-base);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    margin: 0;
   }
 
   @media (min-width: 768px) {
@@ -327,8 +327,8 @@
      the filter sidebar from 1024px, so the viewport width says little). */
   @container (min-width: 700px) {
     .main {
-      flex-direction: row;
       align-items: flex-end;
+      flex-direction: row;
       gap: var(--spacing-2xl);
     }
 

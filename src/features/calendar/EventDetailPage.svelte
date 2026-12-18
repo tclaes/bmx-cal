@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { LoadingSpinner, Alert } from '@ui';
+  import { LoadingSpinner, Alert, Link } from '@ui';
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
-  import { canEditEvent, getRaceView, canRegister as canRegisterFor } from '@shared/utils';
-  import { routeParams, navigate } from '../../router';
+  import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName } from '@shared/utils';
+  import { routeParams } from '../../router';
   import { t } from '../../i18n';
   import EventEditor from './EventEditor.svelte';
   import EventDetailHeader from './EventDetailHeader.svelte';
@@ -29,11 +29,6 @@
 
   let editing = $state(false);
 
-  function back(e: MouseEvent) {
-    e.preventDefault();
-    navigate('/');
-  }
-
   onMount(() => {
     loadUserSelections();
   });
@@ -51,7 +46,7 @@
   });
 
   let event = $derived(loader.event);
-  let view = $derived(event ? getRaceView(event, $t) : null);
+  let view = $derived(event ? getRaceView(event, $t, $cityName) : null);
   let canRegister = $derived(!!event && canRegisterFor(event, view?.status));
   let saved = $derived(event ? $selectedEventIds.has(event.id) : false);
   let canEdit = $derived(event ? canEditEvent(event, $authStore.user) : false);
@@ -65,7 +60,7 @@
 </script>
 
 <div class="detail">
-  <a class="back" href="/" onclick={back}>← {$t.calendar.backToCalendar}</a>
+  <Link variant="plain" class="back" href="/">← {$t.calendar.backToCalendar}</Link>
 
   {#if loader.loading}
     <div class="center"><LoadingSpinner size="lg" /></div>
@@ -75,7 +70,7 @@
     <div class="not-found">
       <h1>{$t.calendar.notFoundTitle}</h1>
       <p>{$t.calendar.notFoundDescription}</p>
-      <a class="register" href="/" onclick={back}>{$t.calendar.backToCalendar}</a>
+      <Link variant="plain" class="register" href="/">{$t.calendar.backToCalendar}</Link>
     </div>
   {:else}
     <article class="card">
@@ -113,16 +108,16 @@
 
 <style>
   .detail {
-    max-width: 800px;
     margin: 0 auto;
+    max-width: 800px;
     padding: var(--spacing-md);
   }
 
-  .back {
-    display: inline-flex;
+  .detail :global(.back) {
     align-items: center;
-    min-block-size: var(--touch-target-min);
     color: var(--color-primary-hover);
+    display: inline-flex;
+    min-block-size: var(--touch-target-min);
     text-decoration: none;
   }
 
@@ -133,50 +128,50 @@
   }
 
   .card, .not-found {
-    margin-block-start: var(--spacing-sm);
-    padding: var(--spacing-lg);
-    border-radius: var(--hero-radius);
     background-color: var(--hero-bg);
     background-image: var(--hero-stripe);
+    border-radius: var(--hero-radius);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+    margin-block-start: var(--spacing-sm);
+    padding: var(--spacing-lg);
   }
 
   .not-found h1 {
-    margin: 0;
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-4xl);
     font-style: italic;
-    text-transform: uppercase;
     line-height: var(--line-height-tight);
-    color: var(--color-text-primary);
+    margin: 0;
     overflow-wrap: break-word;
+    text-transform: uppercase;
   }
 
   /* Same look as the register button in EventRegistration.svelte. */
-  .register {
-    display: flex;
+  .not-found :global(.register) {
     align-items: center;
-    justify-content: center;
-    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
-    border-radius: var(--border-radius-lg);
     background-color: var(--color-accent);
+    border-radius: var(--border-radius-lg);
     color: var(--color-text-on-accent);
+    display: flex;
     font-family: var(--font-family-heading);
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
+    justify-content: center;
     letter-spacing: 0.06em;
+    min-block-size: calc(var(--touch-target-min) + var(--spacing-sm));
     text-decoration: none;
     text-transform: uppercase;
   }
 
-  .register:hover { background-color: var(--color-accent-hover); }
+  .not-found :global(.register:hover) { background-color: var(--color-accent-hover); }
 
   @media (min-width: 768px) {
     .card, .not-found { padding: var(--spacing-xl); }
 
-    .register {
+    .not-found :global(.register) {
       align-self: flex-start;
       padding-inline: var(--spacing-xl);
     }

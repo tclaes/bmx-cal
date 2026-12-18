@@ -85,35 +85,35 @@
 <style>
   /* Location resolution inline */
   .location-resolution-inline {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
     padding: var(--spacing-md);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
   }
 
   .resolution-notice {
-    display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    display: flex;
+    font-size: var(--font-size-sm);
+    gap: var(--spacing-xs);
   }
 
   .resolution-notice-icon {
-    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
     background: var(--color-warning);
+    border-radius: 50%;
     color: var(--color-text-on-accent);
+    display: inline-flex;
+    flex-shrink: 0;
     font-size: 12px;
     font-weight: bold;
-    flex-shrink: 0;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
   }
 
   .resolution-tabs {
@@ -122,14 +122,14 @@
   }
 
   .resolution-tab {
-    padding: var(--spacing-xxs) var(--spacing-sm);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
+    background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
-    background-color: var(--color-bg-primary);
     color: var(--color-text-secondary);
     cursor: pointer;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    padding: var(--spacing-xxs) var(--spacing-sm);
     transition: all var(--transition-base);
   }
 
@@ -145,42 +145,42 @@
   }
 
   .resolution-skip-hint {
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
     margin: 0;
   }
 
   .create-fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--spacing-sm);
+    grid-template-columns: 1fr 1fr;
   }
 
   .maps-preview {
+    background-color: var(--color-bg-primary);
+    border-radius: var(--border-radius-sm);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
     padding: var(--spacing-sm);
-    background-color: var(--color-bg-primary);
-    border-radius: var(--border-radius-sm);
   }
 
   .maps-preview-label {
+    color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-secondary);
   }
 
   .maps-link {
-    font-size: var(--font-size-xs);
     color: var(--color-primary);
-    word-break: break-all;
+    font-size: var(--font-size-xs);
     text-decoration: underline;
+    word-break: break-all;
   }
 
   .maps-confirmed {
-    font-size: var(--font-size-xs);
     color: var(--color-success);
+    font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
   }
 

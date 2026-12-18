@@ -2,13 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 
-const nav = vi.hoisted(() => vi.fn());
-
-vi.mock('../router', async (orig) => {
-  const actual = await orig<typeof import('../router')>();
-  return { ...actual, navigate: nav };
-});
-
 vi.mock('@core/stores', async (orig) => {
   const actual = await orig<typeof import('@core/stores')>();
   const { writable, derived } = await import('svelte/store');
@@ -29,7 +22,6 @@ import { locale } from '../i18n';
 
 beforeEach(() => {
   locale.setLocale('nl');
-  nav.mockClear();
   vi.mocked(selectEventsByType).mockClear();
   selectedEventIds.set(new Set());
 });
@@ -60,16 +52,14 @@ describe('SelectionBar', () => {
     expect(screen.getByRole('button', { name: 'Exporteren...' })).toBeDisabled();
   });
 
-  it('signed out: no export or save; account and sign-in lead to their pages', async () => {
+  it('signed out: no export or save; account and sign-in link to their pages', () => {
     selectedEventIds.set(new Set(['1']));
     render(SelectionBar, { isLoggedIn: false });
     expect(screen.queryByRole('button', { name: /Exporteren/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kalender opslaan' })).not.toBeInTheDocument();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Maak een account om te exporteren' }));
-    expect(nav).toHaveBeenCalledWith('/register');
-    await fireEvent.click(screen.getByRole('link', { name: 'Aanmelden' }));
-    expect(nav).toHaveBeenCalledWith('/login');
+    expect(screen.getByRole('link', { name: 'Maak een account om te exporteren' })).toHaveAttribute('href', '/register');
+    expect(screen.getByRole('link', { name: 'Aanmelden' })).toHaveAttribute('href', '/login');
   });
 
   it('clears, focuses undo and restores exactly the cleared selection', async () => {

@@ -6,6 +6,7 @@
   // Plain-language descriptions for the known flags; unknown keys show the key only.
   const descriptions: Record<string, string> = {
     notifications: 'Deadline notifications block on My calendar (not finished yet).',
+    home_ads: 'AdSense ads on the home page, for signed-out visitors who allowed ads (docs/ads.md).',
   };
 
   let error = $state('');
@@ -77,29 +78,29 @@
 
   .hint,
   .empty {
-    margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .item {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-secondary);
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   .info {
@@ -110,46 +111,46 @@
   }
 
   .key {
+    color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
   }
 
   .desc {
-    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
   }
 
   .meta {
-    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
   }
 
   .switch {
-    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-md);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-full);
     color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
     cursor: pointer;
+    display: inline-flex;
     flex-shrink: 0;
+    font-weight: var(--font-weight-semibold);
+    gap: var(--spacing-sm);
+    min-block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-md);
   }
 
   .switch:disabled {
-    opacity: 0.6;
     cursor: progress;
+    opacity: 0.6;
   }
 
   .knob {
-    inline-size: 14px;
+    background-color: var(--color-text-muted);
     block-size: 14px;
     border-radius: var(--border-radius-full);
-    background-color: var(--color-text-muted);
+    inline-size: 14px;
   }
 
   .switch.on {

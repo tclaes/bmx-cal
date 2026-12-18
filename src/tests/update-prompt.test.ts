@@ -5,7 +5,6 @@ import { tick } from 'svelte';
 vi.mock('@config', () => ({
   APP_VERSION: '1.3.0',
   MIN_VERSION: '1.0.0',
-  RELEASE_NOTES: { nl: 'Nieuw in 1.3.0', en: 'New in 1.3.0', fr: 'Nouveau en 1.3.0' },
 }));
 
 const fetchManifest = vi.fn();
@@ -21,7 +20,6 @@ import { updateStore } from '@core/stores/pwa.store';
 import { locale } from '../i18n';
 import UpdatePrompt from '../layout/UpdatePrompt.svelte';
 import UpdateRequired from '../layout/UpdateRequired.svelte';
-import WhatsNew from '../layout/WhatsNew.svelte';
 
 const manifest = (version: string, minVersion = '1.0.0') => ({ version, minVersion });
 
@@ -179,47 +177,5 @@ describe('UpdateRequired (mandatory update)', () => {
     await updateStore.check();
     await tick();
     expect((container.querySelector('dialog') as HTMLDialogElement).open).toBe(false);
-  });
-});
-
-describe('WhatsNew (release notes)', () => {
-  it('shows the notes once after updating', async () => {
-    localStorage.setItem('last_seen_version', '1.2.0');
-    const { unmount } = render(WhatsNew);
-    await tick();
-    expect(screen.getByText('New in 1.3.0')).toBeInTheDocument();
-    expect(localStorage.getItem('last_seen_version')).toBe('1.3.0');
-    unmount();
-
-    render(WhatsNew);
-    await tick();
-    expect(screen.queryByText('New in 1.3.0')).not.toBeInTheDocument();
-  });
-
-  it('follows the locale that AppLayout initialises after mounting', async () => {
-    localStorage.setItem('last_seen_version', '1.2.0');
-    locale.setLocale('en');
-    render(WhatsNew);
-    await tick();
-    expect(screen.getByText('New in 1.3.0')).toBeInTheDocument();
-
-    locale.setLocale('nl');
-    await tick();
-    expect(screen.getByText('Nieuw in 1.3.0')).toBeInTheDocument();
-  });
-
-  it('also shows them for users coming from the old version checker', async () => {
-    localStorage.setItem('app_version', '0.3.0');
-    render(WhatsNew);
-    await tick();
-    expect(screen.getByText('New in 1.3.0')).toBeInTheDocument();
-    expect(localStorage.getItem('app_version')).toBeNull();
-  });
-
-  it('never shows them on a first visit', async () => {
-    render(WhatsNew);
-    await tick();
-    expect(screen.queryByText('New in 1.3.0')).not.toBeInTheDocument();
-    expect(localStorage.getItem('last_seen_version')).toBe('1.3.0');
   });
 });

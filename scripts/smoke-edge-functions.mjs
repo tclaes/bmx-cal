@@ -5,7 +5,8 @@
 // functions answer 401 before doing any work, send-contact-email receives an empty payload
 // and answers 400 before sending anything, and send-password-reset is only sent a CORS
 // preflight (it rate-limits before validating, so a POST would use up a reset slot).
-// calendar-feed is public and read-only, so it gets a plain GET.
+// calendar-feed is public and read-only, so it gets a plain GET. personal-calendar-feed gets a GET
+// without a token, which must be refused with a 404 before any database read.
 // Positive paths (admin, team manager, scheduler) must only be tested against a local
 // Supabase, never production.
 //
@@ -15,7 +16,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-/** @typedef {{ name: string, kind: 'protected' | 'public' | 'feed', probePost?: boolean }} FunctionSpec */
+/** @typedef {{ name: string, kind: 'protected' | 'public' | 'feed' | 'private-feed', probePost?: boolean }} FunctionSpec */
 /** @typedef {{ label: string, fn: string, method: string, body?: string, headers?: Record<string, string>, expectStatus: number, expectCors: boolean, preflight?: boolean, expectType?: string }} SmokeCase */
 
 /** @type {FunctionSpec[]} */
@@ -25,6 +26,8 @@ export const FUNCTIONS = [
   // Read by calendar apps with a plain GET, so there is no browser preflight to check.
   { name: 'calendar-feed', kind: 'feed' },
   { name: 'create-github-issue', kind: 'protected' },
+  // Also read by calendar apps; without a valid token it must not serve a calendar.
+  { name: 'personal-calendar-feed', kind: 'private-feed' },
   { name: 'delete-account', kind: 'protected' },
   { name: 'get-github-issue-statuses', kind: 'protected' },
   { name: 'reopen-github-issue', kind: 'protected' },
@@ -49,6 +52,16 @@ export function buildCases(functions = FUNCTIONS) {
         expectStatus: 200,
         expectCors: true,
         expectType: 'text/calendar',
+      });
+      continue;
+    }
+    if (kind === 'private-feed') {
+      cases.push({
+        label: `${name}: refuses a request without a token`,
+        fn: name,
+        method: 'GET',
+        expectStatus: 404,
+        expectCors: true,
       });
       continue;
     }

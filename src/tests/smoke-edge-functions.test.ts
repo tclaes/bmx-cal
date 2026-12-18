@@ -8,6 +8,7 @@ const DOCUMENTED_FUNCTIONS = [
   'create-github-issue',
   'delete-account',
   'get-github-issue-statuses',
+  'personal-calendar-feed',
   'reopen-github-issue',
   'send-contact-email',
   'send-password-reset',
@@ -31,6 +32,7 @@ const fakeFetch =
   };
 
 const wellBehaved = (url: string, init: RequestInit): Reply => {
+  if (url.endsWith('personal-calendar-feed')) return { status: 404, headers: PREFLIGHT_OK };
   if (url.endsWith('calendar-feed')) {
     return { status: 200, headers: { ...PREFLIGHT_OK, 'Content-Type': 'text/calendar; charset=utf-8' } };
   }
@@ -41,10 +43,15 @@ const wellBehaved = (url: string, init: RequestInit): Reply => {
 };
 
 describe('edge function smoke script', () => {
-  it('covers exactly the documented functions, each but the feed with a preflight', () => {
+  it('covers exactly the documented functions, each but the feeds with a preflight', () => {
     expect(FUNCTIONS.map(f => f.name).sort()).toEqual(DOCUMENTED_FUNCTIONS);
     const preflighted = buildCases().filter(c => c.method === 'OPTIONS').map(c => c.fn).sort();
-    expect(preflighted).toEqual(DOCUMENTED_FUNCTIONS.filter(name => name !== 'calendar-feed'));
+    expect(preflighted).toEqual(DOCUMENTED_FUNCTIONS.filter(name => !name.endsWith('calendar-feed')));
+  });
+
+  it('GETs the personal feed without a token and expects a 404', () => {
+    const cases = buildCases().filter(c => c.fn === 'personal-calendar-feed');
+    expect(cases).toEqual([expect.objectContaining({ method: 'GET', expectStatus: 404 })]);
   });
 
   it('GETs the calendar feed and fails when it does not answer with a calendar', async () => {

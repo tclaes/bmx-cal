@@ -17,8 +17,8 @@
 <style>
   .card {
     background-color: var(--color-bg-primary);
-    border-radius: var(--border-radius-lg);
     border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
   }
 
   .card-padding-none {
