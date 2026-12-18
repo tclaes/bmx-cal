@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="UTF-8" />
     <!-- supabase-preconnect: filled from VITE_SUPABASE_URL by src/hooks.server.ts -->
@@ -14,8 +14,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
 
-    <!-- Title, description and canonical link come from each page (src/routes/**/+page.svelte, PageMeta). -->
-    <title>BMX Kalender - BMX events, races and competitions in Belgium</title>
+    <!-- Title, description and canonical link come from each page (src/routes/**/+page.svelte, PageMeta).
+         Pages without a title of their own (200.html) get the home page's title here, from
+         src/hooks.server.ts. -->
+    <!-- default-title -->
     <meta name="keywords" content="BMX, BMX calendar, BMX Belgium, BMX races, Belgian Cycling, UEC BMX, BMX kalender, calendrier BMX" />
     <meta name="author" content="BMX Kalender" />
     <meta name="robots" content="index, follow" />
@@ -58,6 +60,26 @@
         "url": "https://bmxkalender.be/",
         "description": "The shared BMX events calendar for Belgium.",
         "inLanguage": ["en", "nl", "fr"]
+      }
+    </script>
+    <!-- Prerendered pages are in Dutch (URLs carry no language yet). For a visitor with another
+         language the text would change once the app starts, so the page stays hidden until then:
+         src/layout/AppLayout.svelte removes the class once the app runs in the visitor's language,
+         and the animation shows the page anyway if the app has not started after 4 seconds. Same rule as
+         detectLocale() in src/i18n/index.ts. -->
+    <style>
+      html.lang-pending body { animation: lang-reveal 0s 4s forwards; visibility: hidden; }
+      @keyframes lang-reveal { to { visibility: visible; } }
+    </style>
+    <script>
+      try {
+        var savedLocale = localStorage.getItem('bmx-locale');
+        var visitorLocale = ['en', 'nl', 'fr'].indexOf(savedLocale) >= 0
+          ? savedLocale
+          : navigator.language.slice(0, 2).toLowerCase();
+        if (visitorLocale !== 'nl') document.documentElement.classList.add('lang-pending');
+      } catch (error) {
+        // No storage access: the page shows in Dutch first, then switches.
       }
     </script>
     %sveltekit.head%

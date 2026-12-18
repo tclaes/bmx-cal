@@ -33,18 +33,30 @@ function putInCache(name: string, key: RequestInfo, response: Response): Promise
     .catch((error) => console.warn('[sw] Could not write to the cache.', error));
 }
 
-/** Pages: network first, so a reload always loads the deployed release. Offline: the cached shell. */
-export function networkFirstNavigation(event: FetchEvent, name: string): Promise<Response> {
+/** Prerendered pages are files of their own; every other address serves the app shell. */
+export function prerenderedPages(prerendered: ReadonlyArray<{ path: string }>): string[] {
+  // The list includes endpoints such as /version.json and /sw.js; pages have no extension.
+  return prerendered.map(({ path }) => path).filter((path) => !/\.\w+$/.test(path));
+}
+
+/**
+ * Pages: network first, so a reload always loads the deployed release. A prerendered page is
+ * cached under its address, any other page as the app shell. Offline: that cached copy (the
+ * shell for an address that has no page of its own).
+ */
+export function networkFirstNavigation(event: FetchEvent, name: string, pages: ReadonlySet<string>): Promise<Response> {
+  const { pathname } = new URL(event.request.url);
+  const key = pages.has(pathname) ? pathname : APP_SHELL;
   return fetch(event.request)
     .then((response) => {
-      // Every page is the same shell until pages are prerendered. Only HTML can serve as the
-      // shell; a direct visit to /sitemap.xml or /robots.txt is a navigation too.
-      if (response?.ok && isHtml(response)) event.waitUntil(putInCache(name, APP_SHELL, response));
+      // Only HTML: a direct visit to /sitemap.xml or /robots.txt is a navigation too.
+      if (response?.ok && isHtml(response)) event.waitUntil(putInCache(name, key, response));
       return response;
     })
-    .catch((error) => {
-      console.warn('[sw] Offline: serving the cached app shell.', error);
-      return caches.match(APP_SHELL).then((cached) => cached ?? Response.error());
+    .catch(async (error) => {
+      console.warn('[sw] Offline: serving the cached page.', error);
+      const cached = (await caches.match(key)) ?? (await caches.match(APP_SHELL));
+      return cached ?? Response.error();
     });
 }
 

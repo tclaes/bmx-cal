@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { pageMeta, type MetaPath } from '@config';
+  import { t, type MetaPath } from '../i18n';
 
   const SITE_URL = 'https://bmxkalender.be';
 
-  // Pages without an entry in pageMeta set their own title.
+  // Texts are under `meta` in the locales. Pages without an entry there set their own title.
   let { path }: { path: MetaPath } = $props();
 
-  let meta = $derived(pageMeta[path]);
+  let meta = $derived($t.meta[path]);
 </script>
 
 <svelte:head>

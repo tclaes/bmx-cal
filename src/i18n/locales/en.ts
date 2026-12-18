@@ -318,7 +318,6 @@ export const en: Translations = {
     loadFailedDescription: 'Check your connection and reload the page.',
   },
   guide: {
-    docTitle: 'BMX Racing Guide - BMX Kalender',
     eyebrow: 'Beginner\'s guide',
     heading: 'Your complete guide to BMX racing in Belgium',
     lead: 'Everything you need to know about BMX race events: types of competitions, rider categories, how to register and what equipment you need.',
@@ -390,7 +389,6 @@ export const en: Translations = {
     ctaCreate: 'Create my calendar',
   },
   faq: {
-    docTitle: 'BMX Racing FAQ - BMX Kalender',
     eyebrow: 'Frequently asked questions',
     heading: 'BMX Racing FAQ',
     lead: 'Answers to the most common questions about BMX racing in Belgium — from getting started to race day logistics.',
@@ -438,7 +436,6 @@ export const en: Translations = {
     ctaGuide: 'Read the guide',
   },
   raceDay: {
-    docTitle: 'Race Day Checklist - BMX Kalender',
     eyebrow: 'Race day tips',
     heading: 'Your BMX race day checklist',
     lead: 'Everything you need to prepare for, survive, and enjoy a BMX race day — from the night before to the drive home.',
@@ -531,7 +528,6 @@ export const en: Translations = {
     ctaGuide: 'Read the guide',
   },
   tracks: {
-    docTitle: 'BMX Tracks in Belgium - BMX Kalender',
     eyebrow: 'Track directory',
     heading: 'BMX tracks in Belgium',
     lead: 'Discover the BMX tracks across Belgium — from local club circuits to international-grade supercross venues.',
@@ -625,5 +621,62 @@ export const en: Translations = {
     round: 'Round',
     regionalRace: 'Regional race',
     regionalRaceIndoor: 'Indoor regional race',
+  },
+  meta: {
+    '/': {
+      title: 'BMX Kalender - BMX events, races and competitions in Belgium',
+      description:
+        'Discover upcoming BMX races, cups and shows across Belgium. Browse the shared calendar by date, club or type, build a personal schedule and export it to your calendar app.',
+    },
+    '/my-events': {
+      title: 'Create my BMX calendar - BMX Kalender',
+      description:
+        'Build a personal BMX season calendar: pick your races, export to Apple, Google or Outlook, and never miss a registration deadline.',
+    },
+    '/about': {
+      title: 'About - BMX Kalender',
+      description:
+        'Learn about BMX Kalender, a community project for Belgian BMX events.',
+    },
+    '/guide': {
+      title: 'BMX Racing Guide - BMX Kalender',
+      description:
+        'A complete beginner guide to BMX racing in Belgium: event types, categories, registration, equipment, and useful links.',
+    },
+    '/faq': {
+      title: 'BMX Racing FAQ - BMX Kalender',
+      description:
+        'Frequently asked questions about BMX racing in Belgium: age requirements, costs, licensing, race format, and rankings.',
+    },
+    '/race-day': {
+      title: 'Race Day Checklist - BMX Kalender',
+      description:
+        'Everything you need for a BMX race day: preparation checklist, race format, nutrition tips, and weather advice.',
+    },
+    '/tracks': {
+      title: 'BMX Tracks in Belgium - BMX Kalender',
+      description:
+        'Discover BMX tracks across Belgium: locations, track features, and club information for over 15 circuits.',
+    },
+    '/news': {
+      title: 'News & Updates - BMX Kalender',
+      description:
+        'Stay up to date with the latest features, improvements, and announcements from BMX Kalender.',
+    },
+    '/get-in-touch': {
+      title: 'Get in touch - BMX Kalender',
+      description:
+        'Contact the BMX Kalender team for questions, feedback or partnerships.',
+    },
+    '/privacy-policy': {
+      title: 'Privacy Policy - BMX Kalender',
+      description:
+        'How BMX Kalender handles your personal data, cookies and advertising.',
+    },
+    '/terms': {
+      title: 'Terms of Service - BMX Kalender',
+      description:
+        'The terms and conditions for using BMX Kalender.',
+    },
   },
 };

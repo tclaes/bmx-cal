@@ -38,11 +38,15 @@ The root `+layout.ts` sets `ssr = false`, so phase 1 runs nothing on the server 
 One folder per current route under `src/routes/`, e.g. `faq/+page.svelte` that renders `FaqPage` from `@features/guide`. Dynamic routes become `events/[id]` and `news/[slug]`. The page components stay in `src/features/`, so Sheriff's feature boundaries keep their meaning; `src/routes` becomes a module that may import features, like `src/router` today.
 
 - `navigate(path)` → `goto(path)`; `routeParams` → `page.params` from `$app/state`; `currentRoute` → `page.url.pathname`.
-- Page meta (title, description, canonical) moves from the route table into `<svelte:head>`: each `+page.svelte` renders `<PageMeta path="/faq" />`, which reads the page's entry in `src/config/page-meta.ts`, so prerendered HTML carries it. `app.html` keeps a default title but no description or canonical link, so a page never has two.
+- Page meta (title, description, canonical) moves from the route table into `<svelte:head>`: each `+page.svelte` renders `<PageMeta path="/faq" />`, which reads the page's texts under `meta` in the locales (keyed by path), so prerendered HTML carries it. `app.html` has no description or canonical link, and only `200.html` gets a default title, so a page never has two.
 - `/privacy` → `/privacy-policy`: a redirect line in `_redirects` (works before JavaScript) and a `+page.ts` redirect for in-app navigation.
 - Not found → `+error.svelte` rendering `NotFoundPage`; chunk load errors → SvelteKit's version handling plus the existing one-time reload helper.
 - Page views: `afterNavigate` in the root layout calls `trackPageView`.
 - `noad` meta: the same `shouldSuppressAds` check in the root layout's `<svelte:head>`.
+
+### Language of prerendered pages (phase 2)
+
+The `locale` store starts in Dutch (`PRERENDER_LOCALE`), so prerendered HTML is Dutch and a Dutch visitor's first browser render matches it. `src/hooks.client.ts` runs `locale.init()` before the first render (not in `AppLayout`'s `onMount`, which runs after the pages' own `onMount` and let pages read texts in the wrong language). For a visitor with another language, an inline script in `src/app.html` (same rule as `detectLocale()`; a scan test checks that it uses the same storage key, languages and prerender language) adds `lang-pending` to `<html>`, which hides the body until `AppLayout` has mounted; a 4-second CSS animation shows it anyway if the app never starts. So the visitor never sees the Dutch text change, and Dutch visitors and crawlers get the HTML at once. Titles and meta descriptions are translated (`meta` in the locales, keyed by path); `src/hooks.server.ts` gives the home title only to HTML without a page title (`200.html`), so a prerendered page never has two titles. The service worker precaches the prerendered pages (`prerendered` from `$app/manifest`) and keeps each under its own address; every other address is the shell, as before.
 
 ### Access rules stay in the browser
 
@@ -75,7 +79,7 @@ Path aliases (`@features`, `@core`, …) stay in Vite's `resolve.alias` and `tsc
 
 ### Service worker and handover
 
-`src/service-worker.ts` keeps today's strategy: network-first navigations, cache-first hashed files, never cache `/version.json` or `/calendar.ics`, plus the push and notification click handlers unchanged. The offline shell becomes `/200.html`; prerendered pages are cached as they are visited. The cache name uses `version` from `$app/env`.
+`src/service-worker.ts` keeps today's strategy: network-first navigations, cache-first hashed files, never cache `/version.json` or `/calendar.ics`, plus the push and notification click handlers unchanged. The offline shell becomes `/200.html`; prerendered pages are precached and kept under their own address, so they open offline; every other address gets the shell. The cache name uses `version` from `$app/env`.
 
 Handover (changed during phase 1): push subscriptions belong to the service worker registration, and the push service does not re-subscribe on its own, so a new registration would silently end push for every installed app. The registration therefore stays at `/sw.js`. `/sw.js` is a prerendered endpoint (`src/routes/sw.js/+server.ts`) whose whole body is `importScripts('/service-worker.js?v=<version>')`: browsers update the worker in place (the version makes `/sw.js` byte-different per release, and imported scripts are checked for changes too), the new worker deletes the old caches on activate, and the subscription is kept. SvelteKit's own registration is off (`serviceWorker.register: false`); `src/hooks.client.ts` registers `/sw.js` as `main.ts` did. The dev server still answers `/sw.js` with the self-removing worker. This is checked on a real Android phone and iPhone with an installed app before release (the 3-day push test plan).
 
@@ -95,7 +99,7 @@ Phase 1 is one switch: the two routers cannot share the site, and a feature flag
 - **Installed PWAs stuck on the old shell** if the handover worker is wrong → tested handover, the self-removing `/sw.js`, and the mandatory update policy as a fallback.
 - **Push subscriptions lost** on the new registration → re-subscribe on start; verify with the push test plan before release.
 - **Hydration flashes** on prerendered pages that depend on language, sign-in or consent → placeholders, and no signed-in content in prerendered HTML.
-- **Dutch-only prerendered HTML** until URLs carry the language (follow-up); French and English visitors see a switch after load.
+- **Dutch-only prerendered HTML** until URLs carry the language (follow-up); French and English visitors wait for the app to start, as before the migration, instead of seeing a switch.
 - **Stale race list in the home HTML** between deploys (changed dates, cancellations) → the browser refresh replaces it within a second for real visitors; crawlers may index old data until the next deploy.
 - **Merge conflicts** with open work touching `AppLayout`, routing or the service worker (#186, #188, #184) → start after they land.
 - **TypeScript 6/7** may break typings in tooling (typescript-eslint, svelte-check, Sheriff) → separate prerequisite PR.

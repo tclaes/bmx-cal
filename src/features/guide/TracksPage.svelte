@@ -1,11 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { onMount } from 'svelte';
   import { t } from '../../i18n';
-
-  onMount(() => {
-    document.title = $t.tracks.docTitle;
-  });
 
   let tracks = $derived([
     { name: $t.tracks.desselName, location: $t.tracks.desselLocation, description: $t.tracks.desselDesc },

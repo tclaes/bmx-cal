@@ -1,11 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { t } from '../../i18n';
   import { Details, Link } from '@ui';
-
-  onMount(() => {
-    document.title = $t.faq.docTitle;
-  });
 </script>
 
 <article class="faq-page">

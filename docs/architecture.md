@@ -43,7 +43,7 @@ src/
 ├── hooks.server.ts          # Build time only: fills the GA block and the Supabase preconnect in the HTML
 ├── app.css                  # Global styles; imports src/styles/
 ├── routes/                  # SvelteKit routes: one folder per page, +layout.svelte (fonts, AppLayout),
-│                            # +error.svelte, /privacy redirect, prerendered /version.json and /sw.js
+│                            # +error.svelte, /privacy redirect, prerendered content pages, /version.json and /sw.js
 ├── service-worker/          # The service worker (caching, push), built as /service-worker.js
 ├── features/                # Feature modules (smart components), one Sheriff tag each
 │   ├── about/              # About and get-in-touch pages
@@ -104,12 +104,19 @@ Svelte stores in `src/libs/core/stores/` hold global state:
 
 ### Routing
 
-SvelteKit, with `@sveltejs/adapter-static`, in SPA mode: the root `src/routes/+layout.ts` sets `ssr = false`, so every page renders in the browser, as before the move to SvelteKit. The build writes `build/200.html`, which Netlify serves for every address that has no file of its own (`static/_redirects`); only `/version.json` and `/sw.js` are prerendered. Configuration is in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`).
+SvelteKit, with `@sveltejs/adapter-static`. The root `src/routes/+layout.ts` sets `ssr = false`, so pages render in the browser by default. The build writes `build/200.html`, which Netlify serves for every address that has no file of its own (`static/_redirects`). Configuration is in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`).
+
+Public content pages are prerendered: their `+page.ts` sets `prerender = true` and `ssr = true`, and the build writes them as HTML files (`build/faq.html`), so crawlers and the first paint get the real content. Now `/guide`, `/faq`, `/race-day` and `/tracks`, plus `/version.json` and `/sw.js`. Rules for a prerendered page:
+
+- **Dutch HTML.** URLs carry no language yet, so the HTML is in Dutch (`lang="nl"`): the `locale` store starts in `PRERENDER_LOCALE`. In the browser `src/hooks.client.ts` switches to the visitor's language before the first render. For a visitor with another language, a script in `src/app.html` hides the page (`lang-pending`) until `AppLayout` has started, so the text never visibly changes.
+- **Nothing visitor-specific in the HTML.** No sign-in state, saved races, consent or ads: these come from the browser after start. Browser-only code (`window`, `document`, `localStorage`) stays in `onMount`, effects or event handlers, never in a component's script body or a store's start.
+- **Meta.** The page renders `<PageMeta path="/x" />`, and its path has translated texts under `meta` in each locale (`page-meta.scan.test.ts` checks both).
+- **Tests.** Each page gets a no-JavaScript check in `e2e/specs/prerendered-pages.spec.ts`.
 
 Each page is a folder in `src/routes/` whose `+page.svelte` renders the feature page, such as `src/routes/faq/+page.svelte` rendering `FaqPage`. Dynamic pages are `events/[id]` and `news/[slug]`; their components read `page.params` from `$app/state`. Code navigates with `goto()` from `$app/navigation`; plain `<a href>` links to in-app pages are followed by SvelteKit without a page load (the `Link` and `Button` components render plain links).
 
 - **Access:** pages behind a rule wrap their content in `RequireAccess` (`src/layout/RequireAccess.svelte`), with the sign-in screen as `fallback` at the same address. Sign-in lives in the browser, so the check runs there; nothing shows while the session is restored. A unit test (`route-access.scan.test.ts`) keeps the nav and footer links' `access` in step with the pages.
-- **Meta:** title, description and canonical link come from `PageMeta` with the page's entry in `src/config/page-meta.ts`.
+- **Meta:** title, description and canonical link come from `PageMeta`, from the page's texts under `meta` (keyed by path) in each locale. `200.html` gets the home page's title from `src/hooks.server.ts`.
 - **Page views and ads:** `AppLayout` calls `trackPageView` in `afterNavigate` and adds `<meta name="google" content="noad">` on the pages `shouldSuppressAds` lists.
 - **Transitions:** `onNavigate` runs the page change in a view transition (`src/layout/view-transition.ts`).
 - **Errors:** `src/routes/+error.svelte` shows `NotFoundPage` for an unknown address. Any other error means the page's code did not load (usually an open tab after a deploy): it reloads once (`src/shared/utils/chunk-reload.ts`), and shows `PageLoadError` if it fails again. SvelteKit itself also falls back to a full page load when it sees a new deploy.
@@ -128,5 +135,5 @@ SvelteKit splits the code per page, so a page's code downloads on its first visi
 
 - Three locales: `en`, `nl`, `fr`
 - Translations in `src/i18n/locales/`
-- Locale auto-detected from browser language or localStorage, user-switchable
+- Locale auto-detected from browser language or localStorage before the first render (`src/hooks.client.ts`), user-switchable; prerendered HTML is Dutch (see Routing)
 - Accessed via the `t` derived store and `interpolate()` helper

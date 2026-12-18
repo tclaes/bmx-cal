@@ -1,10 +1,13 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import { get } from 'svelte/store';
+import { t } from './i18n';
 
 // Runs at build time only: the site is static, so this fills the HTML that the build writes
-// (200.html and, later, prerendered pages). Vite inlines the VITE_* values.
+// (200.html and the prerendered pages). Vite inlines the VITE_* values.
 
 const GA_BLOCK = /[ \t]*<!-- ga:start[\s\S]*?<!-- ga:end -->\n?/;
 const PRECONNECT = /<!-- supabase-preconnect[^>]*-->/;
+const DEFAULT_TITLE = '<!-- default-title -->';
 
 /**
  * The Google Analytics config from VITE_GA_MEASUREMENT_ID, or no block at all when it is empty
@@ -35,11 +38,23 @@ function fillSupabasePreconnect(html: string, supabaseUrl: string): string {
   return html.replace(PRECONNECT, `<link rel="preconnect" href="${origin}" crossorigin />`);
 }
 
+/**
+ * A prerendered page brings its own title (PageMeta); 200.html renders no page, so it gets the
+ * home page's title in the prerender language.
+ */
+function fillDefaultTitle(html: string): string {
+  // Only a page rendered with PageMeta has a <title> here. At build time the locale store holds
+  // the prerender language.
+  return html.replace(DEFAULT_TITLE, html.includes('<title>') ? '' : `<title>${get(t).meta['/'].title}</title>`);
+}
+
 export const handle: Handle = ({ event, resolve }) =>
   resolve(event, {
     transformPageChunk: ({ html }) =>
-      fillSupabasePreconnect(
-        fillAnalyticsTag(html, import.meta.env.VITE_GA_MEASUREMENT_ID ?? ''),
-        import.meta.env.VITE_SUPABASE_URL ?? '',
+      fillDefaultTitle(
+        fillSupabasePreconnect(
+          fillAnalyticsTag(html, import.meta.env.VITE_GA_MEASUREMENT_ID ?? ''),
+          import.meta.env.VITE_SUPABASE_URL ?? '',
+        ),
       ),
   });

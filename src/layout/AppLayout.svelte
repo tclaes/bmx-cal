@@ -39,11 +39,9 @@
     // GA and Google's consent message, after the page has loaded.
     startThirdPartyScripts();
 
-    try {
-      locale.init();
-    } catch (e) {
-      console.error('Locale initialization failed:', e);
-    }
+    // The page is in the visitor's language now (src/hooks.client.ts): show a prerendered page
+    // that src/app.html hid while it was in another language.
+    document.documentElement.classList.remove('lang-pending');
 
     try {
       AuthService.onAuthStateChange((user, event) => {
