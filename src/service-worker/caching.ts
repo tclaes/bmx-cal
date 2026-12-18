@@ -84,6 +84,25 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
   });
 }
 
+/**
+ * Adds the files the cache does not hold yet, one at a time, so a file that fails to load costs
+ * only itself. Runs at install and again later: a connection lost during install must not leave
+ * the release without files for good.
+ */
+export async function precacheMissing(name: string, urls: readonly string[]): Promise<void> {
+  try {
+    const cache = await caches.open(name);
+    await Promise.all(
+      urls.map(async (url) => {
+        if (await cache.match(url)) return;
+        await cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error));
+      }),
+    );
+  } catch (error) {
+    console.warn('[sw] Could not open the cache.', error);
+  }
+}
+
 /** Deletes the caches of earlier releases. */
 export async function removeOldCaches(current: string): Promise<void> {
   const names = await caches.keys();
