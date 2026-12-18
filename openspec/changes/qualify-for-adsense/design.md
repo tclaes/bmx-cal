@@ -74,8 +74,8 @@ Production is rebuilt only on a release, as today (decided by Tom, 2026-12-18). 
 - **Forgotten route in `_redirects`** turns into a 404 → the scan test.
 - **AdSense may still say "low value"** after the code: approval also weighs traffic and how actively the site is kept up. That part is not code (tasks section 6).
 
-## Open questions
+## Decisions taken
 
 1. How far back should race pages be prerendered? **Decided 2026-12-18 (Tom): upcoming races plus the past 12 months.**
 2. Daily rebuild or only on release? **Decided 2026-12-18 (Tom): only on release.**
-3. Should race pages ever show ads? Not in this change (recommended); decide after approval.
+3. Should race pages ever show ads? **Decided 2026-12-18 (Tom): not in this change; decide after AdSense approval.**
