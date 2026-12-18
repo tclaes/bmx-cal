@@ -1,9 +1,9 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "Landen en steden in je eigen taal, meldingen instellen op je profiel per toestel, en vlottere overgangen tussen pagina's.",
-    "fr": "Pays et villes dans votre langue, notifications réglées depuis votre profil et par appareil, et transitions plus fluides entre les pages.",
-    "en": "Countries and cities in your language, notification settings on your profile (per device), smoother page transitions, and links you can open in a new tab."
+    "nl": "De kalender opent sneller: de komende wedstrijden en de infopagina's staan meteen op het scherm, werken ook offline, en zoekmachines kunnen ze lezen.",
+    "fr": "Le calendrier s'ouvre plus vite : les prochaines courses et les pages d'info s'affichent tout de suite, fonctionnent aussi hors ligne, et les moteurs de recherche peuvent les lire.",
+    "en": "The calendar opens faster: upcoming races and the info pages appear right away, also work offline, and search engines can read them. Under the hood the app now runs on SvelteKit."
   }
 }
