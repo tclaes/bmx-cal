@@ -19,11 +19,13 @@ Findings for issue #205 (2026-12-18, `development` at 7276435): see the table in
 
 ### 1. News articles: universal `load` with `entries()`
 
-`src/routes/news/[slug]/+page.ts` with `prerender = true`, `ssr = true`, `entries()` returning the slugs of all published articles, and a universal `load` that reads the article by slug.
+`src/routes/news/[slug]/+page.ts` with `prerender = 'auto'`, `ssr = true`, `entries()` returning the slugs of all published articles, and a universal `load`. Same pattern as the race pages in `qualify-for-adsense`.
 
-- A universal load (not `+page.server.ts`) runs at build time for the listed slugs and in the browser for an article published after the build, which `200.html` serves. A server load would only exist as `__data.json` files for built slugs, so a new article would fail.
-- `entries()` and `load` use a timeout like the news list (`AbortSignal.timeout(10_000)`) at build time; a failure warns and builds no article pages (the list still links to them, and the app loads them).
-- `NewsArticlePage` gets `initialArticle` (like `NewsPage.initialArticles`): it renders it at once and loads the article again in the browser; on a refresh failure it keeps the built article and only logs.
+- `'auto'`, not `true`: a build where `entries()` returns nothing (no articles, or Supabase unreachable) must warn and continue, and with `true` SvelteKit's unseen-route check (`handleUnseenRoutes`) would fail it. `'auto'` also keeps the route in the app for articles published after the build, which `200.html` serves.
+- A universal load (not `+page.server.ts`): a server load only exists as `__data.json` files for built slugs, so a new article would fail in the browser.
+- The article is read only while building (`building` from `$app/environment`), with a timeout like the news list (`AbortSignal.timeout(10_000)`); a failure warns and builds no article pages (the list still links to them, and the app loads them). In the browser `load` does not wait for the network, because SvelteKit renders the page only after `load` resolves: an article that was not built would show an empty page instead of the skeleton.
+- `NewsArticlePage` gets `initialArticle` (like `NewsPage.initialArticles`): it renders it at once and loads the article again in its `$effect`; without one it shows the skeleton while that load runs. On a refresh failure it keeps the built article and only logs.
+- Hydration: a universal `load` runs again in the browser, so the built article must reach the component there without a request and without a skeleton flash. Implementation starts with a short spike (task 2.2) to pick the way: either pass SvelteKit's `fetch` to the Supabase read so hydration reuses the response inlined in the HTML, or read the built article from data embedded in the page. Acceptance: a prerendered article hydrates with no request and no skeleton, an article published after the build shows the skeleton at once.
 - An article that is unpublished after the build: the refresh returns nothing, and the page shows the existing not-found message (the HTML still has the old text until the next release; acceptable, the HTML is rebuilt on every release).
 - `getArticleBySlug` gets an optional `signal`, like `getPublishedArticles`.
 - Sitemap: add the article addresses. If `qualify-for-adsense` has landed its generated sitemap by then, the prerendered articles join it automatically; otherwise add them to the static one with the scan test.
@@ -65,7 +67,7 @@ A skeleton is shown immediately and replaced as soon as data arrives. A skeleton
 | Race detail (`EventDetailPage`, `loader.loading`) | back link stays; a card with header block (type plate + title lines) and two fact lines, same card padding as `.card` |
 | News article (`NewsArticlePage`, no built article) | title line, date line, 4 paragraph lines |
 | My races (`MyEventsPage`, `loading`) | 4 race-row skeletons in the row grid |
-| Saved calendars (`SavedCalendarsList`) | always rendered: section title, then 2 item skeletons on first load, then the list or a translated empty text; refresh keeps the current list (no `loading = true` on refresh) |
+| Saved calendars (`SavedCalendarsList`) | always rendered: section title, then 2 item skeletons on first load, then the list, a translated empty text (only after a successful read with no calendars) or a translated error when the first read fails; a refresh keeps the current list, also when it fails (no `loading = true` on refresh) |
 
 ## Risks / Trade-offs
 

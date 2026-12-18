@@ -9,18 +9,19 @@
 ## 2. News articles in the HTML
 
 - [ ] 2.1 `NewsService.getArticleBySlug(slug, signal?)`
-- [ ] 2.2 `src/routes/news/[slug]/+page.ts`: `prerender`, `ssr`, `entries()` (published slugs), universal `load` with build timeout; warn and build none when Supabase is unreachable
-- [ ] 2.3 `NewsArticlePage`: `initialArticle`, render at once, refresh in the browser, keep the built article on a refresh error, not-found when the refresh finds nothing
-- [ ] 2.4 Page meta (title, description from the excerpt, canonical) for prerendered articles
-- [ ] 2.5 Sitemap: article addresses (generated sitemap if `qualify-for-adsense` has landed it, else static + scan test)
-- [ ] 2.6 Build fixture (`e2e/fixtures/build-data.ts`) already has an article; e2e: article text in the HTML without JavaScript; article published after the build opens through the app
+- [ ] 2.2 Spike (design 1, Hydration): how the built article reaches the component on hydration without a request or skeleton flash; record the choice in design.md
+- [ ] 2.3 `src/routes/news/[slug]/+page.ts`: `prerender = 'auto'`, `ssr`, `entries()` (published slugs), universal `load` that reads only while building, with timeout; warn and build none when Supabase is unreachable
+- [ ] 2.4 `NewsArticlePage`: `initialArticle`, render at once, refresh in the browser, keep the built article on a refresh error, not-found when the refresh finds nothing
+- [ ] 2.5 Page meta (title, description from the excerpt, canonical) for prerendered articles
+- [ ] 2.6 Sitemap: article addresses (generated sitemap if `qualify-for-adsense` has landed it, else static + scan test)
+- [ ] 2.7 Build fixture (`e2e/fixtures/build-data.ts`) already has an article; e2e: article text in the HTML without JavaScript; article published after the build opens through the app
 
 ## 3. Skeletons instead of spinners
 
 - [ ] 3.1 Race detail: skeleton card while `loader.loading`, `aria-busy` + status
 - [ ] 3.2 News article: skeleton when there is no built article
 - [ ] 3.3 My races: race-row skeletons while loading
-- [ ] 3.4 Saved calendars: section always shown; skeleton on first load, translated empty text (nl/fr/en) when there are none, keep the list on refresh
+- [ ] 3.4 Saved calendars: section always shown; skeleton on first load, translated empty text (nl/fr/en) only after a successful empty read, translated error when the first read fails, keep the list on refresh and on a failed refresh
 - [ ] 3.5 Remove `LoadingSpinner` imports that are no longer used
 
 ## 4. Verify
