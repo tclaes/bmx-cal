@@ -2,7 +2,7 @@
 // (src/routes/sw.js/+server.ts), the address installed apps registered it at.
 import { self } from '$app/service-worker';
 import { version } from '$app/env';
-import { prerendered } from '$app/manifest';
+import { immutable, prerendered } from '$app/manifest';
 import {
   APP_SHELL,
   cacheFirst,
@@ -16,8 +16,8 @@ import { openNotificationTarget, showPushNotification } from './push';
 
 const CACHE_NAME = cacheName(version);
 const PAGES = prerenderedPages(prerendered);
-// The prerendered pages too, so they open offline before their first visit.
-const PRECACHE = [APP_SHELL, ...PAGES, '/bmx-calendar.png', '/favicon.ico'];
+// The prerendered pages and the app's code too, so every page opens offline before its first visit.
+const PRECACHE = [APP_SHELL, ...PAGES, ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
 const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {
