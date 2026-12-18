@@ -10,6 +10,10 @@ const PRERENDERED = [
   { path: '/faq', heading: nl.faq.heading },
   { path: '/race-day', heading: nl.raceDay.heading },
   { path: '/tracks', heading: nl.tracks.heading },
+  { path: '/about', heading: nl.about.title },
+  // The legal texts exist in English only.
+  { path: '/privacy-policy', heading: 'Privacy Policy' },
+  { path: '/terms', heading: 'Terms of Service' },
 ] as const;
 
 test.describe('prerendered pages without JavaScript', () => {
@@ -29,6 +33,17 @@ test.describe('prerendered pages without JavaScript', () => {
       // Signed-out navigation only: the HTML never depends on the visitor.
       await expect(page.getByRole('link', { name: nl.nav.signIn })).toBeVisible();
       await expect(page.getByRole('button', { name: nl.nav.signOut })).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('legal pages', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const path of ['/privacy-policy', '/terms']) {
+    test(`${path} marks its English text as English`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('article[lang="en"]')).toBeVisible();
     });
   }
 });
