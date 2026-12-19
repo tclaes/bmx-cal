@@ -25,9 +25,13 @@
   let loading = $derived(calendars === null && !loadFailed);
   let deletingId = $state<string | null>(null);
 
+  // Calendars deleted on this page: a reload that started before a delete must not bring one back.
+  const deletedIds = new Set<string>();
+
   async function loadCalendars() {
     try {
-      calendars = await CalendarService.getUserCalendars();
+      const result = await CalendarService.getUserCalendars();
+      calendars = result.filter(c => !deletedIds.has(c.id));
       loadFailed = false;
     } catch (error) {
       console.warn('[calendars] Could not load the saved calendars.', error);
@@ -47,6 +51,7 @@
     deletingId = id;
     try {
       await CalendarService.deleteCalendar(id);
+      deletedIds.add(id);
       calendars = calendars?.filter(c => c.id !== id) ?? null;
     } finally {
       deletingId = null;

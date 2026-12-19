@@ -118,6 +118,25 @@ describe('SavedCalendarsList', () => {
     warn.mockRestore();
   });
 
+  it('does not bring back a calendar deleted while a reload was running', async () => {
+    calendars.getUserCalendars.mockResolvedValueOnce([calendar('c1', 'Zomer')]);
+    const { rerender } = render(SavedCalendarsList, { props: { refreshTrigger: 0 } });
+    expect(await screen.findByText('Zomer')).toBeInTheDocument();
+
+    const reload = deferred<unknown[]>();
+    calendars.getUserCalendars.mockReturnValueOnce(reload.promise);
+    await rerender({ refreshTrigger: 1 });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    calendars.deleteCalendar.mockResolvedValueOnce(undefined);
+    await fireEvent.click(screen.getByRole('button', { name: 'Verwijderen' }));
+    await waitFor(() => expect(screen.queryByText('Zomer')).not.toBeInTheDocument());
+
+    reload.resolve([calendar('c1', 'Zomer'), calendar('c2', 'Winter')]);
+    expect(await screen.findByText('Winter')).toBeInTheDocument();
+    expect(screen.queryByText('Zomer')).not.toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
   it('translates the actions', async () => {
     calendars.getUserCalendars.mockResolvedValue([calendar('c1', 'Zomer')]);
     render(SavedCalendarsList);
@@ -200,12 +219,14 @@ describe('news article route load', () => {
     expect(news.getArticleBySlug).toHaveBeenCalledWith('built', e.fetch, expect.any(AbortSignal));
   });
 
-  it('builds without the article when the database cannot be read', async () => {
+  it('builds no page for an article the build cannot read or no longer finds', async () => {
     env.building = true;
     const { load } = await freshRoute();
-    news.getArticleBySlug.mockRejectedValue(new Error('down'));
+    news.getArticleBySlug.mockRejectedValueOnce(new Error('down'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await load(event('built') as never)).toEqual({ article: null });
+    await expect(load(event('built') as never)).rejects.toMatchObject({ status: 503 });
+    news.getArticleBySlug.mockResolvedValueOnce(null);
+    await expect(load(event('built') as never)).rejects.toMatchObject({ status: 404 });
     warn.mockRestore();
   });
 

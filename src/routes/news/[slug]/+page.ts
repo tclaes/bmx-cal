@@ -1,7 +1,7 @@
 import { browser, building } from '$app/env';
 import { NewsService } from '@core/services';
 import type { NewsArticle } from '@types';
-import type { LoadEvent } from '@sveltejs/kit';
+import { error, type LoadEvent } from '@sveltejs/kit';
 
 // Every article published at build time is prerendered (in Dutch), so a shared link opens with
 // the article in the HTML. 'auto' keeps the route in the app as well: an article published after
@@ -44,12 +44,29 @@ function startsOnPrerenderedPage(url: URL): boolean {
  * reads the article itself and shows a placeholder meanwhile (NewsArticlePage).
  */
 export async function load({ params, url, fetch }: LoadEvent<{ slug: string }>): Promise<{ article: NewsArticle | null }> {
-  if (!building && !startsOnPrerenderedPage(url)) return { article: null };
+  if (building) return { article: await readWhileBuilding(params.slug, fetch) };
+  if (!startsOnPrerenderedPage(url)) return { article: null };
   try {
-    const signal = building ? AbortSignal.timeout(BUILD_LOAD_TIMEOUT_MS) : undefined;
-    return { article: await NewsService.getArticleBySlug(params.slug, fetch, signal) };
-  } catch (error) {
-    console.warn(`[news] Could not read the article ${params.slug}; the page loads it in the browser.`, error);
+    return { article: await NewsService.getArticleBySlug(params.slug, fetch) };
+  } catch (err) {
+    console.warn(`[news] Could not read the article ${params.slug}; the page loads it in the browser.`, err);
     return { article: null };
   }
+}
+
+/**
+ * A build read that fails, or finds no article, builds no page for it (prerender.handleHttpError in
+ * vite.config.ts warns for /news/ addresses): an HTML page with only the placeholder would reach
+ * crawlers. The address then gets 200.html, and the app loads the article in the browser.
+ */
+async function readWhileBuilding(slug: string, fetchFn: typeof fetch): Promise<NewsArticle> {
+  let article: NewsArticle | null;
+  try {
+    article = await NewsService.getArticleBySlug(slug, fetchFn, AbortSignal.timeout(BUILD_LOAD_TIMEOUT_MS));
+  } catch (err) {
+    console.warn(`[prerender] Could not read the article ${slug}; it is not built.`, err);
+    error(503, `Could not read the news article ${slug}`);
+  }
+  if (!article) error(404, `News article ${slug} is not published`);
+  return article;
 }

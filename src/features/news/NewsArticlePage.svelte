@@ -26,7 +26,12 @@
     notFound ? $t.news.notFound : failure ? toUserMessage(failure.cause, $t.news.articleFailed) : '',
   );
 
+  // Only the latest read may change the page: an older one that ends late (after a navigation
+  // away and back) is dropped.
+  let latestRead = 0;
+
   async function loadArticle(next: string) {
+    const read = ++latestRead;
     // An article that is already shown (from the build) stays while it is read again.
     const shown = loaded?.slug === next;
     if (!shown) {
@@ -37,11 +42,11 @@
     failure = null;
     try {
       const result = await NewsService.getArticleBySlug(next);
-      if (next !== slug) return;
+      if (read !== latestRead) return;
       loaded = result;
       notFound = !result;
     } catch (err) {
-      if (next !== slug) return;
+      if (read !== latestRead) return;
       if (shown) console.warn('[news] Could not refresh the article; showing the one from the last build.', err);
       else failure = { cause: err };
     }
