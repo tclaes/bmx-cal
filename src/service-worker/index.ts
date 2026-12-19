@@ -2,13 +2,14 @@
 // (src/routes/sw.js/+server.ts), the address installed apps registered it at.
 import { self } from '$app/service-worker';
 import { version } from '$app/env';
-import { prerendered } from '$app/manifest';
+import { immutable, prerendered } from '$app/manifest';
 import {
   APP_SHELL,
   cacheFirst,
   cacheName,
   isNetworkOnly,
   networkFirstNavigation,
+  precacheMissing,
   prerenderedPages,
   removeOldCaches,
 } from './caching';
@@ -16,24 +17,17 @@ import { openNotificationTarget, showPushNotification } from './push';
 
 const CACHE_NAME = cacheName(version);
 const PAGES = prerenderedPages(prerendered);
-// The prerendered pages too, so they open offline before their first visit.
-const PRECACHE = [APP_SHELL, ...PAGES, '/bmx-calendar.png', '/favicon.ico'];
+// The prerendered pages and the app's code too, so every page opens offline before its first visit.
+const PRECACHE = [APP_SHELL, ...PAGES, ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
 const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      // One file at a time: a page that fails to load must not cost the offline shell.
-      .then((cache) =>
-        Promise.all(
-          PRECACHE.map((url) => cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error))),
-        ),
-      )
-      .catch((error) => console.warn('[sw] Could not open the cache.', error)),
-  );
+  event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
   void self.skipWaiting();
 });
+
+// Once per start of the worker, fetch what the install could not (for example offline halfway).
+let precacheChecked = false;
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(removeOldCaches(CACHE_NAME).then(() => self.clients.claim()));
@@ -46,6 +40,10 @@ self.addEventListener('fetch', (event) => {
   if (isNetworkOnly(url.pathname)) return;
 
   if (request.mode === 'navigate') {
+    if (!precacheChecked) {
+      precacheChecked = true;
+      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
+    }
     event.respondWith(networkFirstNavigation(event, CACHE_NAME, PAGE_SET));
     return;
   }
