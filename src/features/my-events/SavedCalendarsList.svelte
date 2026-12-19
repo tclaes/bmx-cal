@@ -9,6 +9,8 @@
 
   interface Props {
     refreshTrigger?: number;
+    /** The account is still being checked: show the placeholder, read nothing yet. */
+    pending?: boolean;
     /** A load started; any load still running from an earlier click stops counting. */
     onloadstart?: () => void;
     /** The event ids of the calendar that was picked. */
@@ -16,24 +18,32 @@
     onloaderror?: () => void;
   }
 
-  let { refreshTrigger = 0, onloadstart, onload, onloaderror }: Props = $props();
+  let { refreshTrigger = 0, pending = false, onloadstart, onload, onloaderror }: Props = $props();
 
   // null until the first read succeeded. A later read (after a save or delete) keeps the list
   // on screen while it runs, and when it fails.
   let calendars = $state<SavedCalendar[] | null>(null);
   let loadFailed = $state(false);
-  let loading = $derived(calendars === null && !loadFailed);
+  let loading = $derived(pending || (calendars === null && !loadFailed));
   let deletingId = $state<string | null>(null);
 
-  // Calendars deleted on this page: a reload that started before a delete must not bring one back.
-  const deletedIds = new Set<string>();
+  // Calendars deleted on this page, per account: a reload that started before a delete must not
+  // bring one back.
+  const deletedKeys = new Set<string>();
+  const deletedKey = (owner: string | null, id: string) => `${owner}:${id}`;
+  // Reads apply in start order: an older read that finishes after a newer one is dropped.
+  let latestRead = 0;
 
   async function loadCalendars() {
+    const read = ++latestRead;
     try {
       const result = await CalendarService.getUserCalendars();
-      calendars = result.filter(c => !deletedIds.has(c.id));
+      if (read !== latestRead) return;
+      const owner = $authStore.user?.id ?? null;
+      calendars = result.filter(c => !deletedKeys.has(deletedKey(owner, c.id)));
       loadFailed = false;
     } catch (error) {
+      if (read !== latestRead) return;
       console.warn('[calendars] Could not load the saved calendars.', error);
       if (calendars === null) loadFailed = true;
     }
@@ -50,8 +60,9 @@
     if (!confirm('Delete this saved calendar?')) return;
     deletingId = id;
     try {
+      const owner = $authStore.user?.id ?? null;
       await CalendarService.deleteCalendar(id);
-      deletedIds.add(id);
+      deletedKeys.add(deletedKey(owner, id));
       calendars = calendars?.filter(c => c.id !== id) ?? null;
     } finally {
       deletingId = null;
@@ -81,9 +92,9 @@
     if (sameAccount()) onload?.(eventIds);
   }
 
-  // Reload whenever the page bumps refreshTrigger.
+  // Load once the account is known, and again whenever the page bumps refreshTrigger.
   $effect(() => {
-    if (refreshTrigger >= 0) untrack(loadCalendars);
+    if (!pending && refreshTrigger >= 0) untrack(loadCalendars);
   });
 </script>
 

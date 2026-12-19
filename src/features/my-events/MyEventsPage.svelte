@@ -144,7 +144,7 @@
   const notificationsFlag = featureEnabled('notifications');
   let isLoggedIn = $derived(!!$authStore.user);
   // While the account is still being checked, a stored session shows the saved calendars section
-  // right away, so it does not push the races down when the check ends.
+  // (placeholder only, no actions) right away, so it does not push the races down when the check ends.
   const storedSession = AuthService.hasStoredSession();
   let showSavedCalendars = $derived(isLoggedIn || ($authStore.loading && storedSession));
   let showNotifHint = $derived($notificationsFlag && isLoggedIn);
@@ -202,6 +202,7 @@
 
   {#if showSavedCalendars}
     <SavedCalendarsList
+      pending={!isLoggedIn}
       refreshTrigger={savedCalendarsRefresh}
       onloadstart={markLoadStarted}
       onload={handleLoadCalendar}

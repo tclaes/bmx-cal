@@ -137,6 +137,30 @@ describe('SavedCalendarsList', () => {
     confirm.mockRestore();
   });
 
+  it('reads nothing and offers no actions while the account is still being checked', async () => {
+    calendars.getUserCalendars.mockClear();
+    calendars.getUserCalendars.mockResolvedValue([calendar('c1', 'Zomer')]);
+    const { container, rerender } = render(SavedCalendarsList, { props: { pending: true } });
+    expect(container.querySelector('[aria-busy="true"] .skeleton')).not.toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(calendars.getUserCalendars).not.toHaveBeenCalled();
+    await rerender({ pending: false });
+    expect(await screen.findByText('Zomer')).toBeInTheDocument();
+  });
+
+  it('keeps the newest list when an older read finishes last', async () => {
+    const first = deferred<unknown[]>();
+    calendars.getUserCalendars.mockReturnValueOnce(first.promise);
+    const { rerender } = render(SavedCalendarsList, { props: { refreshTrigger: 0 } });
+    calendars.getUserCalendars.mockResolvedValueOnce([calendar('c1', 'Zomer'), calendar('c2', 'Winter')]);
+    await rerender({ refreshTrigger: 1 });
+    expect(await screen.findByText('Winter')).toBeInTheDocument();
+    first.resolve([calendar('c1', 'Zomer')]);
+    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByText('Winter')).toBeInTheDocument();
+  });
+
   it('translates the actions', async () => {
     calendars.getUserCalendars.mockResolvedValue([calendar('c1', 'Zomer')]);
     render(SavedCalendarsList);

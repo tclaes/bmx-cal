@@ -88,13 +88,13 @@ describe('service worker caching', () => {
     expect(cache.put).toHaveBeenCalledWith('/faq', expect.anything());
   });
 
-  it('keeps any other page as the offline shell', async () => {
+  it('never stores another page as the offline shell (a newer release may serve a page there)', async () => {
     const fresh = response('text/html');
     vi.stubGlobal('fetch', vi.fn(async () => fresh));
-    const event = fetchEvent('/events/abc', 'navigate');
-    await networkFirstNavigation(event, CACHE, pages);
-    await event.waitUntil.mock.calls[0][0];
-    expect(cache.put).toHaveBeenCalledWith(APP_SHELL, expect.anything());
+    const event = fetchEvent('/news/published-later', 'navigate');
+    expect(await networkFirstNavigation(event, CACHE, pages)).toBe(fresh);
+    expect(event.waitUntil).not.toHaveBeenCalled();
+    expect(cache.put).not.toHaveBeenCalled();
   });
 
   it('does not store a non-HTML navigation', async () => {
