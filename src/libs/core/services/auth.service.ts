@@ -1,5 +1,5 @@
 import type { AuthChangeEvent } from '@supabase/supabase-js';
-import { supabase } from '@data';
+import { supabase, authStorageKey } from '@data';
 import { selectionService } from './selection.service';
 import type { AdminUser, Team } from '@types';
 
@@ -40,6 +40,19 @@ export class AuthService {
   static async logout() {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+  }
+
+  /**
+   * Whether this browser keeps a session, read without waiting for the network. A page can lay
+   * out the signed-in view while getCurrentUser() still runs; the session can still turn out expired.
+   */
+  static hasStoredSession(): boolean {
+    try {
+      return localStorage.getItem(authStorageKey) !== null;
+    } catch {
+      // ignored: storage can be blocked (private mode); the page then waits for getCurrentUser().
+      return false;
+    }
   }
 
   static async getCurrentUser(): Promise<AdminUser | null> {

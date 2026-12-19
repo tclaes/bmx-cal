@@ -1,1 +1,1 @@
-export { supabase } from './supabase';
+export { supabase, publicRest, authStorageKey } from './supabase';

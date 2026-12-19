@@ -1,15 +1,24 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { NewsService } from '@core/services';
   import { page } from '$app/state';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
-  import { LoadingSpinner, Alert, Button } from '@ui';
+  import { Alert, Button, LoadingStatus, Skeleton } from '@ui';
   import type { NewsArticle } from '@types';
 
-  let loaded = $state<NewsArticle | null>(null);
+  interface Props {
+    /** The article from the build (prerendered page): shown at once, then loaded again. */
+    initialArticle?: NewsArticle | null;
+    /** Title and description for the page head, once there is an article. */
+    meta?: Snippet<[NewsArticle]>;
+  }
+
+  let { initialArticle = null, meta }: Props = $props();
+
+  let loaded = $state<NewsArticle | null>(untrack(() => initialArticle));
   let article = $derived(loaded && localizeArticle(loaded, $locale));
-  let loading = $state(true);
+  let loading = $state(untrack(() => !initialArticle));
   let notFound = $state(false);
   let failure = $state<{ cause: unknown } | null>(null);
   // Derived, so a language switch also translates a message that is already shown.
@@ -18,7 +27,12 @@
   );
 
   async function loadArticle(next: string) {
-    loading = true;
+    // An article that is already shown (from the build) stays while it is read again.
+    const shown = loaded?.slug === next;
+    if (!shown) {
+      loaded = null;
+      loading = true;
+    }
     notFound = false;
     failure = null;
     try {
@@ -28,8 +42,8 @@
       notFound = !result;
     } catch (err) {
       if (next !== slug) return;
-      loaded = null;
-      failure = { cause: err };
+      if (shown) console.warn('[news] Could not refresh the article; showing the one from the last build.', err);
+      else failure = { cause: err };
     }
     loading = false;
   }
@@ -71,14 +85,26 @@
 
 <div class="article-page">
   <div class="article-container">
+    <LoadingStatus {loading} label={$t.common.loading} />
     {#if loading}
-      <div class="article-loading"><LoadingSpinner size="lg" /></div>
+      <div class="article-skeleton" aria-busy="true">
+        <div class="article-back"><Skeleton shape="block" width="9rem" height="var(--touch-target-min)" /></div>
+        <div class="article-header">
+          <p class="article-date"><Skeleton width="10rem" /></p>
+          <div class="article-title"><Skeleton width="85%" /><Skeleton width="55%" /></div>
+          <p class="article-excerpt"><Skeleton /><Skeleton width="70%" /></p>
+        </div>
+        <div class="article-content">
+          <Skeleton /><Skeleton /><Skeleton width="90%" /><Skeleton width="60%" />
+        </div>
+      </div>
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
         <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {:else if article}
+      {@render meta?.(article)}
       <div class="article-back">
         <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
@@ -115,12 +141,6 @@
   .article-container {
     margin: 0 auto;
     max-width: 720px;
-  }
-
-  .article-loading {
-    display: flex;
-    justify-content: center;
-    padding: var(--spacing-3xl) 0;
   }
 
   .article-back {

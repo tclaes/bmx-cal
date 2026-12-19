@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
-  import { EventsService } from '@core/services';
+  import { EventsService, AuthService } from '@core/services';
   import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
-  import { RaceRow, TypeChip, Alert } from '@ui';
+  import { RaceRow, TypeChip, Alert, LoadingStatus, Skeleton } from '@ui';
   import { goto } from '$app/navigation';
-  import LoadingSpinner from '@ui/LoadingSpinner.svelte';
+  import RaceRowSkeleton from './RaceRowSkeleton.svelte';
   import { authStore, featureEnabled } from '@core/stores';
 
   import SaveCalendarModal from './SaveCalendarModal.svelte';
@@ -143,6 +143,10 @@
   // Deadline notifications are set on the profile page; a short hint points there.
   const notificationsFlag = featureEnabled('notifications');
   let isLoggedIn = $derived(!!$authStore.user);
+  // While the account is still being checked, a stored session shows the saved calendars section
+  // right away, so it does not push the races down when the check ends.
+  const storedSession = AuthService.hasStoredSession();
+  let showSavedCalendars = $derived(isLoggedIn || ($authStore.loading && storedSession));
   let showNotifHint = $derived($notificationsFlag && isLoggedIn);
   const personalFeedFlag = featureEnabled('personal_calendar_feed');
   let showPersonalFeed = $derived($personalFeedFlag && isLoggedIn);
@@ -196,7 +200,7 @@
     </div>
   {/if}
 
-  {#if isLoggedIn}
+  {#if showSavedCalendars}
     <SavedCalendarsList
       refreshTrigger={savedCalendarsRefresh}
       onloadstart={markLoadStarted}
@@ -212,9 +216,21 @@
     </p>
   {/if}
 
+  <LoadingStatus {loading} label={$t.common.loading} />
   {#if loading}
-    <div class="loading-container">
-      <LoadingSpinner />
+    <!-- The type chips and rows take the place they will have once loaded. -->
+    <div class="type-selector" aria-hidden="true">
+      <span class="type-selector-label">{$t.myEvents.selectByType}</span>
+      <div class="type-buttons">
+        {#each ['6rem', '7rem', '5rem'] as width, index (index)}
+          <Skeleton shape="block" {width} height="var(--touch-target-min)" />
+        {/each}
+      </div>
+    </div>
+    <div class="timeline" aria-busy="true">
+      {#each ['70%', '55%', '80%', '60%'] as titleWidth, index (index)}
+        <RaceRowSkeleton {titleWidth} />
+      {/each}
     </div>
   {:else if error}
     <div class="error-container">
@@ -293,12 +309,6 @@
   .personal-feed,
   .selection-error {
     margin-block-end: var(--spacing-lg);
-  }
-
-  .loading-container {
-    display: flex;
-    justify-content: center;
-    padding: var(--spacing-3xl) 0;
   }
 
   .error-container {

@@ -235,6 +235,17 @@ export interface Translations {
     clearFailed: string;
     restoreFailed: string;
     loadCalendarFailed: string;
+    /** The saved calendars section on My races. */
+    savedCalendars: {
+      title: string;
+      empty: string;
+      loadFailed: string;
+      /** "{count}" races, saved "{date}". */
+      meta: string;
+      metaOne: string;
+      load: string;
+      delete: string;
+    };
     notifHint: string;
     notifHintLink: string;
   };
