@@ -41,6 +41,7 @@ import MyEventsPage from '../features/my-events/MyEventsPage.svelte';
 import { selectedEventIds, authStore, featureFlagsStore, replaceSelection, selectEventsByType, toggleEventSelection } from '@core/stores';
 import { CalendarService } from '@core/services';
 import { locale } from '../i18n';
+import { authStorageKey } from '@data';
 
 const type = (name: string, color = '#ff0000') => ({ id: name, name, color_code: color });
 const ev = (id: string, typeName: string, o: Partial<EventWithDetails> = {}) => ({
@@ -197,15 +198,18 @@ describe('MyEventsPage clear with undo', () => {
     selectedEventIds.set(new Set(['1', '2', '3']));
   });
 
+  // The undo message; the page has other status regions (loading) that stay empty.
+  const undoStatus = () => screen.queryAllByRole('status').find((el) => el.textContent?.includes('gewist')) ?? null;
+
   it('clears without a dialog and restores exactly the cleared selection on undo', async () => {
     render(MyEventsPage);
     await screen.findByText('Race 1');
     await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
     await waitFor(() => expect(get(selectedEventIds).size).toBe(0));
-    expect(screen.getByRole('status')).toHaveTextContent('3 evenementen gewist');
+    expect(undoStatus()).toHaveTextContent('3 evenementen gewist');
     await fireEvent.click(screen.getByRole('button', { name: 'Ongedaan maken' }));
     await waitFor(() => expect([...get(selectedEventIds)].sort()).toEqual(['1', '2', '3']));
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(undoStatus()).not.toBeInTheDocument();
   });
 
   it('moves focus to the undo button after clearing', async () => {
@@ -232,11 +236,11 @@ describe('MyEventsPage clear with undo', () => {
       render(MyEventsPage);
       await screen.findByText('Race 1');
       await fireEvent.click(screen.getByRole('button', { name: 'Selectie wissen' }));
-      await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
+      await waitFor(() => expect(undoStatus()).toBeInTheDocument());
       vi.advanceTimersByTime(5900);
-      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(undoStatus()).toBeInTheDocument();
       vi.advanceTimersByTime(200);
-      await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+      await waitFor(() => expect(undoStatus()).not.toBeInTheDocument());
       expect(get(selectedEventIds).size).toBe(0);
     } finally {
       vi.useRealTimers();
@@ -257,7 +261,7 @@ describe('MyEventsPage loading a saved calendar', () => {
   it('shows a translated error and keeps the current selection when loading fails', async () => {
     vi.mocked(replaceSelection).mockRejectedValueOnce(new Error('network down'));
     render(MyEventsPage);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Load' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Laden' }));
     expect(await screen.findByText('Kalender laden mislukt. Je vorige selectie blijft behouden.')).toBeInTheDocument();
     expect([...get(selectedEventIds)].sort()).toEqual(['1', '2']);
   });
@@ -273,7 +277,7 @@ describe('MyEventsPage loading a saved calendar', () => {
       .mockImplementationOnce(() => new Promise<string[]>((resolve) => { finishFirst = resolve; }))
       .mockResolvedValueOnce(['4']);
     render(MyEventsPage);
-    const loads = await screen.findAllByRole('button', { name: 'Load' });
+    const loads = await screen.findAllByRole('button', { name: 'Laden' });
     await fireEvent.click(loads[0]);
     await fireEvent.click(loads[1]);
     await waitFor(() => expect(replaceSelection).toHaveBeenCalledWith(['4']));
@@ -299,7 +303,7 @@ describe('MyEventsPage loading a saved calendar', () => {
         .mockResolvedValueOnce(['3'])
         .mockRejectedValueOnce(new Error('network down'));
       render(MyEventsPage);
-      const loads = await screen.findAllByRole('button', { name: 'Load' });
+      const loads = await screen.findAllByRole('button', { name: 'Laden' });
       await fireEvent.click(loads[0]);
       await waitFor(() => expect(replaceSelection).toHaveBeenCalledWith(['3'])); // A is replacing
       await fireEvent.click(loads[1]); // B's read fails
@@ -317,7 +321,7 @@ describe('MyEventsPage loading a saved calendar', () => {
         .mockResolvedValueOnce(['3'])
         .mockImplementationOnce(() => new Promise<string[]>((resolve) => { finishB = resolve; }));
       render(MyEventsPage);
-      const loads = await screen.findAllByRole('button', { name: 'Load' });
+      const loads = await screen.findAllByRole('button', { name: 'Laden' });
       await fireEvent.click(loads[0]);
       await waitFor(() => expect(replaceSelection).toHaveBeenCalledWith(['3']));
       await fireEvent.click(loads[1]); // B's read is pending
@@ -336,7 +340,7 @@ describe('MyEventsPage loading a saved calendar', () => {
     vi.mocked(CalendarService.getCalendarEventIds).mockReset()
       .mockImplementationOnce(() => new Promise<string[]>((resolve) => { finishRead = resolve; }));
     render(MyEventsPage);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Load' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Laden' }));
     authStore.setUser({ id: 'other', email: 'o@b.c', role: 'user', managedTeams: [] } as any);
     finishRead(['3']);
     await new Promise(r => setTimeout(r, 0));
@@ -347,7 +351,7 @@ describe('MyEventsPage loading a saved calendar', () => {
   it('replaces the selection with the saved calendar in one write', async () => {
     vi.mocked(replaceSelection).mockClear();
     render(MyEventsPage);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Load' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Laden' }));
     await waitFor(() => expect([...get(selectedEventIds)]).toEqual(['3']));
     expect(replaceSelection).toHaveBeenCalledTimes(1);
     expect(replaceSelection).toHaveBeenCalledWith(['3']);
@@ -357,7 +361,7 @@ describe('MyEventsPage loading a saved calendar', () => {
     vi.mocked(replaceSelection).mockClear();
     vi.mocked(CalendarService.getCalendarEventIds).mockReset().mockRejectedValueOnce(new Error('network down'));
     render(MyEventsPage);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Load' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Laden' }));
     expect(await screen.findByText('Kalender laden mislukt. Je vorige selectie blijft behouden.')).toBeInTheDocument();
     expect(replaceSelection).not.toHaveBeenCalled();
     expect([...get(selectedEventIds)].sort()).toEqual(['1', '2']);
@@ -440,5 +444,34 @@ describe('MyEventsPage selection write failures', () => {
     finishFirst();
     await new Promise(r => setTimeout(r, 0));
     expect(screen.getByText('Je selectie bijwerken mislukt. Probeer opnieuw.')).toBeInTheDocument();
+  });
+});
+
+describe('MyEventsPage saved calendars while the account is checked', () => {
+  const title = () => screen.queryByRole('heading', { name: 'Bewaarde kalenders' });
+
+  beforeEach(() => {
+    authStore.reset();
+    localStorage.removeItem(authStorageKey);
+  });
+
+  it('shows the section right away when this browser keeps a session', async () => {
+    localStorage.setItem(authStorageKey, '{}');
+    render(MyEventsPage);
+    expect(title()).not.toBeNull();
+    authStore.setUser({ id: 'u1', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+    await screen.findByText('Race 1');
+    expect(title()).not.toBeNull();
+  });
+
+  it('shows no section without a stored session, and drops it when the session turns out expired', async () => {
+    render(MyEventsPage);
+    expect(title()).toBeNull();
+    localStorage.setItem(authStorageKey, '{}');
+    const { unmount } = render(MyEventsPage);
+    expect(title()).not.toBeNull();
+    authStore.setUser(null);
+    await waitFor(() => expect(title()).toBeNull());
+    unmount();
   });
 });

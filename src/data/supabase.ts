@@ -8,3 +8,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+/** Where supabase-js keeps the session in localStorage (its default key for this project URL). */
+export const authStorageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
+/** Supabase's REST API with the anon key, for a read that must go through a given `fetch`. */
+export const publicRest = {
+  url: `${supabaseUrl}/rest/v1`,
+  headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` },
+};

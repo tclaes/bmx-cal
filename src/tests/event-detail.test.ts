@@ -176,6 +176,20 @@ describe('EventDetailPage', () => {
     }
   });
 
+  it('shows a placeholder of the race card, not a spinner, while a race loads', async () => {
+    let finish!: (e: EventWithDetails) => void;
+    getEventById.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    page.params = { id: '1' };
+    const { container } = render(EventDetailPage);
+    await waitFor(() => expect(container.querySelector('.card[aria-busy="true"] .skeleton')).not.toBeNull());
+    expect(screen.getByRole('status')).toHaveTextContent('Laden...');
+    expect(screen.getByRole('link', { name: /Terug naar de kalender/ })).toBeInTheDocument();
+    finish(ev('1'));
+    expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
+    expect(container.querySelector('.skeleton')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
   it('shows the requested race when an earlier race finishes loading last', async () => {
     let finishFirst!: (e: EventWithDetails) => void;
     getEventById

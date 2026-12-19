@@ -3,11 +3,14 @@
   import { CalendarService } from '@core/services';
   import { authStore } from '@core/stores';
   import type { SavedCalendar } from '@core/services';
-  import Button from '@ui/Button.svelte';
+  import { Button, LoadingStatus, Skeleton } from '@ui';
   import { formatDate } from '@shared/utils';
+  import { t, interpolate } from '../../i18n';
 
   interface Props {
     refreshTrigger?: number;
+    /** The account is still being checked: show the placeholder, read nothing yet. */
+    pending?: boolean;
     /** A load started; any load still running from an earlier click stops counting. */
     onloadstart?: () => void;
     /** The event ids of the calendar that was picked. */
@@ -15,30 +18,52 @@
     onloaderror?: () => void;
   }
 
-  let { refreshTrigger = 0, onloadstart, onload, onloaderror }: Props = $props();
+  let { refreshTrigger = 0, pending = false, onloadstart, onload, onloaderror }: Props = $props();
 
-  let calendars = $state<SavedCalendar[]>([]);
-  let loading = $state(true);
+  // null until the first read succeeded. A later read (after a save or delete) keeps the list
+  // on screen while it runs, and when it fails.
+  let calendars = $state<SavedCalendar[] | null>(null);
+  let loadFailed = $state(false);
+  let loading = $derived(pending || (calendars === null && !loadFailed));
   let deletingId = $state<string | null>(null);
 
+  // Calendars deleted on this page, per account: a reload that started before a delete must not
+  // bring one back.
+  const deletedKeys = new Set<string>();
+  const deletedKey = (owner: string | null, id: string) => `${owner}:${id}`;
+  // Reads apply in start order: an older read that finishes after a newer one is dropped.
+  let latestRead = 0;
+
   async function loadCalendars() {
-    loading = true;
+    const read = ++latestRead;
     try {
-      calendars = await CalendarService.getUserCalendars();
+      const result = await CalendarService.getUserCalendars();
+      if (read !== latestRead) return;
+      const owner = $authStore.user?.id ?? null;
+      calendars = result.filter(c => !deletedKeys.has(deletedKey(owner, c.id)));
+      loadFailed = false;
     } catch (error) {
+      if (read !== latestRead) return;
       console.warn('[calendars] Could not load the saved calendars.', error);
-      calendars = [];
-    } finally {
-      loading = false;
+      if (calendars === null) loadFailed = true;
     }
   }
+
+  let metaText = $derived((calendar: SavedCalendar): string => {
+    const count = calendar.event_count ?? 0;
+    const date = formatDate(calendar.created_at);
+    const labels = $t.myEvents.savedCalendars;
+    return interpolate(count === 1 ? labels.metaOne : labels.meta, { count, date });
+  });
 
   async function handleDelete(id: string) {
     if (!confirm('Delete this saved calendar?')) return;
     deletingId = id;
     try {
+      const owner = $authStore.user?.id ?? null;
       await CalendarService.deleteCalendar(id);
-      calendars = calendars.filter(c => c.id !== id);
+      deletedKeys.add(deletedKey(owner, id));
+      calendars = calendars?.filter(c => c.id !== id) ?? null;
     } finally {
       deletingId = null;
     }
@@ -67,45 +92,49 @@
     if (sameAccount()) onload?.(eventIds);
   }
 
-  // Reload whenever the page bumps refreshTrigger.
+  // Load once the account is known, and again whenever the page bumps refreshTrigger.
   $effect(() => {
-    if (refreshTrigger >= 0) untrack(loadCalendars);
+    if (!pending && refreshTrigger >= 0) untrack(loadCalendars);
   });
 </script>
 
-{#if !loading && calendars.length > 0}
-<div class="saved-list">
-  <h3 class="section-title">Saved calendars</h3>
+<section class="saved-list" aria-labelledby="saved-calendars-title">
+  <h3 class="section-title" id="saved-calendars-title">{$t.myEvents.savedCalendars.title}</h3>
 
-  <ul class="list">
-    {#each calendars as cal (cal.id)}
-      <li class="item">
-        <div class="item-info">
-          <span class="item-name">{cal.name}</span>
-          <span class="item-meta">
-            {cal.event_count ?? 0} event{(cal.event_count ?? 0) === 1 ? '' : 's'}
-            &middot;
-            saved {formatDate(cal.created_at)}
-          </span>
-        </div>
-        <div class="item-actions">
-          <Button variant="secondary" size="sm" onclick={() => handleLoad(cal.id)}>
-            Load
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            disabled={deletingId === cal.id}
-            onclick={() => handleDelete(cal.id)}
-          >
-            {deletingId === cal.id ? '...' : 'Delete'}
-          </Button>
-        </div>
-      </li>
-    {/each}
-  </ul>
-</div>
-{/if}
+  <LoadingStatus {loading} label={$t.common.loading} />
+  {#if loading}
+    <!-- One line, like the text that follows when there are none, so nothing below moves. -->
+    <p class="message" aria-busy="true"><Skeleton width="60%" /></p>
+  {:else if loadFailed}
+    <p class="message">{$t.myEvents.savedCalendars.loadFailed}</p>
+  {:else if !calendars?.length}
+    <p class="message">{$t.myEvents.savedCalendars.empty}</p>
+  {:else}
+    <ul class="list">
+      {#each calendars as cal (cal.id)}
+        <li class="item">
+          <div class="item-info">
+            <span class="item-name">{cal.name}</span>
+            <span class="item-meta">{metaText(cal)}</span>
+          </div>
+          <div class="item-actions">
+            <Button variant="secondary" size="sm" onclick={() => handleLoad(cal.id)}>
+              {$t.myEvents.savedCalendars.load}
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              disabled={deletingId === cal.id}
+              onclick={() => handleDelete(cal.id)}
+            >
+              {deletingId === cal.id ? '...' : $t.myEvents.savedCalendars.delete}
+            </Button>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
 
 <style>
   .saved-list {
@@ -168,6 +197,12 @@
   .item-meta {
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
+  }
+
+  .message {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
   }
 
   .item-actions {

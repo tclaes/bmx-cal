@@ -52,8 +52,10 @@ function pagePath(pathname: string): string {
 
 /**
  * Pages: network first, so a reload always loads the deployed release. A prerendered page is
- * cached under its address, any other page as the app shell. Offline: that cached copy (the
- * shell for an address that has no page of its own).
+ * cached under its address. Any other address is not stored: the shell is precached by each
+ * release's worker, and a newer release may already serve a page of its own there (a news
+ * article built after this worker), which must never be kept as the shell. Offline: the cached
+ * page, or the shell for an address that has no page of its own.
  */
 export function networkFirstNavigation(event: FetchEvent, name: string, pages: ReadonlySet<string>): Promise<Response> {
   const path = pagePath(new URL(event.request.url).pathname);
@@ -61,7 +63,7 @@ export function networkFirstNavigation(event: FetchEvent, name: string, pages: R
   return fetch(event.request)
     .then((response) => {
       // Only HTML: a direct visit to /sitemap.xml or /robots.txt is a navigation too.
-      if (response?.ok && isHtml(response)) event.waitUntil(putInCache(name, key, response));
+      if (key !== APP_SHELL && response?.ok && isHtml(response)) event.waitUntil(putInCache(name, key, response));
       return response;
     })
     .catch(async (error) => {
