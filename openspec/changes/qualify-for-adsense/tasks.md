@@ -30,7 +30,7 @@ Start after `migrate-to-sveltekit` is archived (2.6 home list merged). One PR pe
 
 ## 5. Sitemap and checks
 
-- [ ] 5.1 Generated, prerendered `sitemap.xml` with content pages and race pages; remove `static/sitemap.xml`
+- [ ] 5.1 Generated, prerendered `sitemap.xml` with content pages, race pages and the prerendered news articles (`/news/<slug>`, from `add-skeleton-loaders`); remove `static/sitemap.xml`
 - [ ] 5.2 e2e with JavaScript disabled: race page content and JSON-LD, home intro, unknown address returns 404
 
 ## 6. Outside the repo (Tom)
