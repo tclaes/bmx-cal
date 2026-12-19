@@ -33,10 +33,16 @@ function putInCache(name: string, key: RequestInfo, response: Response): Promise
     .catch((error) => console.warn('[sw] Could not write to the cache.', error));
 }
 
-/** Prerendered pages are files of their own; every other address serves the app shell. */
+/**
+ * Prerendered pages are files of their own; every other address serves the app shell.
+ * `$app/manifest` gives their paths relative to the base path (`faq`, and `` for the home page),
+ * so they get a leading slash to match a request's pathname.
+ */
 export function prerenderedPages(prerendered: ReadonlyArray<{ path: string }>): string[] {
-  // The list includes endpoints such as /version.json and /sw.js; pages have no extension.
-  return prerendered.map(({ path }) => path).filter((path) => !/\.\w+$/.test(path));
+  // The list includes endpoints such as version.json and sw.js; pages have no extension.
+  return prerendered
+    .map(({ path }) => `/${path.replace(/^\//, '')}`)
+    .filter((path) => !/\.\w+$/.test(path));
 }
 
 /** `/faq/` and `/faq.html` are the same page as `/faq`, so they never pass for the shell. */
@@ -76,6 +82,25 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
       return response;
     });
   });
+}
+
+/**
+ * Adds the files the cache does not hold yet, one at a time, so a file that fails to load costs
+ * only itself. Runs at install and again later: a connection lost during install must not leave
+ * the release without files for good.
+ */
+export async function precacheMissing(name: string, urls: readonly string[]): Promise<void> {
+  try {
+    const cache = await caches.open(name);
+    await Promise.all(
+      urls.map(async (url) => {
+        if (await cache.match(url)) return;
+        await cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error));
+      }),
+    );
+  } catch (error) {
+    console.warn('[sw] Could not open the cache.', error);
+  }
 }
 
 /** Deletes the caches of earlier releases. */
