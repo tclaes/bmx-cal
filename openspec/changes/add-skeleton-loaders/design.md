@@ -84,4 +84,4 @@ Lands with no data migration. Release as part of the next release; no flag.
 Asked one at a time.
 
 1. **Saved calendars with none saved.** While loading we do not know whether there are any. Options: (a) placeholder, then hide when empty (small shift for users without saved calendars), (b) always show the section with an empty text ("No saved calendars yet"), so the size is stable, (c) keep rendering nothing until loaded (shift for users who have some). Recommendation: (b). **Answer (Tom, 2026-12-18): (b)**, always show the section, with a placeholder while loading and a translated empty text when there are none.
-2. **Order with `qualify-for-adsense`.** Build this before or after that change's race pages and `_redirects` rework? Recommendation: before; it is small, and the race skeleton then only covers races added after a release.
+2. **Order with `qualify-for-adsense`.** Build this before or after that change's race pages and `_redirects` rework? Recommendation: before; it is small, and the race skeleton then only covers races added after a release. **Answer (Tom, 2026-12-18): before.**
