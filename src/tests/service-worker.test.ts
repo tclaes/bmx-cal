@@ -147,15 +147,15 @@ describe('service worker caching', () => {
 
   it('precaches only the files the cache does not hold yet', async () => {
     cached['/faq'] = { faq: true };
-    await precacheMissing(CACHE, ['/faq', '/_app/immutable/a.js']);
+    await expect(precacheMissing(CACHE, ['/faq', '/_app/immutable/a.js'])).resolves.toBe(true);
     expect(cache.add).toHaveBeenCalledTimes(1);
     expect(cache.add).toHaveBeenCalledWith('/_app/immutable/a.js');
   });
 
-  it('keeps precaching the other files when one fails', async () => {
+  it('keeps precaching the other files when one fails, and says the cache is not complete', async () => {
     cache.add.mockRejectedValueOnce(new TypeError('offline'));
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await expect(precacheMissing(CACHE, ['/a.js', '/b.js'])).resolves.toBeUndefined();
+    await expect(precacheMissing(CACHE, ['/a.js', '/b.js'])).resolves.toBe(false);
     expect(cache.add).toHaveBeenCalledWith('/b.js');
   });
 

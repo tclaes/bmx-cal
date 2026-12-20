@@ -37,14 +37,16 @@
 
   async function loadCalendars() {
     const read = ++latestRead;
+    // A list read for one account never shows under another (a switch in another tab).
+    const owner = $authStore.user?.id ?? null;
+    const current = () => read === latestRead && owner === ($authStore.user?.id ?? null);
     try {
       const result = await CalendarService.getUserCalendars();
-      if (read !== latestRead) return;
-      const owner = $authStore.user?.id ?? null;
+      if (!current()) return;
       calendars = result.filter(c => !deletedKeys.has(deletedKey(owner, c.id)));
       loadFailed = false;
     } catch (error) {
-      if (read !== latestRead) return;
+      if (!current()) return;
       console.warn('[calendars] Could not load the saved calendars.', error);
       if (calendars === null) loadFailed = true;
     }

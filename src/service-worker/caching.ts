@@ -91,17 +91,25 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
  * only itself. Runs at install and again later: a connection lost during install must not leave
  * the release without files for good.
  */
-export async function precacheMissing(name: string, urls: readonly string[]): Promise<void> {
+export async function precacheMissing(name: string, urls: readonly string[]): Promise<boolean> {
   try {
     const cache = await caches.open(name);
-    await Promise.all(
+    const cached = await Promise.all(
       urls.map(async (url) => {
-        if (await cache.match(url)) return;
-        await cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error));
+        if (await cache.match(url)) return true;
+        return cache.add(url).then(
+          () => true,
+          (error) => {
+            console.warn(`[sw] Could not cache ${url}.`, error);
+            return false;
+          },
+        );
       }),
     );
+    return cached.every(Boolean);
   } catch (error) {
     console.warn('[sw] Could not open the cache.', error);
+    return false;
   }
 }
 

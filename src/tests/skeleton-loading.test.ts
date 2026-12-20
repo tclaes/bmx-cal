@@ -24,6 +24,7 @@ import LoadingStatus from '@ui/LoadingStatus.svelte';
 import SavedCalendarsList from '../features/my-events/SavedCalendarsList.svelte';
 import NewsArticlePage from '../features/news/NewsArticlePage.svelte';
 import { page } from '$app/state';
+import { authStore } from '@core/stores';
 import { locale } from '../i18n';
 
 const article = (o: Partial<NewsArticle> = {}): NewsArticle => ({
@@ -61,6 +62,8 @@ describe('Skeleton', () => {
     const shape = container.querySelector('.skeleton.text')!;
     expect(shape).toHaveAttribute('aria-hidden', 'true');
     expect(shape).toHaveTextContent('Nog niets');
+    // Only the inner text is transparent; the bar's fill is mixed from the outer element's colour.
+    expect(shape.querySelector('.hidden-text')).toHaveTextContent('Nog niets');
   });
 
   it('gives a line no height of its own: it takes the line height', () => {
@@ -169,6 +172,19 @@ describe('SavedCalendarsList', () => {
     await Promise.resolve();
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByText('Winter')).toBeInTheDocument();
+  });
+
+  it('does not show a list read for an account that was switched away from', async () => {
+    authStore.setUser({ id: 'a', email: 'a@b.c', role: 'user', managedTeams: [] } as any);
+    const read = deferred<unknown[]>();
+    calendars.getUserCalendars.mockReturnValueOnce(read.promise);
+    const { container } = render(SavedCalendarsList);
+    authStore.setUser({ id: 'b', email: 'b@b.c', role: 'user', managedTeams: [] } as any);
+    read.resolve([calendar('c1', 'Van A')]);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText('Van A')).toBeNull();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    authStore.reset();
   });
 
   it('translates the actions', async () => {

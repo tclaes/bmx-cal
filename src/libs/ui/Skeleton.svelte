@@ -25,7 +25,7 @@
   aria-hidden="true"
   style:block-size={shape === 'block' ? height : undefined}
   style:inline-size={width}
->{shape === 'text' ? text : ''}</span>
+>{#if shape === 'text'}<span class="hidden-text">{text}</span>{/if}</span>
 
 <style>
   .skeleton {
@@ -45,12 +45,16 @@
     clip-path: inset(calc((1lh - 1cap * 1.3) / 2) 0 round var(--border-radius-sm));
   }
 
-  /* Inline, so every line of the hidden text gets its own bar. */
+  /* Inline, so every line of the hidden text gets its own bar. Only the inner text is transparent:
+     the fill is mixed from this element's own text colour. */
   .text {
     border-radius: var(--border-radius-sm);
     box-decoration-break: clone;
-    color: transparent;
     display: inline;
+  }
+
+  .hidden-text {
+    color: transparent;
   }
 
   .block {
