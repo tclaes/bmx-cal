@@ -4,7 +4,8 @@
   import { page } from '$app/state';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
-  import { Alert, Button, LoadingStatus, Skeleton } from '@ui';
+  import { Alert, Button, LoadingStatus } from '@ui';
+  import NewsArticleSkeleton from './NewsArticleSkeleton.svelte';
   import type { NewsArticle } from '@types';
 
   interface Props {
@@ -92,17 +93,7 @@
   <div class="article-container">
     <LoadingStatus {loading} label={$t.common.loading} />
     {#if loading}
-      <div class="article-skeleton" aria-busy="true">
-        <div class="article-back"><Skeleton shape="block" width="9rem" height="var(--touch-target-min)" /></div>
-        <div class="article-header">
-          <p class="article-date"><Skeleton width="10rem" /></p>
-          <div class="article-title"><Skeleton width="85%" /><Skeleton width="55%" /></div>
-          <p class="article-excerpt"><Skeleton /><Skeleton width="70%" /></p>
-        </div>
-        <div class="article-content">
-          <Skeleton /><Skeleton /><Skeleton width="90%" /><Skeleton width="60%" />
-        </div>
-      </div>
+      <NewsArticleSkeleton />
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">

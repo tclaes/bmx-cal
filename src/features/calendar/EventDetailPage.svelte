@@ -65,7 +65,7 @@
 
   <LoadingStatus loading={loader.loading} label={$t.common.loading} />
   {#if loader.loading}
-    <div class="card" aria-busy="true"><EventDetailSkeleton /></div>
+    <EventDetailSkeleton />
   {:else if loader.error}
     <Alert type="danger" message={loader.error} />
   {:else if !event || !view}

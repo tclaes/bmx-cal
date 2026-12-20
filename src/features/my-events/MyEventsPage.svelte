@@ -3,9 +3,9 @@
   import { selectedEventIds, loadUserSelections, toggleEventSelection, selectedCount, selectEventsByType, deselectEventsByType, replaceSelection } from '@core/stores';
   import { EventsService, AuthService } from '@core/services';
   import { generateICalContent, downloadICalFile, getRaceView, isPlainLeftClick, cityName } from '@shared/utils';
-  import { RaceRow, TypeChip, Alert, LoadingStatus, Skeleton } from '@ui';
+  import { RaceRow, TypeChip, Alert, LoadingStatus } from '@ui';
   import { goto } from '$app/navigation';
-  import RaceRowSkeleton from './RaceRowSkeleton.svelte';
+  import MyEventsSkeleton from './MyEventsSkeleton.svelte';
   import { authStore, featureEnabled } from '@core/stores';
 
   import SaveCalendarModal from './SaveCalendarModal.svelte';
@@ -219,20 +219,7 @@
 
   <LoadingStatus {loading} label={$t.common.loading} />
   {#if loading}
-    <!-- The type chips and rows take the place they will have once loaded. -->
-    <div class="type-selector" aria-hidden="true">
-      <span class="type-selector-label">{$t.myEvents.selectByType}</span>
-      <div class="type-buttons">
-        {#each ['6rem', '7rem', '5rem'] as width, index (index)}
-          <Skeleton shape="block" {width} height="var(--touch-target-min)" />
-        {/each}
-      </div>
-    </div>
-    <div class="timeline" aria-busy="true">
-      {#each ['70%', '55%', '80%', '60%'] as titleWidth, index (index)}
-        <RaceRowSkeleton {titleWidth} />
-      {/each}
-    </div>
+    <MyEventsSkeleton />
   {:else if error}
     <div class="error-container">
       <p class="error">{error}</p>

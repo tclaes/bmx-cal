@@ -56,6 +56,13 @@ describe('Skeleton', () => {
     expect(shape.style.blockSize).toBe('2rem');
   });
 
+  it('keeps the text of a text placeholder, hidden from assistive technology, so it wraps like the real text', () => {
+    const { container } = render(Skeleton, { props: { shape: 'text', text: 'Nog niets' } });
+    const shape = container.querySelector('.skeleton.text')!;
+    expect(shape).toHaveAttribute('aria-hidden', 'true');
+    expect(shape).toHaveTextContent('Nog niets');
+  });
+
   it('gives a line no height of its own: it takes the line height', () => {
     const { container } = render(Skeleton, { props: { height: '2rem' } });
     expect((container.querySelector('.skeleton') as HTMLElement).style.blockSize).toBe('');
@@ -86,8 +93,11 @@ describe('SavedCalendarsList', () => {
 
   it('says there are none only after a read that found none', async () => {
     calendars.getUserCalendars.mockResolvedValue([]);
-    render(SavedCalendarsList);
-    expect(await screen.findByText(/Nog geen bewaarde kalenders/)).toBeInTheDocument();
+    const { container } = render(SavedCalendarsList);
+    // The placeholder holds the same text, unreadable and hidden from assistive technology.
+    expect(container.querySelector('[aria-busy="true"] [aria-hidden="true"]')).toHaveTextContent(/Nog geen bewaarde kalenders/);
+    await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
+    expect(screen.getByText(/Nog geen bewaarde kalenders/)).toBeVisible();
   });
 
   it('shows an error, not the empty text, when the first read fails', async () => {

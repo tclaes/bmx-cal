@@ -3,7 +3,8 @@
   import { CalendarService } from '@core/services';
   import { authStore } from '@core/stores';
   import type { SavedCalendar } from '@core/services';
-  import { Button, LoadingStatus, Skeleton } from '@ui';
+  import { Button, LoadingStatus } from '@ui';
+  import SavedCalendarsSkeleton from './SavedCalendarsSkeleton.svelte';
   import { formatDate } from '@shared/utils';
   import { t, interpolate } from '../../i18n';
 
@@ -103,8 +104,7 @@
 
   <LoadingStatus {loading} label={$t.common.loading} />
   {#if loading}
-    <!-- One line, like the text that follows when there are none, so nothing below moves. -->
-    <p class="message" aria-busy="true"><Skeleton width="60%" /></p>
+    <SavedCalendarsSkeleton />
   {:else if loadFailed}
     <p class="message">{$t.myEvents.savedCalendars.loadFailed}</p>
   {:else if !calendars?.length}
