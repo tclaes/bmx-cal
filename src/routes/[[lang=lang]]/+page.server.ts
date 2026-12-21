@@ -1,5 +1,6 @@
 import { EventsService } from '@core/services';
 import { isPast, todayIso } from '@features/calendar/visible-events';
+import { languageEntries } from '../../i18n';
 import type { EventType, EventWithDetails } from '@types';
 
 // Prerendered at build time with the public races of that moment (read with the anon key, so
@@ -8,6 +9,7 @@ import type { EventType, EventWithDetails } from '@types';
 // src/routes/+layout.ts.
 export const prerender = true;
 export const ssr = true;
+export const entries = languageEntries;
 
 const BUILD_LOAD_TIMEOUT_MS = 10_000;
 

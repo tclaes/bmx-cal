@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toUserMessage } from '@shared/utils';
   import { Input, Link } from '@ui';
-  import { t, interpolate } from '../../i18n';
+  import { interpolate, localHref, t } from '../../i18n';
 
   let name = $state('');
   let email = $state('');
@@ -53,7 +53,7 @@
   <div class="container">
     {#if !submitted}
       <div class="header">
-        <Link variant="plain" class="back-link" href="/about">
+        <Link variant="plain" class="back-link" href={$localHref('/about')}>
           &larr; {$t.getInTouch.backToAbout}
         </Link>
         <h1>{$t.getInTouch.title}</h1>
@@ -134,7 +134,7 @@
         <h2>{$t.getInTouch.successTitle}</h2>
         <p>{interpolate($t.getInTouch.successMessage, { email })}</p>
         <div class="success-actions">
-          <Link variant="primary" href="/">
+          <Link variant="primary" href={$localHref('/')}>
             {$t.getInTouch.backToCalendar}
           </Link>
           <button class="btn-secondary" onclick={() => { submitted = false; }}>

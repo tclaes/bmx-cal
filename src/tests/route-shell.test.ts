@@ -49,14 +49,38 @@ describe('RequireAccess', () => {
 
 describe('PageMeta', () => {
   afterEach(() => {
-    document.head.querySelectorAll('meta[name="description"], link[rel="canonical"]').forEach((el) => el.remove());
+    document.head.querySelectorAll('meta[name="description"], link[rel="canonical"], link[rel="alternate"]').forEach((el) => el.remove());
   });
+
+  const alternates = () =>
+    [...document.head.querySelectorAll('link[rel="alternate"]')].map((el) => [el.getAttribute('hreflang'), el.getAttribute('href')]);
 
   it('sets the title, description and canonical address of the page', () => {
     render(PageMeta, { path: '/faq' });
     expect(document.title).toBe('BMX Racing FAQ - BMX Kalender');
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(/^Frequently asked/);
-    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/faq');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/en/faq');
+  });
+
+  it('links every language version of the page, with Dutch as the default', () => {
+    render(PageMeta, { path: '/faq' });
+    expect(alternates()).toEqual([
+      ['en', 'https://bmxkalender.be/en/faq'],
+      ['nl', 'https://bmxkalender.be/faq'],
+      ['fr', 'https://bmxkalender.be/fr/faq'],
+      ['x-default', 'https://bmxkalender.be/faq'],
+    ]);
+  });
+
+  it('links only the languages an article is written in', () => {
+    render(PageMeta, { path: '/news/a', title: 'A', description: 'A', locales: ['en', 'fr'] });
+    expect(alternates().map(([hreflang]) => hreflang)).toEqual(['en', 'fr', 'x-default']);
+  });
+
+  it('has no language versions for a page with one address', () => {
+    render(PageMeta, { path: '/terms' });
+    expect(alternates()).toEqual([]);
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/terms');
   });
 
   it("follows the visitor's language", () => {
@@ -70,8 +94,13 @@ describe('PageMeta', () => {
     }
   });
 
-  it('gives the home page the site root as canonical address', () => {
-    render(PageMeta, { path: '/' });
+  it('gives the Dutch home page the site root as canonical address', () => {
+    locale.show('nl');
+    try {
+      render(PageMeta, { path: '/' });
+    } finally {
+      locale.show('en');
+    }
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bmxkalender.be/');
   });
 });

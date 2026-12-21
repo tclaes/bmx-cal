@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Link } from '@ui';
   import type { EventWithDetails } from '@types';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
   import { hasKnownPlace } from './related-races';
   import { raceTypeExplanation, trackAddress } from './race-texts';
 
@@ -21,7 +21,7 @@
   <section class="block" aria-labelledby="race-type-heading">
     <h2 id="race-type-heading">{$t.racePage.typeHeading}</h2>
     <p>{explanation}</p>
-    <p><Link href="/guide">{$t.racePage.guideLink}</Link></p>
+    <p><Link href={$localHref('/guide')}>{$t.racePage.guideLink}</Link></p>
   </section>
 {/if}
 
@@ -32,7 +32,7 @@
     {#if address}<p>{address}</p>{/if}
     <p class="links">
       <Link href={mapsUrl} external>{$t.calendar.viewOnMaps}</Link>
-      <Link href="/tracks">{$t.racePage.tracksLink}</Link>
+      <Link href={$localHref('/tracks')}>{$t.racePage.tracksLink}</Link>
     </p>
   </section>
 {/if}

@@ -47,10 +47,10 @@ export default defineConfig({
       paths: { relative: false },
       prerender: {
         // A news article or race the build could not read is left out and loads in the browser
-        // (src/routes/news/[slug]/+page.ts, src/routes/events/[id]/+page.ts). Every other failed
-        // page still fails the build.
+        // (src/routes/[[lang=lang]]/news/[slug]/+page.ts, src/routes/events/[id]/+page.ts). Every
+        // other failed page still fails the build.
         handleHttpError({ path, status, message }) {
-          if (/^\/(news|events)\//.test(path) && (status === 404 || status === 503)) {
+          if (/^(\/[a-z]{2})?\/(news|events)\//.test(path) && (status === 404 || status === 503)) {
             console.warn(`[prerender] ${message}`)
             return
           }

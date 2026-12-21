@@ -10,7 +10,7 @@
 - Beginner-friendly guide pages: racing guide, FAQ, race-day checklist, track directory
 - About and get-in-touch pages
 - Privacy policy and terms of service
-- Multi-language support: English, Dutch, French (auto-detected, user-switchable)
+- Multi-language support: English, Dutch, French (user-switchable). Public pages have an address per language (`/faq`, `/fr/faq`, `/en/faq`); a first-time visitor with another browser language gets a link to theirs
 - PWA install prompt and update notifications
 - Google's consent message (Privacy & messaging, an IAB TCF certified CMP) for analytics and ad cookies; the footer's Cookie settings reopens it. Until Google serves that message, our own banner asks about analytics cookies only (see `docs/ads.md`)
 - AdSense ads on the home page only, for signed-out visitors in the browser who allowed ads, behind the `home_ads` flag: one sidebar ad from 1024px, one ad in the race list below that. AdSense is not downloaded anywhere else. See `docs/ads.md`

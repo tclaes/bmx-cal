@@ -1,6 +1,7 @@
 import { SITE_URL } from '@shared/utils';
+import { localizedPath, SUPPORTED_LOCALES, type Locale } from '../i18n';
 
-/** The prerendered content pages (page-meta.scan.test.ts keeps the list complete). */
+/** The prerendered content pages, by their Dutch address (page-meta.scan.test.ts keeps the list complete). */
 export const CONTENT_PAGES = [
   '/',
   '/about',
@@ -17,6 +18,11 @@ export interface SitemapEntry {
   path: string;
   /** When the page's content last changed, as an ISO date-time. */
   lastmod?: string;
+}
+
+/** The addresses of a page in the given languages; just the path for a page with one address. */
+export function languageVersions(path: string, locales: readonly Locale[] = SUPPORTED_LOCALES): string[] {
+  return [...new Set(locales.map((locale) => localizedPath(path, locale)))];
 }
 
 function escapeXml(text: string): string {

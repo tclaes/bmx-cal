@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
 
   let tracks = $derived([
     { name: $t.tracks.desselName, location: $t.tracks.desselLocation, description: $t.tracks.desselDesc },
@@ -73,8 +73,8 @@
       <h2>{$t.tracks.ctaTitle}</h2>
       <p>{$t.tracks.ctaBody}</p>
       <div class="cta-actions">
-        <Link variant="primary" href="/">{$t.tracks.ctaCalendar}</Link>
-        <Link variant="secondary" href="/guide">{$t.tracks.ctaGuide}</Link>
+        <Link variant="primary" href={$localHref('/')}>{$t.tracks.ctaCalendar}</Link>
+        <Link variant="secondary" href={$localHref('/guide')}>{$t.tracks.ctaGuide}</Link>
       </div>
     </section>
   </div>

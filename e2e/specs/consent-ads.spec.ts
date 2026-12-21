@@ -134,7 +134,8 @@ test('without Google\'s message our own banner asks about analytics cookies, onc
 
 test('the page HTML loads no Google script up front', async ({ page, backend }) => {
   await backend();
-  const response = await page.goto('/');
+  // The mocked visitor chose English, and '/' would send them on to this address.
+  const response = await page.goto('/en');
   const html = (await response?.text()) ?? '';
   expect(html).not.toMatch(/adsbygoogle\.js|googletagmanager\.com\/gtag\/js|fundingchoicesmessages/);
   expect(html).toContain('name="google-adsense-account"');

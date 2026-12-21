@@ -71,7 +71,8 @@ export const sheriffConfig = {
     // One folder per page (SvelteKit): each renders a feature page inside the layout.
     // version.json reads the release definition from config.
     // services: build-time loads of public data (news).
-    routes: ['layout', 'shared', 'types', 'config', 'services', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
+    // i18n: the addresses per language of prerendered pages.
+    routes: ['layout', 'shared', 'types', 'config', 'services', 'i18n', 'about', 'admin', 'auth', 'bug-report', 'calendar', 'guide', 'legal', 'my-events', 'news', 'profile', 'team-manager'],
     i18n: noDependencies,
     'edge-shared': noDependencies,
   },

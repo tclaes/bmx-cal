@@ -3,7 +3,7 @@
   import { NewsService } from '@core/services';
   import { goto } from '$app/navigation';
   import { toUserMessage, formatLongDate, isPlainLeftClick, localizeArticle } from '@shared/utils';
-  import { locale, t } from '../../i18n';
+  import { locale, localHref, t } from '../../i18n';
   import { LoadingSpinner, Alert } from '@ui';
   import type { NewsArticle } from '@types';
 
@@ -32,7 +32,7 @@
     // Modified clicks (new tab or window) are left to the browser.
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    goto(`/news/${slug}`);
+    goto($localHref(`/news/${slug}`));
   }
 
   onMount(() => {
@@ -63,7 +63,7 @@
                 <span class="article-date">{formatLongDate(article.published_at ?? '')}</span>
                 <span class="article-author">{article.author}</span>
               </div>
-              <h2 class="article-heading"><a class="article-link" href="/news/{article.slug}" onclick={(e) => handleArticleClick(e, article.slug)}>{article.title}</a></h2>
+              <h2 class="article-heading"><a class="article-link" href={$localHref(`/news/${article.slug}`)} onclick={(e) => handleArticleClick(e, article.slug)}>{article.title}</a></h2>
               {#if article.excerpt}
                 <p class="article-excerpt">{article.excerpt}</p>
               {/if}

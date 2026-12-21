@@ -19,6 +19,7 @@ export {
 } from './race-type';
 export { REGISTRATION_STATE } from './registration-state';
 export { isPlainLeftClick } from './plain-click';
+export { chooseLanguage } from './choose-language';
 export type { RegistrationState } from './registration-state';
 export { getRegistrationStatus, getFridayBefore, canRegister } from './registration-status';
 export type { RegistrationStatus } from './registration-status';
@@ -27,7 +28,7 @@ export type { RaceView, CityName } from './race-view';
 export { resolveCountryCode, countryNames, COUNTRY_NAME_LOCALES } from './country';
 export { shouldReloadAfterChunkError, clearChunkReload, importOrReload } from './chunk-reload';
 export { classifyParsedEvents, normalizeTitle, compareTitles, DOUBT_DAY_WINDOW } from './event-matching';
-export { localizeArticle } from './news';
+export { articleLocales, localizeArticle } from './news';
 export { normalizeEventTitle, localizeEventTitle } from './event-title';
 export type { EventTitleLabels } from './event-title';
 export { cityName, preparePlaceNames } from './place-names';

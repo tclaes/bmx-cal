@@ -13,6 +13,8 @@ export interface Translations {
     signIn: string;
     toggleMenu: string;
     language: string;
+    /** Offers the page in this language to a visitor who opened it in another one. */
+    readInLanguage: string;
   };
   common: {
     /** Label above an ad slot and its region name for screen readers. */

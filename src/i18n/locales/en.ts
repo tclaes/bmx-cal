@@ -15,6 +15,7 @@ export const en: Translations = {
     signIn: 'Sign in',
     toggleMenu: 'Toggle menu',
     language: 'Language',
+    readInLanguage: 'Read this page in English',
   },
   common: {
     advertisement: 'Advertisement',

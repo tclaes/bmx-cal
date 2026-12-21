@@ -2,7 +2,7 @@ import { supabase, publicRest } from '@data';
 import type { NewsArticle } from '@types';
 
 export class NewsService {
-  /** `signal` lets the build give up on an unreachable database (src/routes/news/+page.server.ts). */
+  /** `signal` lets the build give up on an unreachable database (src/routes/[[lang=lang]]/news/+page.server.ts). */
   static async getPublishedArticles(signal?: AbortSignal): Promise<NewsArticle[]> {
     let query = supabase.from('news').select('*').eq('published', true).order('published_at', { ascending: false });
     if (signal) query = query.abortSignal(signal);
@@ -14,7 +14,7 @@ export class NewsService {
   /**
    * The published article with this slug. The prerendered article page passes SvelteKit's
    * `fetch`, so the response read while building is stored in the HTML and the browser reuses
-   * it when the page starts, without a request (src/routes/news/[slug]/+page.ts).
+   * it when the page starts, without a request (src/routes/[[lang=lang]]/news/[slug]/+page.ts).
    */
   static async getArticleBySlug(
     slug: string,

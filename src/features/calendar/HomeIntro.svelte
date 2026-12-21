@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
 
   interface Props {
     /** Address of the subscribe block on this page. */
@@ -20,8 +20,8 @@
     <summary>{$t.calendar.intro.more}</summary>
     <p>{$t.calendar.intro.body}</p>
     <p class="links">
-      <Link href="/guide">{$t.calendar.intro.guide}</Link>
-      <Link href="/tracks">{$t.calendar.intro.tracks}</Link>
+      <Link href={$localHref('/guide')}>{$t.calendar.intro.guide}</Link>
+      <Link href={$localHref('/tracks')}>{$t.calendar.intro.tracks}</Link>
       <Link href={subscribeHref} onclick={onsubscribe}>{$t.calendar.intro.subscribe}</Link>
     </p>
   </details>

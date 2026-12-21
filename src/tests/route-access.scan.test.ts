@@ -17,7 +17,7 @@ function pages(dir: string): string[] {
 
 const routeAccess = new Map(
   pages(ROUTES).map((file) => {
-    const path = `/${relative(ROUTES, file).replace(/\/?\+page\.svelte$/, '')}`;
+    const path = `/${relative(ROUTES, file).replace(/\/?\+page\.svelte$/, '').replace(/^\[\[lang=lang\]\]\/?/, '')}`;
     const access = /<RequireAccess access="(\w+)"/.exec(readFileSync(file, 'utf8'))?.[1] ?? 'public';
     return [path, access] as const;
   }),

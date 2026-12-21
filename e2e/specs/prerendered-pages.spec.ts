@@ -186,9 +186,11 @@ test.describe('unknown addresses and the sitemap', () => {
 
   test('the sitemap lists the content, news and race pages of the build', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
-    for (const path of ['/', '/faq', `/news/${BUILD_ARTICLE.slug}`, `/events/${BUILD_EVENT.id}`, `/events/${BUILD_PAST_EVENT.id}`]) {
+    for (const path of ['/', '/faq', '/fr', '/en/faq', `/en/news/${BUILD_ARTICLE.slug}`, `/events/${BUILD_EVENT.id}`, `/events/${BUILD_PAST_EVENT.id}`]) {
       expect(xml).toContain(`<loc>https://bmxkalender.be${path}</loc>`);
     }
+    // The article of the build is only written in English.
+    expect(xml).not.toContain(`/fr/news/${BUILD_ARTICLE.slug}<`);
     expect(xml).toContain('<lastmod>2025-02-03</lastmod>');
   });
 });

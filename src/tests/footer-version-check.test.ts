@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
+import { page } from '$app/state';
 import AppLayout from '../layout/AppLayout.svelte';
 
 const children = createRawSnippet(() => ({ render: () => '<p>Page</p>' }));
@@ -39,6 +40,8 @@ vi.mock('@data', () => ({
 describe('Footer version check', () => {
   beforeEach(() => {
     localStorage.clear();
+    // The address decides the language of the home page.
+    page.url = new URL('http://localhost/en');
     vi.clearAllMocks();
     deployed = '0.0.2';
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ version: deployed, minVersion: '0.0.1' })));

@@ -6,17 +6,18 @@ vi.mock('@data', () => ({ supabase: {} }));
 
 import Footer from '../layout/Footer.svelte';
 import { footerLinks } from '@config';
+import { localizedPath } from '../i18n';
 import { en } from '../i18n/locales/en';
 import { cookieBanner } from '@shared/utils';
 
 describe('Footer', () => {
-  it('renders one link per configured entry, in config order, with its URL', () => {
+  it('renders one link per configured entry, in config order, with its URL in the current language', () => {
     render(Footer);
     const footer = screen.getByRole('contentinfo');
     const links = within(footer).getAllByRole('link');
 
     expect(links.map((a) => a.textContent?.trim())).toEqual(footerLinks.map((l) => en.footer[l.labelKey]));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(footerLinks.map((l) => l.href));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(footerLinks.map((l) => localizedPath(l.href, 'en')));
   });
 
   it('opens the support link in a new tab and keeps its highlighted look', () => {

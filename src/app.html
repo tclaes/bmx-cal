@@ -61,24 +61,44 @@
         "inLanguage": ["en", "nl", "fr"]
       }
     </script>
-    <!-- Prerendered pages are in Dutch (URLs carry no language yet). For a visitor with another
-         language the text would change once the app starts, so the page stays hidden until then:
-         src/layout/AppLayout.svelte removes the class once the app runs in the visitor's language,
-         and the animation shows the page anyway if the app has not started after 4 seconds. Same rule as
-         detectLocale() in src/i18n/index.ts. -->
+    <!-- The visitor's language, before the first paint (rules: src/i18n/paths.ts; same detection as
+         detectLocale() in src/i18n/index.ts):
+         - On a page with an address per language, the address decides. A visitor who chose French or
+           English before goes from the Dutch address to their own. Without an earlier choice nobody
+           is sent anywhere, because crawlers would then never see the Dutch page: a visitor with
+           another browser language gets a link (src/layout/LanguageSuggestion.svelte).
+         - Any other page has Dutch HTML and switches once the app starts, so it stays hidden until
+           src/layout/AppLayout.svelte removes the class. The animation shows it anyway if the app
+           has not started after 4 seconds. -->
     <style>
       html.lang-pending body { animation: lang-reveal 0s 4s forwards; visibility: hidden; }
       @keyframes lang-reveal { to { visibility: visible; } }
     </style>
     <script>
       try {
-        var savedLocale = localStorage.getItem('bmx-locale');
-        var visitorLocale = ['en', 'nl', 'fr'].indexOf(savedLocale) >= 0
-          ? savedLocale
-          : navigator.language.slice(0, 2).toLowerCase();
-        if (visitorLocale !== 'nl') document.documentElement.classList.add('lang-pending');
+        (function () {
+          var root = document.documentElement;
+          var path = location.pathname;
+          var saved = localStorage.getItem('bmx-locale');
+          var chosen = ['en', 'nl', 'fr'].indexOf(saved) >= 0;
+          var browser = navigator.language.slice(0, 2).toLowerCase();
+          var visitor = chosen ? saved : ['nl', 'fr'].indexOf(browser) >= 0 ? browser : 'en';
+          var prefix = /^\/(fr|en)(?=\/|$)/.exec(path);
+          // The pattern comes from LOCALIZED_PATH, through src/hooks.server.ts.
+          var localized = /__LOCALIZED_PATH__/.test(prefix ? path.slice(3) || '/' : path);
+          var shown = prefix ? prefix[1] : 'nl';
+          if (visitor === shown) return;
+          if (!localized) {
+            root.classList.add('lang-pending');
+          } else if (!chosen) {
+            root.dataset.suggestLang = visitor;
+          } else if (!prefix) {
+            root.classList.add('lang-pending');
+            location.replace('/' + visitor + (path === '/' ? '' : path) + location.search + location.hash);
+          }
+        })();
       } catch (error) {
-        // No storage access: the page shows in Dutch first, then switches.
+        // No storage access: the page shows in the language of its HTML.
       }
     </script>
     %sveltekit.head%

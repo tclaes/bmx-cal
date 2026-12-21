@@ -7,6 +7,8 @@
 # files of their own; these lines serve the ones added after the build.
 /events/*           /200.html   200
 /news/*             /200.html   200
+/fr/news/*          /200.html   200
+/en/news/*          /200.html   200
 /my-events          /200.html   200
 /get-in-touch       /200.html   200
 /report-bug         /200.html   200

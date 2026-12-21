@@ -14,7 +14,7 @@
   import { visibleEvents } from './visible-events';
 
   interface Props {
-    /** The public races and race types the build read (src/routes/+page.server.ts). */
+    /** The public races and race types the build read (src/routes/[[lang=lang]]/+page.server.ts). */
     built?: { events: EventWithDetails[]; eventTypes: EventType[] };
   }
 

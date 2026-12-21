@@ -251,7 +251,7 @@ describe('news article route load', () => {
 
   async function freshRoute() {
     vi.resetModules();
-    return import('../routes/news/[slug]/+page');
+    return import('../routes/[[lang=lang]]/news/[slug]/+page');
   }
 
   beforeEach(() => {
@@ -299,7 +299,14 @@ describe('news article route load', () => {
   it('lists the published articles to prerender, and none when the database cannot be read', async () => {
     const { entries } = await freshRoute();
     news.getPublishedArticles.mockResolvedValueOnce([article({ slug: 'a' }), article({ slug: 'b' })]);
-    expect(await entries()).toEqual([{ slug: 'a' }, { slug: 'b' }]);
+    expect(await entries()).toEqual([
+      { slug: 'a' },
+      { lang: 'fr', slug: 'a' },
+      { lang: 'en', slug: 'a' },
+      { slug: 'b' },
+      { lang: 'fr', slug: 'b' },
+      { lang: 'en', slug: 'b' },
+    ]);
     news.getPublishedArticles.mockRejectedValueOnce(new Error('down'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(await entries()).toEqual([]);

@@ -13,10 +13,10 @@ Sheriff enforces import boundaries between modules, so features stay independent
 | `services` | `src/libs/core/services` | `data`, `types` |
 | `stores` | `src/libs/core/stores` | `services`, `shared`, `types`, `data`, `config` |
 | `data` | `src/data` | `types` |
-| `routes` | `src/routes` | `layout`, `shared`, `types`, `config`, and every feature (one folder per page) |
+| `routes` | `src/routes` | `layout`, `shared`, `types`, `config`, `services`, `i18n`, and every feature (one folder per page) |
 | `config` | `src/config` | `types`, `i18n` (type-only: link types and translation keys) |
 | `types`, `i18n` | `src/types`, `src/i18n` | nothing |
-| root (`src/hooks.client.ts`, `src/hooks.server.ts`) | | `stores`, `shared`, `layout` |
+| root (`src/hooks.client.ts`, `src/hooks.server.ts`, `src/params.ts`) | | `stores`, `shared`, `layout`, `i18n` |
 
 Exceptions recorded in the config:
 
@@ -40,7 +40,8 @@ Feature code may import SvelteKit's `$app/*` modules (`goto` from `$app/navigati
 src/
 ├── app.html                 # Page template (meta, JSON-LD, consent defaults, GA block); SvelteKit fills it
 ├── hooks.client.ts          # App start in the browser: feature flags, update checks, service worker
-├── hooks.server.ts          # Build time only: fills the GA block and the Supabase preconnect in the HTML
+├── hooks.server.ts          # Build time only: fills the GA block, the Supabase preconnect and the page's language in the HTML
+├── params.ts                # Route parameter matchers: the language prefix (fr, en)
 ├── app.css                  # Global styles; imports src/styles/
 ├── routes/                  # SvelteKit routes: one folder per page, +layout.svelte (fonts, AppLayout),
 │                            # +error.svelte, /privacy redirect, prerendered content pages, /version.json and /sw.js
@@ -59,7 +60,7 @@ src/
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
 ├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
-│                            # LanguageSwitcher, Footer, CookieBanner, InstallPrompt, UpdatePrompt, UpdateRequired,
+│                            # LanguageSwitcher, LanguageSuggestion, Footer, CookieBanner, InstallPrompt, UpdatePrompt, UpdateRequired,
 │                            # RequireAccess, PageMeta, NotFoundPage, PageLoadError, view transitions
 │
 ├── libs/                    # Reusable libraries
@@ -108,9 +109,9 @@ SvelteKit, with `@sveltejs/adapter-static`. The root `src/routes/+layout.ts` set
 
 Public content pages are prerendered: their `+page.ts` sets `prerender = true` and `ssr = true`, and the build writes them as HTML files (`build/faq.html`), so crawlers and the first paint get the real content. Now `/` (`build/index.html`), `/guide`, `/faq`, `/race-day`, `/tracks`, `/about`, `/privacy-policy`, `/terms` and `/news`, plus `/404`, `/sitemap.xml`, `/version.json` and `/sw.js`. The legal texts exist in English only and carry `lang="en"`. Rules for a prerendered page:
 
-- **Dutch HTML.** URLs carry no language yet, so the HTML is in Dutch (`lang="nl"`): the `locale` store starts in `PRERENDER_LOCALE`. In the browser `src/hooks.client.ts` switches to the visitor's language before the first render. For a visitor with another language, a script in `src/app.html` hides the page (`lang-pending`) until `AppLayout` has started, so the text never visibly changes.
+- **One address per language.** The content pages, the home page and the news have one address per language: Dutch without a prefix (`/faq`), French and English with one (`/fr/faq`, `/en/faq`), each prerendered in its language. See "Language in the URL" below. The legal pages have one address; their HTML is Dutch around the English text, and a script in `src/app.html` hides it (`lang-pending`) for a visitor with another language until `AppLayout` has started, so the text never visibly changes.
 - **Nothing visitor-specific in the HTML.** No sign-in state, saved races, consent or ads: these come from the browser after start. Browser-only code (`window`, `document`, `localStorage`) stays in `onMount`, effects or event handlers, never in a component's script body or a store's start.
-- **Meta.** The page renders `<PageMeta path="/x" />`, its path has translated texts under `meta` in each locale, and it is listed in `CONTENT_PAGES` (`src/routes/sitemap.ts`), from which the build writes `sitemap.xml` together with every news article and race it has a page for (`page-meta.scan.test.ts` checks all three).
+- **Meta.** The page renders `<PageMeta path="/x" />`, its path has translated texts under `meta` in each locale, and it is listed in `CONTENT_PAGES` (`src/routes/sitemap.ts`), from which the build writes `sitemap.xml`, in every language a page has, together with every news article and race it has a page for (`page-meta.scan.test.ts` checks all three).
 - **Build-time data.** Public data that changes slowly is read at build time in a `+page.server.ts` `load` (with the anon key, a timeout, and an empty result plus a warning when the database can't be reached), then loaded again in the browser, so the page never keeps showing build-time data. `/news` does this for the article list, and `/` for the upcoming public races and the race types: `CalendarView` seeds the empty events store with them (`eventsStore.seed`), and `EventList` keeps them on screen while the current list loads, or if that fails, instead of a spinner or an error. Team events stay out because the build reads with the anon key (RLS).
 - **Pages per item.** `/news/<slug>` is prerendered for every article published at build time (`prerender = 'auto'` with `entries()`, so an article published later still opens through `200.html`, and a build without articles does not fail). Its universal `load` reads the article only while building, through SvelteKit's `fetch`, so the response is stored in the HTML; when the browser starts on that page, `load` reads it again from there without a request. Any other load returns at once and the page reads the article itself with a placeholder, because SvelteKit renders a page only once its `load` is done. An article the build cannot read (or no longer finds) gets no page: `load` throws 503/404 and `prerender.handleHttpError` in `vite.config.ts` only warns for `/news/` and `/events/` addresses, so that article opens through `200.html` instead of a page with only the placeholder.
 - **Race pages.** `/events/<id>` works the same way for every public race from 12 months before the build onwards. All of them come from one database read (`racesOfTheBuild`, `src/routes/build-races.ts`): the page's `load` fetches `/events/<id>/race.json`, an endpoint only the build calls, which holds the race and the related races shown under it. In the browser the page shows that race at once, reads it and the upcoming races again, and keeps the built one if that fails. The page also has the race as `SportsEvent` structured data (`RaceStructuredData.svelte`). Only a release rebuilds these pages. The service worker does not precache them; it keeps the ones a visitor opened.
@@ -118,7 +119,15 @@ Public content pages are prerendered: their `+page.ts` sets `prerender = true` a
 
 **Loading states.** Content of a known shape that still loads in the browser shows placeholders instead of a spinner: `Skeleton` shapes (`src/libs/ui/Skeleton.svelte`) in the size of the real content, inside a region with `aria-busy="true"`, and one `LoadingStatus` that stays on the page and says "Loading" only while loading. The race page, news article, My races and the saved calendars do this. Each has one skeleton component next to its page (`EventDetailSkeleton`, `NewsArticleSkeleton`, `MyEventsSkeleton`, `SavedCalendarsSkeleton`) that holds the whole placeholder, its `aria-busy` region and its own sizes; the page's loading branch renders only that component. Admin and team manager pages, button busy states and the document import keep `LoadingSpinner`.
 
-Each page is a folder in `src/routes/` whose `+page.svelte` renders the feature page, such as `src/routes/faq/+page.svelte` rendering `FaqPage`. Dynamic pages are `events/[id]` and `news/[slug]`; their components read `page.params` from `$app/state`. Code navigates with `goto()` from `$app/navigation`; plain `<a href>` links to in-app pages are followed by SvelteKit without a page load (the `Link` and `Button` components render plain links).
+**Language in the URL.** `src/i18n/paths.ts` says which pages have an address per language (`LOCALIZED_PATH`) and converts between them; their routes are in `src/routes/[[lang=lang]]/` (the `lang` matcher is in `src/params.ts`). Rules:
+
+- **The address decides.** On these pages the interface is in the language of the address: `AppLayout` sets the `locale` store from it, while building and on every navigation. On any other page (sign-in, profile, races, legal) the current language stays, and a direct visit uses the visitor's own (saved, else browser language).
+- **Links use `$localHref('/faq')`** (from `src/i18n`), also in `goto()`, so a visitor stays in their language and the HTML of each version links to its own language. `page-meta.scan.test.ts` fails on a plain link to one of these pages.
+- **A choice is remembered, a guess is only offered.** The language select saves the language and goes to the same page in it. A visitor who chose French or English and opens a Dutch address goes to their own version, from the script in `src/app.html`, before anything shows. An address with a prefix is never redirected. Without an earlier choice nobody is redirected: Google advises against it, because its crawler would then not see every version. The visitor gets a link to the page in their browser language instead (`LanguageSuggestion`), until they follow or close it.
+- **For search engines** `PageMeta` gives each version its own canonical link and `hreflang` links to all versions, with the Dutch one as `x-default`. A news article links only the languages it is written in, and the sitemap lists only those.
+- **A new page** in this group: put its folder in `[[lang=lang]]`, export `entries = languageEntries`, add its path to `LOCALIZED_PATH` and to `CONTENT_PAGES`. A page that is not always prerendered needs a line per language in `static/_redirects`.
+
+Each page is a folder in `src/routes/` whose `+page.svelte` renders the feature page, such as `src/routes/[[lang=lang]]/faq/+page.svelte` rendering `FaqPage`. Dynamic pages are `events/[id]` and `[[lang=lang]]/news/[slug]`; their components read `page.params` from `$app/state`. Code navigates with `goto()` from `$app/navigation`; plain `<a href>` links to in-app pages are followed by SvelteKit without a page load (the `Link` and `Button` components render plain links).
 
 - **Access:** pages behind a rule wrap their content in `RequireAccess` (`src/layout/RequireAccess.svelte`), with the sign-in screen as `fallback` at the same address. Sign-in lives in the browser, so the check runs there; nothing shows while the session is restored. A unit test (`route-access.scan.test.ts`) keeps the nav and footer links' `access` in step with the pages.
 - **Meta:** title, description and canonical link come from `PageMeta`, from the page's texts under `meta` (keyed by path) in each locale. `200.html` gets the home page's title from `src/hooks.server.ts`.
@@ -140,5 +149,5 @@ SvelteKit splits the code per page, so a page's code downloads on its first visi
 
 - Three locales: `en`, `nl`, `fr`
 - Translations in `src/i18n/locales/`
-- Locale auto-detected from browser language or localStorage before the first render (`src/hooks.client.ts`), user-switchable; prerendered HTML is Dutch (see Routing)
+- The locale comes from the address on public pages, elsewhere from localStorage or the browser language, before the first render (`src/hooks.client.ts`); user-switchable (see "Language in the URL" under Routing)
 - Accessed via the `t` derived store and `interpolate()` helper

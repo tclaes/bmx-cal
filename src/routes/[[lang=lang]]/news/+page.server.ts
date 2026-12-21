@@ -1,4 +1,5 @@
 import { NewsService } from '@core/services';
+import { languageEntries } from '../../../i18n';
 import type { NewsArticle } from '@types';
 
 // Prerendered at build time with the published articles of that moment, so the list is in the
@@ -6,6 +7,7 @@ import type { NewsArticle } from '@types';
 // deploy. See src/routes/+layout.ts.
 export const prerender = true;
 export const ssr = true;
+export const entries = languageEntries;
 
 const BUILD_LOAD_TIMEOUT_MS = 10_000;
 

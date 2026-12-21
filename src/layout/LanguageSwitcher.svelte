@@ -1,7 +1,9 @@
 <script lang="ts">
-  import { locale, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { locale, localeOfPath, localizedPath, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
   import type { Locale } from '../i18n';
-  import { preparePlaceNames } from '@shared/utils';
+  import { chooseLanguage, preparePlaceNames } from '@shared/utils';
 
   // Each language in its own language, so it reads correctly whatever the current locale.
   const ENDONYMS: Record<Locale, string> = { en: 'English', nl: 'Nederlands', fr: 'Français' };
@@ -9,9 +11,16 @@
   function handleChange(event: Event) {
     const value = (event.currentTarget as HTMLSelectElement).value;
     if (!isLocale(value)) return;
-    locale.setLocale(value);
+    chooseLanguage(value);
     // The change has user activation, so city translation models may be downloaded now.
     preparePlaceNames(value);
+
+    // Same page, other address. Replaces the history entry, so Back leaves the page instead of
+    // undoing the choice. Also when this is the current address: an earlier choice may still be
+    // loading, and only a new navigation replaces it.
+    const { pathname, search, hash } = page.url;
+    if (!localeOfPath(pathname)) return;
+    goto(`${localizedPath(pathname, value)}${search}${hash}`, { replace: true, reset: false });
   }
 </script>
 

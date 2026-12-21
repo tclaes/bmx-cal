@@ -6,7 +6,7 @@
   import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName, formatLongDate } from '@shared/utils';
   import type { EventWithDetails } from '@types';
   import { page } from '$app/state';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
   import EventEditor from './EventEditor.svelte';
   import EventDetailHeader from './EventDetailHeader.svelte';
   import EventDetailFacts from './EventDetailFacts.svelte';
@@ -95,7 +95,7 @@
 </svelte:head>
 
 <div class="detail">
-  <Link variant="plain" class="back" href="/">← {$t.calendar.backToCalendar}</Link>
+  <Link variant="plain" class="back" href={$localHref('/')}>← {$t.calendar.backToCalendar}</Link>
 
   <LoadingStatus loading={loader.loading} label={$t.common.loading} />
   {#if loader.loading}
@@ -106,7 +106,7 @@
     <div class="not-found">
       <h1>{$t.calendar.notFoundTitle}</h1>
       <p>{$t.calendar.notFoundDescription}</p>
-      <Link variant="plain" class="register" href="/">{$t.calendar.backToCalendar}</Link>
+      <Link variant="plain" class="register" href={$localHref('/')}>{$t.calendar.backToCalendar}</Link>
     </div>
   {:else}
     {@render meta?.({

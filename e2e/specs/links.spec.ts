@@ -1,12 +1,13 @@
 import { test, expect } from '../fixtures/test';
 
 // Page navigation uses real links (<a href>): screen readers announce links, and
-// Cmd/Ctrl/middle-click opens a new tab, while a plain click stays in the app.
+// Cmd/Ctrl/middle-click opens a new tab, while a plain click stays in the app. The mocked visitor
+// reads English, so pages with an address per language are linked under /en.
 
 const footerLinks = [
-  ['About', '/about'],
-  ['Guide', '/guide'],
-  ['News', '/news'],
+  ['About', '/en/about'],
+  ['Guide', '/en/guide'],
+  ['News', '/en/news'],
   ['Get in touch', '/get-in-touch'],
   ['Report a bug', '/report-bug'],
   ['Privacy Policy', '/privacy-policy'],
@@ -35,7 +36,7 @@ test('a plain click on a footer link navigates without a page load', async ({ pa
 
   await page.getByRole('contentinfo').getByRole('link', { name: 'Guide', exact: true }).click();
 
-  await expect(page).toHaveURL('/guide');
+  await expect(page).toHaveURL('/en/guide');
   expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true);
 });
 
@@ -46,8 +47,8 @@ test('a Ctrl-click on a link opens the page in a new tab', async ({ page, contex
   const newPage = context.waitForEvent('page');
   await page.getByRole('link', { name: 'Browse all events' }).click({ modifiers: ['ControlOrMeta'] });
 
-  await expect(await newPage).toHaveURL('/');
-  await expect(page).toHaveURL('/guide');
+  await expect(await newPage).toHaveURL('/en');
+  await expect(page).toHaveURL('/en/guide');
 });
 
 test('call-to-action and related links on the guide are links', async ({ page, backend }) => {
@@ -55,12 +56,12 @@ test('call-to-action and related links on the guide are links', async ({ page, b
   await page.goto('/guide');
   const main = page.getByRole('main');
 
-  await expect(main.getByRole('link', { name: 'Browse all events' })).toHaveAttribute('href', '/');
+  await expect(main.getByRole('link', { name: 'Browse all events' })).toHaveAttribute('href', '/en');
   await expect(main.getByRole('link', { name: 'Create my calendar' })).toHaveAttribute('href', '/my-events');
-  await expect(main.getByRole('link', { name: /^FAQ/ })).toHaveAttribute('href', '/faq');
+  await expect(main.getByRole('link', { name: /^FAQ/ })).toHaveAttribute('href', '/en/faq');
 
   await main.getByRole('link', { name: /^FAQ/ }).click();
-  await expect(page).toHaveURL('/faq');
+  await expect(page).toHaveURL('/en/faq');
 });
 
 test('the sign-in page links to password reset and sign-up', async ({ page, backend }) => {
