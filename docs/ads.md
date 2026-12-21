@@ -13,6 +13,8 @@ The home page (`/`) can show Google AdSense ads to visitors who are not signed i
 - the `home_ads` feature flag is on;
 - the unit id env var for that position is set (`VITE_ADSENSE_SLOT_HOME_SIDEBAR`, `VITE_ADSENSE_SLOT_HOME_LIST`, see `docs/env.md`).
 
+An ad also only stands next to races, never next to a spinner, an error or an empty list: the sidebar slot waits until the list shows at least one race (`showsRaces` in `CalendarView.svelte`), and the slot in the list follows a race. The races baked into the page at build time count as races.
+
 Signing in removes the slots at once; signing out brings them back without a reload.
 
 ## Where

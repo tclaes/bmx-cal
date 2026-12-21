@@ -1,7 +1,6 @@
 <script lang="ts">
+  import { SITE_URL } from '@shared/utils';
   import { t, type MetaPath } from '../i18n';
-
-  const SITE_URL = 'https://bmxkalender.be';
 
   // Texts are under `meta` in the locales. A page with content of its own (a news article) passes
   // its own title and description instead.

@@ -25,6 +25,20 @@ test('the calendar lists races and keeps filters behind a toggle', async ({ page
   await expect(page.getByText('Zolder Worlds')).toBeVisible();
 });
 
+test('the home intro shows one sentence, and the rest on request', async ({ page, backend }) => {
+  await backend({ tables: { events, event_types: [race] } });
+  await page.goto('/');
+
+  await expect(page.getByText(/^BMX Kalender brings the BMX races/)).toBeVisible();
+  const rest = page.getByText(/^For riders, parents and clubs/);
+  await expect(rest).toBeHidden();
+  await page.getByText('More about this calendar').click();
+  await expect(rest).toBeVisible();
+
+  await page.getByRole('link', { name: 'Subscribe to the calendar' }).click();
+  await expect(page.getByRole('link', { name: 'Google Calendar' })).toBeInViewport();
+});
+
 test('the hamburger menu opens, navigates and closes', async ({ page, backend }) => {
   await backend();
   await page.goto('/');

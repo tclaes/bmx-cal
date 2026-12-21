@@ -2,6 +2,11 @@
   import { t } from '../i18n';
 </script>
 
+<svelte:head>
+  <title>{$t.notFound.title} - BMX Kalender</title>
+  <meta name="robots" content="noindex" />
+</svelte:head>
+
 <div class="not-found">
   <h1>{$t.notFound.title}</h1>
   <p>{$t.notFound.description}</p>

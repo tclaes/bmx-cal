@@ -5,13 +5,14 @@ The frontend is a static SvelteKit build (`build/`, `@sveltejs/adapter-static`) 
 Build settings are in `netlify.toml`. Response headers are in `static/_headers` and the redirects in `static/_redirects`. Both use Netlify's own file formats and are copied into `build/` by the build.
 
 - Prerendered pages are HTML files (`faq.html`), which Netlify serves at their address (`/faq`) before any redirect rule applies.
-- Every address without a file of its own gets `/200.html` (the last line of `_redirects`), which starts the app in the browser. It is `200.html`, not `index.html`, so it can never clash with a prerendered home page.
+- Pages that only exist in the app (sign-in, `/my-events`, `/events/*` and `/news/*` added after the build, and so on) have a line in `_redirects` that serves `/200.html` with status 200, which starts the app in the browser. A new page that is not prerendered needs a line too; `redirects.scan.test.ts` fails without it. It is `200.html`, not `index.html`, so it can never clash with a prerendered home page.
+- Any other address gets `/404.html` with status 404, which Netlify does by itself. `vite preview` serves the app there instead.
 - `/_app/immutable/*` holds the hashed JavaScript and CSS and is cached for a year; `/200.html`, `/version.json`, `/_app/version.json`, `/sw.js` and `/service-worker.js` are never cached (`_headers`).
 - The service worker is registered at `/sw.js`, the address installed apps have used since before SvelteKit, so their registration and push subscriptions carry over. `/sw.js` is a prerendered one-liner (`src/routes/sw.js/+server.ts`) that loads SvelteKit's `/service-worker.js` with the release version in its query, so every release changes `/sw.js`.
 
 ### Calendar feed
 
-`/calendar.ics` is a proxy line in `static/_redirects`, above the SPA fallback, to the `calendar-feed` edge function of the production Supabase project. People subscribe to `https://bmxkalender.be/calendar.ics` in their calendar app, so that address must keep working: if the backend moves, change the target of the line, never the path. Deploy previews proxy to the same production function, which only reads public data. The Vite dev server and `vite preview` ignore `_redirects`.
+`/calendar.ics` is a proxy line in `static/_redirects`, to the `calendar-feed` edge function of the production Supabase project. People subscribe to `https://bmxkalender.be/calendar.ics` in their calendar app, so that address must keep working: if the backend moves, change the target of the line, never the path. Deploy previews proxy to the same production function, which only reads public data. The Vite dev server and `vite preview` ignore `_redirects`.
 
 `/feed/:token/calendar.ics` proxies the same way to the `personal-calendar-feed` function, with the token as a query parameter (Netlify only binds placeholders to whole path segments). The same rule applies: people subscribe to these addresses, so keep the path.
 
