@@ -1,6 +1,6 @@
 # Analytics
 
-The app uses Google Analytics 4 (`VITE_GA_MEASUREMENT_ID`, see `docs/env.md`) with Consent Mode: every visitor is measured, but GA stores cookies only after they accept in Google's consent message (Privacy & messaging, see `docs/ads.md`), which sends the Consent Mode updates. That needs *Consent mode* turned on in the European regulations message's settings. Visitors who decline are sent as cookieless pings, so GA's numbers are lower than the real ones (and blocked entirely by ad blockers). For an exact count of accounts, look in Supabase Auth.
+The app uses Google Analytics 4 (`VITE_GA_MEASUREMENT_ID`, see `docs/env.md`) with Consent Mode: every visitor is measured, but GA stores cookies only after they accept. For now our own cookie banner asks (see "Our own cookie banner" in `docs/ads.md`); Google's consent message (Privacy & messaging) takes over once Google serves it, and then sends the Consent Mode updates. That needs *Consent mode* turned on in the European regulations message's settings. Visitors who decline are sent as cookieless pings, so GA's numbers are lower than the real ones (and blocked entirely by ad blockers). For an exact count of accounts, look in Supabase Auth.
 
 Nothing is sent in development or when `VITE_GA_MEASUREMENT_ID` is empty (previews and branch deploys).
 
@@ -21,4 +21,4 @@ One-time setup in the GA4 property (needs Editor access):
 2. **Report**: Explore > Blank exploration. Add the dimension *Date* (or *Week*) and the metric *Key events* (or *Event count* filtered on *Event name* = `sign_up`). Put the dimension in Rows and the metric in Values, and set the date range to e.g. the last 90 days. Save it as "Signups".
 3. **Quick check**: Reports > Engagement > Key events shows the `sign_up` count for the chosen period.
 
-To test the event: on the production site, accept cookies in the consent message (cookieless pings may not show up), create an account, and look for `sign_up` in Reports > Realtime. For more detail, connect the site in Google Tag Assistant and watch Admin > Data display > DebugView.
+To test the event: on the production site, accept analytics cookies (cookieless pings may not show up), create an account, and look for `sign_up` in Reports > Realtime. For more detail, connect the site in Google Tag Assistant and watch Admin > Data display > DebugView.

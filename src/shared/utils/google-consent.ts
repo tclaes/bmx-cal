@@ -1,4 +1,4 @@
-import { writable, type Readable } from 'svelte/store';
+import { derived, writable, type Readable } from 'svelte/store';
 
 /** The part of an IAB TCF v2 TCData object the ad gate reads. */
 export interface TcData {
@@ -33,44 +33,58 @@ export function allowsAds(data: TcData): boolean {
 }
 
 /** Run `fn` once Google's CMP is loaded; the queue is read by the CMP script when it arrives. */
-function whenCmpReady(key: 'CONSENT_DATA_READY' | 'CONSENT_API_READY', fn: () => void): void {
+function whenCmpReady(fn: () => void): void {
   window.googlefc = window.googlefc || {};
   window.googlefc.callbackQueue ??= [] as Array<Record<string, () => void>>;
-  window.googlefc.callbackQueue.push({ [key]: fn });
+  window.googlefc.callbackQueue.push({ CONSENT_API_READY: fn });
 }
 
-const consent = writable(false);
+const latest = writable<TcData>({});
 let watching = false;
 
 function watchConsent(): void {
-  whenCmpReady('CONSENT_DATA_READY', () => {
+  // API_READY, not DATA_READY: that one waits for the visitor's answer, too late to see that
+  // Google's message is on screen.
+  whenCmpReady(() => {
     if (typeof window.__tcfapi !== 'function') {
       console.warn('[consent] The consent message loaded without the TCF API; no ads.');
       return;
     }
     window.__tcfapi('addEventListener', 2.2, (data, success) => {
-      if (success) consent.set(allowsAds(data));
+      if (success) latest.set(data);
     });
   });
 }
 
 /**
- * True while the visitor allows ads, as Google's CMP reports it; false until the CMP has loaded
- * and the visitor has answered, and false when the CMP never loads (blocked, or a dev build).
- * Follows later changes, such as consent withdrawn from the footer link. The CMP is asked once,
- * on the first subscription, and keeps reporting for the rest of the visit.
+ * What Google's CMP last reported, `{}` until it has loaded. The CMP is asked once, on the first
+ * subscription in the browser, and keeps reporting for the rest of the visit.
  */
-export const adConsent: Readable<boolean> = {
+const tcData: Readable<TcData> = {
   subscribe(run, invalidate) {
-    if (!watching) {
+    if (!watching && typeof window !== 'undefined') {
       watching = true;
       watchConsent();
     }
-    return consent.subscribe(run, invalidate);
+    return latest.subscribe(run, invalidate);
   },
 };
 
-/** Open Google's consent message again, so the visitor can change their choice (footer link). */
-export function openPrivacySettings(): void {
-  whenCmpReady('CONSENT_API_READY', () => window.googlefc?.showRevocationMessage?.());
+/**
+ * True while the visitor allows ads, as Google's CMP reports it; false until the CMP has loaded
+ * and the visitor has answered, and false when the CMP never loads (blocked, or a dev build).
+ * Follows later changes, such as consent withdrawn from the footer link.
+ */
+export const adConsent: Readable<boolean> = derived(tcData, allowsAds);
+
+/**
+ * Whether Google's consent message handles this visitor: it is on screen, was answered, or GDPR
+ * does not apply. Without a message to show (AdSense has not approved the site) the CMP loads
+ * too, but its TCF data carry no `eventStatus`.
+ */
+export const googleAsksConsent: Readable<boolean> = derived(tcData, (data) => Boolean(data.eventStatus));
+
+/** Open Google's consent message again, so the visitor can change their choice. */
+export function openGoogleConsent(): void {
+  whenCmpReady(() => window.googlefc?.showRevocationMessage?.());
 }

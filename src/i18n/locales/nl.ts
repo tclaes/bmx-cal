@@ -50,6 +50,13 @@ export const nl: Translations = {
     latestVersion: 'Je gebruikt de nieuwste versie.',
     updateFailed: 'Controleren op updates mislukt.',
   },
+  cookieBanner: {
+    title: 'Analytische cookies',
+    text: 'Mogen we cookies van Google Analytics gebruiken om te zien hoe de site gebruikt wordt? Je kan dit altijd wijzigen via Cookie-instellingen.',
+    accept: 'Accepteren',
+    reject: 'Weigeren',
+    privacy: 'Privacybeleid',
+  },
   calendar: {
     title: 'BMX Evenementenkalender',
     subtitle: 'Komende BMX evenementen, wedstrijden en shows',
