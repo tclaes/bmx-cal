@@ -13,6 +13,8 @@ export interface Translations {
     signIn: string;
     toggleMenu: string;
     language: string;
+    /** Offers the page in this language to a visitor who opened it in another one. */
+    readInLanguage: string;
   };
   common: {
     /** Label above an ad slot and its region name for screen readers. */
@@ -49,6 +51,14 @@ export interface Translations {
     latestVersion: string;
     updateFailed: string;
   };
+  /** Our own analytics cookie banner, shown while Google's consent message is not served. */
+  cookieBanner: {
+    title: string;
+    text: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+  };
   calendar: {
     title: string;
     subtitle: string;
@@ -83,6 +93,41 @@ export interface Translations {
     exportCalendar: string;
     registrationHeading: string;
     ongoing: string;
+    /** The introduction above the race list. */
+    intro: {
+      /** The one sentence a phone shows before the toggle (`more`). */
+      lead: string;
+      more: string;
+      body: string;
+      guide: string;
+      tracks: string;
+      subscribe: string;
+    };
+  };
+  /** The race page's texts around the race details. */
+  racePage: {
+    /** "{title} is a BMX event{type} {when}{place}.": the other summary* texts fill the gaps, or leave them empty. */
+    summary: string;
+    summaryType: string;
+    summaryOn: string;
+    summaryFromTo: string;
+    summaryPlace: string;
+    typeHeading: string;
+    guideLink: string;
+    trackHeading: string;
+    tracksLink: string;
+    atTrackHeading: string;
+    ofTypeHeading: string;
+  };
+  /** What a race of each type is, based on the guide. */
+  raceTypes: {
+    cv: string;
+    tc: string;
+    cw: string;
+    '3nc': string;
+    ec: string;
+    wc: string;
+    training: string;
   };
   subscribe: {
     title: string;
@@ -235,6 +280,17 @@ export interface Translations {
     clearFailed: string;
     restoreFailed: string;
     loadCalendarFailed: string;
+    /** The saved calendars section on My races. */
+    savedCalendars: {
+      title: string;
+      empty: string;
+      loadFailed: string;
+      /** "{count}" races, saved "{date}". */
+      meta: string;
+      metaOne: string;
+      load: string;
+      delete: string;
+    };
     notifHint: string;
     notifHintLink: string;
   };

@@ -6,10 +6,9 @@ import { locale } from '../i18n';
 vi.mock('$app/navigation', () => import('./stubs/app-navigation'));
 vi.mock('$app/state', () => import('./stubs/app-state.svelte'));
 
-// The app starts in the prerender language (Dutch) and src/hooks.client.ts switches to the
-// visitor's; jsdom's visitor is English, as the tests expect. Node-environment tests have no
-// browser language.
-if (typeof window !== 'undefined') locale.init();
+// The app starts in Dutch and src/hooks.client.ts switches to the language of the address or the
+// visitor; component tests expect English.
+if (typeof window !== 'undefined') locale.show('en');
 
 if (!import.meta.env.VITE_SUPABASE_URL) {
   import.meta.env.VITE_SUPABASE_URL = 'https://mock-supabase-project.supabase.co';

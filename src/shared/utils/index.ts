@@ -19,6 +19,7 @@ export {
 } from './race-type';
 export { REGISTRATION_STATE } from './registration-state';
 export { isPlainLeftClick } from './plain-click';
+export { chooseLanguage } from './choose-language';
 export type { RegistrationState } from './registration-state';
 export { getRegistrationStatus, getFridayBefore, canRegister } from './registration-status';
 export type { RegistrationStatus } from './registration-status';
@@ -27,12 +28,22 @@ export type { RaceView, CityName } from './race-view';
 export { resolveCountryCode, countryNames, COUNTRY_NAME_LOCALES } from './country';
 export { shouldReloadAfterChunkError, clearChunkReload, importOrReload } from './chunk-reload';
 export { classifyParsedEvents, normalizeTitle, compareTitles, DOUBT_DAY_WINDOW } from './event-matching';
-export { localizeArticle } from './news';
+export { articleLocales, localizeArticle } from './news';
 export { normalizeEventTitle, localizeEventTitle } from './event-title';
 export type { EventTitleLabels } from './event-title';
 export { cityName, preparePlaceNames } from './place-names';
 export { isNavItemActive } from './nav-active';
-export { adConsent, allowsAds, openPrivacySettings, type TcData } from './google-consent';
+export {
+  applyAnalyticsChoice,
+  cookieBanner,
+  forgetAnalyticsChoice,
+  loadAnalyticsChoice,
+  openCookieSettings,
+  saveAnalyticsChoice,
+  type AnalyticsChoice,
+} from './analytics-consent';
+export { adConsent, allowsAds, googleAsksConsent, type TcData } from './google-consent';
 export { isInstalledApp } from './installed-app';
-export { whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
-export { shouldSuppressAds } from './no-ad-pages';
+export { gaMeasurementId, whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
+export { SITE_URL } from './site-url';
+export { shouldNotIndex, shouldSuppressAds } from './no-ad-pages';

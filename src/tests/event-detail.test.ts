@@ -3,12 +3,14 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import type { EventWithDetails } from '@types';
 
 const getEventById = vi.hoisted(() => vi.fn());
+const getUpcomingEvents = vi.hoisted(() => vi.fn());
 vi.mock('@core/services', async (orig) => {
   const actual = await orig<typeof import('@core/services')>();
-  return { ...actual, EventsService: { getEventById, getAllEvents: vi.fn(async () => []), getEventTypes: vi.fn(async () => []), getLocations: vi.fn(async () => []) } };
+  return { ...actual, EventsService: { getEventById, getUpcomingEvents, getAllEvents: vi.fn(async () => []), getEventTypes: vi.fn(async () => []), getLocations: vi.fn(async () => []) } };
 });
 
 import EventDetailPage from '../features/calendar/EventDetailPage.svelte';
+import EventRoute from '../routes/events/[id]/+page.svelte';
 import { page } from '$app/state';
 import { eventsStore, authStore } from '@core/stores';
 import { selectionService } from '@core/services';
@@ -27,6 +29,7 @@ const ev = (id: string, o: Partial<EventWithDetails> = {}): EventWithDetails => 
 beforeEach(() => {
   locale.setLocale('nl');
   getEventById.mockReset();
+  getUpcomingEvents.mockReset().mockResolvedValue([]);
   eventsStore.setEvents([]);
   authStore.setUser(null);
   page.params = {};
@@ -40,7 +43,62 @@ describe('EventDetailPage', () => {
     expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
     expect(getEventById).not.toHaveBeenCalled();
     expect(screen.getByRole('link', { name: 'Inschrijven' })).toHaveAttribute('href', 'https://reg.example');
-    expect(document.title).toContain('Race 1');
+  });
+
+  it('sets the title, description, canonical address and structured data of the race', async () => {
+    eventsStore.setEvents([ev('1')]);
+    page.params = { id: '1' };
+    render(EventRoute, { data: { built: null } });
+    await screen.findByRole('heading', { level: 1, name: 'Race 1' });
+    expect(document.title).toBe(`Race 1 – ${formatLongDate('2099-03-15')} – BMX Kalender`);
+    expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
+      'content',
+      `Race 1 is een BMX-evenement (Cycling Vlaanderen) op ${formatLongDate('2099-03-15')} in Dessel.`,
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://bmxkalender.be/events/1');
+    const data = JSON.parse(document.head.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(data).toMatchObject({ '@type': 'SportsEvent', name: 'Race 1', startDate: '2099-03-15T10:00:00' });
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('shows the race of the build at once and replaces it with the current one', async () => {
+    let finish!: (e: EventWithDetails) => void;
+    getEventById.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    page.params = { id: '1' };
+    const { container } = render(EventDetailPage, { built: { race: ev('1'), upcoming: [] } });
+    expect(screen.getByRole('heading', { level: 1, name: 'Race 1' })).toBeInTheDocument();
+    await waitFor(() => expect(getEventById).toHaveBeenCalledWith('1'));
+    expect(container.querySelector('.skeleton')).toBeNull();
+    finish(ev('1', { title: 'Race moved' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Race moved' })).toBeInTheDocument();
+  });
+
+  it('keeps the race of the build when it cannot be read again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    getEventById.mockRejectedValue(new Error('down'));
+    page.params = { id: '1' };
+    render(EventDetailPage, { built: { race: ev('1'), upcoming: [] } });
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('[race] Could not refresh'), expect.any(Error)));
+    expect(screen.getByRole('heading', { level: 1, name: 'Race 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    warn.mockRestore();
+  });
+
+  it('explains the type and the track, and lists the related races', async () => {
+    const details = { name: 'Dessel', address: 'Sportpark 6', postal_code: '2480', city: 'Dessel', maps_url: null } as any;
+    getEventById.mockResolvedValue(ev('1', { description: '', location_details: details }));
+    getUpcomingEvents.mockResolvedValue([
+      ev('same-track', { team_id: null, event_type_id: 'tc' }),
+      ev('same-type', { team_id: null, location: 'Zolder' }),
+    ]);
+    page.params = { id: '1' };
+    render(EventDetailPage);
+    expect(await screen.findByRole('region', { name: 'Over dit type evenement' })).toHaveTextContent(/regionale federatie/);
+    expect(screen.getByRole('region', { name: 'De baan' })).toHaveTextContent('Sportpark 6, 2480 Dessel');
+    expect(await screen.findByRole('region', { name: 'Meer op deze baan' })).toHaveTextContent('Race same-track');
+    expect(screen.getByRole('region', { name: 'Volgende van dit type' })).toHaveTextContent('Race same-type');
+    // No description: the summary sentence takes its place.
+    expect(screen.getByText(/^Race 1 is een BMX-evenement/)).toBeInTheDocument();
   });
 
   it('offers the save control only while a user is signed in', async () => {
@@ -176,6 +234,20 @@ describe('EventDetailPage', () => {
     }
   });
 
+  it('shows a placeholder of the race card, not a spinner, while a race loads', async () => {
+    let finish!: (e: EventWithDetails) => void;
+    getEventById.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    page.params = { id: '1' };
+    const { container } = render(EventDetailPage);
+    await waitFor(() => expect(container.querySelector('.card[aria-busy="true"] .skeleton')).not.toBeNull());
+    expect(screen.getByRole('status')).toHaveTextContent('Laden...');
+    expect(screen.getByRole('link', { name: /Terug naar de kalender/ })).toBeInTheDocument();
+    finish(ev('1'));
+    expect(await screen.findByRole('heading', { name: 'Race 1' })).toBeInTheDocument();
+    expect(container.querySelector('.skeleton')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
   it('shows the requested race when an earlier race finishes loading last', async () => {
     let finishFirst!: (e: EventWithDetails) => void;
     getEventById
@@ -216,6 +288,7 @@ describe('EventDetailPage', () => {
     page.params = { id: 'nope' };
     render(EventDetailPage);
     expect(await screen.findByText('Wedstrijd niet gevonden')).toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     expect(screen.getAllByRole('link', { name: /Terug naar de kalender/ }).length).toBeGreaterThan(0);
   });
 

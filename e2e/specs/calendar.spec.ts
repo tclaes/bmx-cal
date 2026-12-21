@@ -109,8 +109,8 @@ test.describe('next race date block on a wide hero', () => {
 
       await page.setViewportSize({ width: 1400, height: 900 });
       await backend(races(DATES[0]));
-      await page.goto('/');
-      await page.evaluate((l) => localStorage.setItem('bmx-locale', l), lang);
+      await page.addInitScript((l) => localStorage.setItem('bmx-locale', l), lang);
+      await page.goto(lang === 'nl' ? '/' : `/${lang}`);
 
       let first: { title: number; gap: number } | undefined;
       for (const date of DATES) {

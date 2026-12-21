@@ -1,20 +1,32 @@
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { afterNavigate, onNavigate } from '$app/navigation';
   import { page } from '$app/state';
+  import { browser } from '$app/env';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
-  import { clearChunkReload, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
+  import { clearChunkReload, gaMeasurementId, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
   import UpdateRequired from './UpdateRequired.svelte';
+  import CookieBanner from './CookieBanner.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
   import SkipLink from './SkipLink.svelte';
+  import LanguageSuggestion from './LanguageSuggestion.svelte';
   import { transitionPage } from './view-transition';
-  import { locale } from '../i18n';
+  import { DEFAULT_LOCALE, locale, localeOfPath, unlocalizedPath } from '../i18n';
 
   let { children }: { children: Snippet } = $props();
+
+  // The address decides the language of a page that has one per language; elsewhere the current
+  // language stays. The build renders one page after another with the same store, so it is set for
+  // every page, before anything reads it.
+  if (!browser) locale.show(localeOfPath(page.url.pathname) ?? DEFAULT_LOCALE);
+  $effect.pre(() => {
+    const addressed = localeOfPath(page.url.pathname);
+    if (addressed) untrack(() => locale.show(addressed));
+  });
 
   $effect(() => {
     if (typeof document !== 'undefined') {
@@ -33,14 +45,16 @@
 
   onNavigate(transitionPage);
 
-  let suppressAds = $derived(shouldSuppressAds(page.url.pathname));
+  let route = $derived(unlocalizedPath(page.url.pathname));
+  let suppressAds = $derived(shouldSuppressAds(route));
+  let notIndexed = $derived(shouldNotIndex(route));
 
   onMount(() => {
     // GA and Google's consent message, after the page has loaded.
     startThirdPartyScripts();
 
-    // The page is in the visitor's language now (src/hooks.client.ts): show a prerendered page
-    // that src/app.html hid while it was in another language.
+    // The page is in the visitor's language now (src/hooks.client.ts): show it if src/app.html
+    // hid it while it was in another language.
     document.documentElement.classList.remove('lang-pending');
 
     try {
@@ -70,8 +84,14 @@
     <!-- Tell AdSense not to serve ads on utility/auth screens that have no publisher content -->
     <meta name="google" content="noad" />
   {/if}
+  {#if notIndexed}
+    <meta name="robots" content="noindex" />
+  {/if}
 </svelte:head>
 
+{#if gaMeasurementId()}
+  <CookieBanner />
+{/if}
 <UpdateRequired />
 <UpdatePrompt />
 <InstallPrompt />
@@ -81,6 +101,8 @@
   <header class="site-header">
     <Navigation />
   </header>
+
+  <LanguageSuggestion path={page.url.pathname} />
 
   <!-- tabindex="-1": the skip link can move focus here without adding a tab stop. -->
   <main id="main-content" class="main-content" tabindex="-1">

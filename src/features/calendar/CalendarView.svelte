@@ -4,15 +4,17 @@
   import ExportButton from './ExportButton.svelte';
   import SubscribeCalendar from './SubscribeCalendar.svelte';
   import AccountCTA from './AccountCTA.svelte';
+  import HomeIntro from './HomeIntro.svelte';
   import AdSlot from '@shared/AdSlot.svelte';
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { authStore, eventsStore, homeAdSlots } from '@core/stores';
   import type { EventType, EventWithDetails } from '@types';
   import { t } from '../../i18n';
+  import { visibleEvents } from './visible-events';
 
   interface Props {
-    /** The public races and race types the build read (src/routes/+page.server.ts). */
+    /** The public races and race types the build read (src/routes/[[lang=lang]]/+page.server.ts). */
     built?: { events: EventWithDetails[]; eventTypes: EventType[] };
   }
 
@@ -29,6 +31,12 @@
   // The sidebar ad only exists in the wide layout; the narrow one has its ad in the list.
   // Same breakpoint as the sidebar layout in the styles below: only one ad may ever mount.
   const wide = new MediaQuery('min-width: 1024px', false);
+  // An ad only ever stands next to races, never next to a spinner, an error or an empty list.
+  // The ad in the list needs no such check: it follows a race.
+  let showsRaces = $derived(!$eventsStore.loading && !$eventsStore.error && $visibleEvents.length > 0);
+
+  // The page has a subscribe block per layout; the intro's link opens both, as only one shows.
+  let subscribeOpen = $state(false);
 </script>
 
 <div class="calendar-view">
@@ -43,8 +51,8 @@
       {#if isAuthenticated}
         <div class="export"><ExportButton /></div>
       {/if}
-      <div class="subscribe-sidebar"><SubscribeCalendar /></div>
-      {#if wide.current && $homeAdSlots.sidebar}
+      <div class="subscribe-sidebar" id="subscribe-sidebar"><SubscribeCalendar bind:open={subscribeOpen} /></div>
+      {#if wide.current && showsRaces && $homeAdSlots.sidebar}
         <div class="sidebar-ad">
           <AdSlot position="sidebar" unitId={$homeAdSlots.sidebar} />
         </div>
@@ -52,8 +60,12 @@
     </aside>
 
     <div class="calendar-main">
+      <HomeIntro
+        subscribeHref={wide.current ? '#subscribe-sidebar' : '#subscribe'}
+        onsubscribe={() => (subscribeOpen = true)}
+      />
       <EventList listAdUnit={wide.current ? '' : $homeAdSlots.list} />
-      <div class="subscribe-below"><SubscribeCalendar /></div>
+      <div class="subscribe-below" id="subscribe"><SubscribeCalendar bind:open={subscribeOpen} /></div>
     </div>
   </div>
 </div>
@@ -95,6 +107,10 @@
   .subscribe-sidebar { display: none; }
 
   .subscribe-below { margin-block-start: var(--spacing-lg); }
+
+  /* Clear of the sticky header when the intro links to them. */
+  .subscribe-below,
+  .subscribe-sidebar { scroll-margin-block-start: calc(var(--header-height) + var(--spacing-lg)); }
 
   .calendar-main { min-width: 0; }
 

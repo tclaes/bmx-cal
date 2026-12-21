@@ -5,12 +5,14 @@
 - Browse and filter BMX events by type, date range, team, and search
 - Subscribe to the full public calendar in Google or Apple Calendar, or copy the link `https://bmxkalender.be/calendar.ics` (no account needed). The feed holds the public events (races, training and so on) from 1 January of the previous year, with Dutch added text; cancelled races get "AFGELAST:" before the title and team events are never included. Calendar apps can take up to a day to show changes. The control is in the desktop sidebar and below the race list on narrower screens
 - Event cards with registration status, deadlines, location maps, and livestream links
+- Race page with an explanation of the race type, the track, and the next races at that track and of that type; readable without JavaScript for public races from the past 12 months onwards
+- Short introduction above the calendar on the home page, collapsed to one sentence on phones
 - Beginner-friendly guide pages: racing guide, FAQ, race-day checklist, track directory
 - About and get-in-touch pages
 - Privacy policy and terms of service
-- Multi-language support: English, Dutch, French (auto-detected, user-switchable)
+- Multi-language support: English, Dutch, French (user-switchable). Public pages have an address per language (`/faq`, `/fr/faq`, `/en/faq`); a first-time visitor with another browser language gets a link to theirs
 - PWA install prompt and update notifications
-- Google's consent message (Privacy & messaging, an IAB TCF certified CMP) for analytics and ad cookies; the footer's Cookie settings reopens it
+- Google's consent message (Privacy & messaging, an IAB TCF certified CMP) for analytics and ad cookies; the footer's Cookie settings reopens it. Until Google serves that message, our own banner asks about analytics cookies only (see `docs/ads.md`)
 - AdSense ads on the home page only, for signed-out visitors in the browser who allowed ads, behind the `home_ads` flag: one sidebar ad from 1024px, one ad in the race list below that. AdSense is not downloaded anywhere else. See `docs/ads.md`
 
 ### Authenticated Users

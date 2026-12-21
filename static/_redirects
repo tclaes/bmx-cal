@@ -2,5 +2,22 @@
 /feed/:token/calendar.ics    https://wateawaecktywtlfhomn.supabase.co/functions/v1/personal-calendar-feed?token=:token   200
 # The canonical address of the privacy policy (src/routes/privacy/+page.ts does the same in the app).
 /privacy    /privacy-policy    301
-# Every other address that has no file of its own starts the app (adapter-static's fallback).
-/*    /200.html   200
+# Pages that only exist in the app start it (adapter-static's fallback). One line per route that is
+# not prerendered (src/tests/redirects.scan.test.ts checks this). Races and news articles have
+# files of their own; these lines serve the ones added after the build.
+/events/*           /200.html   200
+/news/*             /200.html   200
+/fr/news/*          /200.html   200
+/en/news/*          /200.html   200
+/my-events          /200.html   200
+/get-in-touch       /200.html   200
+/report-bug         /200.html   200
+/login              /200.html   200
+/register           /200.html   200
+/forgot-password    /200.html   200
+/reset-password     /200.html   200
+/profile            /200.html   200
+/team-manager       /200.html   200
+/admin              /200.html   200
+/admin/login        /200.html   200
+# Any other address gets 404.html (src/routes/404) with status 404, which Netlify does by itself.

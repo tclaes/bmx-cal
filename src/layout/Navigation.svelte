@@ -4,7 +4,7 @@
   import { selectionService } from '@core/services';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { t } from '../i18n';
+  import { localHref, t, unlocalizedPath } from '../i18n';
   import { isNavItemActive, isPlainLeftClick, visibleLinks } from '@shared/utils';
   import { navItems } from '@config';
   import Logo from '@ui/Logo.svelte';
@@ -50,24 +50,24 @@
     authStore.logout();
     selectionService.clearLocalSelections();
     selectedEventIds.set(new Set());
-    goto('/');
+    goto($localHref('/'));
   }
 
   let user = $derived($authStore.user);
   let items = $derived(visibleLinks(navItems, user, $enabledFeatureFlags));
-  let route = $derived(page.url.pathname);
+  let route = $derived(unlocalizedPath(page.url.pathname));
 </script>
 
 <nav class="navigation" aria-label="Main navigation" bind:this={navEl}>
   <div class="nav-container" bind:this={barEl}>
-    <a class="nav-brand" href="/" onclick={handleNav} aria-label={$t.nav.home}>
+    <a class="nav-brand" href={$localHref('/')} onclick={handleNav} aria-label={$t.nav.home}>
       <Logo size={48} />
     </a>
 
     <ul class="nav-links" role="list">
       {#each items as item (item.id)}
         <li>
-          <NavLink variant="nav" href={item.href} active={isNavItemActive(item, route)} onclick={handleNav}>
+          <NavLink variant="nav" href={$localHref(item.href)} active={isNavItemActive(item, route)} onclick={handleNav}>
             {$t.nav[item.labelKey]}
           </NavLink>
         </li>
@@ -75,7 +75,7 @@
 
       {#if user}
         <li>
-          <NavLink variant="nav" tone="signout" href="/" onclick={handleLogout}>
+          <NavLink variant="nav" tone="signout" href={$localHref('/')} onclick={handleLogout}>
             {$t.nav.signOut}
           </NavLink>
         </li>

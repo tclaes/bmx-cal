@@ -1,21 +1,23 @@
 import { describe, it, expect, vi } from 'vitest';
+import { get } from 'svelte/store';
 import { render, screen, within, fireEvent } from '@testing-library/svelte';
 
 vi.mock('@data', () => ({ supabase: {} }));
 
 import Footer from '../layout/Footer.svelte';
 import { footerLinks } from '@config';
+import { localizedPath } from '../i18n';
 import { en } from '../i18n/locales/en';
-import { fakeGoogleFc } from './fake-google-fc';
+import { cookieBanner } from '@shared/utils';
 
 describe('Footer', () => {
-  it('renders one link per configured entry, in config order, with its URL', () => {
+  it('renders one link per configured entry, in config order, with its URL in the current language', () => {
     render(Footer);
     const footer = screen.getByRole('contentinfo');
     const links = within(footer).getAllByRole('link');
 
     expect(links.map((a) => a.textContent?.trim())).toEqual(footerLinks.map((l) => en.footer[l.labelKey]));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(footerLinks.map((l) => l.href));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(footerLinks.map((l) => localizedPath(l.href, 'en')));
   });
 
   it('opens the support link in a new tab and keeps its highlighted look', () => {
@@ -33,9 +35,7 @@ describe('Footer', () => {
     expect(about).toHaveClass('footer');
   });
 
-  it('keeps cookie settings (the Google consent message) and the version check as buttons between the page links and the support link', () => {
-    const open = vi.fn();
-    fakeGoogleFc(open);
+  it('keeps cookie settings and the version check as buttons between the page links and the support link', () => {
     render(Footer);
 
     const cookie = screen.getByRole('button', { name: en.footer.cookieSettings });
@@ -49,7 +49,7 @@ describe('Footer', () => {
     expect(follows(version, support)).toBe(true);
 
     fireEvent.click(cookie);
-    expect(open).toHaveBeenCalledOnce();
-    delete window.googlefc;
+    expect(get(cookieBanner)).toBe('opened');
+    cookieBanner.set('closed');
   });
 });

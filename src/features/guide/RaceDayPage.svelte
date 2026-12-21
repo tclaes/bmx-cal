@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
 </script>
 
 <article class="raceday-page">
@@ -301,8 +301,8 @@
       <h2>{$t.raceDay.ctaTitle}</h2>
       <p>{$t.raceDay.ctaBody}</p>
       <div class="cta-actions">
-        <Link variant="primary" href="/">{$t.raceDay.ctaCalendar}</Link>
-        <Link variant="secondary" href="/guide">{$t.raceDay.ctaGuide}</Link>
+        <Link variant="primary" href={$localHref('/')}>{$t.raceDay.ctaCalendar}</Link>
+        <Link variant="secondary" href={$localHref('/guide')}>{$t.raceDay.ctaGuide}</Link>
       </div>
     </section>
   </div>

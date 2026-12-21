@@ -3,6 +3,8 @@
  * The animation itself lives in src/styles/view-transitions.css.
  */
 
+import { unlocalizedPath } from '../i18n';
+
 /** The parts of SvelteKit's `OnNavigate` that a transition needs. */
 export interface PageNavigation {
   from: { url: URL } | null;
@@ -23,7 +25,9 @@ export function prefersReducedMotion(): boolean {
  */
 export function transitionPage(navigation: PageNavigation): Promise<void> | undefined {
   if (typeof document.startViewTransition !== 'function' || prefersReducedMotion()) return undefined;
-  if (!navigation.from || navigation.from.url.pathname === navigation.to?.url.pathname) return undefined;
+  if (!navigation.from || !navigation.to) return undefined;
+  // The same page in another language is no other page.
+  if (unlocalizedPath(navigation.from.url.pathname) === unlocalizedPath(navigation.to.url.pathname)) return undefined;
 
   return new Promise<void>((resolve) => {
     const transition = document.startViewTransition(async () => {

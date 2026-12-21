@@ -1,12 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { get } from 'svelte/store';
 import LanguageSwitcher from '../layout/LanguageSwitcher.svelte';
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
 import { locale } from '../i18n';
 
 describe('LanguageSwitcher', () => {
   beforeEach(() => {
     localStorage.clear();
+    vi.mocked(goto).mockClear();
+    page.url = new URL('http://localhost/login');
     locale.setLocale('en');
   });
 
@@ -31,6 +35,7 @@ describe('LanguageSwitcher', () => {
 
   it('switches and persists the locale on change', async () => {
     const { getByRole } = render(LanguageSwitcher);
+    document.documentElement.dataset.suggestLang = 'fr';
     const select = getByRole('combobox', { name: 'Language' }) as HTMLSelectElement;
 
     select.value = 'fr';
@@ -38,7 +43,26 @@ describe('LanguageSwitcher', () => {
 
     expect(get(locale)).toBe('fr');
     expect(localStorage.getItem('bmx-locale')).toBe('fr');
+    expect(document.documentElement.dataset.suggestLang).toBeUndefined();
     expect(select.value).toBe('fr');
+  });
+
+  it('stays on the page when it has one address', async () => {
+    const { getByRole } = render(LanguageSwitcher);
+    await fireEvent.change(getByRole('combobox'), { target: { value: 'fr' } });
+    expect(goto).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['http://localhost/en/faq?a=1#q', 'fr', '/fr/faq?a=1#q'],
+    ['http://localhost/en', 'nl', '/'],
+    // Back to the current address, while the page of an earlier choice is still loading.
+    ['http://localhost/faq', 'nl', '/faq'],
+  ])('goes from %s in %s to %s', async (from, language, to) => {
+    page.url = new URL(from);
+    const { getByRole } = render(LanguageSwitcher);
+    await fireEvent.change(getByRole('combobox'), { target: { value: language } });
+    expect(goto).toHaveBeenCalledWith(to, expect.objectContaining({ replace: true }));
   });
 
   it('shows language codes, with the full name as a tooltip', () => {

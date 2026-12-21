@@ -18,7 +18,8 @@ import { openNotificationTarget, showPushNotification } from './push';
 const CACHE_NAME = cacheName(version);
 const PAGES = prerenderedPages(prerendered);
 // The prerendered pages and the app's code too, so every page opens offline before its first visit.
-const PRECACHE = [APP_SHELL, ...PAGES, ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
+// Not the race pages: there are hundreds, so they are cached only when visited.
+const PRECACHE = [APP_SHELL, ...PAGES.filter((path) => !path.startsWith('/events/')), ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
 const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {
@@ -26,7 +27,8 @@ self.addEventListener('install', (event) => {
   void self.skipWaiting();
 });
 
-// Once per start of the worker, fetch what the install could not (for example offline halfway).
+// Fetch what the install could not (for example offline halfway): on the first navigation after
+// the worker starts, and again on the next one for as long as something is still missing.
 let precacheChecked = false;
 
 self.addEventListener('activate', (event) => {
@@ -42,7 +44,9 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (!precacheChecked) {
       precacheChecked = true;
-      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
+      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE).then((complete) => {
+        if (!complete) precacheChecked = false;
+      }));
     }
     event.respondWith(networkFirstNavigation(event, CACHE_NAME, PAGE_SET));
     return;

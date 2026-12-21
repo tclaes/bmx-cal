@@ -34,7 +34,8 @@ export function loadScript(src: string, options: { crossOrigin?: 'anonymous' } =
   document.head.appendChild(script);
 }
 
-function gaMeasurementId(): string {
+/** The Google Analytics id, or '' where analytics is off (development, or a build without the id). */
+export function gaMeasurementId(): string {
   if (import.meta.env.DEV) return '';
   return String(import.meta.env.VITE_GA_MEASUREMENT_ID ?? '');
 }

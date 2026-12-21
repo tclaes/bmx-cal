@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../i18n';
+  import { localHref, t } from '../i18n';
   import { isNavItemActive, isPlainLeftClick } from '@shared/utils';
   import type { NavItem } from '@config';
   import NavLink from './NavLink.svelte';
@@ -11,7 +11,7 @@
     id: string;
     /** Page links the current user may see, in display order. */
     items: readonly NavItem[];
-    /** Current route, to mark the active link. */
+    /** Current route without its language prefix, to mark the active link. */
     route: string;
     /** Shows Sign out when true, Sign in otherwise. */
     signedIn: boolean;
@@ -50,7 +50,7 @@
   <ul class="mobile-menu" {id} role="list">
     {#each items as item (item.id)}
       <li>
-        <NavLink variant="menu" href={item.href} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.href)}>
+        <NavLink variant="menu" href={$localHref(item.href)} active={isNavItemActive(item, route)} onclick={(e) => navigateTo(e, item.href)}>
           {$t.nav[item.labelKey]}
         </NavLink>
       </li>
@@ -58,7 +58,7 @@
 
     {#if signedIn}
       <li>
-        <NavLink variant="menu" tone="signout" href="/" onclick={signOut}>
+        <NavLink variant="menu" tone="signout" href={$localHref('/')} onclick={signOut}>
           {$t.nav.signOut}
         </NavLink>
       </li>

@@ -3,7 +3,9 @@ import type { MetaPath, Translations } from './types';
 import { en } from './locales/en';
 import { nl } from './locales/nl';
 import { fr } from './locales/fr';
+import { DEFAULT_LOCALE, localeOfPath, localizedPath } from './paths';
 
+export * from './paths';
 export type { MetaPath, Translations };
 export type Locale = 'en' | 'nl' | 'fr';
 
@@ -39,20 +41,19 @@ function detectLocale(): Locale {
   return 'en';
 }
 
-/**
- * The language of prerendered HTML (URLs carry no language yet). The store starts in it, so the
- * browser's first render matches the HTML; `init()` then switches to the visitor's language.
- */
-export const PRERENDER_LOCALE: Locale = 'nl';
-
 function createLocaleStore() {
-  const { subscribe, set } = writable<Locale>(PRERENDER_LOCALE);
+  // Starts in the language of prerendered HTML without a prefix, so the first render matches it.
+  const { subscribe, set } = writable<Locale>(DEFAULT_LOCALE);
 
   return {
     subscribe,
+    /** At the start: the language of the address, or else the visitor's own. */
     init() {
-      set(detectLocale());
+      set(localeOfPath(location.pathname) ?? detectLocale());
     },
+    /** Shows a language without remembering it, such as that of the page's address. */
+    show: set,
+    /** The visitor's choice: shown now and remembered for the next visit. */
     setLocale(locale: Locale) {
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
       set(locale);
@@ -63,6 +64,14 @@ function createLocaleStore() {
 export const locale = createLocaleStore();
 
 export const t = derived(locale, ($locale) => locales[$locale]);
+
+/** The address of an in-app page in the current language: `$localHref('/faq')` → `/fr/faq`. */
+export const localHref = derived(locale, ($locale) => (path: string) => localizedPath(path, $locale));
+
+/** The texts of one language, whatever the current one is. */
+export function translationsFor(locale: Locale): Translations {
+  return locales[locale];
+}
 
 export function interpolate(str: string, vars: Record<string, string | number>): string {
   return str.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? `{${key}}`));

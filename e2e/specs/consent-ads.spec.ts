@@ -43,6 +43,20 @@ test('a signed-out visitor who allowed ads sees one labelled ad in the sidebar o
   await expect(adSlots(page)).toHaveCount(0);
 });
 
+test('the ad goes when no race is left in the list, and comes back with the races', async ({ page, backend }) => {
+  await backend({ tables: adsOn });
+  await fakeConsent(page, true);
+  await page.goto('/');
+  await expect(adSlots(page)).toHaveCount(1);
+
+  await page.getByLabel('Search', { exact: true }).fill('no such place');
+  await expect(page.getByText('No events found')).toBeVisible();
+  await expect(adSlots(page)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Reset filters' }).last().click();
+  await expect(adSlots(page)).toHaveCount(1);
+});
+
 test('without ad consent the consent message loads, but no ad and no AdSense', async ({ page, backend }) => {
   await backend({ tables: adsOn });
   await fakeConsent(page, false);
@@ -83,9 +97,45 @@ test('cookie settings in the footer reopen the consent message', async ({ page, 
   expect(await page.evaluate(() => (window as unknown as { __revocations: number }).__revocations)).toBe(1);
 });
 
+test('without Google\'s message our own banner asks about analytics cookies, once', async ({ page, backend }) => {
+  await backend();
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('bmx-cookie-consent'));
+  await page.reload();
+
+  const banner = page.getByRole('dialog', { name: 'Analytics cookies' });
+  await expect(banner).toBeVisible({ timeout: 10_000 });
+
+  // The end of the page can still scroll clear of the banner.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const footer = (await page.getByRole('contentinfo').boundingBox())!;
+  expect(footer.y + footer.height).toBeLessThanOrEqual((await banner.boundingBox())!.y);
+
+  await banner.getByRole('button', { name: 'Accept' }).click();
+  await expect(banner).toBeHidden();
+  const updates = await page.evaluate(() =>
+    (window as unknown as { dataLayer: ArrayLike<unknown>[] }).dataLayer
+      .map((entry) => Array.from(entry))
+      .filter((entry) => entry[1] === 'update'),
+  );
+  expect(updates).toEqual([['consent', 'update', { analytics_storage: 'granted' }]]);
+
+  await page.reload();
+  await page.waitForTimeout(6000);
+  await expect(banner).toBeHidden();
+
+  // The footer opens it again, with the focus in it, and closing gives the focus back.
+  const settings = page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' });
+  await settings.click();
+  await expect(banner.getByRole('link', { name: 'Privacy policy' })).toBeFocused();
+  await banner.getByRole('button', { name: 'Reject' }).click();
+  await expect(settings).toBeFocused();
+});
+
 test('the page HTML loads no Google script up front', async ({ page, backend }) => {
   await backend();
-  const response = await page.goto('/');
+  // The mocked visitor chose English, and '/' would send them on to this address.
+  const response = await page.goto('/en');
   const html = (await response?.text()) ?? '';
   expect(html).not.toMatch(/adsbygoogle\.js|googletagmanager\.com\/gtag\/js|fundingchoicesmessages/);
   expect(html).toContain('name="google-adsense-account"');

@@ -52,8 +52,10 @@ function pagePath(pathname: string): string {
 
 /**
  * Pages: network first, so a reload always loads the deployed release. A prerendered page is
- * cached under its address, any other page as the app shell. Offline: that cached copy (the
- * shell for an address that has no page of its own).
+ * cached under its address. Any other address is not stored: the shell is precached by each
+ * release's worker, and a newer release may already serve a page of its own there (a news
+ * article built after this worker), which must never be kept as the shell. Offline: the cached
+ * page, or the shell for an address that has no page of its own.
  */
 export function networkFirstNavigation(event: FetchEvent, name: string, pages: ReadonlySet<string>): Promise<Response> {
   const path = pagePath(new URL(event.request.url).pathname);
@@ -61,7 +63,7 @@ export function networkFirstNavigation(event: FetchEvent, name: string, pages: R
   return fetch(event.request)
     .then((response) => {
       // Only HTML: a direct visit to /sitemap.xml or /robots.txt is a navigation too.
-      if (response?.ok && isHtml(response)) event.waitUntil(putInCache(name, key, response));
+      if (key !== APP_SHELL && response?.ok && isHtml(response)) event.waitUntil(putInCache(name, key, response));
       return response;
     })
     .catch(async (error) => {
@@ -77,7 +79,7 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
   return caches.match(request).then((cached) => {
     if (cached) return cached;
     return fetch(request).then((response) => {
-      // A missing file gets the SPA fallback (200.html with status 200); never store that.
+      // A missing file can get an HTML page (such as the app shell); never store that.
       if (!isHtml(response)) event.waitUntil(putInCache(name, request, response));
       return response;
     });
@@ -89,17 +91,25 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
  * only itself. Runs at install and again later: a connection lost during install must not leave
  * the release without files for good.
  */
-export async function precacheMissing(name: string, urls: readonly string[]): Promise<void> {
+export async function precacheMissing(name: string, urls: readonly string[]): Promise<boolean> {
   try {
     const cache = await caches.open(name);
-    await Promise.all(
+    const cached = await Promise.all(
       urls.map(async (url) => {
-        if (await cache.match(url)) return;
-        await cache.add(url).catch((error) => console.warn(`[sw] Could not cache ${url}.`, error));
+        if (await cache.match(url)) return true;
+        return cache.add(url).then(
+          () => true,
+          (error) => {
+            console.warn(`[sw] Could not cache ${url}.`, error);
+            return false;
+          },
+        );
       }),
     );
+    return cached.every(Boolean);
   } catch (error) {
     console.warn('[sw] Could not open the cache.', error);
+    return false;
   }
 }
 

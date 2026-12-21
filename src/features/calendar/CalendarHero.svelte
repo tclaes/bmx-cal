@@ -3,6 +3,7 @@
   import type { EventWithDetails } from '@types';
   import { t } from '../../i18n';
   import { getRaceView, canRegister as canRegisterFor, isPlainLeftClick, REGISTRATION_STATE, cityName } from '@shared/utils';
+  import { raceMapsUrl } from './race-texts';
 
   interface Props {
     event: EventWithDetails;
@@ -19,13 +20,6 @@
   let view = $derived(getRaceView(event, $t, $cityName));
   let canRegister = $derived(canRegisterFor(event, view.status));
   let showOpens = $derived(!canRegister && view.status?.state === REGISTRATION_STATE.soon && !!view.opensLabel);
-
-  function mapsUrl(): string {
-    return (
-      event.location_details?.maps_url ??
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`
-    );
-  }
 
   function handleClick(e: MouseEvent) {
     if (!isPlainLeftClick(e)) return;
@@ -64,7 +58,7 @@
             <svg class="pin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
             </svg>
-            <a class="map" href={mapsUrl()} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{view.locationLabel}</a>
+            <a class="map" href={raceMapsUrl(event)} target="_blank" rel="noopener noreferrer" title={$t.calendar.viewOnMaps}>{view.locationLabel}</a>
           </p>
         {/if}
         {#if event.event_type}

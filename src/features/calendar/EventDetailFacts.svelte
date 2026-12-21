@@ -7,9 +7,12 @@
     event: EventWithDetails;
     /** Location as shown in the calendar, or '' when the race has none. */
     locationLabel: string;
+    mapsUrl: string;
+    /** Shown when the race has no description. */
+    summary: string;
   }
 
-  let { event, locationLabel }: Props = $props();
+  let { event, locationLabel, mapsUrl, summary }: Props = $props();
 
   function time(v: string | null): string {
     return v ? v.substring(0, 5) : '';
@@ -22,10 +25,6 @@
   );
   let timeText = $derived(
     event.start_time ? `${time(event.start_time)}${event.end_time ? ` – ${time(event.end_time)}` : ''}` : '',
-  );
-  let mapsUrl = $derived(
-    event.location_details?.maps_url ??
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`,
   );
 </script>
 
@@ -42,9 +41,7 @@
   {/if}
 </dl>
 
-{#if event.description}
-  <p class="description">{event.description}</p>
-{/if}
+<p class="description">{event.description || summary}</p>
 
 <style>
   .facts {
