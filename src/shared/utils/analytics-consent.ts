@@ -3,7 +3,7 @@ import { googleAsksConsent, openGoogleConsent } from './google-consent';
 
 /**
  * The visitor's own choice about Google Analytics cookies, asked in our cookie banner while
- * Google's consent message is not served (it starts only once AdSense approves the site).
+ * Google's consent message is not served (most likely until AdSense approves the site).
  * As soon as Google's message works it takes over, and this choice is forgotten. See docs/ads.md.
  */
 export type AnalyticsChoice = 'granted' | 'denied';
