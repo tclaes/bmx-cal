@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { LoadingSpinner, Alert, Link } from '@ui';
+  import { Alert, Link, LoadingStatus } from '@ui';
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
   import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName } from '@shared/utils';
@@ -11,6 +11,7 @@
   import EventDetailFacts from './EventDetailFacts.svelte';
   import EventRegistration from './EventRegistration.svelte';
   import EventDetailActions from './EventDetailActions.svelte';
+  import EventDetailSkeleton from './EventDetailSkeleton.svelte';
   import { createEventLoader } from './event-loader.svelte';
   import { createSaveAction } from './save-action.svelte';
 
@@ -62,8 +63,9 @@
 <div class="detail">
   <Link variant="plain" class="back" href="/">← {$t.calendar.backToCalendar}</Link>
 
+  <LoadingStatus loading={loader.loading} label={$t.common.loading} />
   {#if loader.loading}
-    <div class="center"><LoadingSpinner size="lg" /></div>
+    <EventDetailSkeleton />
   {:else if loader.error}
     <Alert type="danger" message={loader.error} />
   {:else if !event || !view}
@@ -119,12 +121,6 @@
     display: inline-flex;
     min-block-size: var(--touch-target-min);
     text-decoration: none;
-  }
-
-  .center {
-    display: flex;
-    justify-content: center;
-    padding: var(--spacing-2xl);
   }
 
   .card, .not-found {

@@ -55,12 +55,18 @@ export const CalendarService = {
     if (error) throw error;
   },
 
+  /**
+   * The races of a saved calendar. Read through the calendar itself, so a calendar that no longer
+   * exists for this account (deleted in another tab) fails instead of passing for an empty one.
+   */
   async getCalendarEventIds(calendarId: string): Promise<string[]> {
     const { data, error } = await supabase
-      .from('user_calendar_events')
-      .select('event_id')
-      .eq('calendar_id', calendarId);
+      .from('user_calendars')
+      .select('id, user_calendar_events(event_id)')
+      .eq('id', calendarId)
+      .maybeSingle();
     if (error) throw error;
-    return (data as { event_id: string }[]).map(r => r.event_id);
+    if (!data) throw new Error('This saved calendar no longer exists.');
+    return ((data as { user_calendar_events: { event_id: string }[] }).user_calendar_events ?? []).map(r => r.event_id);
   }
 };

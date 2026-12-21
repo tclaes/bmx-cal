@@ -58,6 +58,49 @@ test.describe('news list', () => {
   });
 });
 
+test.describe('news article', () => {
+  const path = `/news/${BUILD_ARTICLE.slug}`;
+
+  test('carries the article of the build and its meta without JavaScript', async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+    await page.goto(path);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+    await expect(page.locator('.article-title')).toHaveText(BUILD_ARTICLE.title);
+    await expect(page).toHaveTitle(`${BUILD_ARTICLE.title} - BMX Kalender`);
+    await expect(page.locator('title')).toHaveCount(1);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', BUILD_ARTICLE.excerpt!);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://bmxkalender.be${path}`);
+  });
+
+  test('starts in the browser on the built article, without a placeholder', async ({ page, backend }) => {
+    await backend({ tables: { news: [BUILD_ARTICLE] } });
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector('[aria-busy="true"]')) document.documentElement.dataset.sawPlaceholder = 'true';
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(path);
+
+    await expect(page.locator('.article-title')).toHaveText(BUILD_ARTICLE.title);
+    await expect(page.locator('html')).not.toHaveAttribute('data-saw-placeholder');
+  });
+
+  test('shows a placeholder, then an article published after the build', async ({ page, backend }) => {
+    const later = { ...BUILD_ARTICLE, id: 'news-later', slug: 'published-later', title: 'Published after the build' };
+    await backend({ tables: { news: [BUILD_ARTICLE, later] } });
+    let answer!: () => void;
+    const answered = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route(/\/rest\/v1\/news\b/, async (route) => { await answered; await route.fallback(); });
+    await page.goto(`/news/${later.slug}`);
+
+    await expect(page.locator('[aria-busy="true"]')).toBeVisible();
+    answer();
+    await expect(page.locator('.article-title')).toHaveText(later.title);
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  });
+});
+
 test.describe('home page race list', () => {
   test('carries the upcoming races of the build without JavaScript', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();

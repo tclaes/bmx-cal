@@ -10,7 +10,8 @@ const { hostname, port } = new URL(SUPABASE_URL);
 
 const server = createServer((request, response) => {
   const table = new URL(request.url ?? '/', SUPABASE_URL).pathname.match(/^\/rest\/v1\/([\w-]+)/)?.[1];
-  response.writeHead(200, { 'content-type': 'application/json' });
+  // Like Supabase: SvelteKit only accepts a cross-origin response in a prerendered load with CORS.
+  response.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
   response.end(JSON.stringify((table && BUILD_TABLES[table]) ?? []));
 });
 

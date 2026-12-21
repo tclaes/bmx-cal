@@ -26,7 +26,8 @@ self.addEventListener('install', (event) => {
   void self.skipWaiting();
 });
 
-// Once per start of the worker, fetch what the install could not (for example offline halfway).
+// Fetch what the install could not (for example offline halfway): on the first navigation after
+// the worker starts, and again on the next one for as long as something is still missing.
 let precacheChecked = false;
 
 self.addEventListener('activate', (event) => {
@@ -42,7 +43,9 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (!precacheChecked) {
       precacheChecked = true;
-      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE));
+      event.waitUntil(precacheMissing(CACHE_NAME, PRECACHE).then((complete) => {
+        if (!complete) precacheChecked = false;
+      }));
     }
     event.respondWith(networkFirstNavigation(event, CACHE_NAME, PAGE_SET));
     return;

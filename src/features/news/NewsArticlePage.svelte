@@ -1,15 +1,25 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { NewsService } from '@core/services';
   import { page } from '$app/state';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
   import { locale, t } from '../../i18n';
-  import { LoadingSpinner, Alert, Button } from '@ui';
+  import { Alert, Button, LoadingStatus } from '@ui';
+  import NewsArticleSkeleton from './NewsArticleSkeleton.svelte';
   import type { NewsArticle } from '@types';
 
-  let loaded = $state<NewsArticle | null>(null);
+  interface Props {
+    /** The article from the build (prerendered page): shown at once, then loaded again. */
+    initialArticle?: NewsArticle | null;
+    /** Title and description for the page head, once there is an article. */
+    meta?: Snippet<[NewsArticle]>;
+  }
+
+  let { initialArticle = null, meta }: Props = $props();
+
+  let loaded = $state<NewsArticle | null>(untrack(() => initialArticle));
   let article = $derived(loaded && localizeArticle(loaded, $locale));
-  let loading = $state(true);
+  let loading = $state(untrack(() => !initialArticle));
   let notFound = $state(false);
   let failure = $state<{ cause: unknown } | null>(null);
   // Derived, so a language switch also translates a message that is already shown.
@@ -17,19 +27,29 @@
     notFound ? $t.news.notFound : failure ? toUserMessage(failure.cause, $t.news.articleFailed) : '',
   );
 
+  // Only the latest read may change the page: an older one that ends late (after a navigation
+  // away and back) is dropped.
+  let latestRead = 0;
+
   async function loadArticle(next: string) {
-    loading = true;
+    const read = ++latestRead;
+    // An article that is already shown (from the build) stays while it is read again.
+    const shown = loaded?.slug === next;
+    if (!shown) {
+      loaded = null;
+      loading = true;
+    }
     notFound = false;
     failure = null;
     try {
       const result = await NewsService.getArticleBySlug(next);
-      if (next !== slug) return;
+      if (read !== latestRead) return;
       loaded = result;
       notFound = !result;
     } catch (err) {
-      if (next !== slug) return;
-      loaded = null;
-      failure = { cause: err };
+      if (read !== latestRead) return;
+      if (shown) console.warn('[news] Could not refresh the article; showing the one from the last build.', err);
+      else failure = { cause: err };
     }
     loading = false;
   }
@@ -71,14 +91,16 @@
 
 <div class="article-page">
   <div class="article-container">
+    <LoadingStatus {loading} label={$t.common.loading} />
     {#if loading}
-      <div class="article-loading"><LoadingSpinner size="lg" /></div>
+      <NewsArticleSkeleton />
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
         <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
     {:else if article}
+      {@render meta?.(article)}
       <div class="article-back">
         <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
       </div>
@@ -115,12 +137,6 @@
   .article-container {
     margin: 0 auto;
     max-width: 720px;
-  }
-
-  .article-loading {
-    display: flex;
-    justify-content: center;
-    padding: var(--spacing-3xl) 0;
   }
 
   .article-back {

@@ -5,6 +5,8 @@ export { default as Details } from './Details.svelte';
 export { default as Card } from './Card.svelte';
 export { default as Modal } from './Modal.svelte';
 export { default as LoadingSpinner } from './LoadingSpinner.svelte';
+export { default as Skeleton } from './Skeleton.svelte';
+export { default as LoadingStatus } from './LoadingStatus.svelte';
 export { default as Alert } from './Alert.svelte';
 export { default as Badge } from './Badge.svelte';
 export { default as FileUpload } from './FileUpload.svelte';
