@@ -33,11 +33,20 @@ One ad per layout (`CalendarView.svelte`, `EventList.svelte`):
 
 ## Consent
 
-Google's Privacy & messaging is the consent management platform (certified for the IAB TCF, which Google requires for ads in the EEA, the UK and Switzerland). It replaced the custom cookie banner and drives GA's Consent Mode too. The inline Consent Mode defaults in `index.html` (all denied) stay.
+Google's Privacy & messaging is the consent management platform (certified for the IAB TCF, which Google requires for ads in the EEA, the UK and Switzerland). It replaced the custom cookie banner and drives GA's Consent Mode too. The inline Consent Mode defaults in `src/app.html` (all denied) stay.
+
+Google's message is not served yet: it is published, but does not appear while AdSense has not approved the site (checked 2026-12-21 on bmxkalender.be and on another unapproved site in the same account; adding the AdSense code to the page makes no difference). Google's help does not document this. Until it is served, our own cookie banner asks about analytics cookies, see below.
 
 - `adConsent` (`src/shared/utils/google-consent.ts`) asks the TCF API (`__tcfapi`) through `googlefc.callbackQueue` once the CMP has loaded, and follows later changes. Ads count as allowed when the visitor answered and consented to purpose 1 (store and/or access information on a device), or when GDPR does not apply to them.
-- The footer's *Cookie settings* button calls `googlefc.showRevocationMessage()` (`openPrivacySettings`).
-- When the CMP does not load (an ad blocker, or no message published), nobody has consent: no ads, and GA stays cookieless.
+- `googleAsksConsent` (same file) is true once the TCF data carry an `eventStatus` (message on screen, answered, or GDPR does not apply). Without a message to serve, the CMP loads but reports no `eventStatus`.
+- The footer's *Cookie settings* button (`openCookieSettings`) calls `googlefc.showRevocationMessage()` when `googleAsksConsent` is true, and opens our own banner otherwise.
+- When the CMP does not load (an ad blocker, or no message published), nobody has ad consent: no ads. GA then follows our own banner.
+
+### Our own cookie banner (temporary)
+
+`src/layout/CookieBanner.svelte` (choice in `src/shared/utils/analytics-consent.ts`) asks about Google Analytics cookies only, never ads, in builds with a `VITE_GA_MEASUREMENT_ID`. It appears 3 seconds after the page has loaded when the visitor has not chosen and Google's message has not taken over. The choice is kept in `localStorage` (`bmx-cookie-consent`, the key of the banner before 1.5.0, so earlier choices still count) and sent to GA as a Consent Mode update of `analytics_storage`.
+
+As soon as `googleAsksConsent` turns true, the banner closes and the stored choice is removed: Google's message asks from then on. No release is needed for that, but turn on *Consent mode* (setup step 3) first, or GA gets no consent. Once Google's message is live, remove `CookieBanner.svelte`, `analytics-consent.ts` and the `cookieBanner` texts.
 
 ## Setup in the AdSense dashboard (outside the repo)
 

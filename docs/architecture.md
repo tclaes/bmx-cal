@@ -60,7 +60,7 @@ src/
 │   └── team-manager/       # Team manager dashboard, team member manager
 │
 ├── layout/                  # App shell (smart): AppLayout, Navigation, MobileMenu, NavLink,
-│                            # LanguageSwitcher, LanguageSuggestion, Footer, InstallPrompt, UpdatePrompt, UpdateRequired,
+│                            # LanguageSwitcher, LanguageSuggestion, Footer, CookieBanner, InstallPrompt, UpdatePrompt, UpdateRequired,
 │                            # RequireAccess, PageMeta, NotFoundPage, PageLoadError, view transitions
 │
 ├── libs/                    # Reusable libraries
@@ -75,7 +75,7 @@ src/
 │   ├── import/             # Event import steps, ImportSession (state and actions) and its pure logic
 │   ├── LocationPicker.svelte
 │   ├── parsers/            # File import parsers (CSV, Excel, iCal, PDF, image), row mapper; see docs/file-import.md
-│   └── utils/              # Utilities (analytics, Google consent and ad gate helpers, third-party script loading, nav active state,
+│   └── utils/              # Utilities (analytics, Google consent, the own analytics cookie choice and ad gate helpers, third-party script loading, nav active state,
 │                           # iCal export, permissions, dates, chunk reload, version checker, etc.)
 │
 ├── data/                    # Supabase client and data layer

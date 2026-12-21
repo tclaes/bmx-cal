@@ -33,8 +33,17 @@ export { normalizeEventTitle, localizeEventTitle } from './event-title';
 export type { EventTitleLabels } from './event-title';
 export { cityName, preparePlaceNames } from './place-names';
 export { isNavItemActive } from './nav-active';
-export { adConsent, allowsAds, openPrivacySettings, type TcData } from './google-consent';
+export {
+  applyAnalyticsChoice,
+  cookieBanner,
+  forgetAnalyticsChoice,
+  loadAnalyticsChoice,
+  openCookieSettings,
+  saveAnalyticsChoice,
+  type AnalyticsChoice,
+} from './analytics-consent';
+export { adConsent, allowsAds, googleAsksConsent, type TcData } from './google-consent';
 export { isInstalledApp } from './installed-app';
-export { whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
+export { gaMeasurementId, whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
 export { SITE_URL } from './site-url';
 export { shouldNotIndex, shouldSuppressAds } from './no-ad-pages';

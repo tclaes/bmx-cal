@@ -5,11 +5,12 @@
   import { browser } from '$app/env';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
-  import { clearChunkReload, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
+  import { clearChunkReload, gaMeasurementId, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
   import UpdateRequired from './UpdateRequired.svelte';
+  import CookieBanner from './CookieBanner.svelte';
   import InstallPrompt from './InstallPrompt.svelte';
   import SkipLink from './SkipLink.svelte';
   import LanguageSuggestion from './LanguageSuggestion.svelte';
@@ -88,6 +89,9 @@
   {/if}
 </svelte:head>
 
+{#if gaMeasurementId()}
+  <CookieBanner />
+{/if}
 <UpdateRequired />
 <UpdatePrompt />
 <InstallPrompt />

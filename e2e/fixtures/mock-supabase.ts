@@ -117,12 +117,13 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
   const recoveryToken = data.recoveryToken ?? 'valid-token';
   let current: SessionUser | null = data.user ?? null;
 
-  // Locale and session are seeded once per tab: init scripts re-run on every
+  // Cookie choice, locale and session are seeded once per tab: init scripts re-run on every
   // navigation, which would otherwise resurrect a session the app just signed out of.
   await page.addInitScript(
     ({ key, session }) => {
       if (sessionStorage.getItem('e2e-seeded')) return;
       sessionStorage.setItem('e2e-seeded', 'true');
+      localStorage.setItem('bmx-cookie-consent', JSON.stringify({ analytics: 'denied', decidedAt: '2026-01-01T00:00:00Z' }));
       localStorage.setItem('pwa-install-dismissed', 'true');
       if (!localStorage.getItem('bmx-locale')) localStorage.setItem('bmx-locale', 'en');
       if (session) localStorage.setItem(key, JSON.stringify(session));
@@ -131,10 +132,10 @@ export async function mockSupabase(page: Page, data: MockData = {}): Promise<Sup
   );
 
   // Third-party scripts are never needed.
-  await page.route(/googletagmanager|google-analytics|googlesyndication|doubleclick/, (r) => r.abort());
-  // Google's consent message loads on every page: answer with an empty script, so it shows
-  // nothing and no visitor has ad consent unless a test fakes it (fixtures/consent.ts).
-  await page.route(/fundingchoicesmessages\.google\.com/, (r) =>
+  await page.route(/google-analytics|googlesyndication|doubleclick/, (r) => r.abort());
+  // Analytics and Google's consent message load on every page: answer with an empty script, so
+  // nothing is sent or shown, and no visitor has ad consent unless a test fakes it (fixtures/consent.ts).
+  await page.route(/googletagmanager\.com|fundingchoicesmessages\.google\.com/, (r) =>
     r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   );
 

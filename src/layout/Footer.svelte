@@ -2,7 +2,7 @@
   import Link from '@ui/Link.svelte';
   import { APP_VERSION, footerLinks } from '@config';
   import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
-  import { visibleLinks, openPrivacySettings } from '@shared/utils';
+  import { visibleLinks, openCookieSettings } from '@shared/utils';
   import { t, interpolate, localHref } from '../i18n';
 
   let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
@@ -37,7 +37,7 @@
     {#each pageLinks as link (link.id)}
       <Link variant="footer" href={$localHref(link.href)} external={link.external}>{$t.footer[link.labelKey]}</Link>
     {/each}
-    <button class="action" onclick={openPrivacySettings}>{$t.footer.cookieSettings}</button>
+    <button class="action" onclick={openCookieSettings}>{$t.footer.cookieSettings}</button>
     <button
       class="version"
       onclick={handleCheckForUpdates}
