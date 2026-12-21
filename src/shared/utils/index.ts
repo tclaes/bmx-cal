@@ -19,6 +19,7 @@ export {
 } from './race-type';
 export { REGISTRATION_STATE } from './registration-state';
 export { isPlainLeftClick } from './plain-click';
+export { chooseLanguage } from './choose-language';
 export type { RegistrationState } from './registration-state';
 export { getRegistrationStatus, getFridayBefore, canRegister } from './registration-status';
 export type { RegistrationStatus } from './registration-status';

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { isPlainLeftClick } from '@shared/utils';
-  import { locale, localeOfPath, localizedPath, SUPPORTED_LOCALES, translationsFor, type Locale } from '../i18n';
+  import { chooseLanguage, isPlainLeftClick } from '@shared/utils';
+  import { localeOfPath, localizedPath, SUPPORTED_LOCALES, translationsFor, type Locale } from '../i18n';
 
   interface Props {
     /** Address of the current page. Nothing renders for a page without an address per language. */
@@ -15,14 +15,14 @@
   let shown = $derived(localeOfPath(path));
   let others = $derived(shown ? SUPPORTED_LOCALES.filter((code) => code !== shown) : []);
 
-  // Both answers are a choice, so the visitor is not asked again (`setLocale` hides the row).
+  // Both answers are a choice, so the visitor is not asked again (`chooseLanguage` hides the row).
   function follow(event: MouseEvent, code: Locale) {
     // Modified clicks (new tab or window) are left to the browser.
-    if (isPlainLeftClick(event)) locale.setLocale(code);
+    if (isPlainLeftClick(event)) chooseLanguage(code);
   }
 
   function dismiss() {
-    if (shown) locale.setLocale(shown);
+    if (shown) chooseLanguage(shown);
   }
 </script>
 

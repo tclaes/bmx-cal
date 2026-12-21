@@ -56,8 +56,6 @@ function createLocaleStore() {
     /** The visitor's choice: shown now and remembered for the next visit. */
     setLocale(locale: Locale) {
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-      // Set by src/app.html for a visitor without a choice: hides LanguageSuggestion.
-      delete document.documentElement.dataset.suggestLang;
       set(locale);
     },
   };

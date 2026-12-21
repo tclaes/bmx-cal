@@ -35,6 +35,7 @@ describe('LanguageSwitcher', () => {
 
   it('switches and persists the locale on change', async () => {
     const { getByRole } = render(LanguageSwitcher);
+    document.documentElement.dataset.suggestLang = 'fr';
     const select = getByRole('combobox', { name: 'Language' }) as HTMLSelectElement;
 
     select.value = 'fr';
@@ -42,6 +43,7 @@ describe('LanguageSwitcher', () => {
 
     expect(get(locale)).toBe('fr');
     expect(localStorage.getItem('bmx-locale')).toBe('fr');
+    expect(document.documentElement.dataset.suggestLang).toBeUndefined();
     expect(select.value).toBe('fr');
   });
 
