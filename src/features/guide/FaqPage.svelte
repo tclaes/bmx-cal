@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
   import { Details, Link } from '@ui';
 </script>
 
@@ -99,8 +99,8 @@
       <h2>{$t.faq.ctaTitle}</h2>
       <p>{$t.faq.ctaBody}</p>
       <div class="cta-actions">
-        <Link variant="primary" href="/">{$t.faq.ctaCalendar}</Link>
-        <Link variant="secondary" href="/guide">{$t.faq.ctaGuide}</Link>
+        <Link variant="primary" href={$localHref('/')}>{$t.faq.ctaCalendar}</Link>
+        <Link variant="secondary" href={$localHref('/guide')}>{$t.faq.ctaGuide}</Link>
       </div>
     </section>
   </div>

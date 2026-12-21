@@ -40,7 +40,7 @@ export class EventsService {
     return data as EventWithDetails[];
   }
 
-  /** `signal` lets the build give up on an unreachable database (src/routes/+page.server.ts). */
+  /** `signal` lets the build give up on an unreachable database (src/routes/[[lang=lang]]/+page.server.ts). */
   static async getAllEvents(signal?: AbortSignal): Promise<EventWithDetails[]> {
     let query = supabase
       .from('events')

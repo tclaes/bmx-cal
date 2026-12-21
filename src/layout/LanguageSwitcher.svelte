@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { locale, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { locale, localizedPath, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
   import type { Locale } from '../i18n';
   import { preparePlaceNames } from '@shared/utils';
 
@@ -12,6 +14,13 @@
     locale.setLocale(value);
     // The change has user activation, so city translation models may be downloaded now.
     preparePlaceNames(value);
+
+    // Same page, other address. Replaces the history entry, so Back leaves the page instead of
+    // undoing the choice.
+    const { pathname, search, hash } = page.url;
+    const target = localizedPath(pathname, value);
+    if (target === pathname) return;
+    goto(`${target}${search}${hash}`, { replace: true, reset: false });
   }
 </script>
 

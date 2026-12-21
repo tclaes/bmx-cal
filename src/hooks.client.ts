@@ -4,9 +4,10 @@ import { locale } from './i18n';
 
 /** Runs once when the app starts in the browser, before the first page renders. */
 export const init: ClientInit = () => {
-  // Before the first render, so every page reads the visitor's language from the start. A
-  // prerendered page is Dutch; for other languages it is still hidden (src/app.html) and the
-  // first render replaces its texts.
+  // Before the first render, so every page reads the right language from the start: that of the
+  // address, or the visitor's own on a page without an address per language. If such a page is
+  // prerendered (in Dutch), src/app.html still hides it for visitors with another language, and
+  // the first render replaces its texts.
   try {
     locale.init();
   } catch (e) {

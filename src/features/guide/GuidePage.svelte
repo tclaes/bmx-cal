@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { t } from '../../i18n';
+  import { localHref, t } from '../../i18n';
 </script>
 
 <article class="guide-page">
@@ -115,15 +115,15 @@
     <section class="related-section">
       <h2>{$t.guide.relatedTitle}</h2>
       <div class="related-links">
-        <Link variant="plain" class="related-card" href="/faq">
+        <Link variant="plain" class="related-card" href={$localHref('/faq')}>
           <strong>{$t.guide.relatedFaq}</strong>
           <span>{$t.guide.relatedFaqDesc}</span>
         </Link>
-        <Link variant="plain" class="related-card" href="/race-day">
+        <Link variant="plain" class="related-card" href={$localHref('/race-day')}>
           <strong>{$t.guide.relatedRaceDay}</strong>
           <span>{$t.guide.relatedRaceDayDesc}</span>
         </Link>
-        <Link variant="plain" class="related-card" href="/tracks">
+        <Link variant="plain" class="related-card" href={$localHref('/tracks')}>
           <strong>{$t.guide.relatedTracks}</strong>
           <span>{$t.guide.relatedTracksDesc}</span>
         </Link>
@@ -134,7 +134,7 @@
       <h2>{$t.guide.ctaTitle}</h2>
       <p>{$t.guide.ctaBody}</p>
       <div class="cta-actions">
-        <Link variant="primary" href="/">{$t.guide.ctaBrowse}</Link>
+        <Link variant="primary" href={$localHref('/')}>{$t.guide.ctaBrowse}</Link>
         <Link variant="secondary" href="/my-events">{$t.guide.ctaCreate}</Link>
       </div>
     </section>

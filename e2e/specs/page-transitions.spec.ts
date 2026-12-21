@@ -110,7 +110,7 @@ test.describe('with motion allowed', () => {
     await navLink(page, 'News').click();
     await navLink(page, 'Events').click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL('/en');
     await expect(calendarHeading(page)).toBeVisible();
     await expect.poll(() => requested > 0 && pending.size === 0).toBe(true);
     await page.waitForTimeout(300);

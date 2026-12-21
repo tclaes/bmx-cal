@@ -15,6 +15,7 @@ export const fr: Translations = {
     signIn: 'Se connecter',
     toggleMenu: 'Ouvrir le menu',
     language: 'Langue',
+    readInLanguage: 'Lire cette page en français',
   },
   common: {
     advertisement: 'Publicité',

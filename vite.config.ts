@@ -44,9 +44,9 @@ export default defineConfig({
       },
       prerender: {
         // A news article the build could not read is left out and loads in the browser
-        // (src/routes/news/[slug]/+page.ts). Every other failed page still fails the build.
+        // (src/routes/[[lang=lang]]/news/[slug]/+page.ts). Every other failed page still fails the build.
         handleHttpError({ path, status, message }) {
-          if (path.startsWith('/news/') && (status === 404 || status === 503)) {
+          if (/^(\/[a-z]{2})?\/news\//.test(path) && (status === 404 || status === 503)) {
             console.warn(`[prerender] ${message}`)
             return
           }

@@ -15,6 +15,7 @@ export const nl: Translations = {
     signIn: 'Aanmelden',
     toggleMenu: 'Menu openen',
     language: 'Taal',
+    readInLanguage: 'Lees deze pagina in het Nederlands',
   },
   common: {
     advertisement: 'Advertentie',

@@ -1,9 +1,10 @@
 import { browser, building } from '$app/env';
 import { NewsService } from '@core/services';
+import { languageEntries, type PrefixedLocale } from '../../../../i18n';
 import type { NewsArticle } from '@types';
 import { error, type LoadEvent } from '@sveltejs/kit';
 
-// Every article published at build time is prerendered (in Dutch), so a shared link opens with
+// Every article published at build time is prerendered in every language, so a shared link opens with
 // the article in the HTML. 'auto' keeps the route in the app as well: an article published after
 // the build is served by 200.html and loads in the browser. See src/routes/+layout.ts.
 export const prerender = 'auto';
@@ -11,10 +12,10 @@ export const ssr = true;
 
 const BUILD_LOAD_TIMEOUT_MS = 10_000;
 
-export async function entries(): Promise<{ slug: string }[]> {
+export async function entries(): Promise<{ lang?: PrefixedLocale; slug: string }[]> {
   try {
     const articles = await NewsService.getPublishedArticles(AbortSignal.timeout(BUILD_LOAD_TIMEOUT_MS));
-    return articles.map(({ slug }) => ({ slug }));
+    return articles.flatMap(({ slug }) => languageEntries().map((entry) => ({ ...entry, slug })));
   } catch (error) {
     // The build must not fail on the database: the articles then load in the browser.
     console.warn('[prerender] Could not list the news articles; no article pages are built.', error);

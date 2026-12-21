@@ -6,7 +6,7 @@
   import { supabase } from '@data';
   import { goto } from '$app/navigation';
   import { APP_VERSION } from '@config';
-  import { t, interpolate } from '../../i18n';
+  import { interpolate, localHref, t } from '../../i18n';
   import NotificationSettings from './NotificationSettings.svelte';
 
   let currentPassword = $state('');
@@ -105,7 +105,7 @@
 
       await AuthService.logout();
       authStore.logout();
-      goto('/');
+      goto($localHref('/'));
     } catch (err) {
       deleteError = toUserMessage(err, $t.profile.failedToDelete);
     } finally {

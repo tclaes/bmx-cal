@@ -3,7 +3,7 @@
   import { APP_VERSION, footerLinks } from '@config';
   import { authStore, enabledFeatureFlags, updateStore } from '@core/stores';
   import { visibleLinks, openPrivacySettings } from '@shared/utils';
-  import { t, interpolate } from '../i18n';
+  import { t, interpolate, localHref } from '../i18n';
 
   let links = $derived(visibleLinks(footerLinks, $authStore.user, $enabledFeatureFlags));
   let pageLinks = $derived(links.filter((link) => link.variant !== 'highlight'));
@@ -35,7 +35,7 @@
   <div class="footer-inner">
     <span>{interpolate($t.footer.copyright, { year: new Date().getFullYear() })}</span>
     {#each pageLinks as link (link.id)}
-      <Link variant="footer" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+      <Link variant="footer" href={$localHref(link.href)} external={link.external}>{$t.footer[link.labelKey]}</Link>
     {/each}
     <button class="action" onclick={openPrivacySettings}>{$t.footer.cookieSettings}</button>
     <button
@@ -50,7 +50,7 @@
       <span class="update-message">{updateCheckMessage}</span>
     {/if}
     {#each highlightLinks as link (link.id)}
-      <Link variant="plain" class="highlight" href={link.href} external={link.external}>{$t.footer[link.labelKey]}</Link>
+      <Link variant="plain" class="highlight" href={$localHref(link.href)} external={link.external}>{$t.footer[link.labelKey]}</Link>
     {/each}
   </div>
 </footer>

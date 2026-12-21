@@ -3,7 +3,7 @@
   import { NewsService } from '@core/services';
   import { page } from '$app/state';
   import { toUserMessage, formatLongDate, localizeArticle } from '@shared/utils';
-  import { locale, t } from '../../i18n';
+  import { locale, localHref, t } from '../../i18n';
   import { Alert, Button, LoadingStatus } from '@ui';
   import NewsArticleSkeleton from './NewsArticleSkeleton.svelte';
   import type { NewsArticle } from '@types';
@@ -97,12 +97,12 @@
     {:else if error}
       <Alert type="danger" message={error} />
       <div class="article-back">
-        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href={$localHref('/news')}>{$t.news.back}</Button>
       </div>
     {:else if article}
       {@render meta?.(article)}
       <div class="article-back">
-        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href={$localHref('/news')}>{$t.news.back}</Button>
       </div>
 
       <header class="article-header">
@@ -121,7 +121,7 @@
       </div>
 
       <div class="article-footer">
-        <Button variant="ghost" size="sm" href="/news">{$t.news.back}</Button>
+        <Button variant="ghost" size="sm" href={$localHref('/news')}>{$t.news.back}</Button>
       </div>
     {/if}
   </div>
