@@ -77,6 +77,23 @@ test.describe('a visitor who chose a language', () => {
     expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true);
   });
 
+  test('gets the last of two quick choices', async ({ page, backend }) => {
+    await backend();
+    await page.goto('/en/guide');
+    await expect(page.getByRole('combobox', { name: en.nav.language })).toHaveValue('en');
+    // Both in one task: the second choice comes while the first page is still loading.
+    await page.locator('#language-select').evaluate((select: HTMLSelectElement) => {
+      for (const code of ['fr', 'en']) {
+        select.value = code;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL('/en/guide');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#language-select')).toHaveValue('en');
+  });
+
   test('keeps the language on pages with one address, and on the way back', async ({ page, backend }) => {
     await backend();
     await page.goto('/fr/faq');

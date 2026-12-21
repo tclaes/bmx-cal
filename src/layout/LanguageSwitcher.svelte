@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { locale, localizedPath, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
+  import { locale, localeOfPath, localizedPath, t, SUPPORTED_LOCALES, isLocale } from '../i18n';
   import type { Locale } from '../i18n';
   import { chooseLanguage, preparePlaceNames } from '@shared/utils';
 
@@ -16,11 +16,11 @@
     preparePlaceNames(value);
 
     // Same page, other address. Replaces the history entry, so Back leaves the page instead of
-    // undoing the choice.
+    // undoing the choice. Also when this is the current address: an earlier choice may still be
+    // loading, and only a new navigation replaces it.
     const { pathname, search, hash } = page.url;
-    const target = localizedPath(pathname, value);
-    if (target === pathname) return;
-    goto(`${target}${search}${hash}`, { replace: true, reset: false });
+    if (!localeOfPath(pathname)) return;
+    goto(`${localizedPath(pathname, value)}${search}${hash}`, { replace: true, reset: false });
   }
 </script>
 

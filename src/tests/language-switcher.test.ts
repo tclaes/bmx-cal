@@ -56,6 +56,8 @@ describe('LanguageSwitcher', () => {
   it.each([
     ['http://localhost/en/faq?a=1#q', 'fr', '/fr/faq?a=1#q'],
     ['http://localhost/en', 'nl', '/'],
+    // Back to the current address, while the page of an earlier choice is still loading.
+    ['http://localhost/faq', 'nl', '/faq'],
   ])('goes from %s in %s to %s', async (from, language, to) => {
     page.url = new URL(from);
     const { getByRole } = render(LanguageSwitcher);
