@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Which public pages are prerendered as HTML at build time, per language (content, meta and, for the home page and news, public data of the build) and how every other address is served by the single-page fallback.
+Which public pages are prerendered as HTML at build time, per language (content, meta and, for the home page and news, public data of the build) and how every other page is served by the single-page fallback.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ The home page `/` SHALL be prerendered with its header, footer, title, meta desc
 - **THEN** the build succeeds with a warning and the home page is prerendered without races, which load in the browser
 
 ### Requirement: Other addresses work as a single-page app
-Every address that is not prerendered (including `/events/<id>` and `/news/<slug>` of content created after the build, `/my-events`, `/profile`, `/admin`, `/team-manager` and the sign-in pages) SHALL be served by the fallback page and work as before, including direct visits and reloads.
+Every page that is not prerendered (including `/events/<id>` and `/news/<slug>` of content created after the build, `/my-events`, `/profile`, `/admin`, `/team-manager` and the sign-in pages) SHALL be served by the fallback page and work as before, including direct visits and reloads. An address that matches no page SHALL NOT be served by the fallback page (see "Unknown addresses return 404" in the page-loading spec).
 
 #### Scenario: Direct visit to an event
 - **WHEN** a visitor opens `/events/<id>` directly
@@ -89,7 +89,7 @@ The page of every news article that is published at build time SHALL be prerende
 - **THEN** the not-found message replaces the article once the browser has checked it
 
 ### Requirement: Language versions are linked for search engines
-Every page with an address per language SHALL have a canonical link to its own address and `hreflang` links to each language version, itself included, with the Dutch address as `x-default`. A news article SHALL link only the languages it is written in. The sitemap SHALL list every language version of the static pages.
+Every page with an address per language SHALL have a canonical link to its own address and `hreflang` links to each language version, itself included, with the Dutch address as `x-default`. A news article SHALL link only the languages it is written in. The sitemap SHALL list every language version of the content pages, and of each news article the languages it is written in.
 
 #### Scenario: Links between versions
 - **WHEN** a client requests `/en/guide`

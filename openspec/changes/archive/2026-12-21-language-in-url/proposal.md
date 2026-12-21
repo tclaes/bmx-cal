@@ -26,6 +26,6 @@ Public pages are prerendered since `migrate-to-sveltekit`, but only in Dutch: Fr
 
 ## Impact
 
-- Code: `src/i18n/paths.ts`, `src/params.ts`, `src/routes/[[lang=lang]]/`, `src/app.html`, `src/hooks.server.ts`, `AppLayout`, `LanguageSwitcher`, `LanguageSuggestion`, `PageMeta`, every in-app link to these pages, `static/sitemap.xml`.
+- Code: `src/i18n/paths.ts`, `src/params.ts`, `src/routes/[[lang=lang]]/`, `src/app.html`, `src/hooks.server.ts`, `AppLayout`, `LanguageSwitcher`, `LanguageSuggestion`, `PageMeta`, every in-app link to these pages, the generated sitemap and `static/_redirects`.
 - Visitors with a French or English browser who never used the language select used to get their language automatically; on public pages they now see Dutch with a link, once.
 - Google Analytics counts `/faq` and `/fr/faq` as different pages.

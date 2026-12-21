@@ -6,7 +6,7 @@ import RequireAccess from '../layout/RequireAccess.svelte';
 import PageMeta from '../layout/PageMeta.svelte';
 import ErrorPage from '../routes/+error.svelte';
 import { authStore } from '@core/stores';
-import { shouldSuppressAds } from '@shared/utils';
+import { shouldNotIndex, shouldSuppressAds } from '@shared/utils';
 import { locale } from '../i18n';
 
 const text = (value: string) => createRawSnippet(() => ({ render: () => `<p>${value}</p>` }));
@@ -129,6 +129,7 @@ describe('error page', () => {
     render(ErrorPage);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('404 - Page Not Found');
     expect(reload).not.toHaveBeenCalled();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   });
 
   it('reloads once when the page code fails to load, then shows a reload message', () => {
@@ -142,6 +143,17 @@ describe('error page', () => {
     render(ErrorPage);
     expect(reload).toHaveBeenCalledOnce();
     expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+});
+
+describe('shouldNotIndex', () => {
+  it.each([
+    ['/login', true],
+    ['/report-bug', true],
+    ['/my-events', false],
+    ['/', false],
+  ])('%s → %s', (path, expected) => {
+    expect(shouldNotIndex(path)).toBe(expected);
   });
 });
 

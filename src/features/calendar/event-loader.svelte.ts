@@ -3,6 +3,8 @@ import { toUserMessage } from '@shared/utils';
 import type { EventWithDetails } from '@types';
 
 interface EventLoaderOptions {
+  /** The race from the build (prerendered page): shown at once, then loaded again. */
+  initial?: EventWithDetails | null;
   /** The race from the already loaded list, if it is there. */
   findCached: (eventId: string) => EventWithDetails | undefined;
   /** Called after reload() fetched fresh data, e.g. to refresh the list in the store. */
@@ -14,9 +16,9 @@ interface EventLoaderOptions {
  * request, even one for the same race (A, then B, then A again), never replaces the result of
  * the latest request.
  */
-export function createEventLoader({ findCached, onreloaded }: EventLoaderOptions) {
-  let event = $state<EventWithDetails | null>(null);
-  let loading = $state(true);
+export function createEventLoader({ initial = null, findCached, onreloaded }: EventLoaderOptions) {
+  let event = $state<EventWithDetails | null>(initial);
+  let loading = $state(!initial);
   let error = $state('');
   let requestedId = '';
   let attempts = 0;
@@ -31,13 +33,19 @@ export function createEventLoader({ findCached, onreloaded }: EventLoaderOptions
       loading = false;
       return;
     }
-    loading = true;
+    // A race that is already shown (from the build) stays while it is read again.
+    const shown = event?.id === eventId;
+    loading = !shown;
     try {
       const loaded = await EventsService.getEventById(eventId);
       if (attempt !== attempts) return;
       event = loaded;
     } catch (err) {
       if (attempt !== attempts) return;
+      if (shown) {
+        console.warn('[race] Could not refresh the race; showing the one from the last build.', err);
+        return;
+      }
       event = null;
       error = toUserMessage(err, 'Failed to load event');
     } finally {

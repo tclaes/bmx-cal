@@ -43,6 +43,20 @@ test('a signed-out visitor who allowed ads sees one labelled ad in the sidebar o
   await expect(adSlots(page)).toHaveCount(0);
 });
 
+test('the ad goes when no race is left in the list, and comes back with the races', async ({ page, backend }) => {
+  await backend({ tables: adsOn });
+  await fakeConsent(page, true);
+  await page.goto('/');
+  await expect(adSlots(page)).toHaveCount(1);
+
+  await page.getByLabel('Search', { exact: true }).fill('no such place');
+  await expect(page.getByText('No events found')).toBeVisible();
+  await expect(adSlots(page)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Reset filters' }).last().click();
+  await expect(adSlots(page)).toHaveCount(1);
+});
+
 test('without ad consent the consent message loads, but no ad and no AdSense', async ({ page, backend }) => {
   await backend({ tables: adsOn });
   await fakeConsent(page, false);

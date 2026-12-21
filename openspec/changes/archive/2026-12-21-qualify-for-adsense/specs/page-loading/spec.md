@@ -16,7 +16,7 @@ An address that is neither a prerendered page, a static file, a proxied feed nor
 - **THEN** the unit tests fail
 
 ### Requirement: Generated sitemap
-`/sitemap.xml` SHALL be generated at build time and list every prerendered public page, including every prerendered race page with its last change date.
+`/sitemap.xml` SHALL be generated at build time and list every prerendered public content page, news article and race page, the last two with their last change date.
 
 #### Scenario: New race page
 - **WHEN** a race is prerendered in a build

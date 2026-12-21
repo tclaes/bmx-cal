@@ -37,7 +37,7 @@ The page of every news article that is published at build time SHALL be prerende
 ## ADDED Requirements
 
 ### Requirement: Language versions are linked for search engines
-Every page with an address per language SHALL have a canonical link to its own address and `hreflang` links to each language version, itself included, with the Dutch address as `x-default`. A news article SHALL link only the languages it is written in. The sitemap SHALL list every language version of the static pages.
+Every page with an address per language SHALL have a canonical link to its own address and `hreflang` links to each language version, itself included, with the Dutch address as `x-default`. A news article SHALL link only the languages it is written in. The sitemap SHALL list every language version of the content pages, and of each news article the languages it is written in.
 
 #### Scenario: Links between versions
 - **WHEN** a client requests `/en/guide`

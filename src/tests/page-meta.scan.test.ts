@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { en } from '../i18n/locales/en';
 import { nl } from '../i18n/locales/nl';
 import { fr } from '../i18n/locales/fr';
-import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, LOCALIZED_PATH, localizedPath, PREFIXED_LOCALES, SUPPORTED_LOCALES } from '../i18n';
+import { CONTENT_PAGES, languageVersions } from '../routes/sitemap';
+import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, LOCALIZED_PATH, PREFIXED_LOCALES, SUPPORTED_LOCALES } from '../i18n';
 
 // Prerendered pages are what crawlers read: each has translated meta, and src/app.html's inline
 // language check follows the app's own rule.
@@ -20,7 +21,9 @@ function prerenderedDirs(dir = routesDir): string[] {
     if (entry.isDirectory()) return prerenderedDirs(path);
     if (entry.name !== '+page.ts' && entry.name !== '+page.server.ts') return [];
     if (!/export const prerender = true/.test(readFileSync(path, 'utf8'))) return [];
-    return [dir.slice(routesDir.length)];
+    const route = dir.slice(routesDir.length);
+    // The not-found page has no address of its own; NotFoundPage sets its title and noindex.
+    return route === '/404' ? [] : [route];
   });
 }
 
@@ -55,14 +58,14 @@ describe('page meta', () => {
     }
   });
 
-  it('lists every prerendered page in the sitemap, in every language', () => {
-    const sitemap = readFileSync('static/sitemap.xml', 'utf8');
-    for (const dir of prerenderedDirs()) {
-      // A page with one address has the same path in every language.
-      for (const locale of SUPPORTED_LOCALES) {
-        expect(sitemap, dir).toContain(`<loc>https://bmxkalender.be${localizedPath(pathOf(dir), locale)}</loc>`);
-      }
-    }
+  it('lists every prerendered page in the sitemap', () => {
+    expect([...CONTENT_PAGES].sort()).toEqual(prerenderedDirs().map(pathOf).sort());
+  });
+
+  it('lists every language a page has in the sitemap, and one address for a page without languages', () => {
+    expect(languageVersions('/faq')).toEqual(['/en/faq', '/faq', '/fr/faq']);
+    expect(languageVersions('/news/a', ['en', 'nl'])).toEqual(['/en/news/a', '/news/a']);
+    expect(languageVersions('/terms')).toEqual(['/terms']);
   });
 });
 

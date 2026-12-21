@@ -30,12 +30,18 @@ const EVENT_SELECT = `
 
 export class EventsService {
   static async getUpcomingEvents(): Promise<EventWithDetails[]> {
-    const today = new Date().toISOString().split('T')[0];
-    const { data, error } = await supabase
+    return EventsService.getEventsFrom(new Date().toISOString().split('T')[0]);
+  }
+
+  /** Events dated `startDate` (YYYY-MM-DD) or later. `signal`: see getAllEvents(). */
+  static async getEventsFrom(startDate: string, signal?: AbortSignal): Promise<EventWithDetails[]> {
+    let query = supabase
       .from('events')
       .select(EVENT_SELECT)
-      .gte('date', today)
+      .gte('date', startDate)
       .order('date', { ascending: true });
+    if (signal) query = query.abortSignal(signal);
+    const { data, error } = await query;
     if (error) throw error;
     return data as EventWithDetails[];
   }

@@ -1,8 +1,9 @@
-import { browser, building } from '$app/env';
+import { building } from '$app/env';
 import { NewsService } from '@core/services';
 import { languageEntries, type PrefixedLocale } from '../../../../i18n';
 import type { NewsArticle } from '@types';
 import { error, type LoadEvent } from '@sveltejs/kit';
+import { startsOnPrerenderedPage } from '../../../prerendered-start';
 
 // Every article published at build time is prerendered in every language, so a shared link opens with
 // the article in the HTML. 'auto' keeps the route in the app as well: an article published after
@@ -21,21 +22,6 @@ export async function entries(): Promise<{ lang?: PrefixedLocale; slug: string }
     console.warn('[prerender] Could not list the news articles; no article pages are built.', error);
     return [];
   }
-}
-
-// Only the first load in the browser can be the start of a prerendered page.
-let firstBrowserLoad = true;
-
-/**
- * True while the browser starts on this article's prerendered HTML, which holds the response the
- * build read (SvelteKit stores it in a `script[data-sveltekit-fetched]` tag). Not on the fallback
- * page (200.html) or a page rendered without it (the preview server renders addresses the build
- * did not), and not for a later load (a navigation in the app).
- */
-function startsOnPrerenderedPage(url: URL): boolean {
-  if (!browser || !firstBrowserLoad) return false;
-  firstBrowserLoad = false;
-  return location.pathname === url.pathname && document.querySelector('script[data-sveltekit-fetched]') !== null;
 }
 
 /**

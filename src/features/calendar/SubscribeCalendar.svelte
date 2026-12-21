@@ -8,6 +8,13 @@
   const WEBCAL_URL = FEED_URL.replace('https:', 'webcal:');
   const GOOGLE_URL = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(WEBCAL_URL)}`;
 
+  interface Props {
+    /** Whether the block is open. Bindable, so a link to it can open it. */
+    open?: boolean;
+  }
+
+  let { open = $bindable(false) }: Props = $props();
+
   const COPY = { idle: 'idle', copied: 'copied', failed: 'failed' } as const;
   let copyState = $state<(typeof COPY)[keyof typeof COPY]>(COPY.idle);
 
@@ -26,7 +33,7 @@
   }
 </script>
 
-<Details variant="centered">
+<Details variant="centered" bind:open>
   {#snippet summary()}
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M2 6h12M5 1.5v3M11 1.5v3M3 3h10a1 1 0 011 1v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zM8 8v4M6 10h4" />
