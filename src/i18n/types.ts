@@ -49,6 +49,14 @@ export interface Translations {
     latestVersion: string;
     updateFailed: string;
   };
+  /** Our own analytics cookie banner, shown while Google's consent message is not served. */
+  cookieBanner: {
+    title: string;
+    text: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+  };
   calendar: {
     title: string;
     subtitle: string;

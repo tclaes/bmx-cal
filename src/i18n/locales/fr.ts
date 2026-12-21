@@ -50,6 +50,13 @@ export const fr: Translations = {
     latestVersion: 'Vous utilisez la dernière version.',
     updateFailed: 'Échec de la vérification des mises à jour.',
   },
+  cookieBanner: {
+    title: 'Cookies d\'analyse',
+    text: 'Pouvons-nous utiliser les cookies de Google Analytics pour voir comment le site est utilisé ? Vous pouvez changer d\'avis à tout moment via Paramètres des cookies.',
+    accept: 'Accepter',
+    reject: 'Refuser',
+    privacy: 'Politique de confidentialité',
+  },
   calendar: {
     title: 'Calendrier des événements BMX',
     subtitle: 'Prochains événements BMX, compétitions et spectacles',

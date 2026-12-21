@@ -50,6 +50,13 @@ export const en: Translations = {
     latestVersion: 'You are on the latest version.',
     updateFailed: 'Failed to check for updates.',
   },
+  cookieBanner: {
+    title: 'Analytics cookies',
+    text: 'May we use Google Analytics cookies to see how the site is used? You can change this at any time under Cookie settings.',
+    accept: 'Accept',
+    reject: 'Reject',
+    privacy: 'Privacy policy',
+  },
   calendar: {
     title: 'BMX Events Calendar',
     subtitle: 'Upcoming BMX events, competitions, and shows',

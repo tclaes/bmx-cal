@@ -1,5 +1,5 @@
 <script lang="ts">
-  const lastUpdated = 'December 17, 2026';
+  const lastUpdated = 'December 21, 2026';
 </script>
 
 <!-- The text exists in English only; the rest of the page follows the visitor's language. -->
@@ -88,17 +88,21 @@
     <section>
       <h2>4. Cookies and similar technologies</h2>
       <p>
-        The first time you visit the site, Google's consent message (a
-        consent management platform certified under the IAB Transparency
-        and Consent Framework) asks you to accept or reject non-essential
-        cookies. Your choice applies to both analytics and advertising. You
-        can change it at any time by clicking <em>Cookie settings</em> in the
-        footer.
+        The first time you visit the site, we ask you to accept or reject
+        non-essential cookies. For now a banner of our own asks about
+        analytics cookies only, and no advertising cookies are set. Once
+        Google's consent message (a consent management platform certified
+        under the IAB Transparency and Consent Framework) is available for
+        our site, it replaces our banner, asks you again, and your choice
+        then applies to both analytics and advertising. Without a choice, no
+        non-essential cookies are set. You can change your choice at any time
+        by clicking <em>Cookie settings</em> in the footer.
       </p>
       <ul>
         <li>
           <strong>Essential</strong>: session and preference storage (e.g.
-          language choice). These do not require consent.
+          language choice and your cookie choice). These do not require
+          consent.
         </li>
         <li>
           <strong>Analytics</strong>: Google Analytics (<code>_ga</code>,

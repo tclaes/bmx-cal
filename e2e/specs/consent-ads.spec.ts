@@ -97,6 +97,41 @@ test('cookie settings in the footer reopen the consent message', async ({ page, 
   expect(await page.evaluate(() => (window as unknown as { __revocations: number }).__revocations)).toBe(1);
 });
 
+test('without Google\'s message our own banner asks about analytics cookies, once', async ({ page, backend }) => {
+  await backend();
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('bmx-cookie-consent'));
+  await page.reload();
+
+  const banner = page.getByRole('dialog', { name: 'Analytics cookies' });
+  await expect(banner).toBeVisible({ timeout: 10_000 });
+
+  // The end of the page can still scroll clear of the banner.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const footer = (await page.getByRole('contentinfo').boundingBox())!;
+  expect(footer.y + footer.height).toBeLessThanOrEqual((await banner.boundingBox())!.y);
+
+  await banner.getByRole('button', { name: 'Accept' }).click();
+  await expect(banner).toBeHidden();
+  const updates = await page.evaluate(() =>
+    (window as unknown as { dataLayer: ArrayLike<unknown>[] }).dataLayer
+      .map((entry) => Array.from(entry))
+      .filter((entry) => entry[1] === 'update'),
+  );
+  expect(updates).toEqual([['consent', 'update', { analytics_storage: 'granted' }]]);
+
+  await page.reload();
+  await page.waitForTimeout(6000);
+  await expect(banner).toBeHidden();
+
+  // The footer opens it again, with the focus in it, and closing gives the focus back.
+  const settings = page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' });
+  await settings.click();
+  await expect(banner.getByRole('link', { name: 'Privacy policy' })).toBeFocused();
+  await banner.getByRole('button', { name: 'Reject' }).click();
+  await expect(settings).toBeFocused();
+});
+
 test('the page HTML loads no Google script up front', async ({ page, backend }) => {
   await backend();
   const response = await page.goto('/');
