@@ -42,11 +42,15 @@ export default defineConfig({
       dynamicCompileOptions({ filename }) {
         if (!filename.includes('/node_modules/')) return { runes: true }
       },
+      // Root-relative asset addresses: 404.html is served at any depth (/a/b/c), where the
+      // default ./_app/… would not be found.
+      paths: { relative: false },
       prerender: {
-        // A news article the build could not read is left out and loads in the browser
-        // (src/routes/news/[slug]/+page.ts). Every other failed page still fails the build.
+        // A news article or race the build could not read is left out and loads in the browser
+        // (src/routes/news/[slug]/+page.ts, src/routes/events/[id]/+page.ts). Every other failed
+        // page still fails the build.
         handleHttpError({ path, status, message }) {
-          if (path.startsWith('/news/') && (status === 404 || status === 503)) {
+          if (/^\/(news|events)\//.test(path) && (status === 404 || status === 503)) {
             console.warn(`[prerender] ${message}`)
             return
           }

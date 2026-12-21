@@ -1,5 +1,5 @@
 # Netlify build settings. See docs/deploy.md.
-# Response headers live in static/_headers and the SPA fallback in static/_redirects;
+# Response headers live in static/_headers and the redirects in static/_redirects;
 # Netlify reads both from the published folder, so they are not repeated here.
 # The Node version comes from .nvmrc.
 

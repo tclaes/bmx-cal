@@ -35,4 +35,5 @@ export { isNavItemActive } from './nav-active';
 export { adConsent, allowsAds, openPrivacySettings, type TcData } from './google-consent';
 export { isInstalledApp } from './installed-app';
 export { whenPageLoaded, loadScript, loadAdSense, startThirdPartyScripts } from './third-party-scripts';
-export { shouldSuppressAds } from './no-ad-pages';
+export { SITE_URL } from './site-url';
+export { shouldNotIndex, shouldSuppressAds } from './no-ad-pages';

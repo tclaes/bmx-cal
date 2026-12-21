@@ -79,3 +79,14 @@ Production is rebuilt only on a release, as today (decided by Tom, 2026-12-18). 
 1. How far back should race pages be prerendered? **Decided 2026-12-18 (Tom): upcoming races plus the past 12 months.**
 2. Daily rebuild or only on release? **Decided 2026-12-18 (Tom): only on release.**
 3. Should race pages ever show ads? **Decided 2026-12-18 (Tom): not in this change; decide after AdSense approval.**
+
+## Changed while building (2026-12-21)
+
+- `load` does not query the database per race. The build reads all races once (`src/routes/build-races.ts`) and the page fetches `/events/<id>/race.json`, so the race and its related races are stored in the HTML like the news article is.
+- The track block links to `/tracks`, not to an entry on it: races and the entries there share no key.
+- The summary sentence has no organising team: the race data the page loads does not hold it, and public races have no team.
+- Types without a text in the guide (a team's own type, Dare2Race) get no explanation instead of an invented one.
+- The races baked into the home page count as content for the ad condition: they are on screen while the current list loads.
+- `/my-events`, `/get-in-touch` and `/report-bug` left the sitemap, because it lists prerendered pages only.
+- The service worker does not precache the race pages (there can be hundreds); it keeps the ones a visitor opened.
+- `kit.paths.relative` is off: `404.html` is served at any depth, where relative asset addresses do not resolve.

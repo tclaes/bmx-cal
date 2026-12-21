@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { Alert, Link, LoadingStatus } from '@ui';
   import { eventsStore, authStore, selectedEventIds, loadUserSelections, toggleEventSelection } from '@core/stores';
   import { EventsService } from '@core/services';
-  import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName } from '@shared/utils';
+  import { canEditEvent, getRaceView, canRegister as canRegisterFor, cityName, formatLongDate } from '@shared/utils';
+  import type { EventWithDetails } from '@types';
   import { page } from '$app/state';
   import { t } from '../../i18n';
   import EventEditor from './EventEditor.svelte';
@@ -12,10 +13,25 @@
   import EventRegistration from './EventRegistration.svelte';
   import EventDetailActions from './EventDetailActions.svelte';
   import EventDetailSkeleton from './EventDetailSkeleton.svelte';
+  import EventBackground from './EventBackground.svelte';
+  import RelatedRaces from './RelatedRaces.svelte';
+  import RaceStructuredData from './RaceStructuredData.svelte';
   import { createEventLoader } from './event-loader.svelte';
   import { createSaveAction } from './save-action.svelte';
+  import { raceMapsUrl, raceSummary } from './race-texts';
+  import { relatedRaces, type BuiltRace } from './related-races';
+
+  interface Props {
+    /** The race from the build (prerendered page): shown at once, then loaded again. */
+    built?: BuiltRace | null;
+    /** Title and description for the page head, once there is a race. */
+    meta?: Snippet<[{ path: string; title: string; description: string }]>;
+  }
+
+  let { built = null, meta }: Props = $props();
 
   const loader = createEventLoader({
+    initial: untrack(() => built?.race),
     findCached: (id) => $eventsStore.events.find((e) => e.id === id),
     onreloaded: async () => eventsStore.setEvents(await EventsService.getAllEvents()),
   });
@@ -30,8 +46,23 @@
 
   let editing = $state(false);
 
+  // The upcoming races of the build, replaced by the current ones. The loaded calendar, when
+  // there is one, has them all already.
+  let upcoming = $state.raw<EventWithDetails[]>(untrack(() => built?.upcoming ?? []));
+  let calendar = $derived($eventsStore.events.length > 0 ? $eventsStore.events : upcoming);
+
+  async function loadUpcoming() {
+    if ($eventsStore.events.length > 0) return;
+    try {
+      upcoming = await EventsService.getUpcomingEvents();
+    } catch (error) {
+      console.warn('[race] Could not load the related races.', error);
+    }
+  }
+
   onMount(() => {
     loadUserSelections();
+    loadUpcoming();
   });
 
   let id = $derived(page.params.id);
@@ -53,12 +84,15 @@
   let canEdit = $derived(event ? canEditEvent(event, $authStore.user) : false);
   // Saving is for accounts only: signed-out visitors get no save control.
   let canSave = $derived($authStore.user !== null);
-  $effect(() => {
-    if (typeof document !== 'undefined') {
-      document.title = view ? `${view.title} - BMX Kalender` : document.title;
-    }
-  });
+  let summary = $derived(event && view ? raceSummary(event, view, $t) : '');
+  let related = $derived(event ? relatedRaces(event, calendar) : null);
+  let mapsUrl = $derived(event ? raceMapsUrl(event) : '');
+  let notFound = $derived(!loader.loading && !loader.error && !event);
 </script>
+
+<svelte:head>
+  {#if notFound}<meta name="robots" content="noindex" />{/if}
+</svelte:head>
 
 <div class="detail">
   <Link variant="plain" class="back" href="/">← {$t.calendar.backToCalendar}</Link>
@@ -75,9 +109,15 @@
       <Link variant="plain" class="register" href="/">{$t.calendar.backToCalendar}</Link>
     </div>
   {:else}
+    {@render meta?.({
+      path: view.href,
+      title: `${view.title} – ${formatLongDate(event.date)} – BMX Kalender`,
+      description: summary,
+    })}
+    <RaceStructuredData {event} title={view.title} {summary} />
     <article class="card">
       <EventDetailHeader {event} ongoing={view.ongoing} />
-      <EventDetailFacts {event} locationLabel={view.locationLabel} />
+      <EventDetailFacts {event} locationLabel={view.locationLabel} {mapsUrl} {summary} />
 
       {#if view.status}
         <EventRegistration {event} status={view.status} {canRegister} />
@@ -95,6 +135,14 @@
         onedit={() => (editing = true)}
       />
     </article>
+
+    <div class="more">
+      <EventBackground {event} {mapsUrl} />
+      {#if related}
+        <RelatedRaces heading={$t.racePage.atTrackHeading} races={related.atTrack} />
+        <RelatedRaces heading={$t.racePage.ofTypeHeading} races={related.ofType} />
+      {/if}
+    </div>
 
     {#if canEdit}
       <EventEditor
@@ -132,6 +180,13 @@
     gap: var(--spacing-md);
     margin-block-start: var(--spacing-sm);
     padding: var(--spacing-lg);
+  }
+
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    margin-block-start: var(--spacing-xl);
   }
 
   .not-found h1 {

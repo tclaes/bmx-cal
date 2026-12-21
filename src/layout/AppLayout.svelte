@@ -4,7 +4,7 @@
   import { page } from '$app/state';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
-  import { clearChunkReload, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
+  import { clearChunkReload, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
@@ -34,6 +34,7 @@
   onNavigate(transitionPage);
 
   let suppressAds = $derived(shouldSuppressAds(page.url.pathname));
+  let notIndexed = $derived(shouldNotIndex(page.url.pathname));
 
   onMount(() => {
     // GA and Google's consent message, after the page has loaded.
@@ -69,6 +70,9 @@
   {#if suppressAds}
     <!-- Tell AdSense not to serve ads on utility/auth screens that have no publisher content -->
     <meta name="google" content="noad" />
+  {/if}
+  {#if notIndexed}
+    <meta name="robots" content="noindex" />
   {/if}
 </svelte:head>
 

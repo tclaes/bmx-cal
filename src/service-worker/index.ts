@@ -18,7 +18,8 @@ import { openNotificationTarget, showPushNotification } from './push';
 const CACHE_NAME = cacheName(version);
 const PAGES = prerenderedPages(prerendered);
 // The prerendered pages and the app's code too, so every page opens offline before its first visit.
-const PRECACHE = [APP_SHELL, ...PAGES, ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
+// Not the race pages: there are hundreds, so they are cached only when visited.
+const PRECACHE = [APP_SHELL, ...PAGES.filter((path) => !path.startsWith('/events/')), ...immutable.map(({ path }) => `/${path}`), '/bmx-calendar.png', '/favicon.ico'];
 const PAGE_SET = new Set(PAGES);
 
 self.addEventListener('install', (event) => {

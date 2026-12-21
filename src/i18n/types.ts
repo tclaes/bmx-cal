@@ -83,6 +83,41 @@ export interface Translations {
     exportCalendar: string;
     registrationHeading: string;
     ongoing: string;
+    /** The introduction above the race list. */
+    intro: {
+      /** The one sentence a phone shows before the toggle (`more`). */
+      lead: string;
+      more: string;
+      body: string;
+      guide: string;
+      tracks: string;
+      subscribe: string;
+    };
+  };
+  /** The race page's texts around the race details. */
+  racePage: {
+    /** "{title} is a BMX event{type} {when}{place}.": the other summary* texts fill the gaps, or leave them empty. */
+    summary: string;
+    summaryType: string;
+    summaryOn: string;
+    summaryFromTo: string;
+    summaryPlace: string;
+    typeHeading: string;
+    guideLink: string;
+    trackHeading: string;
+    tracksLink: string;
+    atTrackHeading: string;
+    ofTypeHeading: string;
+  };
+  /** What a race of each type is, based on the guide. */
+  raceTypes: {
+    cv: string;
+    tc: string;
+    cw: string;
+    '3nc': string;
+    ec: string;
+    wc: string;
+    training: string;
   };
   subscribe: {
     title: string;

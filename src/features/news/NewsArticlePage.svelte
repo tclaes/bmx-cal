@@ -89,6 +89,10 @@
   });
 </script>
 
+<svelte:head>
+  {#if notFound}<meta name="robots" content="noindex" />{/if}
+</svelte:head>
+
 <div class="article-page">
   <div class="article-container">
     <LoadingStatus {loading} label={$t.common.loading} />

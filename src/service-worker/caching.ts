@@ -79,7 +79,7 @@ export function cacheFirst(event: FetchEvent, name: string): Promise<Response> {
   return caches.match(request).then((cached) => {
     if (cached) return cached;
     return fetch(request).then((response) => {
-      // A missing file gets the SPA fallback (200.html with status 200); never store that.
+      // A missing file can get an HTML page (such as the app shell); never store that.
       if (!isHtml(response)) event.waitUntil(putInCache(name, request, response));
       return response;
     });

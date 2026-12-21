@@ -37,3 +37,14 @@ Browsers that installed the service worker of the app before the migration SHALL
 #### Scenario: Push after the migration
 - **WHEN** a user who had push notifications on before the migration release opens the app once after it
 - **THEN** they keep receiving push notifications without turning them on again
+
+### Requirement: Race pages are cached when visited
+The service worker SHALL NOT download the prerendered race pages in advance. It SHALL cache a race page when a visitor opens it, so that page opens offline afterwards.
+
+#### Scenario: Visited race offline
+- **WHEN** a user opens a prerendered race page online and later opens it again without a connection
+- **THEN** the cached race page is shown
+
+#### Scenario: Race never visited
+- **WHEN** a user without a connection opens a race page they never opened before
+- **THEN** the app shell opens instead of a browser error

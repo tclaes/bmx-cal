@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { en } from '../i18n/locales/en';
 import { nl } from '../i18n/locales/nl';
 import { fr } from '../i18n/locales/fr';
+import { CONTENT_PAGES } from '../routes/sitemap';
 import { LOCALE_STORAGE_KEY, PRERENDER_LOCALE, SUPPORTED_LOCALES } from '../i18n';
 
 // Prerendered pages are what crawlers read: each has translated meta, and src/app.html's inline
@@ -17,7 +18,9 @@ function prerenderedPaths(dir = routesDir): string[] {
     if (entry.isDirectory()) return prerenderedPaths(path);
     if (entry.name !== '+page.ts' && entry.name !== '+page.server.ts') return [];
     if (!/export const prerender = true/.test(readFileSync(path, 'utf8'))) return [];
-    return [dir.slice(routesDir.length) || '/'];
+    const route = dir.slice(routesDir.length) || '/';
+    // The not-found page has no address of its own; NotFoundPage sets its title and noindex.
+    return route === '/404' ? [] : [route];
   });
 }
 
@@ -44,10 +47,7 @@ describe('page meta', () => {
   });
 
   it('lists every prerendered page in the sitemap', () => {
-    const sitemap = readFileSync('static/sitemap.xml', 'utf8');
-    for (const path of prerenderedPaths()) {
-      expect(sitemap, path).toContain(`<loc>https://bmxkalender.be${path}</loc>`);
-    }
+    expect([...CONTENT_PAGES].sort()).toEqual(prerenderedPaths().sort());
   });
 });
 
