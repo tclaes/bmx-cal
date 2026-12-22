@@ -30,7 +30,7 @@ That bmx148 is a Page and not a group comes from Tom. Task 1.1 confirms it, beca
 
 ## Decisions
 
-### After the news article, with approval (recommended, open question 2)
+### After the news article, with approval (Tom's choice)
 
 The workflow is started by hand with the article's slug, as the step after applying the article's migration. Two jobs:
 
@@ -115,10 +115,11 @@ Alternative considered: note the post in the GitHub Release. Rejected: after a t
 Tom answers these one by one. Each has the recommendation this draft assumes.
 
 1. ~~Group or Page?~~ Answered, see below.
-2. When does the post go out, and does Tom approve it? *Recommended: after the news article is live, with approval.*
+2. ~~When does the post go out, and does Tom approve it?~~ Answered, see below.
 3. Which languages? *Recommended: Dutch and French in one post.*
 4. Which picture does the post show? *Recommended: the site's general link preview.*
 
 ## Decisions by Tom
 
 1. **bmx148 is a Facebook Page, not a group** (2026-12-22), so posting through Meta's API is possible.
+2. **The post goes out after the news article is live, and Tom approves the exact text first** (2026-12-22). Not automatically, and not at the release tag.
