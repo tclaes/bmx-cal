@@ -130,7 +130,7 @@ The post job first moves the row from `previewed` to `publishing` in one stateme
 
 ## Shared with the Facebook change
 
-The proposal for a Facebook post about a new release is written separately. Neither change depends on the other. They can only share something if that change ends up posting through Meta's API to a Facebook Page: then one Meta app could serve both, with a token each. Facebook groups are not reachable through the API, so a post to the group shares nothing with this change.
+The Facebook post about a new release is a separate change. Tom confirmed that bmx148 is a Facebook Page, so that change also plans a Meta developer app and a stored access token. The two can share the Meta app, if Meta allows both uses in one app (to check in task 1.2), and the way a token is stored: only readable by the service role, never logged. Each keeps its own token, because an Instagram token and a Page token are different and renew differently. Neither change waits for the other; the first one built creates the app.
 
 ## Risks / Trade-offs
 

@@ -3,7 +3,7 @@
 ## 1. Prove the risky parts first
 
 - [ ] 1.1 Spike: render one 1080 × 1350 JPEG card in an edge function and measure CPU time and memory; if it does not fit, use the GitHub Action from the design and update `design.md`
-- [ ] 1.2 Tom: create the Instagram professional account and the Meta developer app, and generate the token
+- [ ] 1.2 Tom: create the Instagram professional account and the Meta developer app (or reuse the one of the Facebook release post, if Meta allows both in one app), and generate the token
 - [ ] 1.3 Post one test image by hand through the API and check from a signed-out browser that it is visible; note whether the app had to be "Live"
 - [ ] 1.4 Tom approves the card design (weekend with one race, with three, and with more than five entries)
 
