@@ -66,7 +66,7 @@ Alternatives considered: a post per race (two or three posts on busy weekends), 
 
 `pg_cron` runs in UTC. The one-hour shift in summer does no harm, so there is no time zone logic.
 
-### Preview by email, then automatic (recommended, open question 4)
+### Preview by email, then automatic (Tom's choice)
 
 On Wednesday the function renders the card and emails it with the caption to the admin. On Thursday it posts, unless the admin stopped it:
 
@@ -157,7 +157,7 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 1. ~~What does one post announce?~~ Answered, see below.
 2. ~~Which races count?~~ Answered, see below.
 3. ~~When does it go out?~~ Answered, see below.
-4. Does the admin approve each post? *Recommended: preview by email, then automatic.*
+4. ~~Does the admin approve each post?~~ Answered, see below.
 5. Which languages? *Recommended: Dutch and French in one post.*
 6. What happens in the winter? *Recommended: nothing, no posts without races.*
 7. What is the account called? *Recommended: `bmxkalender.be`, if it is free.*
@@ -168,3 +168,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 1. **One post announces the coming race weekend** (2026-12-22): every race from Friday to Thursday on one card, and no post in a week without a race. Not a post per race, and not only the first next race.
 2. **All public races count, Belgian ones first** (2026-12-22), so also European Cups abroad and World Cups. A weekend with only a race abroad gets a post too.
 3. **The post goes out on Thursday evening** (2026-12-22), not on Monday and not twice a week.
+4. **Preview by email on Wednesday, then automatic** (2026-12-22). The post goes out on Thursday unless the admin stops it; there is no approval step.
