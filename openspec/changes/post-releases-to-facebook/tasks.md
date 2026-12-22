@@ -14,7 +14,7 @@
 
 ## 3. Publish the post
 
-- [ ] 3.1 Check the Page's recent posts for the article's address; unit tests cover a match, no match, `whats-new-1-1` next to `whats-new-1-10`, and a failed check that stops the run
+- [ ] 3.1 Check the Page's posts since the article's publication for its address; unit tests cover a match, a match on a later page of results, no match, `whats-new-1-1` next to `whats-new-1-10`, and a failed check that stops the run
 - [ ] 3.2 Send the post once; unit tests cover success, a refused token and a timeout, and check that the token appears in no output or address
 - [ ] 3.3 Add `.github/workflows/facebook-post.yml` with the jobs prepare and publish; verify with a temporary `push` trigger on the feature branch, removed before the merge, that prepare shows the text and that the environment refuses publish there (a manual start only works once the file is on `development`)
 
@@ -26,4 +26,4 @@
 ## Workflow follow-up
 
 - Archive the change in the pull request that implements it.
-- After the release that contains the workflow, run it on `master` for that release's article, approve it, and check the post on the Page. Run it a second time and check that nothing is posted.
+- After the first release that contains the workflow and has a news article, run it on `master` for that article, approve it, and check the post on the Page. Run it a second time and check that nothing is posted.

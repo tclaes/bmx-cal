@@ -76,7 +76,7 @@ En savoir plus : https://bmxkalender.be/fr/news/whats-new-1-6
 
 ### Never twice
 
-Before posting, the publish job reads the Page's 100 most recent posts and stops when the text of one contains `/news/<slug>` as a complete address, so `whats-new-1-1` does not match `whats-new-1-10`. The Page itself is the record, so this also works after a timeout or after a post by hand with the prepared text. The publish jobs share a `concurrency` group, so two runs cannot post at the same time.
+Before posting, the publish job reads all posts on the Page since the article's `published_at`, page by page, and stops when the text of one contains `/news/<slug>` as a complete address, so `whats-new-1-1` does not match `whats-new-1-10`. When a page of results cannot be read, it posts nothing. The Page itself is the record, so this also works after a timeout or after a post by hand with the prepared text. The publish jobs share a `concurrency` group, so two runs cannot post at the same time.
 
 Alternative considered: note the post in the GitHub Release. Rejected: after a timeout the note would be missing while the post exists.
 
