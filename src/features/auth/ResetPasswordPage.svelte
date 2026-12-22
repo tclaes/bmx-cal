@@ -18,9 +18,10 @@
     const tokenHash = searchParams.get('token_hash');
     const type = searchParams.get('type');
 
+    // Take the token out of the address before Google Analytics loads: it reports the address.
+    if (tokenHash) window.history.replaceState(window.history.state, '', window.location.pathname);
+
     if (tokenHash && type === 'recovery') {
-      // Take the token out of the address before Google Analytics loads: it reports the address.
-      window.history.replaceState(window.history.state, '', window.location.pathname);
       const { error: verifyErr } = await supabase.auth.verifyOtp({
         token_hash: tokenHash,
         type: 'recovery',

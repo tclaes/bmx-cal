@@ -160,6 +160,14 @@ test.describe('reset password', () => {
     await expect(page).toHaveURL(/\/forgot-password$/);
   });
 
+  test('a cut-off link is invalid and its token leaves the address', async ({ page, backend }) => {
+    await backend();
+    await page.goto('/reset-password?token_hash=valid-token');
+
+    await expect(page.getByText('Invalid or expired reset link.')).toBeVisible();
+    await expect(page).toHaveURL(/\/reset-password$/);
+  });
+
   test('a link without a token is invalid', async ({ page, backend }) => {
     await backend();
     await page.goto('/reset-password');
