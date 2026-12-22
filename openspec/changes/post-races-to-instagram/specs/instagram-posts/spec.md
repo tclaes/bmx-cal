@@ -16,7 +16,7 @@ While the `instagram_posts` feature flag is on, the system SHALL publish at most
 - **THEN** the post of the Thursday before it announces that race
 
 ### Requirement: Races in the post
-A post SHALL contain every public race with a day in the period, and MUST NOT contain team events or cancelled races. Rows of the same event type at the same location SHALL be shown as one entry with its first and last day within the period.
+A post SHALL contain every public race with a day in the period, and MUST NOT contain team events or cancelled races. Rows of the same event type at the same location on consecutive days SHALL be shown as one entry with its first and last day within the period.
 
 #### Scenario: Race of several days
 - **WHEN** the European Cup in Verona is stored as three rows from 5 to 7 March
@@ -28,7 +28,11 @@ A post SHALL contain every public race with a day in the period, and MUST NOT co
 
 #### Scenario: Wrong end date
 - **WHEN** a race on 7 March has 7 April as its end date
-- **THEN** the post shows no date after the end of the period
+- **THEN** the preview warns the admin about that race, and the post shows no date after the end of the period
+
+#### Scenario: Two races at the same track
+- **WHEN** two races of the same type at the same location have a day without racing between them
+- **THEN** the post shows them as two entries
 
 #### Scenario: Team event
 - **WHEN** a team event falls in the period
