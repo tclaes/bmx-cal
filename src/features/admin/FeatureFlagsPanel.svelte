@@ -6,6 +6,7 @@
   // Plain-language descriptions for the known flags; unknown keys show the key only.
   const descriptions: Record<string, string> = {
     notifications: 'Deadline notifications block on My calendar (not finished yet).',
+    instagram_posts: 'Weekly Instagram post about the coming races. Off: only the preview emails (docs/cron-jobs.md).',
     home_ads: 'AdSense ads on the home page, for signed-out visitors who allowed ads (docs/ads.md).',
   };
 
