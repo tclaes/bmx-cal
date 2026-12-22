@@ -77,11 +77,11 @@ The function reads the races again on Thursday. When they changed since the prev
 
 Alternative considered: post only after approval. Safer, but it needs an approval screen or link, and a forgotten approval means no post.
 
-### Card and caption (language is open question 5)
+### Card and caption
 
 - **Card:** 1080 × 1350 px JPEG (4:5), in the "Startlicht" style: dark, cyan and orange, Barlow Condensed, race type plates in their own colours. It shows the dates, and per entry the type plate, the title, the city and the country when that is not Belgium. The address `bmxkalender.be` is at the bottom.
 - At most five entries fit. With more, the card shows four and "+ n". The caption always lists all of them.
-- **Caption:** one line per entry, the link as text (Instagram captions have no clickable links, so the profile's bio holds the real one), and three to five fixed hashtags. Dutch first, then French.
+- **Caption:** one line per entry, the link as text (Instagram captions have no clickable links, so the profile's bio holds the real one), and three to five fixed hashtags. Dutch first, then French (Tom's choice).
 - **Alt text:** the same list of races in Dutch.
 - All text comes from the database fields and fixed templates. No AI writes text or images.
 
@@ -158,7 +158,7 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 2. ~~Which races count?~~ Answered, see below.
 3. ~~When does it go out?~~ Answered, see below.
 4. ~~Does the admin approve each post?~~ Answered, see below.
-5. Which languages? *Recommended: Dutch and French in one post.*
+5. ~~Which languages?~~ Answered, see below.
 6. What happens in the winter? *Recommended: nothing, no posts without races.*
 7. What is the account called? *Recommended: `bmxkalender.be`, if it is free.*
 8. Who designs the card? *Recommended: a first version in the Startlicht style, approved by Tom before the rest is built.*
@@ -169,3 +169,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 2. **All public races count, Belgian ones first** (2026-12-22), so also European Cups abroad and World Cups. A weekend with only a race abroad gets a post too.
 3. **The post goes out on Thursday evening** (2026-12-22), not on Monday and not twice a week.
 4. **Preview by email on Wednesday, then automatic** (2026-12-22). The post goes out on Thursday unless the admin stops it; there is no approval step.
+5. **Dutch and French in one post** (2026-12-22), Dutch first. No English.
