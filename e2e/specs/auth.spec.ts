@@ -138,6 +138,8 @@ test.describe('reset password', () => {
     const mock = await backend({ accounts: [account] });
     await page.goto('/reset-password?token_hash=valid-token&type=recovery');
 
+    // Google Analytics reports the address, so the token must not stay in it.
+    await expect(page).toHaveURL(/\/reset-password$/);
     await page.getByLabel('New password', { exact: true }).fill('brand-new-pass');
     await page.getByLabel('Confirm new password').fill('brand-new-pass');
     await page.getByRole('button', { name: 'Update password' }).click();

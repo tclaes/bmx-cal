@@ -5,7 +5,7 @@
   import { browser } from '$app/env';
   import { authStore, selectedEventIds } from '@core/stores';
   import { AuthService } from '@core/services';
-  import { clearChunkReload, gaMeasurementId, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts, trackPageView } from '@shared/utils';
+  import { clearChunkReload, gaMeasurementId, shouldNotIndex, shouldSuppressAds, startThirdPartyScripts } from '@shared/utils';
   import Navigation from './Navigation.svelte';
   import Footer from './Footer.svelte';
   import UpdatePrompt from './UpdatePrompt.svelte';
@@ -34,10 +34,8 @@
     }
   });
 
-  // Every page view, the first one included.
   afterNavigate(({ to }) => {
     if (!to) return;
-    trackPageView(to.url.pathname);
     // The page's code loaded, so an earlier reload after a failed chunk for this path no longer
     // counts. Not on the error page: that would undo its marker and could reload forever.
     if (!page.error) clearChunkReload(to.url.pathname);

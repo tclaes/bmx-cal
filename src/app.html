@@ -44,7 +44,9 @@
       gtag('js', new Date());
     </script>
     <!-- ga:start (kept only when VITE_GA_MEASUREMENT_ID is set, see src/hooks.server.ts) -->
-    <script>gtag('config', '__GA_MEASUREMENT_ID__', { send_page_view: false });</script>
+    <!-- GA sends every page view itself: the first one from this config, later ones from its own
+         browser-history measurement. Do not send page views from the app too (docs/analytics.md). -->
+    <script>gtag('config', '__GA_MEASUREMENT_ID__');</script>
     <!-- ga:end -->
     <!-- gtag.js and Google's consent message load after the page has loaded; AdSense only for an
          ad slot on the home page (docs/ads.md, src/shared/utils/third-party-scripts.ts).

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { trackPageView, trackEvent, trackSignUp } from '@shared/utils/analytics';
+import { trackEvent, trackSignUp } from '@shared/utils/analytics';
 
 describe('analytics', () => {
   let gtagSpy: (...args: unknown[]) => void;
@@ -13,13 +13,6 @@ describe('analytics', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-  });
-
-  describe('trackPageView', () => {
-    it('does not call gtag in dev mode', () => {
-      trackPageView('/');
-      expect(gtagSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('trackEvent', () => {
@@ -49,13 +42,6 @@ describe('analytics', () => {
       vi.stubEnv('VITE_GA_MEASUREMENT_ID', 'G-TEST12345');
     });
 
-    it('trackPageView sends config event with page path', () => {
-      trackPageView('/my-events');
-      expect(gtagSpy).toHaveBeenCalledWith('config', 'G-TEST12345', {
-        page_path: '/my-events',
-      });
-    });
-
     it('trackEvent sends event with category and action', () => {
       trackEvent('user', 'login');
       expect(gtagSpy).toHaveBeenCalledWith('event', 'login', {
@@ -82,11 +68,6 @@ describe('analytics', () => {
     it('trackSignUp does not throw when gtag is unavailable', () => {
       window.gtag = undefined as unknown as typeof window.gtag;
       expect(() => trackSignUp('email')).not.toThrow();
-    });
-
-    it('trackPageView does not throw when gtag is unavailable', () => {
-      window.gtag = undefined as unknown as typeof window.gtag;
-      expect(() => trackPageView('/about')).not.toThrow();
     });
 
     it('trackEvent does not throw when gtag is unavailable', () => {
