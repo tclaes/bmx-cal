@@ -51,7 +51,7 @@ Alternative considered: the Facebook Login variant. Rejected: it needs a Page li
 
 A post goes out on Thursday and covers the seven days from that Friday to the next Thursday. Weekday races, such as the world championship that starts on Tuesday 24 August, therefore also get announced. Every public race that is not cancelled and has a day in that period is in the post. No race means no post.
 
-Races abroad count too (Tom's choice). Entries in Belgium come first, then the others, each group by date and then title. A race without a location or country goes with the others, because all such rows today are World Cups or the world championship.
+Races abroad count too (Tom's choice). Entries in Belgium come first, then the others, each group by date and then title. A race without a location or country goes with the others, because all such rows today are World Cups or the world championship. The preview email names every race without a country, so a Belgian one can get its location before Thursday.
 
 Rows are combined into one entry when they have the same event type, the same location and consecutive days, so the European Cup in Verona is one entry (5 to 7 March). Rows without a location are combined on their title. When the titles in an entry differ ("Round 1", "Round 2"), the entry shows the event type's name instead. An entry's dates run from its first to its last day within the period, so a wrong `end_date` can never put a date outside the period on the card. It can still make a race look longer than it is (7 to 11 March for Wilrijk). When an `end_date` lies after the period, the preview email therefore warns about that race, so the admin can correct it before Thursday. A real race that runs past the period gets the same harmless warning.
 

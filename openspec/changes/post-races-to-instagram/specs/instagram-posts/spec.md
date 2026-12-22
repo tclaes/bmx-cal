@@ -30,6 +30,10 @@ A post SHALL contain every public race with a day in the period, in Belgium or a
 - **WHEN** the period has a European Cup in Italy on Friday and a race in Wilrijk on Sunday
 - **THEN** the card and the caption list Wilrijk first
 
+#### Scenario: Country unknown
+- **WHEN** a race in the period has no location or no country
+- **THEN** it is listed after the races in Belgium, and the preview names it so the admin can add its location
+
 #### Scenario: Only a race abroad
 - **WHEN** the only race of the period is a World Cup round in the United States
 - **THEN** a post announces it
