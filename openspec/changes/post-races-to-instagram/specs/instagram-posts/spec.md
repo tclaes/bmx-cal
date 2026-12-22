@@ -16,7 +16,7 @@ While the `instagram_posts` feature flag is on, the system SHALL publish at most
 - **THEN** the post of the Thursday before it announces that race
 
 ### Requirement: Races in the post
-A post SHALL contain every public race with a day in the period, and MUST NOT contain team events or cancelled races. Rows of the same event type at the same location on consecutive days SHALL be shown as one entry with its first and last day within the period.
+A post SHALL contain every public race with a day in the period, in Belgium or abroad, with the races in Belgium first, and MUST NOT contain team events or cancelled races. Rows of the same event type at the same location on consecutive days SHALL be shown as one entry with its first and last day within the period.
 
 #### Scenario: Race of several days
 - **WHEN** the European Cup in Verona is stored as three rows from 5 to 7 March
@@ -25,6 +25,14 @@ A post SHALL contain every public race with a day in the period, and MUST NOT co
 #### Scenario: Rounds with different titles
 - **WHEN** the combined rows have different titles, such as "Round 1" and "Round 2"
 - **THEN** the entry shows the name of the event type
+
+#### Scenario: Belgian races first
+- **WHEN** the period has a European Cup in Italy on Friday and a race in Wilrijk on Sunday
+- **THEN** the card and the caption list Wilrijk first
+
+#### Scenario: Only a race abroad
+- **WHEN** the only race of the period is a World Cup round in the United States
+- **THEN** a post announces it
 
 #### Scenario: Wrong end date
 - **WHEN** a race on 7 March has 7 April as its end date

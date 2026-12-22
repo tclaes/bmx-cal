@@ -51,6 +51,8 @@ Alternative considered: the Facebook Login variant. Rejected: it needs a Page li
 
 A post goes out on Thursday and covers the seven days from that Friday to the next Thursday. Weekday races, such as the world championship that starts on Tuesday 24 August, therefore also get announced. Every public race that is not cancelled and has a day in that period is in the post. No race means no post.
 
+Races abroad count too (Tom's choice). Entries in Belgium come first, then the others, each group by date and then title. A race without a location or country goes with the others, because all such rows today are World Cups or the world championship.
+
 Rows are combined into one entry when they have the same event type, the same location and consecutive days, so the European Cup in Verona is one entry (5 to 7 March). Rows without a location are combined on their title. When the titles in an entry differ ("Round 1", "Round 2"), the entry shows the event type's name instead. An entry's dates run from its first to its last day within the period, so a wrong `end_date` can never put a date outside the period on the card. It can still make a race look longer than it is (7 to 11 March for Wilrijk). When an `end_date` lies after the period, the preview email therefore warns about that race, so the admin can correct it before Thursday. A real race that runs past the period gets the same harmless warning.
 
 Alternatives considered: a post per race (two or three posts on busy weekends), or only the first next race (leaves out races on the same day).
@@ -153,7 +155,7 @@ The first race of 2027 is on 20 February, so the first real post would be on Thu
 Tom answers these one by one. Each has the recommendation this draft assumes.
 
 1. ~~What does one post announce?~~ Answered, see below.
-2. Which races count: all public races, or only those in Belgium? *Recommended: all public races, Belgian ones first.*
+2. ~~Which races count?~~ Answered, see below.
 3. When does it go out? *Recommended: Thursday evening.*
 4. Does the admin approve each post? *Recommended: preview by email, then automatic.*
 5. Which languages? *Recommended: Dutch and French in one post.*
@@ -164,3 +166,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 ## Decisions by Tom
 
 1. **One post announces the coming race weekend** (2026-12-22): every race from Friday to Thursday on one card, and no post in a week without a race. Not a post per race, and not only the first next race.
+2. **All public races count, Belgian ones first** (2026-12-22), so also European Cups abroad and World Cups. A weekend with only a race abroad gets a post too.
