@@ -47,7 +47,7 @@ This variant needs no Facebook Page and no app review. The first token is genera
 
 Alternative considered: the Facebook Login variant. Rejected: it needs a Page linked to the account, for nothing this change uses.
 
-### One post per race weekend (recommended, open question 1)
+### One post per race weekend (Tom's choice)
 
 A post goes out on Thursday and covers the seven days from that Friday to the next Thursday. Weekday races, such as the world championship that starts on Tuesday 24 August, therefore also get announced. Every public race that is not cancelled and has a day in that period is in the post. No race means no post.
 
@@ -152,7 +152,7 @@ The first race of 2027 is on 20 February, so the first real post would be on Thu
 
 Tom answers these one by one. Each has the recommendation this draft assumes.
 
-1. What does one post announce? *Recommended: the whole race weekend.*
+1. ~~What does one post announce?~~ Answered, see below.
 2. Which races count: all public races, or only those in Belgium? *Recommended: all public races, Belgian ones first.*
 3. When does it go out? *Recommended: Thursday evening.*
 4. Does the admin approve each post? *Recommended: preview by email, then automatic.*
@@ -163,4 +163,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 
 ## Decisions by Tom
 
-None yet.
+1. **One post announces the coming race weekend** (2026-12-22): every race from Friday to Thursday on one card, and no post in a week without a race. Not a post per race, and not only the first next race.
