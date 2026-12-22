@@ -3,7 +3,7 @@
 ## 1. Prove the risky parts first
 
 - [ ] 1.1 Spike: render one 1080 × 1350 JPEG card in an edge function and measure CPU time and memory; if it does not fit, use the GitHub Action from the design and update `design.md`
-- [ ] 1.2 Tom: switch the Instagram account `bmxkalender` (created 2026-12-22, still a private teen account until its birth date is corrected) to a professional account, create the Meta developer app (or reuse the one of the Facebook release post, if Meta allows both in one app), and generate the token
+- [ ] 1.2 Tom: with the Instagram account `bmxkalender.be` (created 2026-12-22, already a business profile), create the Meta developer app (or reuse the one of the Facebook release post, if Meta allows both in one app), and generate the token
 - [ ] 1.3 Post one test image by hand through the API and check from a signed-out browser that it is visible; note whether the app had to be "Live"
 - [ ] 1.4 Draw the card for three, five and more than five entries, in the look of the samples in `design/`, and have Tom approve them
 
