@@ -13,7 +13,7 @@ Each release gets a news article on bmxkalender.be/news, but only people who ope
 - When posting fails, the workflow fails and the prepared text stays available to paste by hand.
 - `docs/releases.md` gets the step, and a new `docs/facebook.md` explains the setup and the token.
 
-The answers still open are listed under "Open Questions" in `design.md`. Until they are answered, this proposal describes the recommended option.
+Tom's choices are listed under "Decisions by Tom" in `design.md`.
 
 ## Capabilities
 

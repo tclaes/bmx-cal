@@ -70,7 +70,7 @@ Nouveau dans BMX Kalender 1.6 : des pages pour chaque langue
 En savoir plus : https://bmxkalender.be/fr/news/whats-new-1-6
 ```
 
-### Link preview: the general one (recommended, open question 4)
+### Link preview: the general one (Tom's choice)
 
 `link` is the Dutch article. Facebook shows the site's general preview (logo, English title), because all pages share the same `og:` tags. A preview per article needs a frontend change and a new build after the article is applied. That would help every shared link, so it fits better in a change of its own.
 
@@ -102,7 +102,7 @@ Alternative considered: note the post in the GitHub Release. Rejected: after a t
 - **The token is invalidated**, for example by a password change or a lost Page role. → The run fails visibly, the text can be pasted, and `docs/facebook.md` explains how to make a new token.
 - **Meta does ask for app review or business verification.** → Task 1.2 finds out with a real post before any code is written. If it does, the prepare job alone still gives a ready-made text.
 - **The step is forgotten**, because it is started by hand. → It stands in `docs/releases.md` directly after the news article.
-- **The general preview has an English title.** → Accepted for now, see open question 4.
+- **The general preview has an English title.** → Accepted by Tom, see decision 4.
 
 ## Migration Plan
 
@@ -110,17 +110,9 @@ Alternative considered: note the post in the GitHub Release. Rejected: after a t
 2. The workflow ships with a normal release.
 3. The first post is about that release. Rollback is deleting the post on Facebook and disabling the workflow.
 
-## Open Questions
-
-Tom answers these one by one. Each has the recommendation this draft assumes.
-
-1. ~~Group or Page?~~ Answered, see below.
-2. ~~When does the post go out, and does Tom approve it?~~ Answered, see below.
-3. ~~Which languages?~~ Answered, see below.
-4. Which picture does the post show? *Recommended: the site's general link preview.*
-
 ## Decisions by Tom
 
 1. **bmx148 is a Facebook Page, not a group** (2026-12-22), so posting through Meta's API is possible.
 2. **The post goes out after the news article is live, and Tom approves the exact text first** (2026-12-22). Not automatically, and not at the release tag.
 3. **Dutch and French in one post, Dutch first** (2026-12-22). Not Dutch only, and not a post per language.
+4. **The post shows the site's standard link preview** (2026-12-22). No preview per article and no picture per release.
