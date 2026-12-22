@@ -13,7 +13,7 @@ People only see the next races when they open bmxkalender.be. Many riders and pa
 - The access token renews itself, and the admin gets an email when a renewal, a preview or a post fails.
 - Everything is behind a new feature flag `instagram_posts`, off by default. While it is off, previews are still sent but nothing is posted.
 
-The answers still open are listed under "Open Questions" in `design.md`. Until they are answered, this proposal describes the recommended option.
+Tom's choices behind this are listed under "Decisions by Tom" in `design.md`.
 
 ## Capabilities
 

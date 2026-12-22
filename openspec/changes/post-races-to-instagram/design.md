@@ -79,7 +79,8 @@ Alternative considered: post only after approval. Safer, but it needs an approva
 
 ### Card and caption
 
-- **Card:** 1080 × 1350 px JPEG (4:5), in the "Startlicht" style: dark, cyan and orange, Barlow Condensed, race type plates in their own colours. It shows the dates, and per entry the type plate, the title, the city and the country when that is not Belgium. The address `bmxkalender.be` is at the bottom.
+- **Card:** 1080 × 1350 px JPEG (4:5), as in `design/card-two-races.jpg` and `design/card-one-race.jpg` (approved by Tom). From top to bottom: "Raceweekend · Week-end de course", the first and last race day in large figures, the month in Dutch and French, a block per entry, and the logo with `bmxkalender.be`. A block shows the race type plate in its own colours, the days, the title, the city and, when that is not Belgium, the country in both languages.
+- Two blocks fit at the size in the samples. With three to five entries the blocks get smaller; that variant still has to be drawn (task 1.4).
 - At most five entries fit. With more, the card shows four and "+ n". The caption always lists all of them.
 - **Caption:** one line per entry, the link as text (Instagram captions have no clickable links, so the profile's bio holds the real one), and three to five fixed hashtags. Dutch first, then French (Tom's choice).
 - **Alt text:** the same list of races in Dutch.
@@ -152,16 +153,10 @@ The first race of 2027 is on 20 February, so the first real post would be on Thu
 
 ## Open Questions
 
-Tom answers these one by one. Each has the recommendation this draft assumes.
+Tom answered all eight questions of the interview; see below. Left for the build:
 
-1. ~~What does one post announce?~~ Answered, see below.
-2. ~~Which races count?~~ Answered, see below.
-3. ~~When does it go out?~~ Answered, see below.
-4. ~~Does the admin approve each post?~~ Answered, see below.
-5. ~~Which languages?~~ Answered, see below.
-6. ~~What happens in weeks without races?~~ Answered, see below.
-7. ~~What is the account called?~~ Answered, see below.
-8. Who designs the card? *Recommended: a first version in the Startlicht style, approved by Tom before the rest is built.*
+- Does the card fit within the limits of an edge function? (Task 1.1)
+- Must the Meta app be "Live", and can it be shared with the Facebook release post? (Tasks 1.2 and 1.3)
 
 ## Decisions by Tom
 
@@ -172,3 +167,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 5. **Dutch and French in one post** (2026-12-22), Dutch first. No English.
 6. **Silent in weeks without races** (2026-12-22), also in the winter. No countdown and no season-opener post.
 7. **The account is called `bmxkalender.be`** (2026-12-22). Whether the name is free shows when Tom creates the account.
+8. **The card looks like the two samples in `design/`** (2026-12-22): the app's own colours, fonts and race type plates.
