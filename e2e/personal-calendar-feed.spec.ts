@@ -1,26 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { getStackEnv } from '../scripts/test-env/stack';
-import { TEST_PASSWORD, TEST_TEAM_ID } from '../scripts/test-env/users';
+import { TEST_TEAM_ID } from '../scripts/test-env/users';
+import { env, options, signIn } from './sign-in';
 
 // Database rules of the personal calendar feed (issue 185), against the real local Postgres and RLS.
 // The edge function itself is not served locally (see docs/test-env.md); src/tests covers it.
 
-const env = getStackEnv();
-const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(env.apiUrl, env.serviceRoleKey, options);
 const anon = createClient(env.apiUrl, env.anonKey, options);
 
 const PUBLIC_RACE = '00000000-0000-4000-8000-0000000000e1'; // seed.sql
 const OTHER_RACE = '00000000-0000-4000-8000-0000000000e3'; // seed.sql
 const FROM = '2000-01-01';
-
-async function signIn(email: string): Promise<{ client: SupabaseClient; userId: string }> {
-  const client = createClient(env.apiUrl, env.anonKey, options);
-  const { data, error } = await client.auth.signInWithPassword({ email, password: TEST_PASSWORD });
-  if (error || !data.user) throw error ?? new Error(`Could not sign in ${email}`);
-  return { client, userId: data.user.id };
-}
 
 async function rpc<T>(client: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await client.rpc(fn, args);
