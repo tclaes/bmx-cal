@@ -166,5 +166,5 @@ Tom answered all eight questions of the interview; see below. Left for the build
 4. **Preview by email on Wednesday, then automatic** (2026-12-22). The post goes out on Thursday unless the admin stops it; there is no approval step.
 5. **Dutch and French in one post** (2026-12-22), Dutch first. No English.
 6. **Silent in weeks without races** (2026-12-22), also in the winter. No countdown and no season-opener post.
-7. **The account is called `bmxkalender.be`** (2026-12-22). Whether the name is free shows when Tom creates the account.
+7. **The account is called `bmxkalender`** (2026-12-22). Tom first chose `bmxkalender.be`, then created the account as `bmxkalender`.
 8. **The card looks like the two samples in `design/`** (2026-12-22): the app's own colours, fonts and race type plates.
