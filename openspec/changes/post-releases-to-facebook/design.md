@@ -46,7 +46,7 @@ Alternatives considered:
 - **An edge function**, as for the Instagram change. That one needs a schedule and image storage. This one runs only at a release, and GitHub already provides the approval.
 - **Zapier, Make or Buffer.** An extra account that holds access to the Page, for one request per release.
 
-### Text from the article (languages are open question 3)
+### Text from the article, in Dutch and French (Tom's choice)
 
 The script takes the title, the bold leads and the address, with fixed labels. No AI writes text. For 1.6 the post would be:
 
@@ -116,10 +116,11 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 
 1. ~~Group or Page?~~ Answered, see below.
 2. ~~When does the post go out, and does Tom approve it?~~ Answered, see below.
-3. Which languages? *Recommended: Dutch and French in one post.*
+3. ~~Which languages?~~ Answered, see below.
 4. Which picture does the post show? *Recommended: the site's general link preview.*
 
 ## Decisions by Tom
 
 1. **bmx148 is a Facebook Page, not a group** (2026-12-22), so posting through Meta's API is possible.
 2. **The post goes out after the news article is live, and Tom approves the exact text first** (2026-12-22). Not automatically, and not at the release tag.
+3. **Dutch and French in one post, Dutch first** (2026-12-22). Not Dutch only, and not a post per language.
