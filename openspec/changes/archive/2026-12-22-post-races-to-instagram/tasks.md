@@ -5,7 +5,7 @@
 - [x] 1.1 Spike: render one 1080 × 1350 JPEG card in an edge function and measure CPU time and memory (0.2 to 0.4 s, fits)
 - [ ] 1.2 Tom: with the Instagram account `bmxkalender.be` (created 2026-12-22, already a business profile), create the Meta developer app (or reuse the one of the Facebook release post, if Meta allows both in one app), and generate the token
 - [ ] 1.3 Post one test image by hand through the API and check from a signed-out browser that it is visible; note whether the app had to be "Live"
-- [ ] 1.4 Draw the card for three, five and more than five entries, in the look of the samples in `design/`, and have Tom approve them
+- [x] 1.4 Draw the card for three, five and more than five entries, in the look of the samples in `design/`, and have Tom approve them (approved 2026-12-22)
 
 ## 2. Database
 
