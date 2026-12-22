@@ -53,7 +53,7 @@ A post goes out on Thursday and covers the seven days from that Friday to the ne
 
 Races abroad count too (Tom's choice). Entries in Belgium come first, then the others, each group by date and then title. A race without a location or country goes with the others, because all such rows today are World Cups or the world championship. The preview email names every race without a country, so a Belgian one can get its location before Thursday.
 
-Rows are combined into one entry when they have the same event type, the same location and consecutive days, so the European Cup in Verona is one entry (5 to 7 March). Rows without a location are combined on their title. When the titles in an entry differ ("Round 1", "Round 2"), the entry shows the event type's name instead. An entry's dates run from its first to its last day within the period, so a wrong `end_date` can never put a date outside the period on the card. It can still make a race look longer than it is (7 to 11 March for Wilrijk). When an `end_date` lies after the period, the preview email therefore warns about that race, so the admin can correct it before Thursday. A real race that runs past the period gets the same harmless warning.
+Rows are combined into one entry when they have the same event type, the same location and consecutive days, so the European Cup in Verona is one entry (5 to 7 March). Rows without a location are combined on their title. When the titles in an entry differ ("Round 1", "Round 2"), the entry shows the event type's name instead. An entry's dates run from its first to its last day within the period, so a wrong `end_date` can never put a date outside the period on the card. It can still make a race look longer than it is (7 to 11 March for Wilrijk). When a race starts before or ends after the period, the preview email therefore warns about it, so the admin can correct it before Thursday. A real race that runs past the period gets the same harmless warning.
 
 Alternatives considered: a post per race (two or three posts on busy weekends), or only the first next race (leaves out races on the same day).
 
@@ -73,26 +73,29 @@ On Wednesday the function renders the card and emails it with the caption to the
 - **This week only:** set `skip` on the row in `instagram_posts`.
 - **All posts:** switch off the `instagram_posts` flag in the admin dashboard. Previews keep coming, so the flag doubles as a trial period.
 
-The function reads the races again on Thursday. When they changed since the preview (a cancellation, a new race), it renders and posts the new version: correct data matters more than matching the preview. When no preview was made, it does not post and emails the admin.
+The function reads the races again on Thursday. When they changed since the preview (a cancellation, a new race), it renders and posts the new version: correct data matters more than matching the preview. When no preview was made, it does not post and emails the admin. A preview only counts once its email was accepted, so a week the admin could not see is never posted.
 
 Alternative considered: post only after approval. Safer, but it needs an approval screen or link, and a forgotten approval means no post.
 
 ### Card and caption
 
 - **Card:** 1080 × 1350 px JPEG (4:5), as in `design/card-two-races.jpg` and `design/card-one-race.jpg` (approved by Tom). From top to bottom: "Raceweekend · Week-end de course", the first and last race day in large figures, the month in Dutch and French, a block per entry, and the logo with `bmxkalender.be`. A block shows the race type plate in its own colours, the days, the title, the city and, when that is not Belgium, the country in both languages.
-- Two blocks fit at the size in the samples. With three to five entries the blocks get smaller; that variant still has to be drawn (task 1.4).
+- Two blocks fit at the size in the samples. With three to five entries the blocks get smaller.
 - At most five entries fit. With more, the card shows four and "+ n". The caption always lists all of them.
 - **Caption:** one line per entry, the link as text (Instagram captions have no clickable links, so the profile's bio holds the real one), and three to five fixed hashtags. Dutch first, then French (Tom's choice).
 - **Alt text:** the same list of races in Dutch.
 - All text comes from the database fields and fixed templates. No AI writes text or images.
 
-### Rendering: in the edge function, after a test
+### Rendering: in the edge function
 
-The card is laid out with Satori (markup to SVG) and turned into pixels with resvg (WebAssembly), then encoded as JPEG, because Instagram takes no PNG. Colours cannot come from the CSS tokens there, so the card has its own small constants file, with a test that compares them with `palette.css`.
+The card is an SVG written by our own code (`card.ts`), turned into pixels with resvg (WebAssembly) and encoded as JPEG with `jpeg-js`, because Instagram takes no PNG. Colours cannot come from the CSS tokens there, so the card has its own small list, with a test that compares it with `palette.css` and `colors.css`.
 
-Risk: an edge function gets [2 seconds of CPU time and 256 MB of memory](https://supabase.com/docs/guides/functions/limits). Task 1.1 measures this on a real card before anything else is built. If it does not fit, a scheduled GitHub Action renders the card with Playwright, which the repo already uses, and sends the JPEG to the function. The rest of the design stays the same.
+An edge function gets [2 seconds of CPU time and 256 MB of memory](https://supabase.com/docs/guides/functions/limits). Task 1.1 measured this in Supabase's own edge runtime (v1.69.4) with those limits set: a card takes 0.2 to 0.4 s in total, so it fits.
 
-Alternative considered: everything in a GitHub Action. Rejected as first choice: scheduled workflows run from `development`, so unreleased code would post, and renewing the token would need write access to the repository's secrets.
+- **resvg's WebAssembly file** comes from jsDelivr with a fixed version, and is refused when its SHA-256 differs from the one in the code. It cannot be deployed with the function, because the Supabase MCP only takes text files.
+- **Fonts** are in the function as text (base64), generated from the `@fontsource` packages the app already uses.
+
+Alternatives considered: Satori to lay out the card (rejected: a second large dependency for a fixed layout), and a GitHub Action with Playwright (not needed now that the function is fast enough; scheduled workflows run from `development`, so unreleased code would post).
 
 ### Posting
 
@@ -122,7 +125,7 @@ The post job first moves the row from `previewed` to `publishing` in one stateme
 - Step 4 is never repeated automatically. After a timeout the post may exist, so the row becomes `failed` and the email asks the admin to look at the profile first.
 - When the function is killed halfway, the row stays on `publishing` and no email goes out at that moment. The next Wednesday job reports such a row, also in a week without races.
 - Every failure sends an email with the step and Instagram's error, without the token.
-- To try again, the admin sets the row back to `previewed` and calls the function. The runbook goes in `docs/cron-jobs.md`.
+- To try again, the admin sets the row back to `previewed` and calls the function, with `period_start` when the Friday has already passed. The runbook goes in `docs/cron-jobs.md`.
 
 ### Token and secrets
 
@@ -155,7 +158,6 @@ The first race of 2027 is on 20 February, so the first real post would be on Thu
 
 Tom answered all eight questions of the interview; see below. Left for the build:
 
-- Does the card fit within the limits of an edge function? (Task 1.1)
 - Must the Meta app be "Live", and can it be shared with the Facebook release post? (Tasks 1.2 and 1.3)
 
 ## Decisions by Tom

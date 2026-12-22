@@ -30,6 +30,7 @@ export const FUNCTIONS = [
   { name: 'personal-calendar-feed', kind: 'private-feed' },
   { name: 'delete-account', kind: 'protected' },
   { name: 'get-github-issue-statuses', kind: 'protected' },
+  { name: 'instagram-post', kind: 'protected' },
   { name: 'reopen-github-issue', kind: 'protected' },
   { name: 'send-push-notifications', kind: 'protected' },
   { name: 'sync-jstiming', kind: 'protected' },
