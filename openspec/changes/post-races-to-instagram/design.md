@@ -57,7 +57,7 @@ Rows are combined into one entry when they have the same event type, the same lo
 
 Alternatives considered: a post per race (two or three posts on busy weekends), or only the first next race (leaves out races on the same day).
 
-### Timing (recommended, open question 3)
+### Timing (Tom's choice)
 
 | Job | UTC | In Belgium |
 |---|---|---|
@@ -156,7 +156,7 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 
 1. ~~What does one post announce?~~ Answered, see below.
 2. ~~Which races count?~~ Answered, see below.
-3. When does it go out? *Recommended: Thursday evening.*
+3. ~~When does it go out?~~ Answered, see below.
 4. Does the admin approve each post? *Recommended: preview by email, then automatic.*
 5. Which languages? *Recommended: Dutch and French in one post.*
 6. What happens in the winter? *Recommended: nothing, no posts without races.*
@@ -167,3 +167,4 @@ Tom answers these one by one. Each has the recommendation this draft assumes.
 
 1. **One post announces the coming race weekend** (2026-12-22): every race from Friday to Thursday on one card, and no post in a week without a race. Not a post per race, and not only the first next race.
 2. **All public races count, Belgian ones first** (2026-12-22), so also European Cups abroad and World Cups. A weekend with only a race abroad gets a post too.
+3. **The post goes out on Thursday evening** (2026-12-22), not on Monday and not twice a week.
