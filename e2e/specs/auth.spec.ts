@@ -138,6 +138,8 @@ test.describe('reset password', () => {
     const mock = await backend({ accounts: [account] });
     await page.goto('/reset-password?token_hash=valid-token&type=recovery');
 
+    // Google Analytics reports the address, so the token must not stay in it.
+    await expect(page).toHaveURL(/\/reset-password$/);
     await page.getByLabel('New password', { exact: true }).fill('brand-new-pass');
     await page.getByLabel('Confirm new password').fill('brand-new-pass');
     await page.getByRole('button', { name: 'Update password' }).click();
@@ -156,6 +158,14 @@ test.describe('reset password', () => {
     await expect(page.getByText('This reset link has expired. Please request a new one.')).toBeVisible();
     await page.getByRole('link', { name: 'Request new link' }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
+  });
+
+  test('a cut-off link is invalid and its token leaves the address', async ({ page, backend }) => {
+    await backend();
+    await page.goto('/reset-password?token_hash=valid-token');
+
+    await expect(page.getByText('Invalid or expired reset link.')).toBeVisible();
+    await expect(page).toHaveURL(/\/reset-password$/);
   });
 
   test('a link without a token is invalid', async ({ page, backend }) => {
