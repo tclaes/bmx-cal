@@ -29,6 +29,8 @@ Production deploys automatically when a release (or hotfix) is merged into `mast
 
 Do not publish from bolt.new. The site used to be published by hand from bolt, which is not tied to a commit on `master`; a bolt publish would bypass the release flow.
 
+`bmx-calendar.online` (and `www`) is the old domain: a domain alias of the Netlify site whose every address answers 301 to the same path on `bmxkalender.be` (the first lines of `static/_redirects`).
+
 DNS is hosted at zxcs (`ns.zxcs.nl`, `ns.zxcs.be`, `ns.zxcs.eu`). `bmxkalender.be` has an A record to `75.2.60.5` (Netlify's load balancer) and `www.bmxkalender.be` redirects to the apex.
 
 ### Setup checklist (moving the site from bolt.new)
