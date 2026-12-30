@@ -33,3 +33,6 @@ verify_jwt = false
 
 [functions.personal-calendar-feed]
 verify_jwt = false
+
+[functions.instagram-post]
+verify_jwt = false

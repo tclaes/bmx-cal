@@ -8,6 +8,7 @@ const DOCUMENTED_FUNCTIONS = [
   'create-github-issue',
   'delete-account',
   'get-github-issue-statuses',
+  'instagram-post',
   'personal-calendar-feed',
   'reopen-github-issue',
   'send-contact-email',

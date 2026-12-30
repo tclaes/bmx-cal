@@ -1,9 +1,9 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "minVersion": "1.0.0",
   "notes": {
-    "nl": "De kalender, de infopagina's en het nieuws hebben nu een eigen adres in het Nederlands, Frans en Engels. Wedstrijdpagina's vertellen meer over het type en de baan, en pagina's tonen meteen hun vorm terwijl ze laden.",
-    "fr": "Le calendrier, les pages d'info et les actualités ont maintenant leur propre adresse en néerlandais, français et anglais. Les pages des courses en disent plus sur le type et la piste, et les pages montrent tout de suite leur forme pendant le chargement.",
-    "en": "The calendar, the info pages and the news now have their own address in Dutch, French and English. Race pages say more about the type and the track, pages show their layout right away while they load, and unknown addresses return a real 404. Our own analytics cookie banner is back until Google serves its consent message."
+    "nl": "Google Analytics telt nu ook de eerste pagina van een bezoek, en een afgebroken resetlink laat de code niet meer in het adres staan. Voorbereiding voor wekelijkse Instagram-berichten over de komende wedstrijden.",
+    "fr": "Google Analytics compte maintenant aussi la première page d'une visite, et un lien de réinitialisation incomplet ne laisse plus le code dans l'adresse. Préparation des publications Instagram hebdomadaires sur les prochaines courses.",
+    "en": "Google Analytics now counts the first page of a visit, and a cut-off password reset link no longer leaves its token in the address. User lookups reject accounts without a role. Groundwork for weekly Instagram posts about the coming races."
   }
 }

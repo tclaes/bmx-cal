@@ -24,8 +24,23 @@ Analytics events, page views included, SHALL only be sent in production builds t
 - **WHEN** the app runs in development, or was built without `VITE_GA_MEASUREMENT_ID`
 - **THEN** no analytics event is sent
 
+### Requirement: Page views
+Every page a visitor opens SHALL be counted as one page view: the first page of a visit and each later page opened inside the app.
+
+#### Scenario: First page of a visit
+- **WHEN** a visitor opens the site on any page
+- **THEN** one page view for that page is sent, without a further click
+
+#### Scenario: Next page inside the app
+- **WHEN** the visitor goes to another page inside the app
+- **THEN** exactly one page view for the new page is sent
+
 ### Requirement: No personal data in analytics
-Analytics events SHALL NOT contain the user's id, email address or other personal data.
+Analytics events SHALL NOT contain the user's id, email address, sign-in or password reset tokens, or other personal data.
+
+#### Scenario: Password reset link
+- **WHEN** a visitor opens a password reset link with a token in its query string
+- **THEN** the token is removed from the address before Google Analytics loads
 
 #### Scenario: Signup event payload
 - **WHEN** the `sign_up` event is sent

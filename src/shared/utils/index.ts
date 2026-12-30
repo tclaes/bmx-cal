@@ -1,4 +1,4 @@
-export { trackPageView, trackEvent, trackSignUp } from './analytics';
+export { trackEvent, trackSignUp } from './analytics';
 export type { SignUpMethod } from './analytics';
 export { generateICalContent, downloadICalFile } from './ical-exporter';
 export { canEditEvent, getInitialTeamExpandedState, isAccessGranted, visibleLinks, type AccessUser } from './permissions';

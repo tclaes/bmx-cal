@@ -4,13 +4,18 @@ This project uses PostgreSQL's `pg_cron` extension to run automated background t
 
 ## Overview
 
-A cron job keeps the event data up-to-date:
+These jobs run on a schedule:
 
 ### 1. JSTiming Sync (Weekly)
 - **Name**: `sync-jstiming-weekly`
 - **Schedule**: Every Tuesday at 06:00 UTC
 - **Function**: `/functions/v1/sync-jstiming`
 - **Purpose**: Syncs event data from JSTiming API to keep registration links and event details current
+
+### 2. Instagram posts (weekly)
+- **Names**: `instagram-preview-weekly` (Wednesday 17:00 UTC) and `instagram-post-weekly` (Thursday 17:00 UTC)
+- **Function**: `/functions/v1/instagram-post`
+- **Purpose**: announce the races from Friday up to the next Thursday on [@bmxkalender.be](https://www.instagram.com/bmxkalender.be/). See "Instagram posts" below.
 
 ## Configuration
 
@@ -76,6 +81,58 @@ curl -X POST "https://wateawaecktywtlfhomn.supabase.co/functions/v1/sync-jstimin
   -H "Authorization: Bearer <YOUR_ANON_KEY>" \
   -H "Content-Type: application/json"
 ```
+
+## Instagram posts
+
+Wednesday's job emails the card and the caption to the admin. Thursday's job posts them, with the races as they are at that moment. A week without races has no email and no post. The feature flag `instagram_posts` ("Feature flags" in the admin dashboard) turns posting on and off; previews are sent either way.
+
+Run the SQL below in the Supabase SQL editor. The state of every week is in one table:
+
+```sql
+SELECT period_start, status, skip, error, media_id, updated_at FROM instagram_posts ORDER BY period_start DESC;
+```
+
+### Stop one week's post
+
+After the preview and before Thursday 17:00 UTC, with the Friday from the email:
+
+```sql
+UPDATE instagram_posts SET skip = true WHERE period_start = '2027-03-05';
+```
+
+### Try a post again
+
+A post that failed is never repeated by itself. **Look at the Instagram profile first**: after "Publishing the post failed" it can be online anyway.
+
+```sql
+UPDATE instagram_posts SET status = 'previewed', skip = false, error = null WHERE period_start = '2027-03-05';
+
+SELECT net.http_post(
+  url     := 'https://wateawaecktywtlfhomn.supabase.co/functions/v1/instagram-post',
+  headers := jsonb_build_object(
+    'Content-Type',  'application/json',
+    'Authorization', 'Bearer ' || (SELECT token FROM cron_auth_tokens WHERE name = 'instagram-post')
+  ),
+  body    := '{"job": "post", "period_start": "2027-03-05"}'::jsonb,
+  timeout_milliseconds := 120000
+);
+```
+
+With `"job": "preview"` the same call sends a preview, for example when Wednesday's failed. Send that before a post: without a preview nothing is posted.
+
+### Set or replace the access token
+
+Instagram's token lasts 60 days and is renewed every Wednesday. A new one is only needed the first time, or when the renewals failed for weeks. Generate it in Meta's App Dashboard (Instagram > API setup with Instagram login > Generate access tokens), and note the account id shown there. Then:
+
+```sql
+INSERT INTO instagram_credentials (account_id, access_token, expires_at)
+VALUES ('<account id>', '<token>', now() + interval '60 days')
+ON CONFLICT (id) DO UPDATE
+SET account_id = excluded.account_id, access_token = excluded.access_token,
+    expires_at = excluded.expires_at, updated_at = now();
+```
+
+Never put the token in the repository, an issue or a chat. A token can only be renewed once it is a day old, so a renewal on the day it was made fails with an email; the next Wednesday it works.
 
 ## Troubleshooting
 

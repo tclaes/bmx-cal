@@ -64,7 +64,8 @@
         "./supabase/functions/_shared/*"
       ]
     },
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["src"],
   "exclude": ["src/service-worker", "src/tests/service-worker.test.ts"]

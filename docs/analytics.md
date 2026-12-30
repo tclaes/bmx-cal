@@ -8,10 +8,19 @@ Nothing is sent in development or when `VITE_GA_MEASUREMENT_ID` is empty (previe
 
 | Event | When | Parameters | Code |
 |-------|------|------------|------|
-| `page_view` | Every route change | `page_path` | `trackPageView` in `afterNavigate` (`src/layout/AppLayout.svelte`) |
+| `page_view` | The first page of a visit and every address change | None of our own | Sent by GA itself, see below |
 | `sign_up` | An account was created on `/register` | `method`: `email` | `trackSignUp` in `src/features/auth/RegisterPage.svelte` |
 
 `sign_up` is GA4's recommended event name, so GA shows it in its standard reports. No user id, email or other personal data is sent with it.
+
+### Page views
+
+GA sends all page views, the app sends none:
+
+- **First page:** the `gtag('config', …)` call in `src/app.html`. Do not add `send_page_view: false` there. A second `config` call for the same id does not send a page view, so the first page of every visit went uncounted until this was removed (found 2026-12-22).
+- **Later pages:** GA's own measurement of address changes. This needs *Page changes based on browser history events* to stay on, in the GA4 property under Admin > Data streams > the web stream > Enhanced measurement > Page views > advanced settings. A `page_view` event from the app as well would count these pages twice.
+
+GA reports the address with its query string, but without the part after `#`. A page that gets a secret in the query string must take it out of the address before GA loads, as `ResetPasswordPage.svelte` does.
 
 ## Following new signups in GA
 
