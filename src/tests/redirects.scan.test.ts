@@ -38,6 +38,14 @@ describe('static/_redirects', () => {
     expect(shellRules.every(([, , status]) => status === '200')).toBe(true);
   });
 
+  it('sends every address of the old domain to the same path on bmxkalender.be, before any other rule', () => {
+    const hosts = ['bmx-calendar.online', 'www.bmx-calendar.online'];
+    const expected = hosts.flatMap((host) =>
+      ['http', 'https'].map((scheme) => [`${scheme}://${host}/*`, 'https://bmxkalender.be/:splat', '301!']),
+    );
+    expect(rules.slice(0, expected.length)).toEqual(expected);
+  });
+
   it('has no catch-all, so unknown addresses get 404.html with status 404', () => {
     expect(rules.map(([from]) => from)).not.toContain('/*');
     expect(existsSync(join(routesDir, '404/+page.svelte'))).toBe(true);
