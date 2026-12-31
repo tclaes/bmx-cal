@@ -1,24 +1,9 @@
 <script lang="ts">
   import { Link } from '@ui';
-  import { localHref, t } from '../../i18n';
+  import { localHref, locale, t } from '../../i18n';
+  import { tracksByProvince, type Province, type Track } from './tracks';
 
-  let tracks = $derived([
-    { name: $t.tracks.desselName, location: $t.tracks.desselLocation, description: $t.tracks.desselDesc },
-    { name: $t.tracks.ravelsName, location: $t.tracks.ravelsLocation, description: $t.tracks.ravelsDesc },
-    { name: $t.tracks.zolderName, location: $t.tracks.zolderLocation, description: $t.tracks.zolderDesc },
-    { name: $t.tracks.gentName, location: $t.tracks.gentLocation, description: $t.tracks.gentDesc },
-    { name: $t.tracks.blegnyName, location: $t.tracks.blegnyLocation, description: $t.tracks.blegnyDesc },
-    { name: $t.tracks.westerloName, location: $t.tracks.westerloLocation, description: $t.tracks.westerloDesc },
-    { name: $t.tracks.turnhoutName, location: $t.tracks.turnhoutLocation, description: $t.tracks.turnhoutDesc },
-    { name: $t.tracks.molName, location: $t.tracks.molLocation, description: $t.tracks.molDesc },
-    { name: $t.tracks.baisieuxName, location: $t.tracks.baisieuxLocation, description: $t.tracks.baisieuxDesc },
-    { name: $t.tracks.lessinesName, location: $t.tracks.lessinesLocation, description: $t.tracks.lessinesDesc },
-    { name: $t.tracks.aalstName, location: $t.tracks.aalstLocation, description: $t.tracks.aalstDesc },
-    { name: $t.tracks.mechelenName, location: $t.tracks.mechelenLocation, description: $t.tracks.mechelenDesc },
-    { name: $t.tracks.leuvenName, location: $t.tracks.leuvenLocation, description: $t.tracks.leuvenDesc },
-    { name: $t.tracks.hobokenName, location: $t.tracks.hobokenLocation, description: $t.tracks.hobokenDesc },
-    { name: $t.tracks.mortselName, location: $t.tracks.mortselLocation, description: $t.tracks.mortselDesc },
-  ]);
+  const provinces = Object.entries(tracksByProvince) as [Province, Track[]][];
 </script>
 
 <article class="tracks-page">
@@ -59,11 +44,21 @@
       <h2>{$t.tracks.listTitle}</h2>
       <p>{$t.tracks.listIntro}</p>
       <div class="tracks-grid">
-        {#each tracks as track}
-          <div class="track-card">
-            <h3 class="track-name">{track.name}</h3>
-            <span class="track-location">{track.location}</span>
-            <p class="track-description">{track.description}</p>
+        {#each provinces as [province, tracks] (province)}
+          <div class="province-card">
+            <h3 class="province-name">{$t.tracks.provinces[province]}</h3>
+            <ul class="track-list">
+              {#each tracks as { place, clubs, indoor }}
+                <li class="track">
+                  <span class="track-place">
+                    {typeof place === 'string' ? place : place[$locale]}{#if indoor}&nbsp;({$t.tracks.indoor}){/if}
+                  </span>
+                  {#each clubs as club (club.url)}
+                    <Link class="club-link" href={club.url}>{club.name}</Link>
+                  {/each}
+                </li>
+              {/each}
+            </ul>
           </div>
         {/each}
       </div>
@@ -179,43 +174,47 @@
     margin-block-start: var(--spacing-lg);
   }
 
-  .track-card {
+  .province-card {
+    align-self: start;
     background-color: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
     padding: var(--spacing-lg);
-    transition: border-color var(--transition-fast);
   }
 
-  .track-card:hover {
-    border-color: var(--color-primary);
-  }
-
-  .track-name {
+  .province-name {
     color: var(--color-text-primary);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-tight);
+    margin: 0 0 var(--spacing-sm);
+  }
+
+  .track-list {
+    list-style: none;
     margin: 0;
+    padding: 0;
   }
 
-  .track-location {
-    color: var(--color-primary);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .track {
+    align-items: center;
+    border-block-start: 1px solid var(--color-border);
+    column-gap: var(--spacing-md);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
 
-  .track-description {
-    color: var(--color-text-muted);
+  .track-place {
+    color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
-    line-height: var(--line-height-relaxed);
-    margin: 0;
-    margin-block-start: var(--spacing-xs);
+  }
+
+  .track :global(.club-link) {
+    align-items: center;
+    display: inline-flex;
+    font-size: var(--font-size-sm);
+    min-block-size: var(--touch-target-min);
   }
 
   .cta-section {
