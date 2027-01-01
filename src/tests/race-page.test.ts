@@ -102,10 +102,20 @@ describe('raceStructuredData', () => {
     });
   });
 
-  it('leaves out an unknown end and place', () => {
+  it('ends a race without an end date on its start day and leaves out an unknown place', () => {
     const data = parse(race('a', { location: 'TBD', start_time: '09:30:00' }));
-    expect(data).not.toHaveProperty('endDate');
+    expect(data.endDate).toBe('2027-04-01');
     expect(data).not.toHaveProperty('location');
+  });
+
+  it('names the federation of the series as organizer', () => {
+    const ofType = (name: string) => parse(race('a', { event_type: { ...race('a').event_type!, name } }));
+    expect(ofType('European Cup').organizer).toEqual({
+      '@type': 'Organization',
+      name: 'Union Européenne de Cyclisme',
+      url: 'https://www.uec.ch',
+    });
+    expect(ofType('3 Nations Cup')).not.toHaveProperty('organizer');
   });
 
   it('cannot end the script element it stands in', () => {
