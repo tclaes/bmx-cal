@@ -1,10 +1,24 @@
-import { SITE_URL } from '@shared/utils';
+import { getRaceTypeKey, SITE_URL, type RaceTypeKey } from '@shared/utils';
 import type { EventWithDetails } from '@types';
 import { hasKnownPlace } from './related-races';
 
 /** Local time without an offset: search engines read it in the time zone of the event's place. */
 function dateTime(date: string, time: string | null): string {
   return time ? `${date}T${time.slice(0, 8)}` : date;
+}
+
+/** The federation behind each series. A 3 Nations Cup race and a team's own type name none. */
+const ORGANIZERS: Partial<Record<RaceTypeKey, { name: string; url?: string }>> = {
+  wc: { name: 'Union Cycliste Internationale', url: 'https://www.uci.org' },
+  ec: { name: 'Union Européenne de Cyclisme', url: 'https://www.uec.ch' },
+  tc: { name: 'Belgian Cycling', url: 'https://www.belgiancycling.be' },
+  cv: { name: 'Cycling Vlaanderen', url: 'https://cycling.vlaanderen' },
+  cw: { name: 'Fédération Cycliste Wallonie-Bruxelles' },
+};
+
+function raceOrganizer(event: EventWithDetails) {
+  const organizer = ORGANIZERS[getRaceTypeKey(event.event_type?.name)];
+  return organizer && { '@type': 'Organization', ...organizer };
 }
 
 function racePlace(event: EventWithDetails) {
@@ -31,11 +45,12 @@ export function raceStructuredData(event: EventWithDetails, texts: { title: stri
     description: event.description || texts.summary,
     sport: 'BMX racing',
     startDate: dateTime(event.date, event.start_time),
-    // Only an end the race really has: a start time without an end time says nothing about it.
-    endDate: event.end_date || event.end_time ? dateTime(event.end_date ?? event.date, event.end_time) : undefined,
+    // A race without an end date ends the day it starts. The time only when it is known.
+    endDate: dateTime(event.end_date ?? event.date, event.end_time),
     eventStatus: `https://schema.org/${event.status === 'cancelled' ? 'EventCancelled' : 'EventScheduled'}`,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: hasKnownPlace(event) ? racePlace(event) : undefined,
+    organizer: raceOrganizer(event),
     image: `${SITE_URL}/bmx-calendar.png`,
     url: `${SITE_URL}/events/${event.id}`,
   };
