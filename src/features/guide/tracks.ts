@@ -70,7 +70,7 @@ export const tracksByProvince: Record<Province, Track[]> = {
     track('Soumagne', 'BMX Soumagne', 'https://www.facebook.com/BmxSoumagne/'),
   ],
   luxembourg: [
-    track('Baraque de Fraiture', 'BMX Haute Ardenne', 'https://www.facebook.com/bikeparkbaraque/'),
-    track('Habay-la-Neuve', 'BMX TimberWolves Racing', 'https://bmx-timberwolves-racing.strikingly.com'),
+    track('Baraque de Fraiture', 'La Station', 'https://www.la-station.be/'),
+    track('Habay-la-Neuve', 'BMX TimberWolves Racing', 'https://www.marchalit.com/'),
   ],
 };
