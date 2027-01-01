@@ -366,6 +366,16 @@ export interface Translations {
     dismiss: string;
     actionsAvailable: string;
   };
+  errors: {
+    loadEvents: string;
+    loadEvent: string;
+    badLogin: string;
+    emailNotConfirmed: string;
+    passwordTooShort: string;
+    samePassword: string;
+    tooManyAttempts: string;
+    network: string;
+  };
   notFound: {
     title: string;
     description: string;

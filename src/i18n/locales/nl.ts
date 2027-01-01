@@ -358,6 +358,16 @@ export const nl: Translations = {
     dismiss: 'Sluiten',
     actionsAvailable: 'Acties beschikbaar.',
   },
+  errors: {
+    loadEvents: 'De wedstrijden konden niet geladen worden. Probeer het opnieuw.',
+    loadEvent: 'De wedstrijd kon niet geladen worden. Probeer het opnieuw.',
+    badLogin: 'Onjuist e-mailadres of wachtwoord.',
+    emailNotConfirmed: 'Bevestig eerst je e-mailadres.',
+    passwordTooShort: 'Kies een langer wachtwoord.',
+    samePassword: 'Kies een ander wachtwoord.',
+    tooManyAttempts: 'Te veel pogingen. Probeer het over enkele minuten opnieuw.',
+    network: 'De server is niet bereikbaar. Controleer je verbinding en probeer opnieuw.',
+  },
   notFound: {
     title: '404 - Pagina niet gevonden',
     description: 'De pagina die je zoekt bestaat niet.',
