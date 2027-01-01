@@ -17,7 +17,11 @@ const ORGANIZERS: Partial<Record<RaceTypeKey, { name: string; url?: string }>> =
 };
 
 function raceOrganizer(event: EventWithDetails) {
-  const organizer = ORGANIZERS[getRaceTypeKey(event.event_type?.name)];
+  const type = event.event_type;
+  // A team's own type is not a federation series, whatever its name.
+  if (!type || type.team_id) return undefined;
+  // The short code survives a renamed built-in type (same order as getTypeStyle).
+  const organizer = ORGANIZERS[getRaceTypeKey(type.short_code)] ?? ORGANIZERS[getRaceTypeKey(type.name)];
   return organizer && { '@type': 'Organization', ...organizer };
 }
 
