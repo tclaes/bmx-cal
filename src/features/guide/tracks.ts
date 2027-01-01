@@ -66,7 +66,7 @@ export const tracksByProvince: Record<Province, Track[]> = {
     track('Quaregnon', 'Q-Bike', 'https://qbike.be/'),
   ],
   liege: [
-    track('Blegny', 'BMXing Park Blegny', 'https://bmxblegny.be/club/'),
+    track('Blegny', 'BMXing Park Blegny', 'https://bmxblegny.be/'),
     track('Soumagne', 'BMX Soumagne', 'https://www.facebook.com/BmxSoumagne/'),
   ],
   luxembourg: [

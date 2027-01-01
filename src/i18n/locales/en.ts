@@ -597,7 +597,7 @@ export const en: Translations = {
     featureFinish: 'Finish line',
     featureFinishDesc: 'A flat section at the end of the track where photo-finish timing (transponder or camera) records results to the thousandth of a second.',
     listTitle: 'Belgian BMX tracks',
-    listIntro: 'The BMX tracks in Belgium by province, with the website of the club that rides there.',
+    listIntro: 'The BMX tracks in Belgium by province, with links to the clubs that ride there.',
     indoor: 'indoor',
     provinces: {
       antwerp: 'Antwerp',

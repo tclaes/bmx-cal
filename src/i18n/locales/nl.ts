@@ -597,7 +597,7 @@ export const nl: Translations = {
     featureFinish: 'Finishlijn',
     featureFinishDesc: 'Een vlak gedeelte aan het einde van de baan waar fotofinish-timing (transponder of camera) resultaten registreert tot op de duizendste van een seconde.',
     listTitle: 'Belgische BMX-banen',
-    listIntro: 'De BMX-banen in België per provincie, met de website van de club die er rijdt.',
+    listIntro: 'De BMX-banen in België per provincie, met links naar de clubs die er rijden.',
     indoor: 'indoor',
     provinces: {
       antwerp: 'Antwerpen',

@@ -597,7 +597,7 @@ export const fr: Translations = {
     featureFinish: 'Ligne d\'arrivée',
     featureFinishDesc: 'Une section plate à la fin de la piste où le chronométrage photo-finish (transpondeur ou caméra) enregistre les résultats au millième de seconde.',
     listTitle: 'Pistes BMX belges',
-    listIntro: 'Les pistes BMX en Belgique par province, avec le site du club qui y roule.',
+    listIntro: 'Les pistes BMX en Belgique par province, avec les liens vers les clubs qui y roulent.',
     indoor: 'indoor',
     provinces: {
       antwerp: 'Anvers',
