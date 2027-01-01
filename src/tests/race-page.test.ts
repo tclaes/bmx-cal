@@ -122,6 +122,7 @@ describe('raceStructuredData', () => {
       expect(ofType({ name: type }).organizer).toEqual({ '@type': 'Organization', name, url });
     }
     expect(ofType({ name: 'Renamed', short_code: 'EC' }).organizer.name).toBe('Union Européenne de Cyclisme');
+    expect(ofType({ name: 'World Cup', short_code: 'EC' }).organizer.name).toBe('Union Européenne de Cyclisme');
     expect(ofType({ name: '3 Nations Cup' })).not.toHaveProperty('organizer');
     expect(ofType({ name: 'World Cup', team_id: 't1' })).not.toHaveProperty('organizer');
   });
