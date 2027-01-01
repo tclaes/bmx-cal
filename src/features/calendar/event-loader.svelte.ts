@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { t } from '../../i18n';
 import { EventsService } from '@core/services';
 import { toUserMessage } from '@shared/utils';
 import type { EventWithDetails } from '@types';
@@ -47,7 +49,7 @@ export function createEventLoader({ initial = null, findCached, onreloaded }: Ev
         return;
       }
       event = null;
-      error = toUserMessage(err, 'Failed to load event');
+      error = toUserMessage(err, get(t).errors.loadEvent);
     } finally {
       if (attempt === attempts) loading = false;
     }
@@ -67,7 +69,7 @@ export function createEventLoader({ initial = null, findCached, onreloaded }: Ev
       await onreloaded?.();
     } catch (err) {
       if (attempt !== attempts) return;
-      error = toUserMessage(err, 'Failed to reload event');
+      error = toUserMessage(err, get(t).errors.loadEvent);
     }
   }
 

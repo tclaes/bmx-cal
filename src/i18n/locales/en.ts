@@ -358,6 +358,16 @@ export const en: Translations = {
     dismiss: 'Dismiss',
     actionsAvailable: 'Actions available.',
   },
+  errors: {
+    loadEvents: 'The races could not be loaded. Please try again.',
+    loadEvent: 'The race could not be loaded. Please try again.',
+    badLogin: 'Incorrect email address or password.',
+    emailNotConfirmed: 'Please confirm your email address first.',
+    passwordTooShort: 'Please choose a longer password.',
+    samePassword: 'Please choose a different password.',
+    tooManyAttempts: 'Too many attempts. Please try again in a few minutes.',
+    network: 'Could not reach the server. Please check your connection and try again.',
+  },
   notFound: {
     title: '404 - Page Not Found',
     description: 'The page you are looking for does not exist.',

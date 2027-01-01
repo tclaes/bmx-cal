@@ -7,20 +7,23 @@
  * messages is passed through; everything else falls back to a generic sentence.
  */
 
-const SAFE_MESSAGE_PATTERNS: Array<{ match: RegExp; message: string }> = [
-  { match: /invalid login credentials/i, message: 'Incorrect email address or password.' },
-  { match: /email not confirmed/i, message: 'Please confirm your email address first.' },
-  { match: /password should be at least/i, message: 'Please choose a longer password.' },
-  { match: /same as the old password/i, message: 'Please choose a different password.' },
-  { match: /rate limit|too many requests|too many messages/i, message: 'Too many attempts. Please try again in a few minutes.' },
-  { match: /network|failed to fetch/i, message: 'Could not reach the server. Please check your connection and try again.' },
+import { get } from 'svelte/store';
+import { t, type Translations } from '../../i18n';
+
+const SAFE_MESSAGE_PATTERNS: Array<{ match: RegExp; key: keyof Translations['errors'] }> = [
+  { match: /invalid login credentials/i, key: 'badLogin' },
+  { match: /email not confirmed/i, key: 'emailNotConfirmed' },
+  { match: /password should be at least/i, key: 'passwordTooShort' },
+  { match: /same as the old password/i, key: 'samePassword' },
+  { match: /rate limit|too many requests|too many messages/i, key: 'tooManyAttempts' },
+  { match: /network|failed to fetch/i, key: 'network' },
 ];
 
 export function toUserMessage(error: unknown, fallback: string): string {
   const raw = error instanceof Error ? error.message : '';
 
-  for (const { match, message } of SAFE_MESSAGE_PATTERNS) {
-    if (match.test(raw)) return message;
+  for (const { match, key } of SAFE_MESSAGE_PATTERNS) {
+    if (match.test(raw)) return get(t).errors[key];
   }
 
   return fallback;

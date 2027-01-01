@@ -85,7 +85,7 @@
    * `keepShown`: races already on screen (from the build, or an earlier visit) stay while the
    * current list loads, and stay if it fails, instead of a spinner or an error.
    */
-  async function loadAll(failMessage: string, keepShown = false) {
+  async function loadAll(keepShown = false) {
     const keep = keepShown && $eventsStore.events.length > 0;
     try {
       if (!keep) eventsStore.setLoading(true);
@@ -99,7 +99,7 @@
       eventsStore.setLocations(locations);
     } catch (error) {
       if (keep) console.warn('[calendar] Could not refresh the races; showing the loaded list.', error);
-      else eventsStore.setError(toUserMessage(error, failMessage));
+      else eventsStore.setError(toUserMessage(error, $t.errors.loadEvents));
     } finally {
       eventsStore.setLoading(false);
     }
@@ -112,7 +112,7 @@
       failedEventId = null;
       // Only the account switch re-runs this; what the loaders read must not.
       untrack(() => {
-        loadAll('Failed to reload events');
+        loadAll();
         loadUserSelections();
       });
     }
@@ -121,7 +121,7 @@
 
   onMount(() => {
     loadUserSelections();
-    loadAll('Failed to load events', true);
+    loadAll(true);
   });
 </script>
 

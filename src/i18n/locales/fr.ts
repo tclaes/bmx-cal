@@ -358,6 +358,16 @@ export const fr: Translations = {
     dismiss: 'Ignorer',
     actionsAvailable: 'Actions disponibles.',
   },
+  errors: {
+    loadEvents: 'Impossible de charger les courses. Veuillez réessayer.',
+    loadEvent: 'Impossible de charger la course. Veuillez réessayer.',
+    badLogin: 'Adresse e-mail ou mot de passe incorrect.',
+    emailNotConfirmed: 'Veuillez d’abord confirmer votre adresse e-mail.',
+    passwordTooShort: 'Veuillez choisir un mot de passe plus long.',
+    samePassword: 'Veuillez choisir un autre mot de passe.',
+    tooManyAttempts: 'Trop de tentatives. Veuillez réessayer dans quelques minutes.',
+    network: 'Serveur inaccessible. Vérifiez votre connexion et réessayez.',
+  },
   notFound: {
     title: '404 - Page introuvable',
     description: 'La page que vous recherchez n\'existe pas.',
