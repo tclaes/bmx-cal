@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { EventWithDetails } from '@types';
+import type { EventType, EventWithDetails } from '@types';
 import { relatedRaces } from '../features/calendar/related-races';
 import { raceStructuredData } from '../features/calendar/race-structured-data';
 import { raceSummary, raceTypeExplanation, trackAddress } from '../features/calendar/race-texts';
@@ -109,13 +109,22 @@ describe('raceStructuredData', () => {
   });
 
   it('names the federation of the series as organizer', () => {
-    const ofType = (name: string) => parse(race('a', { event_type: { ...race('a').event_type!, name } }));
-    expect(ofType('European Cup').organizer).toEqual({
-      '@type': 'Organization',
-      name: 'Union Européenne de Cyclisme',
-      url: 'https://www.uec.ch',
-    });
-    expect(ofType('3 Nations Cup')).not.toHaveProperty('organizer');
+    const ofType = (type: Partial<EventType>) =>
+      parse(race('a', { event_type: { ...race('a').event_type!, ...type } }));
+    const organizers = [
+      ['World Cup', 'Union Cycliste Internationale', 'https://www.uci.org'],
+      ['European Cup', 'Union Européenne de Cyclisme', 'https://www.uec.ch'],
+      ['Belgian Cycling', 'Belgian Cycling', 'https://www.belgiancycling.be'],
+      ['Cycling Vlaanderen', 'Cycling Vlaanderen', 'https://cycling.vlaanderen'],
+      ['Wallonie Cycling', 'Fédération Cycliste Wallonie-Bruxelles', undefined],
+    ];
+    for (const [type, name, url] of organizers) {
+      expect(ofType({ name: type }).organizer).toEqual({ '@type': 'Organization', name, url });
+    }
+    expect(ofType({ name: 'Renamed', short_code: 'EC' }).organizer.name).toBe('Union Européenne de Cyclisme');
+    expect(ofType({ name: 'World Cup', short_code: 'EC' }).organizer.name).toBe('Union Européenne de Cyclisme');
+    expect(ofType({ name: '3 Nations Cup' })).not.toHaveProperty('organizer');
+    expect(ofType({ name: 'World Cup', team_id: 't1' })).not.toHaveProperty('organizer');
   });
 
   it('cannot end the script element it stands in', () => {
