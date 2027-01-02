@@ -11,6 +11,11 @@
   Inline the service role key directly in the cron command. Also drop the
   `eventTypes` filter from the body since the edge function doesn't use it
   (it already filters by user_event_selections).
+
+  ## Note
+  The key that stood here was revoked and removed from this file. The jobs
+  are rescheduled by 20261017200010 to authenticate via cron_auth_tokens,
+  so the placeholder below is never used after all migrations have run.
 */
 
 SELECT cron.unschedule('send-push-notifications-daily')
@@ -24,7 +29,7 @@ SELECT cron.schedule(
     url     := 'https://wateawaecktywtlfhomn.supabase.co/functions/v1/send-push-notifications',
     headers := jsonb_build_object(
       'Content-Type',  'application/json',
-      'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndhdGVhd2FlY2t0eXd0bGZob21uIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MzI1NDAyNiwiZXhwIjoyMDg4ODMwMDI2fQ.NeLhXnz3w1hav5mysLNmHzYA2rVE_qI9_Ut7s-_PUZM'
+      'Authorization', 'Bearer revoked-key-removed'
     ),
     body    := '{"daysBefore": [7, 1]}'::jsonb
   );
